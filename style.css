@@ -90,6 +90,16 @@ input[type=text],input[type=number],select{font-size:16px}
  #grip{display:none}
  .bar{border-top:none;border-bottom:1px solid var(--line)}
 }
+/* iPad on its side: the height decides how big a slide is, so everything around it is lower. On wide screens slides and tools share one row. The home line needs less room than iPadOS reserves. */
+@media (min-width:700px) and (orientation:landscape){
+ :root{padding-bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 8px))}
+ #app{grid-template-rows:48px minmax(0,1fr) 56px 68px}
+ .top{height:48px}#ctx{height:56px}.strip{height:68px}
+}
+@media (min-width:1100px) and (orientation:landscape){
+ #app{grid-template-columns:minmax(150px,1fr) minmax(0,max-content) 380px;grid-template-rows:48px minmax(0,1fr) 68px;grid-template-areas:"top top side" "stage stage side" "strip ctx side"}
+ #ctx{height:68px;border-left:1px solid var(--line)}
+}
 #zoomCtl{position:absolute;left:8px;bottom:8px;display:flex;gap:6px}
 .zc{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surf);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.95}
 #cropBar{gap:6px;align-items:center}
@@ -116,7 +126,11 @@ input[type=text],input[type=number],select{font-size:16px}
  .tall #sheet{height:52%}
  #app.sized #sheet{height:var(--sh);max-height:none}
 }
-/* iPhone, opened from the Home Screen: 100% leaves out the height of the status bar, which left an empty band below the bar. 100vh is the whole screen there. Not for an iPad in split view (device-width). */
+/* Opened from the Home Screen, 100% leaves out the height of the status bar on iPhone and iPad, which left an empty band at the bottom. 100vh is the whole screen there.
+   iPhone: always. iPad: only after wholeScreen() in app.js has measured that exactly the status bar is missing (it can also be in split view or in a window). */
+html.full{height:100vh}
+.full #projects,.full #bkBox,.full #dropIn{bottom:auto;height:100vh}
+#vh{position:fixed;left:0;top:0;width:env(safe-area-inset-top,0px);height:100vh;visibility:hidden;pointer-events:none;z-index:-1}
 @media (display-mode:standalone) and (max-width:699.98px) and (max-device-width:699.98px){
  html{height:100vh}
  #projects,#bkBox,#dropIn{bottom:auto;height:100vh}

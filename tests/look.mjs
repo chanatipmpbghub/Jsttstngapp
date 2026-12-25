@@ -9,6 +9,7 @@ const r=await pg.evaluate(()=>{
   const S=21,wedge=mk(S*96,300,x=>Math.round(Math.floor(x/96)*12.75)),curve=(l,w=wedge)=>{const c=go(w,l);return[...Array(S).keys()].map(i=>px(c,i*96+36,140,24)[0])};out.none=curve({ex:0});
   for(const k of LOOK_KEYS.slice(0,6))for(const s of[-1,1])out[k+(s>0?'+':'-')]=curve({[k]:k==='ex'?s:100*s});out.ex5=curve({ex:5});out.exm5=curve({ex:-5});out.small=[curve({ex:.05}),curve({hi:-3}),curve({sh:3}),curve({co:3}),curve({wh:3}),curve({bl:-3})];
   const dull=mk(S*96,300,x=>Math.round(70+Math.floor(x/96)*5));out.dull=[curve({ex:0},dull),curve({wh:100},dull),curve({bl:-100},dull),curve({co:60},dull)];
+  out.lr=Object.fromEntries(Object.entries({ex:.5,co:40,hi:35,sh:35,wh:35,bl:35}).map(([k,v])=>[k,[v,-v].map(q=>curve({[k]:q}).filter((_,i)=>i%2===0&&i&&i<20))]));
   out.combo=curve({ex:.7,co:30,hi:-80,sh:70,wh:20,bl:-20});
   // a smooth ramp must stay smooth and never turn back
   const ramp=mk(1024,64,x=>x/4);out.ramp={};for(const[n,l]of Object.entries({sh:{sh:100},hi:{hi:-100},both:{sh:100,hi:-100},all:{sh:100,hi:-100,co:100,bl:-100,wh:100}})){const c=go(ramp,l),v=[...Array(60).keys()].map(i=>px(c,20+i*16,20,8)[0]);out.ramp[n]=Math.min(...v.map((a,i)=>i?a-v[i-1]:9))}
@@ -35,14 +36,17 @@ await br.close();if(process.argv[2]==='-v')console.log(JSON.stringify(r,(k,v)=>t
 let bad=0;const ok=(c,t,x='')=>{console.log((c?'ok   ':'FAIL ')+t,c?'':JSON.stringify(x));if(!c)bad++},at=(k,i)=>r[k][i]-r.none[i],big=(k)=>r[k].map((v,i)=>Math.abs(v-r.none[i])),peak=k=>{const d=big(k);return d.indexOf(Math.max(...d))/20};
 ok(r.none.every((v,i)=>Math.abs(v-Math.round(i*12.75))<1.2),'nothing set changes nothing',r.none);
 for(const k of['ex','co','hi','sh','wh','bl'])for(const s of'+-')ok(r[k+s].every((v,i,a)=>!i||v>=a[i-1]-.6),k+s+' keeps the order of tones',r[k+s]);
-ok(Math.abs(r['ex+'][8]-(1.055*Math.pow(2*Math.pow((102/255+.055)/1.055,2.4),1/2.4)-.055)*255)<9,'exposure +1 is about one stop in the middle',r['ex+'][8]);ok(r['ex-'][20]>200&&r['ex-'][20]<225&&r['ex-'][10]<100,'exposure -1 darkens the middle by a stop, white less',r['ex-']);ok(r.ex5[4]>225&&r.exm5[16]<45&&r.exm5[20]<110,'exposure goes all the way both ways',[r.ex5,r.exm5]);
+// Measured in Lightroom: brightness 26,51,77,102,128,153,179,204,230 of a photo after one slider was moved (areas of even brightness)
+const LR={ex:[.5,[35,66,97,127,155,181,204,224,242],[20,40,60,81,103,125,151,180,212]],co:[40,[17,41,67,95,127,158,189,214,236],[35,62,86,108,130,148,170,194,224]],hi:[35,[26,52,78,104,128,161,192,219,245],[26,51,76,100,121,145,166,188,212]],sh:[35,[39,68,92,110,131,155,181,205,230],[17,37,64,95,126,151,178,203,229]],wh:[35,[26,52,78,104,131,157,184,210,236],[26,50,75,99,124,147,169,195,223]],bl:[35,[30,58,85,111,137,160,182,205,230],[16,43,70,97,125,150,177,203,230]]};
+for(const k in LR)for(const i of[1,2]){const got=r.lr[k][i-1],off=Math.max(...got.map((v,j)=>Math.abs(v-LR[k][i][j])));ok(off<6,k+(i===1?' +':' -')+LR[k][0]+' looks like Lightroom (largest difference '+off.toFixed(1)+' of 255)',[got,LR[k][i]])}
+ok(r['ex-'][20]>230&&r['ex-'][10]<100,'exposure -1 darkens the middle, white stays bright',r['ex-']);ok(r.ex5[4]>225&&r.exm5[16]<45&&r.exm5[20]<110,'exposure goes all the way both ways',[r.ex5,r.exm5]);
 ok(r['co-'][0]<2&&r['co-'][20]>253&&at('co-',4)>8&&at('co-',16)<-8,'less contrast: softer, but black stays black and white stays white',r['co-']);ok(r['hi-'][20]>205&&at('hi-',18)<-30,'Highlights calms bright tones without turning white grey',r['hi-']);ok(at('sh+',4)>32&&r['sh+'][0]<3,'Shadows opens the dark and keeps black',r['sh+']);
-ok(r['wh-'][20]>175&&r['wh-'][20]<205&&at('wh-',10)>-10,'Whites -100',r['wh-']);
+ok(r['wh-'][20]>225&&at('wh-',16)<-25&&at('wh-',4)>-6,'Whites -100 calms the bright end, white stays bright',r['wh-']);
 ok(r.small.every((c,i)=>{const m=Math.max(...c.map((v,j)=>Math.abs(v-r.none[j])));return m>.25&&m<5}),'small steps are small but visible',r.small.map(c=>Math.max(...c.map((v,j)=>Math.abs(v-r.none[j])))));
 const D=r.dull;ok(D[1][20]>D[0][20]+45&&D[2][0]<D[0][0]-25,'in a dull picture Whites and Blacks reach for its own brightest and darkest tones',D);ok(D[3][20]>D[0][20]+8&&D[3][0]<D[0][0]-8,'and contrast turns around its own middle',D[3]);
-ok(r['ex+'][20]>253&&r['ex+'][19]<254,'and does not clip bright tones',r['ex+']);
+ok(r['ex+'][20]>253&&r['ex+'][18]<254,'and brings only the very brightest tones to white',r['ex+']);
 ok(peak('sh+')<=.4&&at('sh+',4)>25&&Math.abs(at('sh+',15))<4,'Shadows works in the dark, not in the light',r['sh+']);ok(peak('hi-')>=.65&&at('hi-',17)<-20&&Math.abs(at('hi-',6))<4,'Highlights works in the light, not in the dark',r['hi-']);
-ok(peak('wh+')>=.75&&at('wh+',4)<3&&r['wh+'][19]>250,'Whites moves the bright end',r['wh+']);ok(peak('bl-')<=.25&&Math.abs(at('bl-',14))<2&&r['bl-'][1]<3,'Blacks moves the dark end',r['bl-']);
+ok(peak('wh+')>=.75&&at('wh+',4)<6&&r['wh+'][18]>250,'Whites moves the bright end',r['wh+']);ok(peak('bl-')<=.25&&Math.abs(at('bl-',17))<6&&r['bl-'][1]<3,'Blacks moves the dark end',r['bl-']);
 ok(at('co+',4)<-10&&at('co+',16)>8&&Math.abs(at('co+',10))<8,'Contrast spreads around the middle',r['co+']);
 ok(Object.values(r.ramp).every(v=>v>-.8),'gradients never reverse, also with everything pushed',r.ramp);
 ok(Math.abs(r.edge[1]-r.edge[0])<9&&Math.abs(r.edge[2]-r.edge[0])<9&&Math.abs(r.edge[3]-r.edge[5])<9&&Math.abs(r.edge[4]-r.edge[5])<9,'no glow along a hard edge',r.edge);ok(r.tex[1]>r.tex[0]*.8,'texture stays when shadows are lifted',r.tex);

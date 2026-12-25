@@ -40,13 +40,14 @@ float dn(float v){return pow(max(v,0.),2.2);}
 float luma(vec3 c){return dot(c,W);}
 // brighten with a soft shoulder: middle tones move by full stops, white stays white instead of clipping
 float shoulder(float y,float g,float n){return g<=1.?y*g:g*y/pow(1.+(pow(g,n)-1.)*pow(max(y,0.),n),1./n);}
-// darkening: bright tones follow a little less, so whites turn grey later than the rest
-float expo(float y){float g=exp2(ex);if(g>=1.)return shoulder(y,g,2.5);float G=pow(1./g,2.5),z=min(max(y,0.),1.);return mix(y*g,z/pow(G-(G-1.)*pow(z,2.5),.4),.55*pow(g,.65));}
+// Exposure: a film curve from table(), on the engine's tone scale (gamma 2.2)
+float ec(float v){return texture(lut,vec2(clamp(v,0.,1.)*(1023./1024.)+.5/1024.,.75)).r;}
+float expo(float y){return ex==0.?y:dn(ec(up(y)));}
 // new strongest and weakest channel; the middle one keeps its place between them
 vec3 spread(vec3 c,float a,float b,float a1,float b1){float r=a-b;return r<1e-6?vec3(a1):b1+(c-b)*(a1-b1)/r;}
 float top(vec3 c){return max(c.r,max(c.g,c.b));}
 float low(vec3 c){return min(c.r,min(c.g,c.b));}
-vec4 lk(float v){return texture(lut,vec2(clamp(v,0.,1.)*(1023./1024.)+.5/1024.,.5));}
+vec4 lk(float v){return texture(lut,vec2(clamp(v,0.,1.)*(1023./1024.)+.5/1024.,.25));}
 // colours that got too bright move towards white of the same brightness, so hues don't flip
 vec3 fitc(vec3 c,float y){y=clamp(y,0.,1.);float m=top(c);if(m>1.)c=mix(y+(c-y)*(1.-y)/max(m-y,1e-5),min(c,1.),.45);float l=low(c);if(l<0.)c=y+(c-y)*y/max(y-l,1e-5);return clamp(c,0.,1.);}
 vec3 lab(vec3 c){vec3 q=pow(max(mat3(.4122214708,.2119034982,.0883024619,.5363325363,.6806995451,.2817188376,.0514459929,.1073969566,.6299787005)*c,0.),vec3(1./3.));
@@ -70,23 +71,23 @@ void main(){
   if(nr>0.||nc>0.)g=calm(g);
   float v0=up(luma(lin(g))),b=clamp(k.x*v0+k.y,0.,1.),d=0.,q;
   if(dh!=0.){float z=clamp(k.z*v0+k.w,0.,1.);if(dh>0.)g=max((g-air)/max(1.-.88*dh*z,.12)+air,0.);else g=mix(g,air,-dh*(.18+.45*z));}
-  float bs=clamp(up(expo(dn(b))),0.,1.),wS=1.-smoothstep(.04,.6,bs),wH=smoothstep(.4,.85,bs)*(1.-.5*smoothstep(.9,1.,b));   // how much this area belongs to the shadows and to the highlights
+  float bs=b,vs=v0;if(ex!=0.){bs=ec(b);vs=ec(v0);}
+  float wS=(1.-smoothstep(-.2,.68,bs))*(1.-smoothstep(.1,1.3,vs)),wH=smoothstep(.375,.94,bs),wA=vs/(vs+.126);   // how much this area belongs to the shadows and to the highlights; a bright spot in a dark area follows less
   // Sharpening, Texture and Clarity: small, medium and large structure
   float l0=luma(g),ed=1.-.9*smoothstep(.6,.9,k.x);   // ed: less next to a hard edge
   if(sp>0.){q=luma(s.rgb)-luma(blur(max(.8,.9*rel)));d+=sp*2.6*lim(q,.16)*smoothstep(.001,.014,abs(q));}
   if(tx!=0.){q=luma(s.rgb)-luma(blur(5.*rel));d+=tx*(tx>0.?1.25:.8)*lim(q,.13)*mix(1.,ed,.6);}
   if(cl!=0.){q=v0-b;float m=2.*b-1.;d+=cl*(cl>0.?1.15:.7)*lim(q,.3)*(1.-.8*m*m*m*m)*ed;}
-  if(sh>0.||hi<0.)d+=(max(sh,0.)*(.3+.45*sh*sh)*wS+max(-hi,0.)*(.4+.35*hi*hi)*wH)*lim(v0-b,.3)*ed;   // opened shadows and calmed highlights keep their structure
   vec3 c=lin(g);if(d!=0.)c*=pow(clamp((l0+d)/max(l0,.012),.05,4.),2.2);
   // white balance, brightness kept
   if(te!=0.||ti!=0.){float T=te*(.6+.4*abs(te)),I=ti*(.6+.4*abs(ti));vec3 w=vec3(exp2(.62*T+.16*I),exp2(-.36*I),exp2(-.95*T+.16*I));float y0=luma(c);c*=w;c*=y0/max(luma(c),1e-6);}
   // Exposure, then Shadows and Highlights decided by the area
-  float hg=exp2(hi*(hi>0.?.8*smoothstep(.42,.95,bs):.74*wH));if(hg<1.)c*=hg;   // calmed before brightening, so a bright sky keeps its colour
-  float M=top(c),m=low(c);c=spread(c,M,m,expo(M),expo(m));
-  c*=exp2(sh*(sh>0.?2.1:1.7)*wS);
-  if(hg>1.){M=top(c);m=low(c);c=spread(c,M,m,shoulder(M,hg,3.),shoulder(m,hg,3.));}
-  // The far end of Shadows and Highlights: by the pixel itself, as moving whole areas even further would glow at edges. The colour is scaled as one, so it stays
-  vec3 v=pow(max(c,0.),vec3(1./2.2));float s3=sh*sh*sh,h3=hi*hi*hi,z=min(top(v),1.),r=1.-z;v*=max(0.,1.+(sh>0.?.9:.8)*s3*r*r*r+(hi>0.?.7*z*z:.85*z*z*z)*h3*r);
+  float M=top(c),m=low(c),f=hi*(1.+.2*hi*hi);
+  if(hi<0.){float w=1.056*f*wH,r=.183*hi*wA;c=spread(c,M,m,M*exp2(w*(1.-.734*smoothstep(.75,1.,up(M)))+r),m*exp2(w*(1.-.734*smoothstep(.75,1.,up(m)))+r));M=top(c);m=low(c);}   // calmed before brightening, so a bright sky keeps its colour
+  if(ex!=0.)c=spread(c,M,m,expo(M),expo(m));
+  if(sh!=0.)c*=exp2(sh>0.?sh*(5.2-1.35*sh)*wS*vs/(vs+.018):sh*(4.8+1.05*sh)*wS);
+  if(hi>0.){float g=exp2(.948*f*smoothstep(.462,.922,bs)+.209*hi*wA);M=top(c);m=low(c);c=spread(c,M,m,shoulder(M,g,4.8),shoulder(m,g,4.8));}
+  vec3 v=pow(max(c,0.),vec3(1./2.2));
   // Contrast, Whites, Blacks and the curves: one table
   M=min(top(v),1.);m=min(low(v),1.);v=spread(min(v,1.),M,m,lk(M).r,lk(m).r);v=vec3(lk(v.r).g,lk(v.g).b,lk(v.b).a);
   c=pow(max(v,0.),vec3(2.2));
@@ -141,21 +142,25 @@ void main(){
     const l=[A,B,E,G].map(box),o=new Float32Array(n*4);for(let i=0;i<n;i++)for(let j=0;j<4;j++)o[4*i+j]=l[j][i];return{o,W,H,air,st};
   }
   const LIN=new Float32Array(256);for(let i=0;i<256;i++){const v=i/255;LIN[i]=v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}
-  /* Contrast, Whites, Blacks and the curves. Like Adobe's they adapt to the picture: contrast turns around its own middle brightness,
-     Whites and Blacks reach for its own brightest and darkest tones. s: {lo,mid,hi} of the picture. */
+  /* The Light tools as one table, fitted to the same photo developed in Lightroom (see PROJECT.md). Tones are on a gamma 2.2 scale.
+     Exposure: film(v) is a tone in stops as film sees it: every step of Exposure moves all tones by the same amount along that curve, so white stays white until it is pulled far down. */
+  const one=v=>Math.min(1,Math.max(0,v)),film=v=>1.585*Math.log2(Math.max(v,1e-5))-.795*Math.log2(1.229-Math.pow(v,4.243)),FILM=Array.from({length:1024},(_,i)=>film(i/1023));
+  function unfilm(h){if(h>=FILM[1023])return 1;if(h<=FILM[1])return Math.pow(2,(h-FILM[1])/1.585)/1023;let a=1,b=1023;while(b-a>1){const c=a+b>>1;if(FILM[c]<=h)a=c;else b=c}return(a+(h-FILM[a])/(FILM[b]-FILM[a]))/1023}
+  const expo=(v,ex)=>ex?v>0?unfilm(film(Math.min(1,v))+ex):0:v;
+  // Whites and Blacks adapt to the picture: they reach for its own brightest and darkest tones. s: {lo,mid,hi} of the picture
   function table(k,s){
-    const one=v=>Math.min(1,Math.max(0,v)),e=v=>Math.pow(expo(Math.pow(v,2.2),k.ex||0),1/2.2),lim=(v,a,b)=>Math.min(b,Math.max(a,v));
-    const co=far((k.co||0)/100),wh=far((k.wh||0)/100),bl=far((k.bl||0)/100),m=lim(.48+.5*(e(s.mid)-.48),.34,.62),hi=lim(e(s.hi),.6,1),lo=lim(e(s.lo),0,.25),S=(v,g)=>v<m?m*Math.pow(v/m,g):1-(1-m)*Math.pow(Math.max(1-v,0)/(1-m),g),g=Math.pow(2,.8*co),g1=Math.pow(2,.62),f=LOOK_CURVES.map(n=>curveFn(k[n])),o=new Float32Array(4096);let last=0;
+    const ex=k.ex||0,co=far((k.co||0)/100),w=(k.wh||0)/100,wh=w>0?w*(1+w*w):far(w),bl=far((k.bl||0)/100),lim=(v,a,b)=>Math.min(b,Math.max(a,v)),hi=lim(expo(s.hi,ex),.6,1),lo=lim(expo(s.lo,ex)-.06,0,.25),f=LOOK_CURVES.map(n=>curveFn(k[n])),o=new Float32Array(8192);let last=0;
     for(let i=0;i<1024;i++){
       const x=i/1023;let v=x;
-      if(co>0)v=S(v,g);else if(co<0)v+=co*.8*(S(v,g1)-v);   // S-curve; black stays black and white stays white both ways
-      let q=one(v/hi),p=one((1-v)/(1-lo));v+=(wh>0?.26*q:.19*hi)*wh*q*q*q+(bl>0?.13:.15)*bl*Math.pow(p,bl>0?4.8:6);   // Whites and Blacks move the two ends
+      if(co)v+=co>0?2.71*co*(v-.51)*Math.pow(v,1.206)*Math.pow(1-v,1.183):2.03*co*(v-.511)*Math.pow(v,1.084)*Math.pow(1-v,1.061);v=one(v);   // S-curve; black stays black and white stays white
+      if(wh){const q=one(v/hi);v=one(v+(wh>0?.0773*wh*(2.5-1.5*hi)*Math.pow(q,1.543):hi*wh*(1.064*Math.pow(q,3.353)*Math.pow(1-q,1.131)+.0396*q*q*q*q)))}
+      if(bl)v=one(v+bl*(bl>0?1.39*Math.pow(v,1.575)*Math.pow(1-v,2.519):.1*Math.pow(one((1-v)/(1-lo)),1.261)+.808*Math.pow(1-v,32.5)));
       v=last=Math.max(last,v);   // a brighter tone never ends up darker than a darker one
-      o[4*i]=f[0](one(v));for(let j=1;j<4;j++)o[4*i+j]=f[j](x);
+      o[4*i]=f[0](v);for(let j=1;j<4;j++)o[4*i+j]=f[j](x);
+      o[4096+4*i]=expo(x,ex);
     }
     return o;
   }
-  const expo=(y,ex)=>{const g=Math.pow(2,ex);if(g>=1)return g*y/Math.pow(1+(Math.pow(g,2.5)-1)*Math.pow(y,2.5),.4);const G=Math.pow(1/g,2.5),z=Math.min(1,y),a=.55*Math.pow(g,.65);return y*g*(1-a)+a*z/Math.pow(G-(G-1)*Math.pow(z,2.5),.4)};   // the same as in the shader
   // a hue of the colour wheel as a direction in OKLab, the colour space of the shader
   function tint(h,s,l){
     const f=n=>{const q=(n+h/60)%6;return LIN[Math.round(255*(1-Math.max(0,Math.min(q,4-q,1))))]},r=f(5),g=f(3),b=f(1),c=v=>Math.cbrt(v);
@@ -182,7 +187,7 @@ void main(){
     }
     if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;gl.viewport(0,0,w,h);
     gl.activeTexture(gl.TEXTURE2);const lk=['co','wh','bl','ex'].map(n=>look[n]||0).join()+[sta.lo,sta.mid,sta.hi].map(v=>v.toFixed(3))+JSON.stringify(LOOK_CURVES.map(n=>look[n]||0));if(!lutT)lutT=tex();gl.bindTexture(gl.TEXTURE_2D,lutT);
-    if(lk!==lutK){lutK=lk;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,1024,1,0,gl.RGBA,gl.FLOAT,table(look,sta))}
+    if(lk!==lutK){lutK=lk;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,1024,2,0,gl.RGBA,gl.FLOAT,table(look,sta))}
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,img);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ab);
     F1.forEach(n=>gl.uniform1f(U[n],lookVal(look,n)/(n==='ex'?1:100)));
     const mx=[0,1,2,3,4,5,6,7].flatMap(i=>[..."hsl"].map(c=>(look[c+i]||0)/100));gl.uniform3fv(U.mx,mx);gl.uniform1i(U.mixOn,mx.some(Boolean)?1:0);
@@ -196,7 +201,7 @@ void main(){
     const d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height).data,n=d.length/4,v=new Float32Array(n);let sat=0;
     for(let i=0;i<n;i++){const r=d[4*i],g=d[4*i+1],b=d[4*i+2],a=Math.max(r,g,b);v[i]=Math.pow(.2126*LIN[r]+.7152*LIN[g]+.0722*LIN[b],1/2.2);sat+=a?(a-Math.min(r,g,b))/a:0}
     v.sort();const p=q=>v[Math.min(n-1,Math.floor(q*n))],cl=(x,a,b)=>Math.round(Math.min(b,Math.max(a,x))),mid=.6*p(.5)+.2*p(.25)+.2*p(.75);
-    const ex=Math.min(1.8,Math.max(-.6,.62*2.2*Math.log2(.47/Math.max(.03,mid))*(p(.9)>.75?.6:1))),e=q=>Math.min(1,p(q)*Math.pow(2,ex/2.2));   // brightness after that exposure
+    const ex=Math.min(1.8,Math.max(-.6,.62*(film(.47)-film(Math.max(.03,mid)))*(p(.9)>.75?.6:1))),e=q=>expo(p(q),ex);   // brightness after that exposure
     return{ex:Math.round(ex*20)/20,co:cl((.52-(e(.9)-e(.1)))*60,0,25),hi:cl(-(e(.95)-.78)*330,-85,0),sh:cl((.3-e(.12))*190,0,50),wh:cl((.97-e(.995))*110,-15,35),bl:cl((.03-e(.005))*190,-35,10),vi:cl((.42-sat/n)*60,4,22),sa:0};
   }
   return{run,ok:start,auto};

@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.8.0
+- Looks rebuilt, now with Lightroom's set of tools in tabs: Auto, Light, tone Curve (all, red, green, blue), Color, Mix (hue, saturation and luminance of eight colors), Grade (color wheels for shadows, midtones and highlights), Effects (Texture, Clarity, Dehaze, Vignette, Grain) and Detail (Sharpening, Noise reduction, Color noise). Tone changes keep hues the way Adobe's DNG software does. More ready-made looks.
+- All looks also work on videos, while playing and in exports.
+- Steady a shaky video (Trim button): slider for how steady, for the whole picture or one spot chosen by tapping it.
+- Backups: save one project or all of them as one file and open it again later, on any device. Opening a backup never replaces what is there.
+
 ## 7.7.0
 - Photo looks (Look button): Exposure, Contrast, Highlights, Shadows, Whites, Blacks, Temperature, Tint, Vibrance, Saturation, transparency and shadow. Histogram, ready-made looks shown on the photo itself, own presets, hold to see the original, works on several selected photos.
 - Video trimming (Trim button): start bar with small pictures, length bar, length presets, own presets, one length for all videos. On a slide with several videos, shorter ones repeat.

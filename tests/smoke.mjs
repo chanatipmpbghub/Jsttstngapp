@@ -123,9 +123,9 @@ async function run(name,opt){
   const rgb=(q=1)=>pg.evaluate(q=>{fine=q>1;const c=mkc(U*q,H()*q),x=c.getContext('2d');draw(x,6*U,q,false);fine=false;const p=x.getImageData((sel.X-6*U+120)*q,(sel.Y+120)*q,1,1).data;return[...p].slice(0,3)},q),slide=(k,v)=>pg.evaluate(([k,v])=>{const i=document.querySelector('.ls .k-'+k);i.dispatchEvent(new PointerEvent('pointerdown'));i.value=v;i.oninput();i.onchange()},[k,v]);
   const c0_=await rgb();await slide('ex',1);const c1_=await rgb(),c2_=await rgb(2);ok(c1_[0]>c0_[0]+15&&c1_.every((v,i)=>Math.abs(v-c2_[i])<4),'exposure brightens, the same on screen and in the export',{c0_,c1_,c2_});
   await pg.click('#undo');ok((await rgb()).join()===c0_.join(),'undo takes a look back, the photo stays selected');
-  await pg.click('.lp >> nth=7');let bw=await rgb();ok(Math.max(...bw)-Math.min(...bw)<4,'ready-made look (black and white)',bw);await wait(100);await pg.screenshot({path:shots+'/'+name+'-look.png'});
+  await pg.click('.lp:has-text("B & W") >> nth=0');let bw=await rgb();ok(Math.max(...bw)-Math.min(...bw)<4,'ready-made look (black and white)',bw);await wait(100);await pg.screenshot({path:shots+'/'+name+'-look.png'});
   const hb=await pg.locator('#lBefore').boundingBox();await T('touchStart',[[hb.x+20,hb.y+15]]);const held=await pg.evaluate('before');await T('touchEnd',[]);ok(held&&!await pg.evaluate('before'),'hold shows the original');
-  await slide('ex',.5);await pg.click('#lSave');await wait(100);ok(await pg.locator('.lp').count()===9,'own look saved');await pg.evaluate(()=>{lookSet('sd',60);lookSet('tr',50)});bw=await rgb();ok(bw.every(v=>v>100),'transparency lets the background through',bw);
+  await slide('ex',.5);await pg.click('#lSave');await wait(100);ok(await pg.evaluate(()=>document.querySelectorAll('.lp').length===LP.length+1),'own look saved');await pg.evaluate(()=>{lookSet({sd:60,tr:50})});bw=await rgb();ok(bw.every(v=>v>100),'transparency lets the background through',bw);
   await pg.click('#lReset');ok((await rgb()).join()===c0_.join(),'reset gives the original back');
   await pg.evaluate(()=>{multi=layers.slice(-2).map(tagged);sync()});await slide('sa',-100);ok(await pg.evaluate(()=>layers.slice(-2).every(L=>L.look&&L.look.sa===-100)),'several photos at once');
   await pg.evaluate(()=>{multi=null;sel=null;if(tool!=='add')openTool('add');if(!wide()&&tool)openTool(tool);sync()});await wait(300);
@@ -202,7 +202,7 @@ async function run(name,opt){
   await pg.click('#cSnd');v=await pg.evaluate(()=>[sel.m.el.muted,sel.m.mute]);ok(v[0]&&v[1],'sound button mutes',v);await pg.click('#cSnd');await pg.click('#cPlay');
   await pg.click('#cTrim');await wait(1800);await pg.click('#tPre button >> nth=0');await wait(300);const V=()=>pg.evaluate(()=>{const r=range(sel.m);return{s:r.s,e:r.e,d:r.d,t:sel.m.el.currentTime}});
   v=await V();ok(Math.abs(v.e-v.s-3)<.01&&v.d>5.5,'length preset',v);
-  const fb=await pg.locator('#film').boundingBox();await drag([fb.x+20,fb.y+20],[fb.x+20+fb.width*2/6,fb.y+20]);v=await V();ok(Math.abs(v.s-2)<.15&&Math.abs(v.e-v.s-3)<.01,'dragging the film moves the start, length stays',v);
+  await pg.locator('#film').scrollIntoViewIfNeeded();const fb=await pg.locator('#film').boundingBox();await drag([fb.x+20,fb.y+20],[fb.x+20+fb.width*2/6,fb.y+20]);v=await V();ok(Math.abs(v.s-2)<.15&&Math.abs(v.e-v.s-3)<.01,'dragging the film moves the start, length stays',v);
   await pg.evaluate(()=>{$('tStart').value=2;$('tStart').oninput({target:$('tStart')})});for(let i=0;i<12;i++)await pg.click('#tLenA');await wait(300);v=await V();ok(Math.abs(v.s-2)<.01&&Math.abs(v.e-v.s-1.8)<.01,'fine steps',v);
   await pg.screenshot({path:shots+'/'+name+'-trim.png'});
   await pg.click('#tSave');await pg.click('#tFull');ok(await pg.evaluate(()=>!sel.m.len&&lens.length===1),'own preset saved, full video again');await pg.click('#tPre button >> nth=0');await pg.evaluate(()=>{$('tStart').value=2;$('tStart').oninput({target:$('tStart')})});

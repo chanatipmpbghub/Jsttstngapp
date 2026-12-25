@@ -25,8 +25,10 @@ Goal: a better, personal version of the SCRL app (carousel and collage maker for
 - Files dropped from other apps land in the invisible file field `#dropIn` and go through `addFiles(files, at)`, the same path as the Add button. The system photo picker's size can't be changed by a web page.
 - Several at once: `multi` is null or the picked layers (`sel` is null meanwhile). `gbox()` is their box, `groupSize()` scales from a corner, `uid` lets undo find them again.
 - Templates: `t:<id>` records in IndexedDB. `makeTemplate()` turns photos into empty frames (`tpl:1`), `useTemplate()` inserts slides. Slide backgrounds are layers with `t:'b'`, drawn first and never selectable.
-- Looks: `L.look` (values in `look.js`), `L.tr` transparency, `L.sd` shadow. `picL()` keeps finished pictures in `looks`; `fine` = export size. Replace `L.look`, never change it in place (undo shares it). Check with `node tests/look.mjs`.
+- Looks: `L.look` (all keys are listed at the top of `look.js`), `L.tr` transparency, `L.sd` shadow. `picL()` keeps finished pictures in `looks`; `fine` = export size. Playing videos go through `Look.run(..., live)` once per new frame (`m.fr`, from requestVideoFrameCallback). The vignette is drawn by `vignette()` because it follows the frame. The panel's sliders come from the table `LSL`. Replace `L.look`, never change it in place (undo shares it). Check with `node tests/look.mjs`.
 - Trim: `m.t0`, `m.len` belong to the video, not the layer; `range(m)` gives start and end, `looped()` repeats it. Presets: IndexedDB `lens`, `looks`.
+- Steady: `steady.js` has no browser code (`node tests/steady.mjs`). `measure()` plays the part once and stores the camera path as `m.path` (IndexedDB `stab:<id>`); `m.sb {amt,f}` are the settings; `steadyAt()` gives the correction for the frame on screen and `put()` paints with it.
+- Backups: an uncompressed zip with `frameroll.json` and `media/`. `openBackup()` gives projects and media new ids and undoes everything when it fails. If a new kind of record belongs to a project, add it to `backUp()` and `openBackup()`.
 - Sound: the video element plays its own sound (`playVid()` must be called straight from a tap). Exports decode it with `soundOf()`.
 - Videos: iOS paints nothing for a paused, never played video. `prime()` plays it muted briefly, `grab()` keeps a still (`m.still`), `pic(m)` chooses still or live element, `needTap` retries on the next tap.
 - Piles: `pileUp()` places photos, `L.pile` remembers the spot, `inPile()` is false once the user has moved or resized the photo.
@@ -41,13 +43,12 @@ Goal: a better, personal version of the SCRL app (carousel and collage maker for
 
 ## Known limits
 - Video export is real time and has no sound mixing beyond the videos' own audio.
-- No stickers, drawing or background removal (SCRL has these). Looks change color on photos only, not on videos.
-- Projects live in the browser storage of the device (clearing Safari website data erases them). No cloud sync, no export/import of a whole project yet.
+- No stickers, drawing or background removal (SCRL has these).
+- Projects live in the browser storage of the device (clearing Safari website data erases them). No cloud sync; backups are made by hand.
 - Not yet tried on a real iPhone or iPad by the developer; only in headless Chrome (`tests/smoke.mjs`).
 
 ## Backlog ideas
-- Project backup file (export/import).
-- Stickers, drawing, colour looks for videos.
+- Stickers, drawing.
 - More layout presets, lock layer.
 - Drag a photo from the tray onto the canvas.
 - A play-all preview.

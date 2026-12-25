@@ -22,7 +22,7 @@ await pg.evaluate(()=>{const p=layers.slice();applyLayout([1,2]);const f=layers.
 const s0=await S();ok(s0.L[0].w===1080&&s0.L[1].h===675,'frames fill the slide without a margin',s0.L);
 await finger(await at(500,600),await at(200,1150),{hold:560,pic:'a-hold'});let s=await S();
 ok(s.L[1].m===s0.L[3].m&&s.L[3].m===s0.L[1].m&&s.L.length===4&&s.L[1].look===1&&s.L[1].w===540&&s.L[1].h===675,'a loose photo that is held and dropped on a layout photo changes places with it',s);
-ok(Math.abs(s.L[3].w/s.L[3].h-.75)<.01&&Math.abs(s.L[3].X-500)<1&&Math.abs(s.L[3].w*s.L[3].h-440*660)<9,'the other one lies loose in the old place, uncropped',s.L[3]);ok(s.sel===1,'the dropped photo stays selected');await undo();
+ok(Math.abs(s.L[3].w/s.L[3].h-.75)<.01&&Math.abs(s.L[3].X-500)<1&&Math.abs(s.L[3].w*s.L[3].h-440*660)<9,'the other one lies loose in the old place, uncropped',s.L[3]);ok(s.sel===-1,'nothing stays selected, so the next touch goes to the photo you see');await undo();
 s=await S();ok(JSON.stringify(s.L)===JSON.stringify(s0.L),'undo puts both back');
 await pg.evaluate(()=>{sel=null;sync()});await tap(await at(500,600));s=await S();ok(s.sel===3,'tap selects');await finger(await at(500,600),await at(800,1150),{hold:560});s=await S();
 ok(s.L[2].m===s0.L[3].m&&s.L[3].m===s0.L[2].m,'the same works when the photo was tapped before',s);await undo();
@@ -30,6 +30,19 @@ await pg.evaluate(()=>{sel=layers[1];sync()});await finger(await at(140,1200),aw
 await pg.evaluate(()=>{sel=layers[3];sync()});await finger(await at(500,600),await at(700,1000));s=await S();ok(s.L[3].m===s0.L[3].m&&s.L[1].m===s0.L[1].m&&Math.abs(s.L[3].X-700)<25&&Math.abs(s.L[3].Y-1000)<25,'tapped and dragged at once: moves freely over the others',s.L[3]);await undo();
 await pg.evaluate(()=>{sel=null;sync()});const z=await pg.evaluate(()=>view.z);await finger(await at(500,600),await at(500+22/z,600));s=await S();ok(s.L[3].X===500,'without holding, an unselected photo does not move');
 await finger(await at(500,600),await at(500+24/z,600),{hold:560});s=await S();ok(s.L[0].m===s0.L[0].m&&s.L[3].m===s0.L[3].m&&s.L[3].X>510,'a small nudge of a held photo only moves it',s);await undo();
+// swapping again and again (7.11.0: the photo dropped on stayed selected and caught the next hold, and a refused swap moved the photo out of the layout)
+const geo=x=>JSON.stringify(x.L.filter(L=>L.si!=null).map(L=>[L.X,L.Y,L.w,L.h]));
+await pg.evaluate(()=>{sel=null;sync()});await finger(await at(100,600),await at(560,640),{hold:560});s=await S();ok(s.L[0].m===s0.L[3].m&&s.L[3].m===s0.L[0].m&&geo(s)===geo(s0),'a layout photo dropped on the loose photo changes places with it',s);
+await finger(await at(540,675),await at(200,1200),{hold:560});let s2=await S();ok(s2.L[3].m===s.L[1].m&&s2.L[1].m===s.L[3].m&&geo(s2)===geo(s0),'then the loose one again, held where the frames meet',s2);await undo();await undo();
+await pg.evaluate(()=>{sel=layers[0];sync()});await finger(await at(500,480),await at(200,1200),{hold:560});s=await S();ok(s.L[3].m===s0.L[1].m&&s.L[1].m===s0.L[3].m&&s.L[0].m===s0.L[0].m,'a hold takes the photo you see, not the selected one under it',s);await undo();
+await pg.evaluate(()=>{sel=null;sync()});q=await pg.evaluate(()=>hist.length);await finger(await at(100,200),await at(300,120),{hold:560});s=await S();ok(geo(s)===geo(s0)&&s.L[0].m===s0.L[0].m&&await pg.evaluate(()=>hist.length)===q,'a layout photo let go over its own frame keeps its place',s);
+{ let sd=5,good=0;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,top=(L,p,not)=>{for(let i=L.length-1;i>=0;i--)if(i!==not&&Math.abs(p[0]-L[i].X)<L[i].w/2-9&&Math.abs(p[1]-L[i].Y)<L[i].h/2-9)return i;return-1},clear=(L,p)=>L.every(l=>Math.abs(Math.abs(p[0]-l.X)-l.w/2)>9&&Math.abs(Math.abs(p[1]-l.Y)-l.h/2)>9);
+  await pg.evaluate(()=>{sel=null;sync()});
+  for(let k=0;k<14;k++){const a=await S();let p,r,A,B;do{p=[80+rnd()*920,80+rnd()*1190];r=[80+rnd()*920,80+rnd()*1190];A=top(a.L,p);B=top(a.L,r,A)}while(A<0||B<0||!clear(a.L,p)||!clear(a.L,r)||Math.hypot(p[0]-r[0],p[1]-r[1])*z<60);
+    await finger(await at(...p),await at(...r),{hold:520,n:4});const b=await S();if(b.L[A].m===a.L[B].m&&b.L[B].m===a.L[A].m&&geo(b)===geo(s0))good++;else console.log('     step',k,p,r,A,B,JSON.stringify(b.L))}
+  ok(good===14,'14 swaps in a row, every photo takes part, the layout stays in place',good)}
+await pg.evaluate(()=>{Object.assign(layers[0],{X:411,Y:483});applyLayout([1,2]);$('arrange').onclick()});s=await S();ok(s.L.filter(L=>L.si!=null&&L.m).length===3&&s.L.length===4&&geo(s)===geo(s0),'a slide whose layout got out of place: choose the layout again, then Arrange',s);
+await pg.evaluate(o=>{layers=layers.filter(L=>L.m);layers.sort((a,b)=>(a.si==null)-(b.si==null)||a.si-b.si);layers.forEach((L,i)=>{const q=o[i];Object.assign(L,{X:q.X,Y:q.Y,w:q.w,h:q.h,si:q.si,m:pool.find(m=>m.id===q.m),cz:1,cx:0,cy:0,look:i===3?{ex:1}:null,pile:null})});sel=null;sync()},s0.L);
 await pg.evaluate(()=>{layers[1].m=null;sel=null;sync()});await finger(await at(500,600),await at(200,1150),{hold:560});s=await S();ok(s.L.length===3&&s.L[1].m===s0.L[3].m,'an empty frame is filled',s);
 await undo();await pg.evaluate(()=>{layers[1].m=pool[1];sync()});
 // a video

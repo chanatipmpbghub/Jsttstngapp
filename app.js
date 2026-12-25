@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='7.11.0';
+const APP_VERSION='7.11.1';
 
 /* ---------- icons ---------- */
 const IC={speed:'M4 18a9 9 0 1 1 16 0M12 14l4-5M12 14h.01',save:'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',open:'M12 15V3M7 8l5-5 5 5M4 17v3h16v-3',look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',trim:'M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12',sound:'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',mute:'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
@@ -856,7 +856,8 @@ cv.onpointerdown=e=>{
     drag={crop:1,L:sel,sx:l.x,sy:l.y,cx:e.clientX,cy:e.clientY,c0x:sel.cx,c0y:sel.cy,moved:false,sv:false};return}
   // Only a photo that is already selected moves under the finger. Anything else: swipe = change slides, tap = select, hold = pick up.
   // On the selected photo: dragging moves it freely, holding still first picks it up, to be placed in a frame or swapped.
-  if(sel&&hit(sel,l.x,l.y)){if(sel.t==='p')lp=setTimeout(()=>pickUp(sel,l),450);drag={mv:1,L:sel,sx:l.x,sy:l.y,X0:sel.X,Y0:sel.Y,cx:e.clientX,cy:e.clientY,px:e.clientX,py:e.clientY,moved:false,sv:false};return}
+  if(sel&&hit(sel,l.x,l.y)){if(sel.t==='p')lp=setTimeout(()=>{const T=topHit(l.x,l.y);pickUp(T&&T.t==='p'?T:sel,l)},450);   // the photo you see there, also when the selected one lies under it
+    drag={mv:1,L:sel,sx:l.x,sy:l.y,X0:sel.X,Y0:sel.Y,cx:e.clientX,cy:e.clientY,px:e.clientX,py:e.clientY,moved:false,sv:false};return}
   const L=topHit(l.x,l.y);
   drag={pan:1,L,wasFly,sx:l.x,sy:l.y,vx:view.x,vy:view.y,cx:e.clientX,cy:e.clientY,tr:[{t:e.timeStamp,x:e.clientX,y:e.clientY}],moved:false};
   if(L&&L.t==='p')lp=setTimeout(()=>pickUp(L,l),450);
@@ -864,19 +865,26 @@ cv.onpointerdown=e=>{
 function pickUp(L,l){
   if(!drag||drag.moved||P.size!==1||!layers.includes(L))return;
   const d=drag,lay=layers.some(f=>f!==L&&f.t==='p'&&(f.si!=null||!f.m));drag=null;cropMode=false;sel=L;act=slideOf(L);lift={L,x:l.x,y:l.y,cx:d.cx,cy:d.cy,px:d.cx,py:d.cy,tgt:null,moved:false};
-  navigator.vibrate&&navigator.vibrate(25);say(lay?'Drop it on a photo of the layout to swap them, or on an empty frame':L.pile?'Drop it where you want it':'Drop it where you want it, or on another photo to swap');sync(true);
+  navigator.vibrate&&navigator.vibrate(25);say(lay?'Drop it on another photo to swap them, or on an empty frame':L.pile?'Drop it where you want it':'Drop it where you want it, or on another photo to swap');sync(true);
 }
-/* What a held photo would be dropped on. Frames of a layout always take it, also when loose photos lie on top of them or the photo itself lies over them; a tiny nudge doesn't count.
-   Loose photos only swap when they lie apart: those that came in as a pile are being arranged by hand (a layout clears L.pile). */
+/* What a held photo would be dropped on. On a slide with a layout that is the photo you see under the finger, framed or loose, whatever overlaps; a tiny nudge doesn't count.
+   Photos of an untouched pile are looked through: for an empty frame under them always, for any frame when the held photo belongs to the pile too.
+   Without a layout, loose photos only swap when they lie apart: overlapping ones are being arranged by hand.
+   g.stay: a layout photo let go over its own frame, or in the gap or margin beside it, keeps its place. */
 function dropOn(g,l){
-  const far=Math.hypot(g.px-g.cx,g.py-g.cy)>36;
-  for(let i=layers.length-1,top=true;i>=0;i--){
-    const T=layers[i];if(T===g.L||T.t!=='p'||!hit(T,l.x,l.y))continue;
-    if(!T.m)return g.L.m&&(top||far)?T:null;
-    if(T.si!=null)return far?T:null;
-    if(!T.pile&&!g.L.pile&&!overlap(T,g.L))return T;
-    top=false}
-  return null;
+  const far=Math.hypot(g.px-g.cx,g.py-g.cy)>36,laid=i=>layers.some(f=>f.t==='p'&&f.si!=null&&slideOf(f)===i);
+  const find=()=>{
+    let pile=null,top=true;
+    for(let i=layers.length-1;i>=0;i--){
+      const T=layers[i];if(T===g.L||T.t!=='p'||!hit(T,l.x,l.y))continue;
+      if(!T.m)return g.L.m&&(top||far)?T:pile;
+      if(T.si!=null)return pile||(far?T:null);
+      if(!laid(slideOf(T))){if(!T.pile&&!g.L.pile&&!overlap(T,g.L))return T}
+      else if(!inPile(T))return pile||(far?T:null);
+      else if(!inPile(g.L)&&far)pile=pile||T;
+      top=false}
+    return pile};
+  const T=find();g.stay=!T&&g.L.si!=null&&hit(g.L,l.x,l.y,Math.max(st.gap,st.margin)+1);return T;
 }
 /* Two photos change places. Frames keep their size, border and angle. A loose photo takes the shape of the picture it gets, unless it was cropped. */
 function swapPics(A,B){
@@ -884,7 +892,7 @@ function swapPics(A,B){
   for(const k of['m','cz','cx','cy','look','fx','fy']){const t=A[k];A[k]=B[k];B[k]=t}
   if(mixed)[A,B].forEach(L=>{L.cz=1;L.cx=L.cy=0});
   free.forEach(L=>{const[w,h]=L.m?sz(L.m.el):[0,0];if(!w)return;const a=L.w*L.h;L.w=Math.sqrt(a*w/h);L.h=a/L.w});
-  A.auto=B.auto=false;
+  A.auto=B.auto=false;A.pile=B.pile=null;
 }
 function panMove(e){
   const d=drag,b=bounds(view.z);
@@ -1007,13 +1015,13 @@ function endPtr(e){
   if(lift){
     const g=lift,{L,tgt}=g,inside=g.x>=0&&g.x<=N*U&&g.y>=0&&g.y<=H();lift=null;P.delete(e.pointerId);say('');
     if(g.moved&&inside&&!cancel){
-      save();
+      if(tgt||!g.stay)save();
       if(tgt&&!tgt.m){
-        Object.assign(tgt,{m:L.m,cz:1,cx:0,cy:0,look:L.look,fx:L.fx,fy:L.fy});act=slideOf(tgt);sel=tgt;
+        Object.assign(tgt,{m:L.m,cz:1,cx:0,cy:0,look:L.look,fx:L.fx,fy:L.fy});act=slideOf(tgt);sel=null;   // nothing stays selected after placing: the next touch belongs to the photo you see there
         if(L.auto)L.auto=false;
         if(L.si!=null)L.m=null;else layers=layers.filter(q=>q!==L);   // a layout frame stays behind, empty
-      }else if(tgt){swapPics(L,tgt);sel=tgt;act=slideOf(tgt);say('Swapped')}
-      else{L.X=g.x;L.Y=g.y;act=slideOf(L)}
+      }else if(tgt){swapPics(L,tgt);sel=null;act=slideOf(tgt);say('Swapped')}
+      else if(!g.stay){L.X=g.x;L.Y=g.y;act=slideOf(L)}
     }
     if(g.edged)settle();
     sync();return;

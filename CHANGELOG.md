@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.16.0
+- Photos and videos you remove from the slides are deleted from Frameroll's storage by themselves, once Undo can't bring them back any more: after 50 more steps, when you open another project, or when the app was closed. What older versions left behind goes when you open that project. The originals in the Photos app are never touched.
+- Backups no longer contain photos and videos that are on no slide.
+
 ## 7.15.0
 - Add opens the device's photo menu with one tap. The Add panel and its list of photos that were already added are gone. A tap on an empty frame and Replace open the menu at once too.
 - Every slide has two round buttons below it. Drag the left one to move the slide: all slides shrink into a row and make room, and the row scrolls near the edges.

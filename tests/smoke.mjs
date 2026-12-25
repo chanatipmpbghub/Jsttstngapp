@@ -31,7 +31,7 @@ async function run(name,opt){
   ok(Math.abs(mid(t)-540-105/t.z)<12&&flat(t),'a slow swipe stays where it is let go, no vertical drift',{mid:mid(t),z:t.z});ok(t.L[0].X===s.L[0].X&&t.L[0].Y===s.L[0].Y,'swipe leaves the photo alone');
   await pg.click('.th >> nth=0');await wait(450);await drag([m[0]+60,m[1]],[m[0]-60,m[1]]);t=await ends();ok(mid(t)-540>200/t.z&&flat(t),'a flick glides on',mid(t));
   await drag([m[0]+120,m[1]],[m[0]-130,m[1]],{n:5});t=await ends();ok(Math.abs(mid(t)-2700)<2&&t.act===2,'and stops at the last slide',mid(t));
-  await pg.click('#prev');await wait(450);t=await S();ok(t.act===1&&centred(t),'arrows centre a slide');await pg.click('#prev');await wait(450);
+  await pg.click('.th >> nth=1');await wait(450);t=await S();ok(t.act===1&&centred(t),'a small picture below centres its slide');ok(await pg.evaluate(()=>{const b=cv.getBoundingClientRect(),y=b.top+(U*.625-view.y)*view.z;return[24,b.width-24].every(x=>document.elementFromPoint(b.left+x,y)===cv)}),'no buttons lie over the sides of the slides');await pg.click('.th >> nth=0');await wait(450);
   await drag([m[0],m[1]],[m[0],m[1]-120]);t=await S();ok(t.act===0&&centred(t),'vertical swipe is locked',t);
   await tap(m);t=await S();ok(t.sel===0,'tap selects',t);
   await drag(m,[m[0]+40,m[1]+50]);t=await S();ok(t.act===0&&t.L[0].X>s.L[0].X+60&&t.L[0].Y>s.L[0].Y+60,'selected photo moves',t);
@@ -199,8 +199,8 @@ async function run(name,opt){
   await pg.evaluate(()=>{if(tool)openTool(tool);N=1;layers=[];act=0;sel=null;fitSlide(0);sync()});
   await pg.setInputFiles('#file',path.join(root0,'tests/clip.webm'));await wait(1500);await pg.evaluate(()=>{sel=layers[0];sync()});await wait(100);
   await pg.click('#cPlay');await wait(400);let v=await pg.evaluate(()=>({p:!sel.m.el.paused,mu:sel.m.el.muted}));ok(v.p&&!v.mu,'plays with sound',v);
-  await pg.click('#cSnd');await pg.click('#sMute');v=await pg.evaluate(()=>[sel.m.el.muted,sel.m.mute]);ok(v[0]&&v[1],'mute button',v);await pg.click('#sMute');await pg.click('#cPlay');
-  await pg.click('#cTrim');await wait(1800);await pg.click('#tPre button >> nth=0');await wait(300);const V=()=>pg.evaluate(()=>{const r=range(sel.m);return{s:r.s,e:r.e,d:r.d,t:sel.m.el.currentTime}});
+  await pg.click('#cTrim');await pg.click('#sMute');v=await pg.evaluate(()=>[sel.m.el.muted,sel.m.mute]);ok(v[0]&&v[1],'mute button',v);await pg.click('#sMute');await pg.click('#cPlay');
+  await wait(1800);await pg.click('#tPre button >> nth=0');await wait(300);const V=()=>pg.evaluate(()=>{const r=range(sel.m);return{s:r.s,e:r.e,d:r.d,t:sel.m.el.currentTime}});
   v=await V();ok(Math.abs(v.e-v.s-3)<.01&&v.d>5.5,'length preset',v);
   await pg.locator('#film').scrollIntoViewIfNeeded();const fb=await pg.locator('#film').boundingBox();await drag([fb.x+fb.width*.25,fb.y+20],[fb.x+fb.width*.7,fb.y+20]);await wait(300);v=await V();ok(v.s===0&&Math.abs(v.t-4.2)<.2&&Math.abs(v.e-v.s-3)<.01,'dragging along the film looks through the video, the cut stays',v);await pg.evaluate(()=>setTrim(sel.m,2,3));await wait(200);v=await V();
   await pg.evaluate(()=>{$('tStart').value=2;$('tStart').oninput({target:$('tStart')})});for(let i=0;i<12;i++)await pg.click('#tLenA');await wait(300);v=await V();ok(Math.abs(v.s-2)<.01&&Math.abs(v.e-v.s-1.8)<.01,'fine steps',v);

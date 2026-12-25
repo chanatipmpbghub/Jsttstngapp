@@ -14,6 +14,8 @@ const LOOK_DEF={gb:50,gz:25},LOOK_CURVES=['cu','cr','cg','cb'];
 const LOOK_FX=['ex','co','hi','sh','wh','bl','te','ti','vi','sa','tx','cl','dh','vg','gr','sp','nr','nc',...[..."hsl"].flatMap(c=>[0,1,2,3,4,5,6,7].map(i=>c+i)),'g1s','g2s','g3s','g1l','g2l','g3l'];
 const LOOK_KEYS=[...LOOK_FX,'gz','gb','gB','g1h','g2h','g3h'];
 const lookVal=(k,n)=>k&&k[n]!=null?k[n]:LOOK_DEF[n]||0;
+// Light sliders grow stronger towards their ends: small changes stay small, the last part reaches far. v: -1..1
+const far=v=>v*(1+.5*v*v);
 const curveOn=p=>!!p&&p.some(([x,y])=>Math.abs(x-y)>.002);
 const lookOn=k=>!!k&&(LOOK_FX.some(n=>k[n])||LOOK_CURVES.some(n=>curveOn(k[n])));
 const lookKey=k=>LOOK_KEYS.map(n=>lookVal(k,n)).join()+LOOK_CURVES.map(n=>k&&curveOn(k[n])?JSON.stringify(k[n]):'').join('|');
@@ -74,7 +76,7 @@ void main(){
   if(sp>0.){q=luma(s.rgb)-luma(blur(max(.8,.9*rel)));d+=sp*2.6*lim(q,.16)*smoothstep(.001,.014,abs(q));}
   if(tx!=0.){q=luma(s.rgb)-luma(blur(5.*rel));d+=tx*(tx>0.?1.25:.8)*lim(q,.13)*mix(1.,ed,.6);}
   if(cl!=0.){q=v0-b;float m=2.*b-1.;d+=cl*(cl>0.?1.15:.7)*lim(q,.3)*(1.-.8*m*m*m*m)*ed;}
-  if(sh>0.||hi<0.)d+=(.3*max(sh,0.)*wS+.4*max(-hi,0.)*wH)*lim(v0-b,.3)*ed;   // opened shadows and calmed highlights keep their structure
+  if(sh>0.||hi<0.)d+=(max(sh,0.)*(.3+.45*sh*sh)*wS+max(-hi,0.)*(.4+.35*hi*hi)*wH)*lim(v0-b,.3)*ed;   // opened shadows and calmed highlights keep their structure
   vec3 c=lin(g);if(d!=0.)c*=pow(clamp((l0+d)/max(l0,.012),.05,4.),2.2);
   // white balance, brightness kept
   if(te!=0.||ti!=0.){float T=te*(.6+.4*abs(te)),I=ti*(.6+.4*abs(ti));vec3 w=vec3(exp2(.62*T+.16*I),exp2(-.36*I),exp2(-.95*T+.16*I));float y0=luma(c);c*=w;c*=y0/max(luma(c),1e-6);}
@@ -83,8 +85,10 @@ void main(){
   float M=top(c),m=low(c);c=spread(c,M,m,expo(M),expo(m));
   c*=exp2(sh*(sh>0.?2.1:1.7)*wS);
   if(hg>1.){M=top(c);m=low(c);c=spread(c,M,m,shoulder(M,hg,3.),shoulder(m,hg,3.));}
+  // The far end of Shadows and Highlights: by the pixel itself, as moving whole areas even further would glow at edges. The colour is scaled as one, so it stays
+  vec3 v=pow(max(c,0.),vec3(1./2.2));float s3=sh*sh*sh,h3=hi*hi*hi,z=min(top(v),1.),r=1.-z;v*=max(0.,1.+(sh>0.?.9:.8)*s3*r*r*r+(hi>0.?.7*z*z:.85*z*z*z)*h3*r);
   // Contrast, Whites, Blacks and the curves: one table
-  vec3 v=pow(max(c,0.),vec3(1./2.2));M=min(top(v),1.);m=min(low(v),1.);v=spread(min(v,1.),M,m,lk(M).r,lk(m).r);v=vec3(lk(v.r).g,lk(v.g).b,lk(v.b).a);
+  M=min(top(v),1.);m=min(low(v),1.);v=spread(min(v,1.),M,m,lk(M).r,lk(m).r);v=vec3(lk(v.r).g,lk(v.g).b,lk(v.b).a);
   c=pow(max(v,0.),vec3(2.2));
   if(mixOn||gradeOn||vi!=0.||sa!=0.){
     vec3 l=lab(c);M=top(v);m=low(v);float S=(M-m)/max(M,1e-4),an=atan(l.z,l.y);
@@ -141,11 +145,12 @@ void main(){
      Whites and Blacks reach for its own brightest and darkest tones. s: {lo,mid,hi} of the picture. */
   function table(k,s){
     const one=v=>Math.min(1,Math.max(0,v)),e=v=>Math.pow(expo(Math.pow(v,2.2),k.ex||0),1/2.2),lim=(v,a,b)=>Math.min(b,Math.max(a,v));
-    const co=(k.co||0)/100,wh=(k.wh||0)/100,bl=(k.bl||0)/100,m=lim(.48+.5*(e(s.mid)-.48),.34,.62),hi=lim(e(s.hi),.6,1),lo=lim(e(s.lo),0,.25),S=(v,g)=>v<m?m*Math.pow(v/m,g):1-(1-m)*Math.pow(Math.max(1-v,0)/(1-m),g),g=Math.pow(2,.8*co),g1=Math.pow(2,.62),f=LOOK_CURVES.map(n=>curveFn(k[n])),o=new Float32Array(4096);
+    const co=far((k.co||0)/100),wh=far((k.wh||0)/100),bl=far((k.bl||0)/100),m=lim(.48+.5*(e(s.mid)-.48),.34,.62),hi=lim(e(s.hi),.6,1),lo=lim(e(s.lo),0,.25),S=(v,g)=>v<m?m*Math.pow(v/m,g):1-(1-m)*Math.pow(Math.max(1-v,0)/(1-m),g),g=Math.pow(2,.8*co),g1=Math.pow(2,.62),f=LOOK_CURVES.map(n=>curveFn(k[n])),o=new Float32Array(4096);let last=0;
     for(let i=0;i<1024;i++){
       const x=i/1023;let v=x;
       if(co>0)v=S(v,g);else if(co<0)v+=co*.8*(S(v,g1)-v);   // S-curve; black stays black and white stays white both ways
-      let q=one(v/hi),p=one((1-v)/(1-lo));v+=(wh>0?.26:.17)*wh*q*q*q*q+(bl>0?.12:.145)*bl*Math.pow(p,6);   // Whites and Blacks move the two ends
+      let q=one(v/hi),p=one((1-v)/(1-lo));v+=(wh>0?.26*q:.19*hi)*wh*q*q*q+(bl>0?.13:.15)*bl*Math.pow(p,bl>0?4.8:6);   // Whites and Blacks move the two ends
+      v=last=Math.max(last,v);   // a brighter tone never ends up darker than a darker one
       o[4*i]=f[0](one(v));for(let j=1;j<4;j++)o[4*i+j]=f[j](x);
     }
     return o;

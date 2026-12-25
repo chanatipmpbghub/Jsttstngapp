@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.11.1
+- Fixed: after a few swaps a photo could no longer be swapped, and a photo of the layout moved to where the finger let go. A hold now always takes the photo you see under the finger; on a slide with a layout it swaps with whichever photo it is dropped on, framed or loose.
+- A layout photo that is held and let go over its own frame, or in the gap beside it, keeps its place. To move it freely, tap it, then drag.
+- After a swap nothing stays selected.
+
 ## 7.11.0
 - Fixed: videos over 150 MB from an opened backup became unreadable on iPhone and iPad. Safari stores the whole backup file when a part of it is saved. Everything from a backup is now rewritten as its own file. Backups made before are fine; projects opened from them need to be opened from the backup again.
 - Fixed: when a project fails to open, the project that was open stays as it was, and the message says why.

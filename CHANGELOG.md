@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.7.0
+- Photo looks (Look button): Exposure, Contrast, Highlights, Shadows, Whites, Blacks, Temperature, Tint, Vibrance, Saturation, transparency and shadow. Histogram, ready-made looks shown on the photo itself, own presets, hold to see the original, works on several selected photos.
+- Video trimming (Trim button): start bar with small pictures, length bar, length presets, own presets, one length for all videos. On a slide with several videos, shorter ones repeat.
+- Video sound: plays from the video itself and has a Sound button. Exports take the sound from the file.
+- Snapping also works when resizing with two fingers; small twists no longer tilt a straight photo. The middle between two slides catches too, also for photos picked up by holding.
+- Templates can be made from any chosen slides.
+
 ## 7.6.0
 - Snapping while resizing: the edge catches on other photos' edges, and the size catches on the same width or height as another photo (that photo gets a dashed outline). Moving also lines up with other photos.
 - Select: pick several photos and texts, then move them together (also to another slide), resize from a corner, copy, delete, give them the same size or even gaps.

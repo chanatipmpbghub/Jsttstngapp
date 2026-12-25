@@ -25,6 +25,9 @@ Goal: a better, personal version of the SCRL app (carousel and collage maker for
 - Files dropped from other apps land in the invisible file field `#dropIn` and go through `addFiles(files, at)`, the same path as the Add button. The system photo picker's size can't be changed by a web page.
 - Several at once: `multi` is null or the picked layers (`sel` is null meanwhile). `gbox()` is their box, `groupSize()` scales from a corner, `uid` lets undo find them again.
 - Templates: `t:<id>` records in IndexedDB. `makeTemplate()` turns photos into empty frames (`tpl:1`), `useTemplate()` inserts slides. Slide backgrounds are layers with `t:'b'`, drawn first and never selectable.
+- Looks: `L.look` (values in `look.js`), `L.tr` transparency, `L.sd` shadow. `picL()` keeps finished pictures in `looks`; `fine` = export size. Replace `L.look`, never change it in place (undo shares it). Check with `node tests/look.mjs`.
+- Trim: `m.t0`, `m.len` belong to the video, not the layer; `range(m)` gives start and end, `looped()` repeats it. Presets: IndexedDB `lens`, `looks`.
+- Sound: the video element plays its own sound (`playVid()` must be called straight from a tap). Exports decode it with `soundOf()`.
 - Videos: iOS paints nothing for a paused, never played video. `prime()` plays it muted briefly, `grab()` keeps a still (`m.still`), `pic(m)` chooses still or live element, `needTap` retries on the next tap.
 - Piles: `pileUp()` places photos, `L.pile` remembers the spot, `inPile()` is false once the user has moved or resized the photo.
 - `view {z,x,y,auto,fit}`: free zoom/pan of the editor. `bounds(z)` says where the view may rest, `settle()` ends every gesture (momentum, ends of the strip), `flyTo()/stepFly()` animate. `drawR()` renders with the view transform. Export uses `draw(ctx, x0, scale, false)` with no UI.
@@ -38,16 +41,16 @@ Goal: a better, personal version of the SCRL app (carousel and collage maker for
 
 ## Known limits
 - Video export is real time and has no sound mixing beyond the videos' own audio.
-- No stickers, drawing, background removal, filters or per-photo opacity (SCRL has these).
+- No stickers, drawing or background removal (SCRL has these). Looks change color on photos only, not on videos.
 - Projects live in the browser storage of the device (clearing Safari website data erases them). No cloud sync, no export/import of a whole project yet.
 - Not yet tried on a real iPhone or iPad by the developer; only in headless Chrome (`tests/smoke.mjs`).
 
 ## Backlog ideas
 - Project backup file (export/import).
-- Opacity and shadow per photo, filters, stickers, drawing.
-- Templates (saved layouts), more layout presets, lock layer, select multiple.
+- Stickers, drawing, colour looks for videos.
+- More layout presets, lock layer.
 - Drag a photo from the tray onto the canvas.
-- Video trimming and a play-all preview.
+- A play-all preview.
 
 ## How to continue in a new chat
 Attach this project (or the zip), say what to change, and ask for the updated files. Keep the files flat and keep `smoke.mjs` passing.

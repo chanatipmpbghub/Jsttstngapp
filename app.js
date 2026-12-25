@@ -1,8 +1,8 @@
 'use strict';
-const APP_VERSION='7.6.0';
+const APP_VERSION='7.7.0';
 
 /* ---------- icons ---------- */
-const IC={select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
+const IC={look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',trim:'M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12',sound:'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',mute:'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
 move:'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20',tofront:'M12 20V8M6 14l6-6 6 6M5 4h14',toback:'M12 4v12M6 10l6 6 6-6M5 20h14',
 aL:'M4 3v18M8 7h12M8 14h8',aC:'M12 3v18M5 7h14M8 14h8',aR:'M20 3v18M4 7h12M8 14h8',aT:'M3 4h18M7 8v12M14 8v8',aM:'M3 12h18M7 5v14M14 8v8',aB:'M3 20h18M7 4v12M14 8v8',
 flipH:'M12 3v18M7 8l-5 4 5 4zM17 8l5 4-5 4z',flipV:'M3 12h18M8 7l4-5 4 5zM8 17l4 5 4-5z',fillS:'M3 3h18v18H3zM7 7h10v10H7z',fitS:'M3 3h18v18H3zM8 9h8v6H8z',fillW:'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4',fillH:'M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4'};
@@ -30,8 +30,8 @@ $('ver').textContent='Frameroll v'+APP_VERSION;
 
 /* ---------- history ---------- */
 const snap=()=>({N,layers:layers.map(l=>({...l}))});
-function save(){hist.push(snap());if(hist.length>50)hist.shift();redo=[]}
-function restore(s){N=s.N;layers=s.layers;sel=null;if(multi){const k=new Set(multi.map(L=>L.uid));multi=layers.filter(L=>L.uid&&k.has(L.uid))}lift=null;cropMode=false;act=cl(act,0,N-1);sync();settle()}
+function save(){if(sel)tagged(sel);hist.push(snap());if(hist.length>50)hist.shift();redo=[]}
+function restore(s){const id=sel&&sel.uid;N=s.N;layers=s.layers;sel=id&&layers.find(L=>L.uid===id)||null;if(multi){const k=new Set(multi.map(L=>L.uid));multi=layers.filter(L=>L.uid&&k.has(L.uid))}lift=null;cropMode=false;act=cl(act,0,N-1);sync();settle()}
 $('undo').onclick=()=>{const s=hist.pop();if(!s)return;redo.push(snap());restore(s)};
 $('redo').onclick=()=>{const s=redo.pop();if(!s)return;hist.push(snap());restore(s)};
 
@@ -46,6 +46,19 @@ function mrect(L){
 }
 // What to paint for a photo or video. iOS often paints nothing for a paused video, so a paused one is drawn from its saved still (m.still).
 const pic=m=>m.type==='video'&&m.still&&m.el.paused&&!m.rec?m.still:m.el;
+// The photo with its look (see look.js). On screen a reduced version is worked out once and kept; exports use the size they need.
+const looks=new Map();let fine=false,before=false;
+const lookKey=k=>LOOK_KEYS.map(n=>k[n]||0).join();
+function dropLooks(){looks.forEach(c=>{c.width=0});looks.clear()}
+function picL(c,L,dw,dh){
+  const m=L.m;if(m.type==='video'||!lookOn(L.look)||before)return pic(m);
+  const[w,h]=sz(m.el),T=c.getTransform(),big=Math.max(w,h),size=Math.min(big,fine?Math.ceil(Math.max(dw,dh)*Math.hypot(T.a,T.b)):1400),key=m.id+'|'+size+'|'+lookKey(L.look);
+  let o=looks.get(key);if(o){looks.delete(key);looks.set(key,o);return o}
+  o=Look.run(m.el,m,w*size/big,h*size/big,L.look);if(!o)return pic(m);
+  looks.set(key,o);let sum=0;looks.forEach(q=>sum+=q.width*q.height);
+  for(const[k,q]of looks){if(sum<4e7||q===o)break;sum-=q.width*q.height;q.width=0;looks.delete(k)}   // about 160 MB at most
+  return o;
+}
 const shown=m=>m.type==='video'?!!m.still||m.el.readyState>=2&&!m.el.paused:m.el.complete&&m.el.naturalWidth>0;
 function waiting(c,m,iw,ih,u){
   c.fillStyle='#5b6577';c.fillRect(-iw/2,-ih/2,iw,ih);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
@@ -60,10 +73,16 @@ function drawL(c,L,ui,al){
   }else{
     if(!L.m&&!ui&&!ghost){c.restore();return}   // empty frames are only a help while editing
     const b=L.bw,iw=L.w-2*b,ih=L.h-2*b,u=Math.min(L.w,L.h);
-    if(b>0){rrect(c,-L.w/2,-L.h/2,L.w,L.h,L.r);c.fillStyle=L.bc;c.fill()}
+    if(L.sd&&L.m){   // soft shadow only: the shape itself is drawn far outside
+      const T=c.getTransform(),z=Math.hypot(T.a,T.b),f=L.sd/100,far=30000;c.save();c.setTransform(T.a,T.b,T.c,T.d,T.e-far,T.f);
+      c.shadowColor='rgba(0,0,0,'+(.2+.4*f)+')';c.shadowBlur=(14+70*f)*z;c.shadowOffsetX=far;c.shadowOffsetY=(4+22*f)*z;c.fillStyle='#000';rrect(c,-L.w/2,-L.h/2,L.w,L.h,L.r);c.fill();c.restore()}
+    if(L.tr&&L.m)c.globalAlpha*=1-L.tr/100;
+    if(b>0){rrect(c,-L.w/2,-L.h/2,L.w,L.h,L.r);if(L.tr&&iw>0&&ih>0){c.save();c.beginPath();
+        const hole=new Path2D();hole.rect(-L.w/2,-L.h/2,L.w,L.h);if(hole.roundRect)hole.roundRect(-iw/2,-ih/2,iw,ih,Math.max(0,Math.min(L.r-b,iw/2,ih/2)));else hole.rect(-iw/2,-ih/2,iw,ih);c.clip(hole,'evenodd');rrect(c,-L.w/2,-L.h/2,L.w,L.h,L.r)}
+      c.fillStyle=L.bc;c.fill();if(L.tr&&iw>0&&ih>0)c.restore()}
     if(iw>0&&ih>0){
       c.save();rrect(c,-iw/2,-ih/2,iw,ih,L.r-b);c.clip();
-      if(L.m){const r=mrect(L);if(!r||!shown(L.m)){if(ui)waiting(c,L.m,iw,ih,u)}else{L.cx=cl(L.cx,-1,1);L.cy=cl(L.cy,-1,1);c.drawImage(pic(L.m),-r.dw/2+L.cx*r.mx,-r.dh/2+L.cy*r.my,r.dw,r.dh)}}
+      if(L.m){const r=mrect(L);if(!r||!shown(L.m)){if(ui)waiting(c,L.m,iw,ih,u)}else{L.cx=cl(L.cx,-1,1);L.cy=cl(L.cy,-1,1);c.drawImage(picL(c,L,r.dw,r.dh),-r.dw/2+L.cx*r.mx,-r.dh/2+L.cy*r.my,r.dw,r.dh)}}
       else if(ui||ghost){c.fillStyle='rgba(120,130,150,.22)';c.fillRect(-iw/2,-ih/2,iw,ih);
         c.setLineDash([16,12]);c.lineWidth=5;c.strokeStyle='rgba(120,130,150,.9)';c.strokeRect(-iw/2+3,-ih/2+3,iw-6,ih-6);
         c.fillStyle='rgba(120,130,150,.95)';c.font='700 '+Math.min(110,u*.4)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('+',0,0)}
@@ -137,8 +156,8 @@ function drawR(c,x0,y0,s,ui){
     if(r){
       c.save();c.translate(L.X,L.Y);c.rotate(L.rot);c.scale(L.fx?-1:1,L.fy?-1:1);
       const ox=-r.dw/2+L.cx*r.mx,oy=-r.dh/2+L.cy*r.my;
-      c.globalAlpha=.4;c.drawImage(pic(L.m),ox,oy,r.dw,r.dh);c.globalAlpha=1;
-      c.save();rrect(c,-r.iw/2,-r.ih/2,r.iw,r.ih,L.r-L.bw);c.clip();c.drawImage(pic(L.m),ox,oy,r.dw,r.dh);c.restore();
+      c.globalAlpha=.4;c.drawImage(picL(c,L,r.dw,r.dh),ox,oy,r.dw,r.dh);c.globalAlpha=1;
+      c.save();rrect(c,-r.iw/2,-r.ih/2,r.iw,r.ih,L.r-L.bw);c.clip();c.drawImage(picL(c,L,r.dw,r.dh),ox,oy,r.dw,r.dh);c.restore();
       c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.5*k;
       for(let i=1;i<3;i++){c.beginPath();c.moveTo(-L.w/2+L.w*i/3,-L.h/2);c.lineTo(-L.w/2+L.w*i/3,L.h/2);c.moveTo(-L.w/2,-L.h/2+L.h*i/3);c.lineTo(L.w/2,-L.h/2+L.h*i/3);c.stroke()}
       c.lineWidth=2.5*k;c.strokeStyle='#fff';c.strokeRect(-L.w/2,-L.h/2,L.w,L.h);
@@ -164,7 +183,7 @@ function drawR(c,x0,y0,s,ui){
 const draw=(c,x0,s,ui)=>drawR(c,x0,0,s,ui);
 const vidsIn=(x0,w)=>[...new Set(layers.filter(L=>L.t==='p'&&L.m&&L.m.type==='video'&&Math.abs(L.X-(x0+w/2))<w/2+Math.hypot(L.w,L.h)/2).map(L=>L.m))];
 function render(){const dpr=cv.width/(cv.clientWidth||1);drawR(cx,view.x,view.y,view.z*dpr,true)}
-function tick(now){stepFly(now);stepEdge(now);const pl=layers.some(L=>L.m&&L.m.type==='video'&&!L.m.el.paused);if(dirty||pl){render();dirty=false}requestAnimationFrame(tick)}
+function tick(now){stepFly(now);stepEdge(now);let pl=false;layers.forEach(L=>{if(L.m&&L.m.type==='video'&&!L.m.el.paused){pl=true;if(L.m.user&&!L.m.rec)looped(L.m)}});if(pl&&tool==='trim')trimHead();if(dirty||pl){render();dirty=false}requestAnimationFrame(tick)}
 
 /* ---------- free zoom and pan ---------- */
 const fz=(w,h)=>Math.min((cv.clientWidth-24)/w,(cv.clientHeight-24)/h);
@@ -279,9 +298,9 @@ function trayR(){
 const wide=()=>matchMedia('(min-width:700px)').matches;
 function openTool(n){
   if(n!=='add')repL=null;
-  if(n==='layout')drawTemplates();
+  chosen=null;pickSlides();if(n==='layout')drawTemplates();
   tool=(tool===n&&!wide())?null:n;
-  $('sheet').hidden=!tool;$('app').classList.toggle('adding',tool==='add');
+  $('sheet').hidden=!tool;$('app').classList.toggle('adding',tool==='add');$('app').classList.toggle('tall',tool==='trim'||tool==='look');
   document.querySelectorAll('[data-s]').forEach(d=>d.hidden=d.dataset.s!==tool);
   document.querySelectorAll('#bar button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===tool)));
   sync();
@@ -291,16 +310,18 @@ $('saveBtn').onclick=()=>openTool('export');
 function paint(id){const b=$(id);if(!b._get)return;[...b.children].forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===String(b._get()))))}
 const stT=()=>sel&&sel.t==='p'?sel:D;   // style target: the selected photo, or the preset for new photos
 function sync(light){
+  if(multi){sel=null;cropMode=false;multi=multi.filter(L=>layers.includes(L));multiUI()}
   if(sel!==repL)repL=null;
   if(!sel||sel.t!=='p'||!sel.m)cropMode=false;
   const p=sel&&sel.t==='p',t=sel&&sel.t==='t';
   $('empty').hidden=layers.length>0;
-  if(multi){sel=null;cropMode=false;multi=multi.filter(L=>layers.includes(L));multiUI()}
   $('multiBar').hidden=!multi;
   $('normBar').hidden=cropMode||!!multi;$('cropBar').hidden=!cropMode;
   $('ctxHint').hidden=!!sel;$('stage').classList.toggle('picked',!!sel||!!(multi&&multi.length));
   $('cCrop').hidden=!(p&&sel.m);
-  $('cPlay').hidden=!(p&&sel.m&&sel.m.type==='video');
+  const isV=!!(p&&sel.m&&sel.m.type==='video');['cPlay','cTrim','cSnd'].forEach(id=>$(id).hidden=!isV);
+  if(isV){const on=sel.m.user;$('cPlay').firstChild.innerHTML=ico(on?'pause':'play');$('cPlay').querySelector('.lb').textContent=on?'Pause':'Play';$('cSnd').firstChild.innerHTML=ico(sel.m.mute?'mute':'sound');$('cSnd').querySelector('.lb').textContent=sel.m.mute?'Muted':'Sound'}
+  $('cLook').hidden=!(p&&sel.m);if(tool==='trim')trimUI();if(tool==='look')lookUI();
   $('cRep').hidden=!p;$('cEdit').hidden=!t;
   ['dup','cPos','del'].forEach(id=>$(id).hidden=!sel);
   if(cropMode&&p){
@@ -365,7 +386,7 @@ function addMedia(list,at){
   save();if(at){sel=null;const s=cl(Math.floor(at.x/U),0,N-1);if(s!==act){act=s;flySlide(s)}
     const T=list.length===1&&topHit(at.x,at.y);if(T&&T.t==='p'&&!T.m)sel=T}   // dropped on an empty frame: fill it
   const i=curSlide(),ms=[...list];let keep=null;
-  const fill=(L,m)=>Object.assign(L,{m,cz:1,cx:0,cy:0});
+  const fill=(L,m)=>Object.assign(L,{m,cz:1,cx:0,cy:0,look:null});
   if(sel&&sel.t==='p'&&(!sel.m||sel===repL)){if(sel===repL)keep=sel;fill(sel,ms.shift())}   // Replace, or a selected empty frame
   if(ms.length){
     const old=layers.filter(L=>L.t==='p'&&slideOf(L)===i&&inPile(L)),fresh=ms.map(m=>mkP({m,X:i*U+U/2,Y:H()/2,auto:!sz(m.el)[0]}));
@@ -392,7 +413,7 @@ async function prime(m){
   for(let i=0;i<40&&!m.gone&&!grab(m);i++)await sleep(50);
   if(m.gone)return;
   if(!m.still)needTap.add(m);
-  if(!m.user){v.pause();v.currentTime=.05}
+  if(!m.user){v.pause();v.currentTime=range(m).s+.05}
 }
 const wake=()=>{if(needTap.size){const l=[...needTap];needTap.clear();l.forEach(prime)}};
 document.addEventListener('pointerup',wake);document.addEventListener('click',wake);
@@ -401,7 +422,8 @@ function mkEl(m){
   if(m.type==='video'){
     const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;
     ['muted','playsinline','webkit-playsinline'].forEach(a=>v.setAttribute(a,''));v.preload='auto';m.el=v;
-    v.addEventListener('loadedmetadata',()=>refit(m));
+    v.addEventListener('loadedmetadata',()=>{refit(m);if(!isFinite(v.duration))v.currentTime=1e7});   // some recordings only know their length after a look at the end
+    v.addEventListener('durationchange',()=>{if(tool==='trim'&&sel&&sel.m===m)trimUI()});
     v.addEventListener('loadeddata',()=>grab(m));
     v.addEventListener('seeked',()=>{if(v.paused&&!m.rec)grab(m)});
     v.addEventListener('pause',()=>{if(!m.rec&&!m.gone)grab(m)});
@@ -467,7 +489,7 @@ const idbOp=(mode,fn)=>idb.then(db=>new Promise((res,rej)=>{const tx=db.transact
 const idbSet=(k,v)=>idbOp('readwrite',s=>s.put(v,k)).then(()=>true,()=>false);
 const idbGet=k=>idbOp('readonly',s=>s.get(k));
 let saveT=0,pid=0,stored=false,switching=false,lastThumb=null;   // stored: this project already exists in the database
-const projData=()=>({N,act,st:{...st},D:{...D},ex:{...ex},pool:pool.map(m=>m.id),layers:layers.map(L=>({...L,m:L.m?L.m.id:null})),mutes:Object.fromEntries(pool.map(m=>[m.id,!!m.mute]))});
+const projData=()=>({N,act,st:{...st},D:{...D},ex:{...ex},pool:pool.map(m=>m.id),layers:layers.map(L=>({...L,m:L.m?L.m.id:null})),mutes:Object.fromEntries(pool.map(m=>[m.id,!!m.mute])),trims:Object.fromEntries(pool.filter(m=>m.t0||m.len).map(m=>[m.id,[m.t0||0,m.len||0]]))});
 // cover picture = the first slide. While its photos are still loading, the previous cover is kept.
 function cover(){
   if(layers.some(L=>L.t==='p'&&L.m&&Math.abs(L.X-U/2)<(U+Math.hypot(L.w,L.h))/2&&!shown(L.m)&&!L.m.bad))return lastThumb;
@@ -489,8 +511,8 @@ async function migrate(){
   await idbOp('readwrite',s=>{s.put({...old,pool:ids},'p:1');s.put({id:1,updated:Date.now(),thumb:null},'m:1');s.put(1,'cur');s.delete('proj')});
 }
 function blank(){
-  pool.forEach(m=>{m.gone=true;needTap.delete(m);m.el.onload=null;if(m.type==='video'){m.el.pause();m.el.remove()}if(m.gain)m.gain.disconnect();URL.revokeObjectURL(m.url)});
-  pool=[];layers=[];N=1;act=0;sel=null;multi=null;repL=null;cropMode=false;lift=null;drag=null;pinch=null;hist=[];redo=[];pending=null;guides=[];lastThumb=null;
+  pool.forEach(m=>{m.gone=true;needTap.delete(m);m.el.onload=null;if(m.type==='video'){m.el.pause();m.el.remove()}URL.revokeObjectURL(m.url)});
+  pool=[];layers=[];N=1;act=0;sel=null;multi=null;repL=null;cropMode=false;lift=null;drag=null;dropLooks();pinch=null;hist=[];redo=[];pending=null;guides=[];lastThumb=null;
   Object.assign(st,ST0);Object.assign(D,D0);
 }
 // Everything is read before the open project is touched, so a failed read leaves things as they are.
@@ -499,7 +521,7 @@ async function loadProject(id){
   const recs=await Promise.all((p.pool||[]).map(k=>idbGet('media:'+k)));
   const meta=await idbGet('m:'+id);
   blank();
-  recs.forEach(r=>{if(r&&r.blob){const m={...r,url:URL.createObjectURL(r.blob),mute:!!(p.mutes&&p.mutes[r.id])};mkEl(m);pool.push(m)}});
+  recs.forEach(r=>{if(r&&r.blob){const m={...r,url:URL.createObjectURL(r.blob),mute:!!(p.mutes&&p.mutes[r.id])};if(p.trims&&p.trims[r.id])[m.t0,m.len]=p.trims[r.id];mkEl(m);pool.push(m)}});
   N=p.N;act=p.act;Object.assign(st,p.st);Object.assign(D,p.D);Object.assign(ex,p.ex);
   layers=p.layers.map(L=>({fx:0,fy:0,...L,m:L.m?(pool.find(m=>m.id===L.m)||null):null}));
   pid=id;stored=true;lastThumb=meta&&meta.thumb||null;
@@ -651,7 +673,7 @@ function stepEdge(now){
 function carry(g){
   const l=toXY(g.px,g.py);
   if(g===lift){
-    g.x=l.x;g.y=l.y;const T=topHit(l.x,l.y,g.L);
+    [g.x,g.y]=snapMove(g.L,l.x,l.y,l.k);const T=topHit(l.x,l.y,g.L);if(T&&T.t==='p'&&!T.m)guides=[];
     // photos that came in as a pile are being arranged by hand: dropping them on each other moves, it never swaps (a layout clears L.pile)
     if(T&&T.t==='p'&&!T.m){g.tgt=g.L.m?T:null;return}   // an empty frame takes the photo
     g.tgt=T&&T.t==='p'&&!T.pile&&!g.L.pile&&!overlap(T,g.L)?T:null;return}
@@ -661,14 +683,31 @@ function carry(g){
 }
 function overlap(a,b){const p=bb(a),q=bb(b);return Math.abs(a.X-b.X)<(p.w+q.w)/2-4&&Math.abs(a.Y-b.Y)<(p.h+q.h)/2-4}
 // Straight photos and texts on the same slide (or reaching into it) that others can line up with. An untouched pile is left out: its many edges would catch everything.
-const mates=(L,not)=>{const i=slideOf(L);return layers.filter(o=>o.t!=='b'&&!not.includes(o)&&!o.rot&&!inPile(o)&&o.X+o.w/2>i*U+20&&o.X-o.w/2<(i+1)*U-20)};
+// L may lie across two slides: then the photos of both count.
+const mates=(L,not)=>{const a=cl(Math.floor((L.X-L.w/2+20)/U),0,N-1)*U,b=(cl(Math.floor((L.X+L.w/2-20)/U),0,N-1)+1)*U;return layers.filter(o=>o.t!=='b'&&!not.includes(o)&&!o.rot&&!inPile(o)&&o.X+o.w/2>a+20&&o.X-o.w/2<b-20)};
+// Two fingers always turn a little: ignore the first few degrees, and settle on straight.
+function twist(rot,d){
+  d=Math.atan2(Math.sin(d),Math.cos(d));const q=Math.PI/2,free=.14;
+  let r=Math.abs(d)<free?rot:rot+d-Math.sign(d)*free;const n=Math.round(r/q);if(st.snap&&Math.abs(r-n*q)<.07)r=n%4===0?0:n*q;return r;
+}
+// Two-finger resizing grows from the middle: catch on a mate's width or height, or when an edge reaches a mate's or the slide's edge.
+function snapPinch(L,w,h){
+  guides=[];if(!st.snap||L.rot)return[w,h];
+  const T=(4+st.snap*4)*K(),c=[],m=mates(L,[L]);let b=null;
+  const ex=x=>c.push({r:2*Math.abs(x-L.X)/w,d:Math.abs(2*Math.abs(x-L.X)-w)/2,g:{x}}),ey=y=>c.push({r:2*Math.abs(y-L.Y)/h,d:Math.abs(2*Math.abs(y-L.Y)-h)/2,g:{y}});
+  for(let j=0;j<=N;j++)ex(j*U);ey(0);ey(H());
+  m.forEach(o=>{ex(o.X-o.w/2);ex(o.X+o.w/2);ey(o.Y-o.h/2);ey(o.Y+o.h/2);if(o.t==='p')c.push({r:o.w/w,d:Math.abs(o.w-w)/2-.01},{r:o.h/h,d:Math.abs(o.h-h)/2-.01})});
+  c.forEach(q=>{if(q.d<T&&q.r*Math.min(w,h)>=60&&(!b||q.d<b.d))b=q});
+  if(b){w*=b.r;h*=b.r;if(b.g)guides.push(b.g);m.forEach(o=>{if(o.t==='p'&&(Math.abs(o.w-w)<.5||Math.abs(o.h-h)<.5))guides.push({L:o})})}
+  return[w,h];
+}
 function snapMove(L,nx,ny,k,not=[L]){
   guides=[];if(!st.snap||L.rot)return[nx,ny];
-  const T=st.snap*4*k,xc=[],xe=[],yc=[H()/2],ye=[0,H()];
-  for(let j=0;j<=N;j++){xe.push(j*U);if(j<N)xc.push(j*U+U/2)}
-  mates(L,not).forEach(o=>{xe.push(o.X-o.w/2,o.X+o.w/2);xc.push(o.X);ye.push(o.Y-o.h/2,o.Y+o.h/2);yc.push(o.Y)});
+  const T=st.snap*4*k,xc=[],xe=[],yc=[H()/2],ye=[0,H()],own=t=>Math.abs(t*2/U-Math.round(t*2/U))<1e-6;   // own: a line of the slide itself; it beats other photos
+  for(let j=0;j<=N;j++){xe.push(j*U);if(j<N)xc.push(j*U+U/2);if(j&&j<N)xc.push(j*U)}   // the middle can also sit exactly between two slides
+  mates({X:nx,w:L.w},not).forEach(o=>{xe.push(o.X-o.w/2,o.X+o.w/2);xc.push(o.X);ye.push(o.Y-o.h/2,o.Y+o.h/2);yc.push(o.Y)});
   const pick=(pairs,ax)=>{let best=null;
-    for(const[v,list]of pairs)for(const t of list){const d=t-v;if(Math.abs(d)<T&&(!best||Math.abs(d)<Math.abs(best.d)))best={d,t}}
+    for(const[v,list]of pairs)for(const t of list){const d=t-v,s=Math.abs(d)+((ax==='x'?own(t):t===0||t===H()||t===H()/2)?0:T);if(Math.abs(d)<T&&(!best||s<best.s))best={d,t,s}}
     if(best)guides.push(ax==='x'?{x:best.t}:{y:best.t});return best?best.d:0};
   const dx=pick([[nx,xc],[nx-L.w/2,xe],[nx+L.w/2,xe]],'x'),dy=pick([[ny,yc],[ny-L.h/2,ye],[ny+L.h/2,ye]],'y');
   return[nx+dx,ny+dy];
@@ -698,8 +737,8 @@ cv.onpointermove=e=>{
     P.set(e.pointerId,{x:e.clientX,y:e.clientY});const[a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y),r=d/pinch.d,an=Math.atan2(b.y-a.y,b.x-a.x);
     if(pinch.k==='crop'&&sel)sel.cz=cl(pinch.cz*r,1,6);
     else if(pinch.k==='layer'&&sel){
-      if(sel.t==='t'){sel.size=cl(pinch.size*r,20,400);sel.rot=pinch.rot+an-pinch.a}
-      else{sel.w=Math.max(60,pinch.w*r);sel.h=Math.max(60,pinch.h*r);sel.rot=pinch.rot+an-pinch.a}}
+      if(sel.t==='t'){sel.size=cl(pinch.size*r,20,400);sel.rot=twist(pinch.rot,an-pinch.a)}
+      else{sel.rot=twist(pinch.rot,an-pinch.a);[sel.w,sel.h]=snapPinch(sel,Math.max(60,pinch.w*r),Math.max(60,pinch.h*r))}}
     else if(pinch.k==='view'){
       const rc=cv.getBoundingClientRect(),mx=(a.x+b.x)/2-rc.left,my=(a.y+b.y)/2-rc.top;
       view.z=cl(pinch.z*r,zMin(),ZMAX);view.x=pinch.px-mx/view.z;view.y=pinch.py-my/view.z;const q=bounds(view.z);if(q.y0===q.y1)view.y=q.y0}
@@ -735,17 +774,17 @@ function endPtr(e){
     if(g.moved&&inside&&!cancel){
       save();
       if(tgt&&!tgt.m){
-        Object.assign(tgt,{m:L.m,cz:1,cx:0,cy:0});act=slideOf(tgt);sel=tgt;
+        Object.assign(tgt,{m:L.m,cz:1,cx:0,cy:0,look:L.look});act=slideOf(tgt);sel=tgt;
         if(L.auto)L.auto=false;
         if(L.si!=null)L.m=null;else layers=layers.filter(q=>q!==L);   // a layout frame stays behind, empty
-      }else if(tgt){for(const k of['m','cz','cx','cy']){const t=L[k];L[k]=tgt[k];tgt[k]=t}say('Swapped')}
+      }else if(tgt){for(const k of['m','cz','cx','cy','look']){const t=L[k];L[k]=tgt[k];tgt[k]=t}say('Swapped')}
       else{L.X=g.x;L.Y=g.y;act=slideOf(L)}
     }
     if(g.edged)settle();
     sync();return;
   }
   const d=drag;P.delete(e.pointerId);
-  if(P.size<2)pinch=null;
+  if(P.size<2&&pinch){pinch=null;guides=[]}
   if(P.size)return;
   drag=null;guides=[];
   if(didPinch){didPinch=false;actFromView();settle();sync();return}
@@ -838,7 +877,7 @@ function groupSize(g,l){
 }
 function multiUI(){
   const n=multi.length;$('mCount').textContent=n?n+' selected':'Tap photos';
-  $('mCopy').disabled=$('mDel').disabled=!n;$('mSame').disabled=multi.filter(L=>L.t==='p').length<2;$('mSpace').disabled=n<3;
+  $('mCopy').disabled=$('mDel').disabled=!n;$('mLook').disabled=!multi.some(L=>L.t==='p'&&L.m);$('mSame').disabled=multi.filter(L=>L.t==='p').length<2;$('mSpace').disabled=n<3;
 }
 $('cSel').onclick=()=>{multi=sel?[tagged(sel)]:[];sync(true)};
 $('mDone').onclick=endMulti;
@@ -855,13 +894,122 @@ $('mSpace').onclick=()=>{
   const l=[...multi].sort((a,b)=>a[A]-b[A]),z=l.map(L=>bb(L)[S]),n=l.length,from=l[0][A]-z[0]/2,to=l[n-1][A]+z[n-1]/2;
   const gap=(to-from-z.reduce((a,b)=>a+b,0))/(n-1);let p=from;l.forEach((L,i)=>{L[A]=p+z[i]/2;p+=z[i]+gap});sync();
 };
+// Called straight from a tap, as iOS only allows sound then.
+function playVid(m){
+  const v=m.el,r=range(m);m.user=true;v.removeAttribute('muted');v.muted=!!m.mute;v.volume=1;v.loop=true;
+  if(v.currentTime<r.s-.1||v.currentTime>=r.e-.05)v.currentTime=r.s;
+  const p=v.play();if(p)p.catch(()=>{if(m.gone||!m.user)return;v.muted=true;v.play().then(()=>say('Playing without sound. Tap Pause, then Play again.'),()=>{m.user=false;sync(true)})});
+}
+function pauseVid(m){m.user=false;m.el.pause()}
 function togglePlay(){
   const v=vidsIn(view.x,cv.clientWidth/view.z);if(!v.length)return;
   const play=v.every(m=>m.el.paused);
-  v.forEach(m=>{m.user=play;if(play){route(m);m.el.loop=true;m.el.play()}else m.el.pause()});
-  $('cPlay').querySelector('.lb').textContent=play?'Pause':'Play';
+  v.forEach(m=>play?playVid(m):pauseVid(m));sync(true);
 }
 $('cPlay').onclick=togglePlay;
+
+/* ---------- look sheet ---------- */
+const lookT=()=>(multi||(sel?[sel]:[])).filter(L=>L.t==='p'&&L.m),lookP=()=>lookT().filter(L=>L.m.type!=='video');   // all targets; those that take colour
+const LSL={lLight:[['ex','Exposure',5,.05],['co','Contrast'],['hi','Highlights'],['sh','Shadows'],['wh','Whites'],['bl','Blacks']],lColor:[['te','Temperature'],['ti','Tint'],['vi','Vibrance'],['sa','Saturation']],lFx:[['tr','Transparency'],['sd','Shadow']]};
+const LP=[['Original',{}],['Bright',{ex:.35,sh:28,hi:-25,vi:14}],['Vivid',{co:18,vi:45,hi:-28,sh:15}],['Warm',{te:24,ti:4,co:8,hi:-22,vi:12}],['Cool',{te:-20,co:8,hi:-10}],['Film',{co:-14,bl:38,hi:-32,wh:-12,sa:-12,te:8}],['Moody',{ex:-.3,co:20,hi:-42,sh:-8,sa:-20,te:-6}],['B & W',{sa:-100,co:24,hi:-15,bl:-10}]];
+let myLooks=[],lookSrc=null,lookThumbs='',histT=0;idbGet('looks').then(l=>{if(Array.isArray(l))myLooks=l;if(tool==='look')lookUI()},()=>{});
+const isFx=k=>k==='tr'||k==='sd',lookGet=(L,k)=>(isFx(k)?L[k]:L.look&&L.look[k])||0;
+function lookSet(k,v){(isFx(k)?lookT():lookP()).forEach(L=>{if(isFx(k))L[k]=v;else L.look={...L.look,[k]:v}});dirty=true;lookNums()}
+Object.entries(LSL).forEach(([box,l])=>l.forEach(([k,name,max=100,step=1])=>{
+  const fx=isFx(k),d=document.createElement('div');d.className='ls';d.innerHTML='<button class="ln">'+name+'</button><input type="range" aria-label="'+name+'" min="'+(fx?0:-max)+'" max="'+(k==='tr'?90:max)+'" step="'+step+'" value="0" class="k-'+k+'"><button class="v" aria-label="Reset '+name+'"></button>';
+  const inp=d.querySelector('input'),reset=()=>{let last=0;return()=>{const t=Date.now();if(t-last<400){save();lookSet(k,0);stripSoon();last=0}else last=t}};
+  inp.dataset.k=k;inp.addEventListener('pointerdown',()=>save());inp.oninput=()=>lookSet(k,Math.abs(+inp.value)<step*1.5?0:+inp.value);inp.onchange=()=>stripSoon();
+  const tap=reset();d.querySelector('.ln').onclick=tap;d.querySelector('.v').onclick=tap;$(box).appendChild(d)}));
+function lookNums(){
+  const T=lookT(),P1=lookP();document.querySelectorAll('.ls input').forEach(i=>{const k=i.dataset.k,L=(isFx(k)?T:P1)[0],v=L?lookGet(L,k):0;if(document.activeElement!==i||+i.value!==v)i.value=v;i.nextSibling.textContent=k==='ex'?(v>0?'+':'')+v.toFixed(2):(v>0&&!isFx(k)?'+':'')+Math.round(v)});
+  const now=P1[0]?lookKey(P1[0].look||{}):'';document.querySelectorAll('.lp').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===now)));
+  const mine=myLooks.some(k=>lookKey(k)===now);$('lSave').textContent=mine?'Remove preset':'Save as preset';$('lSave').disabled=!P1.length||!mine&&!lookOn(P1[0].look);
+  cancelAnimationFrame(histT);histT=requestAnimationFrame(histo);
+}
+function lookUI(){
+  const T=lookT(),P1=lookP(),on=P1.length>0;$('noLook').hidden=T.length>0;$('lookCtl').hidden=!T.length;$('lookColor').hidden=!on;$('lookVid').hidden=on;if(!T.length)return;
+  $('lookN').hidden=T.length<2;$('lookN').textContent='Changes apply to all '+T.length+' selected.';
+  if(on&&!Look.ok()){$('lookColor').hidden=true;$('lookVid').hidden=false;$('lookVid').textContent='Light and color need WebGL 2, which this browser does not offer.'}
+  else if(on&&shown(P1[0].m)){
+    const m=P1[0].m;if(!lookSrc||lookSrc.m!==m){const[w,h]=sz(m.el),k=200/Math.max(w,h),c=mkc(Math.max(1,w*k),Math.max(1,h*k)),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(m.el,0,0,c.width,c.height);lookSrc={m,c}}
+    const sig=m.id+'/'+pid+'/'+myLooks.map(lookKey).join('/');
+    if(sig!==lookThumbs){lookThumbs=sig;const g=$('lPre');g.innerHTML='';
+      [...LP,...myLooks.map((k,i)=>['Mine '+(i+1),k])].forEach(([n,k])=>{const b=document.createElement('button'),q=lookSrc.c,o=lookOn(k)?Look.run(q,m,q.width,q.height,k):q,c=mkc(120,120),z=Math.max(120/q.width,120/q.height);
+        c.getContext('2d').drawImage(o||q,60-q.width*z/2,60-q.height*z/2,q.width*z,q.height*z);b.className='lp';b.dataset.k=lookKey(k);b.append(c,n);
+        b.onclick=()=>{save();lookP().forEach(L=>{L.look={...k}});sync()};g.appendChild(b)})}
+  }
+  lookNums();
+}
+function histo(){
+  const L=lookP()[0],c=$('hist'),x=c.getContext('2d');if(tool!=='look'||!L||!lookSrc||lookSrc.m!==L.m)return;const q=lookSrc.c,o=lookOn(L.look)&&Look.run(q,L.m,q.width,q.height,L.look)||q;
+  const t=mkc(q.width,q.height),y=t.getContext('2d',{willReadFrequently:true});y.drawImage(o,0,0);const d=y.getImageData(0,0,t.width,t.height).data,B=64,H3=[0,1,2].map(()=>new Float32Array(B));
+  for(let i=0;i<d.length;i+=4)for(let k=0;k<3;k++)H3[k][d[i+k]>>2]++;
+  const all=H3.flatMap(h=>[...h.subarray(1,B-1)]).sort((a,b)=>a-b),top=Math.max(1,all[Math.floor(all.length*.985)]);x.clearRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over';x.fillStyle='#14181f';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='lighter';
+  ['#c83c3c','#3ca050','#3c64dc'].forEach((col,k)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,c.height);for(let i=0;i<B;i++)x.lineTo(i/(B-1)*c.width,c.height-Math.min(1,H3[k][i]/top)*(c.height-6));x.lineTo(c.width,c.height);x.fill()});x.globalCompositeOperation='source-over';
+}
+$('cLook').onclick=$('mLook').onclick=()=>{if(tool!=='look')openTool('look')};
+{const b=$('lBefore'),off=()=>{if(before){before=false;dirty=true}};b.onpointerdown=e=>{e.preventDefault();before=true;dirty=true;try{b.setPointerCapture(e.pointerId)}catch(_){}};b.onpointerup=b.onpointercancel=b.onlostpointercapture=off;b.oncontextmenu=e=>e.preventDefault()}
+$('lReset').onclick=()=>{save();lookT().forEach(L=>{L.look=null;L.tr=0;L.sd=0});sync()};
+$('lSave').onclick=()=>{const L=lookP()[0];if(!L)return;const k=lookKey(L.look||{}),had=myLooks.some(q=>lookKey(q)===k);myLooks=had?myLooks.filter(q=>lookKey(q)!==k):[...myLooks,{...L.look}];idbSet('looks',myLooks);lookUI();say(had?'Preset removed':'Look saved as a preset')};
+$('lAll').onclick=()=>{const L=lookT()[0];if(!L)return;save();let n=0;layers.forEach(q=>{if(q.t==='p'&&q.m){q.tr=L.tr;q.sd=L.sd;if(L.m.type!=='video'&&q.m.type!=='video')q.look=L.look?{...L.look}:null;n++}});sync();say('Used on '+n+(n>1?' items':' item')+'. Undo takes it back.')};
+
+/* ---------- trim sheet ---------- */
+const trimM=()=>sel&&sel.t==='p'&&sel.m&&sel.m.type==='video'?sel.m:null,sec=t=>t<60?t.toFixed(1)+' s':Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
+let lens=[];idbGet('lens').then(l=>{if(Array.isArray(l))lens=l;if(tool==='trim')trimUI()},()=>{});   // the user's own lengths, shared by all projects
+$('cTrim').onclick=()=>{if(tool!=='trim')openTool('trim')};
+// the length bar is finer for short lengths, so a long recording can still be cut to exactly 3.5 s
+const lenTo=(v,d)=>.3+(d-.3)*Math.pow(v/1000,2),lenFrom=(l,d)=>d>.3?1000*Math.sqrt(cl((l-.3)/(d-.3),0,1)):0;
+let scrub=null;
+function showAt(m,t){if(m.user)return;scrub=t;const go=()=>{if(scrub==null||m.gone||m.user)return;const x=scrub;scrub=null;m.el.currentTime=x};if(!m.el.seeking)go();else m.el.addEventListener('seeked',go,{once:true})}
+function setTrim(m,s,l){
+  const d=range(m).d;if(!d)return;l=cl(Math.round(l*10)/10,.3,d);s=cl(Math.round(s*10)/10,0,Math.max(0,d-l));
+  m.len=l>=d-.05?0:l;m.t0=m.len?s:0;
+  if(m.user)looped(m);else showAt(m,m.t0+.05);trimUI();schedSave();
+}
+function trimUI(){
+  const m=trimM();$('noTrim').hidden=!!m;$('trimCtl').hidden=!m;if(!m)return;
+  const r=range(m),l=r.e-r.s;if(!r.d){$('trimSum').textContent='Loading the video…';return}
+  $('tLen').value=lenFrom(l,r.d);$('tLenV').textContent=sec(l);$('tStart').max=Math.max(.1,r.d-l);$('tStart').value=r.s;$('tStart').disabled=l>=r.d-.05;$('tStartV').textContent=sec(r.s);
+  $('trimSum').textContent='Plays '+sec(r.s)+' to '+sec(r.e)+' of '+sec(r.d);
+  const w=$('filmWin');w.style.left=r.s/r.d*100+'%';w.style.width=l/r.d*100+'%';
+  $('tPlay').textContent=m.user?'Pause':'Play this part';
+  const box=$('tPre');box.innerHTML='';
+  [...new Set([3,5,10,15,...lens])].sort((a,b)=>a-b).forEach(v=>{const b=document.createElement('button');b.textContent=sec(v).replace('.0 s',' s');b.setAttribute('aria-pressed',String(Math.abs(v-l)<.05));
+    b.onclick=()=>{setTrim(m,m.t0||0,v);if(v>r.d+.05)say('This video is only '+sec(r.d)+', so all of it is used')};box.appendChild(b)});
+  const mine=lens.some(v=>Math.abs(v-l)<.05);$('tSave').textContent=mine?'Remove preset '+sec(l):'Save '+sec(l)+' as preset';$('tSave').disabled=!mine&&[3,5,10,15].some(v=>Math.abs(v-l)<.05);
+  film(m);trimHead();
+}
+function trimHead(){const m=trimM();if(!m)return;const d=range(m).d;$('filmHead').hidden=!m.user;if(d)$('filmHead').style.left=cl(m.el.currentTime/d,0,1)*100+'%'}
+$('tLen').oninput=e=>{const m=trimM();if(m)setTrim(m,m.t0||0,lenTo(+e.target.value,range(m).d))};
+$('tStart').oninput=e=>{const m=trimM();if(m){const r=range(m);setTrim(m,+e.target.value,r.e-r.s)}};
+[['tLenA',0,-.1],['tLenB',0,.1],['tStA',-.1,0],['tStB',.1,0]].forEach(([id,a,b])=>$(id).onclick=()=>{const m=trimM();if(m){const r=range(m);setTrim(m,r.s+a,r.e-r.s+b)}});
+$('tPlay').onclick=()=>{const m=trimM();if(m){if(m.user)pauseVid(m);else{m.el.currentTime=range(m).s;playVid(m)}sync(true)}};
+$('tFull').onclick=()=>{const m=trimM();if(m)setTrim(m,0,1e9)};
+$('tSave').onclick=()=>{const m=trimM();if(!m)return;const r=range(m),l=Math.round((r.e-r.s)*10)/10,had=lens.some(v=>Math.abs(v-l)<.05);lens=had?lens.filter(v=>Math.abs(v-l)>=.05):[...lens,l];idbSet('lens',lens);trimUI();say(had?'Preset removed':'Saved. Tap it to give any video this length.')};
+$('tAll').onclick=()=>{
+  const m=trimM();if(!m)return;const r=range(m),l=r.e-r.s,vs=[...new Set(layers.filter(L=>L.t==='p'&&L.m&&L.m.type==='video').map(L=>L.m))];let short=0;
+  vs.forEach(v=>{if(v===m)return;const q=range(v);if(!q.d)return;if(q.d<l-.05)short++;v.len=l>=q.d-.05?0:l;v.t0=v.len?Math.min(v.t0||0,q.d-l):0;if(!v.user)v.el.currentTime=v.t0+.05});
+  schedSave();say(vs.length<2?'This is the only video in the project':'All '+vs.length+' videos now play '+sec(l)+(short?'. '+short+' shorter than that '+(short>1?'play':'plays')+' in full':''));
+};
+// small pictures behind the start bar, taken from a separate copy so the slide itself does not flicker
+async function film(m){
+  const box=$('film').querySelector('canvas');if(box._m===m)return;box._m=m;const x=box.getContext('2d'),n=8,w=box.width/n,h=box.height;x.fillStyle='#5b6577';x.fillRect(0,0,box.width,h);
+  if(m.film){x.drawImage(m.film,0,0);return}
+  const cover=(s,sw,sh,i)=>{const k=Math.max(w/sw,h/sh);x.save();x.beginPath();x.rect(i*w,0,w,h);x.clip();x.drawImage(s,i*w+w/2-sw*k/2,h/2-sh*k/2,sw*k,sh*k);x.restore()};
+  if(m.still)for(let i=0;i<n;i++)cover(m.still,m.still.width,m.still.height,i);
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.src=m.url;bin.appendChild(v);
+  try{
+    await Promise.race([v.play(),sleep(4000).then(()=>{throw 0})]);v.pause();const d=range(m).d;
+    for(let i=0;i<n;i++){if(m.gone||box._m!==m)return;await seekTo(v,d*(i+.5)/n);await sleep(30);if(box._m!==m)return;if(v.videoWidth)cover(v,v.videoWidth,v.videoHeight,i)}
+    m.film=mkc(box.width,h);m.film.getContext('2d').drawImage(box,0,0);
+  }catch(e){}finally{v.pause();v.removeAttribute('src');v.load();v.remove();if(!m.film&&box._m===m)box._m=null}
+}
+{ // drag the bright window along the film
+  const f=$('film');let g=null;
+  f.onpointerdown=e=>{const m=trimM();if(!m)return;try{f.setPointerCapture(e.pointerId)}catch(_){}const r=range(m),b=f.getBoundingClientRect(),t=(e.clientX-b.left)/b.width*r.d;let s=r.s;
+    if(t<r.s||t>r.e){s=t-(r.e-r.s)/2;setTrim(m,s,r.e-r.s);s=range(m).s}g={m,x:e.clientX,s,l:r.e-r.s,k:r.d/b.width}};
+  f.onpointermove=e=>{if(g&&trimM()===g.m)setTrim(g.m,g.s+(e.clientX-g.x)*g.k,g.l)};f.onpointerup=f.onpointercancel=()=>{g=null};
+}
 
 /* ---------- position sheet ---------- */
 const bb=L=>{const c=Math.abs(Math.cos(L.rot)),s=Math.abs(Math.sin(L.rot));return{w:L.w*c+L.h*s,h:L.w*s+L.h*c}};
@@ -893,7 +1041,9 @@ $('useDef').onclick=()=>{if(!sel||sel.t!=='p')return;D.bw=sel.bw;D.bc=sel.bc;D.r
 $('allStyle').onclick=()=>{const T=stT();save();layers.forEach(L=>{if(L.t==='p'){L.bw=T.bw;L.bc=T.bc;L.r=T.r}});sync();say('Applied to all photos')};
 $('resetCrop').onclick=()=>{if(sel&&sel.t==='p'){save();sel.cz=1;sel.cx=0;sel.cy=0;sync()}};
 $('clear').onclick=()=>{if(sel&&sel.t==='p'){save();sel.m=null;sync()}};
-$('sound').onchange=e=>{if(sel&&sel.m){sel.m.mute=!e.target.checked;if(sel.m.gain)sel.m.gain.gain.value=sel.m.mute?0:1;schedSave()}};
+$('sound').onchange=e=>{if(sel&&sel.m)setMute(sel.m,!e.target.checked)};
+function setMute(m,q){m.mute=q;if(m.user)m.el.muted=q;sync(true)}
+$('cSnd').onclick=()=>{if(sel&&sel.m){setMute(sel.m,!sel.m.mute);say(sel.m.mute?'Sound off for this video':'Sound on for this video')}};
 const COLORS=['#ffffff','#f3ead8','#111111','#e8c4c4','#c9d8f0'];
 const allBack=()=>{layers=layers.filter(L=>L.t!=='b')};   // choosing a background applies to every slide, also those from a template
 function swatches(id,label,get,set){
@@ -944,14 +1094,14 @@ $('arrange').onclick=()=>{
 };
 /* ---------- my templates ---------- */
 // t:<id> {id,N,h,ra,rb,layers,thumb}: frames, text and slide backgrounds, never the photos themselves
-function makeTemplate(from,n){
-  const got=layers.filter(L=>L.t!=='b'&&slideOf(L)>=from&&slideOf(L)<from+n);if(!got.length)return null;
-  const by=L=>[slideOf(L),Math.round((L.Y-L.h/2)/60),L.X-L.w/2],order=got.filter(L=>L.t==='p').sort((a,b)=>{const p=by(a),q=by(b);return p[0]-q[0]||p[1]-q[1]||p[2]-q[2]});
-  const at=L=>({X:L.X-from*U,uid:0,pile:null,drop:null,auto:false}),backs=[];
-  for(let k=0;k<n;k++){
-    const own=layers.find(L=>L.t==='b'&&slideOf(L)===from+k);
-    backs.push(own?{...own,X:k*U+U/2}:{t:'b',X:k*U+U/2,Y:0,w:0,h:0,rot:0,c1:st.bg,c2:st.grad?st.bg2:null,k:from+k,n:N})}
-  return{id:Date.now(),N:n,h:H(),ra:st.ra,rb:st.rb,layers:[...backs,...got.map(L=>L.t==='p'?{...L,...at(L),m:null,cz:1,cx:0,cy:0,fx:0,fy:0,si:order.indexOf(L),tpl:1}:{...L,...at(L)})]};
+function makeTemplate(ids){   // ids: the chosen slides, in order
+  const n=ids.length,pos=i=>ids.indexOf(i),got=layers.filter(L=>L.t!=='b'&&pos(slideOf(L))>=0);if(!got.length)return null;
+  const by=L=>[pos(slideOf(L)),Math.round((L.Y-L.h/2)/60),L.X-L.w/2],order=got.filter(L=>L.t==='p').sort((a,b)=>{const p=by(a),q=by(b);return p[0]-q[0]||p[1]-q[1]||p[2]-q[2]});
+  const at=L=>({X:L.X+(pos(slideOf(L))-slideOf(L))*U,uid:0,pile:null,drop:null,auto:false}),backs=[];
+  ids.forEach((i,k)=>{
+    const own=layers.find(L=>L.t==='b'&&slideOf(L)===i);
+    backs.push(own?{...own,X:k*U+U/2}:{t:'b',X:k*U+U/2,Y:0,w:0,h:0,rot:0,c1:st.bg,c2:st.grad?st.bg2:null,k:i,n:N})});
+  return{id:Date.now(),N:n,h:H(),ra:st.ra,rb:st.rb,layers:[...backs,...got.map(L=>L.t==='p'?{...L,...at(L),m:null,look:null,cz:1,cx:0,cy:0,fx:0,fy:0,si:order.indexOf(L),tpl:1}:{...L,...at(L)})]};
 }
 function tplThumb(t){
   const s=Math.min(200/t.h,1400/(t.N*U)),c=mkc(t.N*U*s,t.h*s),keep=[N,layers,st.h];
@@ -960,13 +1110,24 @@ function tplThumb(t){
   finally{[N,layers,st.h]=keep;ghost=false}
   return c.toDataURL('image/png');
 }
-async function saveTemplate(from,n){
-  const t=makeTemplate(from,n);if(!t){say('Nothing to save yet. Add photos or a layout first.');return}
+async function saveTemplate(ids){
+  const t=makeTemplate(ids);if(!t){say('Nothing to save yet. Add photos or a layout first.');return}
   t.thumb=tplThumb(t);
   if(await idbSet('t:'+t.id,t))say('Saved to My templates');else say('Couldn’t save. The device may be out of storage.');
   drawTemplates();
 }
-$('tSaveOne').onclick=()=>saveTemplate(curSlide(),1);$('tSaveAll').onclick=()=>saveTemplate(0,N);
+let chosen=null;   // slides ticked for the next template
+function pickSlides(){
+  $('tNew').hidden=!!chosen;$('tPick').hidden=!chosen;if(!chosen)return;chosen=new Set([...chosen].filter(i=>i<N));
+  const g=$('tSlides');g.innerHTML='';
+  for(let i=0;i<N;i++){const b=document.createElement('button'),s=Math.min(1,150/H()),c=mkc(U*s,H()*s);draw(c.getContext('2d'),i*U,s,false);
+    b.className='tSl';b.setAttribute('aria-label','Slide '+(i+1));b.setAttribute('aria-pressed',String(chosen.has(i)));b.appendChild(c);b.onclick=()=>{if(chosen.has(i))chosen.delete(i);else chosen.add(i);pickSlides()};g.appendChild(b)}
+  $('tSave2').disabled=!chosen.size;$('tSave2').textContent=chosen.size>1?'Save '+chosen.size+' slides':'Save slide';$('tAllS').textContent=chosen.size===N?'None':'All slides';
+}
+$('tNew').onclick=()=>{chosen=new Set([curSlide()]);pickSlides()};
+$('tAllS').onclick=()=>{chosen=chosen.size===N?new Set():new Set(Array(N).keys());pickSlides()};
+$('tCancel').onclick=()=>{chosen=null;pickSlides()};
+$('tSave2').onclick=async()=>{const l=[...chosen].sort((a,b)=>a-b);chosen=null;pickSlides();await saveTemplate(l)};
 async function drawTemplates(){
   let l=[];try{const k=(await idbOp('readonly',s=>s.getAllKeys())).map(String).filter(k=>k.startsWith('t:'));l=(await Promise.all(k.map(idbGet))).filter(Boolean).sort((a,b)=>b.id-a.id)}catch(e){}
   const g=$('tpls');g.innerHTML='';$('tplNote').hidden=l.length>0;
@@ -1047,11 +1208,9 @@ $('bg2').oninput=e=>{st.bg2=e.target.value;dirty=true};$('bg2').onchange=()=>syn
 seg('snap',[['0','Off'],['1','Light'],['2','Normal']],()=>st.snap,v=>{st.snap=+v});
 
 /* ---------- video and sound ---------- */
-function route(m){
-  if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();
-  if(!m.src){m.src=ac.createMediaElementSource(m.el);m.gain=ac.createGain();m.gain.gain.value=m.mute?0:1;m.src.connect(m.gain);m.gain.connect(ac.destination)}
-  m.el.muted=false;ac.resume&&ac.resume();
-}
+/* The part of a video that is used: m.t0 = start, m.len = length in seconds (none = to the end) */
+function range(m){const d=isFinite(m.el.duration)?m.el.duration||0:0;if(!d)return{s:0,e:1e9,d:0};const s=cl(m.t0||0,0,Math.max(0,d-.3)),e=Math.min(d,s+Math.max(.3,m.len||d));return{s,e,d}}
+const looped=m=>{const r=range(m),v=m.el;if(r.d&&!v.seeking&&(v.currentTime>=r.e-.02&&r.e<r.d-.05||v.currentTime<r.s-.15))v.currentTime=r.s};
 
 /* ---------- export ---------- */
 seg('xf',[['car','Carousel'],['long','Long image'],['vid','Scroll video']],()=>ex.fmt,v=>{ex.fmt=v;pending=null});
@@ -1079,28 +1238,48 @@ function expUI(){
   $('xsnd').parentElement.hidden=!(layers.some(L=>L.m&&L.m.type==='video')&&!lg);
 }
 const mkc=(w,h)=>{const c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);return c};
-const seek0=v=>new Promise(r=>{if(v.currentTime<.001)return r();v.addEventListener('seeked',()=>r(),{once:true});v.currentTime=0});
+const seekTo=(v,t)=>new Promise(r=>{if(Math.abs(v.currentTime-t)<.001)return r();const ok=()=>{clearTimeout(z);r()},z=setTimeout(ok,4000);v.addEventListener('seeked',ok,{once:true});v.currentTime=t});
 const toBlob=(c,type)=>new Promise(r=>type==='jpg'?c.toBlob(r,'image/jpeg',.95):c.toBlob(r,'image/png'));
-async function recVideo(W,Hh,vids,loop,frame,done){
+// Sound for exports is decoded from the file and played straight into the recording, so it does not depend on the silent switch or on the video element.
+function audioOn(){
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!ac)ac=new A();
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(ac.resume)ac.resume();
+}
+let decoded=new Map();   // only filled while exporting
+async function soundOf(m){
+  if(m.mute)return null;if(decoded.has(m))return decoded.get(m);let b=null;
+  if(m.blob.size<15e7)try{const a=await m.blob.arrayBuffer();b=await new Promise((y,n)=>{const p=ac.decodeAudioData(a,y,n);if(p&&p.catch)p.catch(n)})}catch(e){b=null}   // no sound track, or a format that can't be decoded this way
+  decoded.set(m,b);return b;
+}
+async function recVideo(W,Hh,vids,total,frame){
   const mime=vmime();if(!mime)throw new Error('Video export isn’t supported in this browser.');
-  const c=mkc(W,Hh),ctx=c.getContext('2d'),audio=ex.snd&&vids.length>0;
-  vids.forEach(m=>{route(m);m.rec=true;m.el.pause();m.el.loop=loop;m.gain.disconnect()});
-  let dest=null;if(audio){dest=ac.createMediaStreamDestination();vids.forEach(m=>m.gain.connect(dest))}
+  const c=mkc(W,Hh),ctx=c.getContext('2d'),src=[],extra=[];let dest=null;
+  if(ex.snd&&ac&&vids.some(m=>!m.mute)){
+    dest=ac.createMediaStreamDestination();
+    for(const m of vids){
+      const b=await soundOf(m),r=range(m);if(b)src.push([b,r]);
+      else if(!m.mute){const v=document.createElement('video');v.playsInline=true;v.preload='auto';v.src=m.url;bin.appendChild(v);try{ac.createMediaElementSource(v).connect(dest);extra.push([v,r])}catch(e){v.remove()}}   // plan B: a second copy that only gives the sound
+    }}
   const stream=c.captureStream(30);if(dest)dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
-  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8e6}),chunks=[];
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8e6}),chunks=[],nodes=[];
   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};const stopped=new Promise(r=>rec.onstop=r);
+  vids.forEach(m=>{m.user=false;m.rec=true;m.el.pause();m.el.muted=true;m.el.loop=true});
   try{
-    await Promise.all(vids.map(m=>seek0(m.el)));frame(ctx,0);rec.start();
-    await Promise.all(vids.map(m=>m.el.play()));const t0=performance.now();
-    await new Promise(res=>{const f=()=>{const t=(performance.now()-t0)/1000;frame(ctx,t);if(done(t)||t>180)res();else requestAnimationFrame(f)};f()});
-    await sleep(200);rec.stop();await stopped;
-  }finally{vids.forEach(m=>{m.gain.disconnect();m.gain.connect(ac.destination);m.rec=false;m.el.pause();m.el.loop=true;m.el.currentTime=.05})}
+    await Promise.all([...vids.map(m=>seekTo(m.el,range(m).s)),...extra.map(([v,r])=>seekTo(v,r.s))]);frame(ctx,0);rec.start();
+    await Promise.all([...vids.map(m=>m.el.play()),...extra.map(([v])=>v.play().catch(()=>{}))]);
+    src.forEach(([b,r])=>{const n=ac.createBufferSource();n.buffer=b;n.loop=true;n.loopStart=r.s;n.loopEnd=Math.min(r.e,b.duration);n.connect(dest);n.start(0,r.s);nodes.push(n)});
+    const t0=performance.now();
+    await new Promise(res=>{const f=()=>{const t=(performance.now()-t0)/1000;if(t>=total){res();return}vids.forEach(looped);extra.forEach(([v,r])=>{if(v.currentTime>=r.e||v.ended){v.currentTime=r.s;v.play().catch(()=>{})}});frame(ctx,t);requestAnimationFrame(f)};f()});
+    rec.stop();await stopped;
+  }finally{nodes.forEach(n=>{try{n.stop()}catch(e){}});extra.forEach(([v])=>{v.pause();v.remove()});vids.forEach(m=>{m.rec=false;m.el.pause();m.el.currentTime=range(m).s+.05})}
   return{blob:new Blob(chunks,{type:mime.split(';')[0]}),ext:mime.includes('mp4')?'mp4':'webm'};
 }
+// a slide lasts as long as its longest video; shorter ones repeat
+const slideLen=vids=>Math.min(180,Math.max(...vids.map(m=>{const r=range(m);return r.d?r.e-r.s:10})));
 async function renderSlide(i){
   const vids=vidsIn(i*U,U);
   if(!vids.length){const q=ex.q,c=mkc(U*q,H()*q);draw(c.getContext('2d'),i*U,q,false);return{blob:await toBlob(c,ex.type),ext:ex.type}}
-  return recVideo(U,H(),vids,false,(ctx)=>draw(ctx,i*U,1,false),()=>vids.every(m=>m.el.ended));
+  return recVideo(U,H(),vids,slideLen(vids),ctx=>draw(ctx,i*U,1,false));
 }
 async function renderLong(){
   const q=qScale(N*U,H()),c=mkc(N*U*q,H()*q);draw(c.getContext('2d'),0,q,false);
@@ -1108,12 +1287,13 @@ async function renderLong(){
 }
 async function renderScroll(){
   const D2=ex.dur,vids=vidsIn(0,N*U),span=(N-1)*U;
-  return recVideo(U,H(),vids,true,(ctx,t)=>{
-    const p=cl((t-.5)/(D2-1),0,1),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;draw(ctx,e*span,1,false)},t=>t>=D2);
+  return recVideo(U,H(),vids,D2,(ctx,t)=>{
+    const p=cl((t-.5)/(D2-1),0,1),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;draw(ctx,e*span,1,false)});
 }
 $('doExp').onclick=async()=>{
   if(busy)return;
-  busy=true;pending=null;const keep=sel,keepCrop=cropMode;sel=null;cropMode=false;lift=null;sync();
+  audioOn();vidsIn(0,N*U).forEach(pauseVid);
+  busy=true;fine=true;pending=null;const keep=sel,keepCrop=cropMode;sel=null;cropMode=false;lift=null;sync();
   const files=[];
   try{
     if(ex.fmt==='car'){const l=exList();
@@ -1124,7 +1304,8 @@ $('doExp').onclick=async()=>{
     else{say('Recording scroll video for '+ex.dur+' seconds. Keep this screen open…',true);const{blob,ext}=await renderScroll();files.push({name:'carousel-scroll.'+ext,blob})}
     pending=files;say('Ready. Tap Save to Photos.');
   }catch(e){say((e&&e.message)||'Couldn’t export')}
-  busy=false;sel=keep;cropMode=keepCrop;sync();
+  decoded=new Map();
+  busy=false;fine=false;dropLooks();sel=keep;cropMode=keepCrop;sync();
 };
 async function shareFiles(){
   if(!pending)return;

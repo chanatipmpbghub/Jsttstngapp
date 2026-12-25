@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.9.0
+- Exposure, Contrast, Highlights, Shadows, Whites and Blacks reworked: each acts on its own part of the light and adapts to the picture. Darkening no longer turns whites grey so quickly, less contrast keeps black and white, Whites and Blacks also work on dull pictures. Temperature and Tint reach further.
+- New sliders: they never jump to the finger, move finer near zero, and get finer still the further the finger is from the slider. Double-tap resets, a tap beside the knob is one small step. Exposure moves in steps of 0.01.
+- Sound level per video, 0 to 200%, also in exports and backups.
+- Trim: drag the ends of the film to cut. Steady: choose the largest zoom.
+- Fixed: Play did nothing on the first tap when a video had not loaded its picture yet, for example after opening a backup.
+
 ## 7.8.0
 - Looks rebuilt, now with Lightroom's set of tools in tabs: Auto, Light, tone Curve (all, red, green, blue), Color, Mix (hue, saturation and luminance of eight colors), Grade (color wheels for shadows, midtones and highlights), Effects (Texture, Clarity, Dehaze, Vignette, Grain) and Detail (Sharpening, Noise reduction, Color noise). Tone changes keep hues the way Adobe's DNG software does. More ready-made looks.
 - All looks also work on videos, while playing and in exports.

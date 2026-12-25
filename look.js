@@ -38,7 +38,8 @@ float dn(float v){return pow(max(v,0.),2.2);}
 float luma(vec3 c){return dot(c,W);}
 // brighten with a soft shoulder: middle tones move by full stops, white stays white instead of clipping
 float shoulder(float y,float g,float n){return g<=1.?y*g:g*y/pow(1.+(pow(g,n)-1.)*pow(max(y,0.),n),1./n);}
-float expo(float y){return shoulder(y,exp2(ex),2.5);}
+// darkening: bright tones follow a little less, so whites turn grey later than the rest
+float expo(float y){float g=exp2(ex);if(g>=1.)return shoulder(y,g,2.5);float G=pow(1./g,2.5),z=min(max(y,0.),1.);return mix(y*g,z/pow(G-(G-1.)*pow(z,2.5),.4),.55*pow(g,.65));}
 // new strongest and weakest channel; the middle one keeps its place between them
 vec3 spread(vec3 c,float a,float b,float a1,float b1){float r=a-b;return r<1e-6?vec3(a1):b1+(c-b)*(a1-b1)/r;}
 float top(vec3 c){return max(c.r,max(c.g,c.b));}
@@ -67,18 +68,20 @@ void main(){
   if(nr>0.||nc>0.)g=calm(g);
   float v0=up(luma(lin(g))),b=clamp(k.x*v0+k.y,0.,1.),d=0.,q;
   if(dh!=0.){float z=clamp(k.z*v0+k.w,0.,1.);if(dh>0.)g=max((g-air)/max(1.-.88*dh*z,.12)+air,0.);else g=mix(g,air,-dh*(.18+.45*z));}
+  float bs=clamp(up(expo(dn(b))),0.,1.),wS=1.-smoothstep(.04,.6,bs),wH=smoothstep(.4,.85,bs)*(1.-.5*smoothstep(.9,1.,b));   // how much this area belongs to the shadows and to the highlights
   // Sharpening, Texture and Clarity: small, medium and large structure
   float l0=luma(g),ed=1.-.9*smoothstep(.6,.9,k.x);   // ed: less next to a hard edge
   if(sp>0.){q=luma(s.rgb)-luma(blur(max(.8,.9*rel)));d+=sp*2.6*lim(q,.16)*smoothstep(.001,.014,abs(q));}
   if(tx!=0.){q=luma(s.rgb)-luma(blur(5.*rel));d+=tx*(tx>0.?1.25:.8)*lim(q,.13)*mix(1.,ed,.6);}
   if(cl!=0.){q=v0-b;float m=2.*b-1.;d+=cl*(cl>0.?1.15:.7)*lim(q,.3)*(1.-.8*m*m*m*m)*ed;}
+  if(sh>0.||hi<0.)d+=(.3*max(sh,0.)*wS+.4*max(-hi,0.)*wH)*lim(v0-b,.3)*ed;   // opened shadows and calmed highlights keep their structure
   vec3 c=lin(g);if(d!=0.)c*=pow(clamp((l0+d)/max(l0,.012),.05,4.),2.2);
   // white balance, brightness kept
-  if(te!=0.||ti!=0.){vec3 w=vec3(exp2(.38*te+.10*ti),exp2(-.22*ti),exp2(-.55*te+.10*ti));float y0=luma(c);c*=w;c*=y0/max(luma(c),1e-6);}
+  if(te!=0.||ti!=0.){float T=te*(.6+.4*abs(te)),I=ti*(.6+.4*abs(ti));vec3 w=vec3(exp2(.62*T+.16*I),exp2(-.36*I),exp2(-.95*T+.16*I));float y0=luma(c);c*=w;c*=y0/max(luma(c),1e-6);}
   // Exposure, then Shadows and Highlights decided by the area
-  b=up(expo(dn(b)));float hg=exp2(hi*(hi>0.?.75:1.02)*smoothstep(.42,.95,b));if(hg<1.)c*=hg;   // calmed before brightening, so a bright sky keeps its colour
+  float hg=exp2(hi*(hi>0.?.8*smoothstep(.42,.95,bs):.74*wH));if(hg<1.)c*=hg;   // calmed before brightening, so a bright sky keeps its colour
   float M=top(c),m=low(c);c=spread(c,M,m,expo(M),expo(m));
-  c*=exp2(sh*(sh>0.?1.7:1.5)*(1.-smoothstep(.06,.62,b)));
+  c*=exp2(sh*(sh>0.?2.1:1.7)*wS);
   if(hg>1.){M=top(c);m=low(c);c=spread(c,M,m,shoulder(M,hg,3.),shoulder(m,hg,3.));}
   // Contrast, Whites, Blacks and the curves: one table
   vec3 v=pow(max(c,0.),vec3(1./2.2));M=min(top(v),1.);m=min(low(v),1.);v=spread(min(v,1.),M,m,lk(M).r,lk(m).r);v=vec3(lk(v.r).g,lk(v.g).b,lk(v.b).a);
@@ -122,7 +125,7 @@ void main(){
     const k=N/Math.max(w,h),W=Math.max(2,Math.round(w*k)),H=Math.max(2,Math.round(h*k)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,W,H);
     const d=x.getImageData(0,0,W,H).data,n=W*H,I=new Float32Array(n),D=new Float32Array(n);
     for(let i=0;i<n;i++){I[i]=Math.pow(.2126*LIN[d[4*i]]+.7152*LIN[d[4*i+1]]+.0722*LIN[d[4*i+2]],1/2.2);D[i]=Math.min(d[4*i],d[4*i+1],d[4*i+2])/255}
-    const cut=[...D].sort((a,b)=>b-a)[Math.floor(n*.01)],air=[0,0,0];let q=0;for(let i=0;i<n;i++)if(D[i]>=cut){q++;for(let j=0;j<3;j++)air[j]+=d[4*i+j]/255}for(let j=0;j<3;j++)air[j]=Math.max(.35,air[j]/q);
+    const rank=(a,q)=>a[Math.min(n-1,Math.floor(q*n))],DS=Float32Array.from(D).sort(),IS=Float32Array.from(I).sort(),st={lo:rank(IS,.005),mid:rank(IS,.5),hi:rank(IS,.995)},cut=rank(DS,.99),air=[0,0,0];let q=0;for(let i=0;i<n;i++)if(D[i]>=cut){q++;for(let j=0;j<3;j++)air[j]+=d[4*i+j]/255}for(let j=0;j<3;j++)air[j]=Math.max(.35,air[j]/q);
     const R=Math.max(3,Math.round(Math.max(W,H)/18)),t=new Float32Array(n),box=a=>{
       const o=new Float32Array(n);
       for(let y=0;y<H;y++){let s=0,q=0;for(let i=0;i<Math.min(R,W);i++){s+=a[y*W+i];q++}for(let i=0;i<W;i++){if(i+R<W){s+=a[y*W+i+R];q++}if(i-R-1>=0){s-=a[y*W+i-R-1];q--}t[y*W+i]=s/q}}
@@ -131,19 +134,23 @@ void main(){
     for(let i=0;i<n;i++)D[i]=Math.min(1,Math.min(d[4*i]/air[0],d[4*i+1]/air[1],d[4*i+2]/air[2])/255);
     const mI=box(I),mII=box(I.map(v=>v*v)),mD=box(D),mID=box(I.map((v,i)=>v*D[i])),A=new Float32Array(n),B=new Float32Array(n),E=new Float32Array(n),G=new Float32Array(n),eps=.012;
     for(let i=0;i<n;i++){const va=Math.max(0,mII[i]-mI[i]*mI[i]);A[i]=va/(va+eps);B[i]=mI[i]*(1-A[i]);E[i]=(mID[i]-mI[i]*mD[i])/(va+eps);G[i]=mD[i]-E[i]*mI[i]}
-    const l=[A,B,E,G].map(box),o=new Float32Array(n*4);for(let i=0;i<n;i++)for(let j=0;j<4;j++)o[4*i+j]=l[j][i];return{o,W,H,air};
+    const l=[A,B,E,G].map(box),o=new Float32Array(n*4);for(let i=0;i<n;i++)for(let j=0;j<4;j++)o[4*i+j]=l[j][i];return{o,W,H,air,st};
   }
   const LIN=new Float32Array(256);for(let i=0;i<256;i++){const v=i/255;LIN[i]=v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}
-  function table(k){
-    const co=(k.co||0)/100,wh=(k.wh||0)/100,bl=(k.bl||0)/100,m=.48,g=Math.pow(2,.62*co),f=LOOK_CURVES.map(n=>curveFn(k[n])),o=new Float32Array(4096),one=v=>Math.min(1,Math.max(0,v));
+  /* Contrast, Whites, Blacks and the curves. Like Adobe's they adapt to the picture: contrast turns around its own middle brightness,
+     Whites and Blacks reach for its own brightest and darkest tones. s: {lo,mid,hi} of the picture. */
+  function table(k,s){
+    const one=v=>Math.min(1,Math.max(0,v)),e=v=>Math.pow(expo(Math.pow(v,2.2),k.ex||0),1/2.2),lim=(v,a,b)=>Math.min(b,Math.max(a,v));
+    const co=(k.co||0)/100,wh=(k.wh||0)/100,bl=(k.bl||0)/100,m=lim(.48+.5*(e(s.mid)-.48),.34,.62),hi=lim(e(s.hi),.6,1),lo=lim(e(s.lo),0,.25),S=(v,g)=>v<m?m*Math.pow(v/m,g):1-(1-m)*Math.pow(Math.max(1-v,0)/(1-m),g),g=Math.pow(2,.8*co),g1=Math.pow(2,.62),f=LOOK_CURVES.map(n=>curveFn(k[n])),o=new Float32Array(4096);
     for(let i=0;i<1024;i++){
       const x=i/1023;let v=x;
-      if(co>0)v=v<m?m*Math.pow(v/m,g):1-(1-m)*Math.pow(Math.max(1-v,0)/(1-m),g);else v=m+(v-m)*(1+.38*co);   // S-curve around the middle
-      let q=one(v);v+=.24*wh*q*q*q;q=1-q;v+=.125*bl*q*q*q*q*q*q;   // Whites and Blacks move the two ends
+      if(co>0)v=S(v,g);else if(co<0)v+=co*.8*(S(v,g1)-v);   // S-curve; black stays black and white stays white both ways
+      let q=one(v/hi),p=one((1-v)/(1-lo));v+=(wh>0?.26:.17)*wh*q*q*q*q+(bl>0?.12:.145)*bl*Math.pow(p,6);   // Whites and Blacks move the two ends
       o[4*i]=f[0](one(v));for(let j=1;j<4;j++)o[4*i+j]=f[j](x);
     }
     return o;
   }
+  const expo=(y,ex)=>{const g=Math.pow(2,ex);if(g>=1)return g*y/Math.pow(1+(Math.pow(g,2.5)-1)*Math.pow(y,2.5),.4);const G=Math.pow(1/g,2.5),z=Math.min(1,y),a=.55*Math.pow(g,.65);return y*g*(1-a)+a*z/Math.pow(G-(G-1)*Math.pow(z,2.5),.4)};   // the same as in the shader
   // a hue of the colour wheel as a direction in OKLab, the colour space of the shader
   function tint(h,s,l){
     const f=n=>{const q=(n+h/60)%6;return LIN[Math.round(255*(1-Math.max(0,Math.min(q,4-q,1))))]},r=f(5),g=f(3),b=f(1),c=v=>Math.cbrt(v);
@@ -154,23 +161,23 @@ void main(){
      live: an object kept per video. The result is then the shared drawing surface, to be copied right away. */
   function run(src,key,w,h,look,live){
     if(!start())return null;const k=Math.min(1,max/Math.max(w,h));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k));
-    const now=held.find(q=>key&&q.key===key&&q.src===src&&q.w===w&&q.h===h);let img=now&&now.img,ab=now&&now.ab,air=now&&now.air;
+    const now=held.find(q=>key&&q.key===key&&q.src===src&&q.w===w&&q.h===h);let img=now&&now.img,ab=now&&now.ab,air=now&&now.air,sta=now&&now.st;
     if(!now){
       let c=live&&live.c;if(!c||c.width!==w||c.height!==h){c=document.createElement('canvas');c.width=w;c.height=h;if(live)live.c=c}
       const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);   // also applies the photo's rotation and colour profile
-      let b=key&&bases.get(key);if(!b){b=base(c,w,h,live?128:256);if(key)bases.set(key,b)}air=b.air;
-      if(live)air=live.air=live.air?live.air.map((v,i)=>v+(b.air[i]-v)*.08):b.air;   // the haze colour may only drift slowly, or a video would flicker
+      let b=key&&bases.get(key);if(!b){b=base(c,w,h,live?128:256);if(key)bases.set(key,b)}air=b.air;sta=b.st;
+      if(live){air=live.air=live.air?live.air.map((v,i)=>v+(b.air[i]-v)*.08):b.air;const a=live.st||b.st;sta=live.st={};for(const i in a)sta[i]=a[i]+(b.st[i]-a[i])*.08}   // haze colour and brightness of the whole may only drift slowly, or a video would flicker
       gl.activeTexture(gl.TEXTURE0);if(live){img=(liveT=liveT||[tex(1),tex()])[0];gl.bindTexture(gl.TEXTURE_2D,img)}else img=tex(1);
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
       gl.activeTexture(gl.TEXTURE1);if(live){ab=liveT[1];gl.bindTexture(gl.TEXTURE_2D,ab)}else ab=tex();
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,b.W,b.H,0,gl.RGBA,gl.FLOAT,b.o);
       if(!live)c.width=0;
-      if(key&&!live&&w*h<3e6){held.push({key,src,w,h,img,ab,air});if(held.length>4){const q=held.shift();gl.deleteTexture(q.img);gl.deleteTexture(q.ab)}}   // while a slider moves only the last step below is repeated
+      if(key&&!live&&w*h<3e6){held.push({key,src,w,h,img,ab,air,st:sta});if(held.length>4){const q=held.shift();gl.deleteTexture(q.img);gl.deleteTexture(q.ab)}}   // while a slider moves only the last step below is repeated
       else if(!live)key=null;
     }
     if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;gl.viewport(0,0,w,h);
-    gl.activeTexture(gl.TEXTURE2);const lk=['co','wh','bl'].map(n=>look[n]||0).join()+JSON.stringify(LOOK_CURVES.map(n=>look[n]||0));if(!lutT)lutT=tex();gl.bindTexture(gl.TEXTURE_2D,lutT);
-    if(lk!==lutK){lutK=lk;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,1024,1,0,gl.RGBA,gl.FLOAT,table(look))}
+    gl.activeTexture(gl.TEXTURE2);const lk=['co','wh','bl','ex'].map(n=>look[n]||0).join()+[sta.lo,sta.mid,sta.hi].map(v=>v.toFixed(3))+JSON.stringify(LOOK_CURVES.map(n=>look[n]||0));if(!lutT)lutT=tex();gl.bindTexture(gl.TEXTURE_2D,lutT);
+    if(lk!==lutK){lutK=lk;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,1024,1,0,gl.RGBA,gl.FLOAT,table(look,sta))}
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,img);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ab);
     F1.forEach(n=>gl.uniform1f(U[n],lookVal(look,n)/(n==='ex'?1:100)));
     const mx=[0,1,2,3,4,5,6,7].flatMap(i=>[..."hsl"].map(c=>(look[c+i]||0)/100));gl.uniform3fv(U.mx,mx);gl.uniform1i(U.mixOn,mx.some(Boolean)?1:0);
@@ -185,7 +192,7 @@ void main(){
     for(let i=0;i<n;i++){const r=d[4*i],g=d[4*i+1],b=d[4*i+2],a=Math.max(r,g,b);v[i]=Math.pow(.2126*LIN[r]+.7152*LIN[g]+.0722*LIN[b],1/2.2);sat+=a?(a-Math.min(r,g,b))/a:0}
     v.sort();const p=q=>v[Math.min(n-1,Math.floor(q*n))],cl=(x,a,b)=>Math.round(Math.min(b,Math.max(a,x))),mid=.6*p(.5)+.2*p(.25)+.2*p(.75);
     const ex=Math.min(1.8,Math.max(-.6,.62*2.2*Math.log2(.47/Math.max(.03,mid))*(p(.9)>.75?.6:1))),e=q=>Math.min(1,p(q)*Math.pow(2,ex/2.2));   // brightness after that exposure
-    return{ex:Math.round(ex*20)/20,co:cl((.52-(e(.9)-e(.1)))*60,0,25),hi:cl(-(e(.95)-.78)*260,-70,0),sh:cl((.3-e(.12))*190,0,50),wh:cl((.97-e(.995))*110,-15,35),bl:cl((.03-e(.005))*190,-35,10),vi:cl((.42-sat/n)*60,4,22),sa:0};
+    return{ex:Math.round(ex*20)/20,co:cl((.52-(e(.9)-e(.1)))*60,0,25),hi:cl(-(e(.95)-.78)*330,-85,0),sh:cl((.3-e(.12))*190,0,50),wh:cl((.97-e(.995))*110,-15,35),bl:cl((.03-e(.005))*190,-35,10),vi:cl((.42-sat/n)*60,4,22),sa:0};
   }
   return{run,ok:start,auto};
 })();

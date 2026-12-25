@@ -161,16 +161,25 @@
         <div data-l="grade"><div id="lWheels"></div><h3>Brightness</h3><div id="lGrade"></div><p class="note">Drag inside a wheel to add a color. Double-tap a wheel to clear it.</p></div>
         <div data-l="fx"><div id="lFx"></div></div>
         <div data-l="det"><div id="lDet"></div></div>
-        <p class="note" id="lTip">Double-tap a name or number to reset it.</p>
+        <p class="note" id="lTip">Double-tap a slider to reset it. Move your finger up or down while dragging for very small changes. Tap beside the knob for one step.</p>
       </div>
       <div class="row" id="lookBtns"><button class="b pri" id="lAuto">Auto</button><button class="b" id="lBefore">Hold for original</button><button class="b" id="lReset">Reset all</button><button class="b" id="lSave">Save as preset</button><button class="b" id="lAll">Use on all</button></div>
+    </div>
+    <div data-s="sound">
+      <p class="note" id="noSnd">Select a video first.</p>
+      <div id="sndCtl">
+        <div class="ls"><span>Level</span><input id="vol" type="range" min="0" max="200" step="1" value="100" aria-label="Sound level"><span class="v" id="volV"></span></div>
+        <p class="note" id="sNoteV"></p>
+        <div class="row"><button class="b pri" id="sPlay">Play</button><button class="b" id="sMute">Mute</button><button class="b" id="sEvery">Use for all videos</button></div>
+        <p class="note">Exports use the same level. Double-tap the slider for 100%.</p>
+      </div>
     </div>
     <div data-s="trim">
       <p class="note" id="noTrim">Select a video first.</p>
       <div id="trimCtl">
         <div class="row"><button class="b pri" id="tPlay">Play this part</button><span class="note" id="trimSum" style="margin:0"></span></div>
         <div id="film"><canvas width="640" height="80"></canvas><div id="filmWin"></div><div id="filmHead" hidden></div></div>
-        <p class="note">Drag the bright part to choose where the video starts.</p>
+        <p class="note">Drag the ends to cut, or the bright part to move it.</p>
         <div class="tb"><label for="tStart">Start</label><button class="b" id="tStA" aria-label="Start earlier">−</button><input id="tStart" type="range" min="0" max="10" step="0.1"><button class="b" id="tStB" aria-label="Start later">+</button><span class="v" id="tStartV"></span></div>
         <div class="tb"><label for="tLen">Length</label><button class="b" id="tLenA" aria-label="Shorter">−</button><input id="tLen" type="range" min="0" max="1000" step="1"><button class="b" id="tLenB" aria-label="Longer">+</button><span class="v" id="tLenV"></span></div>
         <h3>Length presets</h3><div class="seg" id="tPre"></div>
@@ -180,7 +189,8 @@
         <div class="row"><button class="b pri" id="sGo">Make it steady</button></div>
         <div id="sCtl" hidden>
           <div class="ls"><span>Steadiness</span><input id="sAmt" type="range" min="0" max="100" step="1" aria-label="Steadiness"><span class="v" id="sAmtV"></span></div>
-          <div class="sEnds"><span>a little</span><span>very steady</span></div>
+          <div class="ls"><span>Max zoom</span><input id="sCap" type="range" min="4" max="50" step="1" aria-label="Largest zoom"><span class="v" id="sCapV"></span></div>
+          <p class="note">Less zoom shows more of the picture, more zoom allows a steadier one.</p>
           <h3>Keep steady</h3>
           <div class="seg" id="sWhat"><button id="sAll">Whole picture</button><button id="sSpot">One spot</button></div>
           <div class="row"><button class="b" id="sRaw">Hold for original</button><button class="b" id="sOff">Remove</button></div>

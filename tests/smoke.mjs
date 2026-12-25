@@ -120,7 +120,7 @@ async function run(name,opt){
   await two({X:700,Y:500,w:300,h:300});await pull(700,500,700+30,300+3*kk);z=await last();ok(Math.abs(z.top-150)<.01,'moving lines up with the neighbour’s top',z);
   // photo looks
   await two({X:700,Y:500,w:400,h:400});await pg.click('#cLook');await wait(500);
-  const rgb=(q=1)=>pg.evaluate(q=>{fine=q>1;const c=mkc(U*q,H()*q),x=c.getContext('2d');draw(x,6*U,q,false);fine=false;const p=x.getImageData((sel.X-6*U+120)*q,(sel.Y+120)*q,1,1).data;return[...p].slice(0,3)},q),slide=(k,v)=>pg.evaluate(([k,v])=>{const i=document.querySelector('.ls .k-'+k);i.dispatchEvent(new PointerEvent('pointerdown'));i.value=v;i.oninput();i.onchange()},[k,v]);
+  const rgb=(q=1)=>pg.evaluate(q=>{fine=q>1;const c=mkc(U*q,H()*q),x=c.getContext('2d');draw(x,6*U,q,false);fine=false;const p=x.getImageData((sel.X-6*U+120)*q,(sel.Y+120)*q,1,1).data;return[...p].slice(0,3)},q),slide=(k,v)=>pg.evaluate(([k,v])=>{const i=document.querySelector('.ls input.k-'+k);i.dispatchEvent(new PointerEvent('pointerdown'));i.value=v;i.oninput();i.onchange()},[k,v]);
   const c0_=await rgb();await slide('ex',1);const c1_=await rgb(),c2_=await rgb(2);ok(c1_[0]>c0_[0]+15&&c1_.every((v,i)=>Math.abs(v-c2_[i])<4),'exposure brightens, the same on screen and in the export',{c0_,c1_,c2_});
   await pg.click('#undo');ok((await rgb()).join()===c0_.join(),'undo takes a look back, the photo stays selected');
   await pg.click('.lp:has-text("B & W") >> nth=0');let bw=await rgb();ok(Math.max(...bw)-Math.min(...bw)<4,'ready-made look (black and white)',bw);await wait(100);await pg.screenshot({path:shots+'/'+name+'-look.png'});
@@ -199,7 +199,7 @@ async function run(name,opt){
   await pg.evaluate(()=>{if(tool)openTool(tool);N=1;layers=[];act=0;sel=null;fitSlide(0);sync()});
   await pg.setInputFiles('#file',path.join(root0,'tests/clip.webm'));await wait(1500);await pg.evaluate(()=>{sel=layers[0];sync()});await wait(100);
   await pg.click('#cPlay');await wait(400);let v=await pg.evaluate(()=>({p:!sel.m.el.paused,mu:sel.m.el.muted}));ok(v.p&&!v.mu,'plays with sound',v);
-  await pg.click('#cSnd');v=await pg.evaluate(()=>[sel.m.el.muted,sel.m.mute]);ok(v[0]&&v[1],'sound button mutes',v);await pg.click('#cSnd');await pg.click('#cPlay');
+  await pg.click('#cSnd');await pg.click('#sMute');v=await pg.evaluate(()=>[sel.m.el.muted,sel.m.mute]);ok(v[0]&&v[1],'mute button',v);await pg.click('#sMute');await pg.click('#cPlay');
   await pg.click('#cTrim');await wait(1800);await pg.click('#tPre button >> nth=0');await wait(300);const V=()=>pg.evaluate(()=>{const r=range(sel.m);return{s:r.s,e:r.e,d:r.d,t:sel.m.el.currentTime}});
   v=await V();ok(Math.abs(v.e-v.s-3)<.01&&v.d>5.5,'length preset',v);
   await pg.locator('#film').scrollIntoViewIfNeeded();const fb=await pg.locator('#film').boundingBox();await drag([fb.x+20,fb.y+20],[fb.x+20+fb.width*2/6,fb.y+20]);v=await V();ok(Math.abs(v.s-2)<.15&&Math.abs(v.e-v.s-3)<.01,'dragging the film moves the start, length stays',v);
@@ -214,6 +214,8 @@ async function run(name,opt){
   v=await pg.evaluate(async()=>{const a=new OfflineAudioContext(1,48000,48000),b=await a.decodeAudioData(await pending[0].blob.arrayBuffer()),d=b.getChannelData(0),R=b.sampleRate;
     const hz=t=>{let n=0,e=0;const i0=Math.floor(t*R),i1=Math.min(d.length,i0+R*.4|0);for(let i=i0+1;i<i1;i++){if(d[i-1]<0&&d[i]>=0)n++;e+=d[i]*d[i]}return[Math.round(n/((i1-i0)/R)),+Math.sqrt(e/(i1-i0)).toFixed(3)]};return{len:b.duration,a:hz(.35),b:hz(1.25)}});
   ok(Math.abs(v.len-1.8)<.35&&Math.abs(v.a[0]-700)<40&&Math.abs(v.b[0]-900)<40&&v.a[1]>.02,'export has the right length and the right sound',v);
+  const loud=()=>pg.evaluate(async()=>{const b=await new OfflineAudioContext(1,48000,48000).decodeAudioData(await pending[0].blob.arrayBuffer()),d=b.getChannelData(0);let e=0;const a=b.sampleRate*.5|0,z=b.sampleRate|0;for(let i=a;i<z;i++)e+=d[i]*d[i];return Math.sqrt(e/(z-a))}),l1=await loud();
+  await pg.evaluate(()=>{sel=layers[0];sel.m.vol=.3;pending=null;sync()});await pg.click('#doExp');await pg.waitForFunction('pending',null,{timeout:15000});v=await loud();ok(Math.abs(v/l1-.3)<.06,'the export has the chosen sound level',v/l1);
   await pg.evaluate(()=>{sel=layers[0];sel.m.mute=true;pending=null;sync()});await pg.click('#doExp');await pg.waitForFunction('pending',null,{timeout:15000});
   ok(await pg.evaluate(()=>new OfflineAudioContext(1,48000,48000).decodeAudioData?pending[0].blob.arrayBuffer().then(a=>new OfflineAudioContext(1,48000,48000).decodeAudioData(a)).then(()=>false,()=>true):false),'a muted video exports without sound');
   // data from version 6

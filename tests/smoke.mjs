@@ -221,7 +221,7 @@ async function run(name,opt){
   await pg.evaluate(()=>{sel=layers[0];newRate(sel.m,1);sel.m.mute=true;pending=null;sync()});await pg.click('#doExp');await pg.waitForFunction('pending',null,{timeout:15000});
   ok(await pg.evaluate(()=>new OfflineAudioContext(1,48000,48000).decodeAudioData?pending[0].blob.arrayBuffer().then(a=>new OfflineAudioContext(1,48000,48000).decodeAudioData(a)).then(()=>false,()=>true):false),'a muted video exports without sound');
   // data from version 6
-  await pg.evaluate(async()=>{ready=false;const b=pool[0].blob;await idbOp('readwrite',s=>{s.clear();s.put({id:7,name:'a',type:'image',blob:b},'media:7');s.put({N:2,act:1,st:{...ST0,bg:'#ff0000'},D:{...D0},ex:{...ex},layers:[mkP({m:7,X:540,Y:600})].map(l=>({...l,m:7})),mutes:{}},'proj')})});
+  await pg.evaluate(async()=>{ready=false;const c=mkc(300,400);c.getContext('2d').fillRect(0,0,300,400);const b=await new Promise(r=>c.toBlob(r,'image/png'));await idbOp('readwrite',s=>{s.clear();s.put({id:7,name:'a',type:'image',blob:b},'media:7');s.put({N:2,act:1,st:{...ST0,bg:'#ff0000'},D:{...D0},ex:{...ex},layers:[mkP({m:7,X:540,Y:600})].map(l=>({...l,m:7})),mutes:{}},'proj')})});
   await pg.reload();await pg.waitForFunction('ready');await wait(1200);t=await S();ok(t.N===2&&t.L[0].m===7&&t.pool===1,'version 6 project is carried over',t);
   await pg.click('#projBtn');await wait(300);ok(await pg.locator('.pjOpen img').count()===1,'and gets a cover');
   ok(!errs.length,'no script errors',errs);await ctx.close();

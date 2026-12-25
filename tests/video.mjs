@@ -50,7 +50,7 @@ q=await pg.evaluate(async()=>{
   const slice={size:good.size,type:good.type,slice:(a,b)=>zip.slice(a,b),arrayBuffer:()=>zip.arrayBuffer()};
   const r=await healthy({id:m.id,name:m.name,type:'video',blob:slice}),stored=(await idbGet('media:'+m.id)).blob;
   // a backup made from it: right sizes in the headers, whole backups as content
-  await saveNow();const J={app:'frameroll',v:1,projects:[{id:99,data:{...projData(),pool:[1,2],layers:projData().layers.slice(0,1).map(L=>({...L,m:1}))},media:[[1,'media/1.webm'],[2,'media/2.webm']].map(([id,file])=>({id,name:'v',type:'video',mime:good.type,file}))}],templates:[]};
+  await saveNow();const J={app:'frameroll',v:1,projects:[{id:99,data:{...projData(),pool:[1,2],layers:[1,2].map(m=>({...projData().layers[0],m}))},media:[[1,'media/1.webm'],[2,'media/2.webm']].map(([id,file])=>({id,name:'v',type:'video',mime:good.type,file}))}],templates:[]};
   const enc=new TextEncoder(),head=(n,s)=>[le([0x04034b50,4],[20,2],[2048,2],[0,2],[0,2],[0,2],[0,4],[s,4],[s,4],[n.length,2],[0,2]),n],cen=(n,s,at)=>[le([0x02014b50,4],[20,2],[20,2],[2048,2],[0,2],[0,2],[0,2],[0,4],[s,4],[s,4],[n.length,2],[0,2],[0,2],[0,2],[0,2],[0,4],[at,4]),n];
   const js=new Blob([JSON.stringify(J)]),f=[['frameroll.json',js.size,js],['media/1.webm',good.size,zip],['media/2.webm',other.size,zip]].map(([n,s,b])=>[enc.encode(n),s,b]);let at=0;const dir=[],out=[];f.forEach(([n,s,b])=>{out.push(...head(n,s),b);dir.push(...cen(n,s,at));at+=30+n.length+s});const ds=dir.reduce((t,d)=>t+d.length,0);
   const file=new File([...out,...dir,le([0x06054b50,4],[0,2],[0,2],[3,2],[3,2],[ds,4],[at,4],[0,2])],'b.zip',{type:'application/zip'}),was=pid;await openBackup(file);

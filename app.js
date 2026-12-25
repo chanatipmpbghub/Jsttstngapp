@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='7.15.0';
+const APP_VERSION='7.16.0';
 
 /* ---------- icons ---------- */
 const IC={grip:'M9 6v12M15 6v12',dots:'M5 12h.01M12 12h.01M19 12h.01',addL:'M20 4v16M4 6h11v12H4zM9.5 9.5v5M7 12h5',addR:'M4 4v16M9 6h11v12H9zM14.5 9.5v5M12 12h5',dupS:'M8 8h12v12H8zM14 11.5v5M11.5 14h5M4 15V4h11',mvL:'M20 4v16M4 6h11v12H4zM12 12H7M9 10l-2 2 2 2',mvR:'M4 4v16M9 6h11v12H9zM12 12h5M15 10l2 2-2 2',speed:'M4 18a9 9 0 1 1 16 0M12 14l4-5M12 14h.01',save:'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',open:'M12 15V3M7 8l5-5 5 5M4 17v3h16v-3',look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',trim:'M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12',sound:'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',mute:'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
@@ -618,8 +618,8 @@ const ownCopy=async f=>isVid(f)?f:new Blob([await f.arrayBuffer()],{type:f.type}
 async function addFiles(files,at){
   files=files.filter(f=>isVid(f)||isImg(f));if(!files.length)return;
   const wr=[],ms=files.map(f=>{
-    const m={id:++mid,blob:f,url:URL.createObjectURL(f),name:f.name,type:isVid(f)?'video':'image'};
-    mkEl(m);wr.push(ownCopy(f).then(blob=>idbSet('media:'+m.id,{id:m.id,name:m.name,type:m.type,blob}),()=>false));pool.push(m);return m;
+    const m={id:++mid,blob:f,url:URL.createObjectURL(f),name:f.name,type:isVid(f)?'video':'image',wr:true};
+    mkEl(m);wr.push(ownCopy(f).then(blob=>idbSet('media:'+m.id,{id:m.id,name:m.name,type:m.type,blob}),()=>false).then(v=>{m.wr=false;return v}));pool.push(m);return m;
   });
   addMedia(ms,at);say(files.length+(files.length>1?' items added to this slide':' item added'));
   const ok=(await Promise.all([...wr,saveNow()])).every(Boolean);
@@ -678,7 +678,19 @@ function saveNow(){
   clearTimeout(saveT);if(!ready)return Promise.resolve(true);
   if(!stored&&!layers.length&&!pool.length&&N===1)return Promise.resolve(true);   // an untouched new project is not worth keeping
   const id=pid,p=projData(),m={id,updated:Date.now(),thumb:cover()};stored=true;
-  return idbOp('readwrite',s=>{s.put(p,'p:'+id);s.put(m,'m:'+id);s.put(id,'cur')}).then(()=>true,()=>false);
+  return idbOp('readwrite',s=>{s.put(p,'p:'+id);s.put(m,'m:'+id);s.put(id,'cur')}).then(()=>{if(!document.hidden)tidy();return true},()=>false);
+}
+/* Photos and videos that are on no slide any more are deleted, as soon as Undo and Redo can't bring them back either: after 50 more steps, when another project is opened (leave),
+   or when the app was closed, because the steps are not stored. Not while a second window is open, as the photo may still be on a slide there: every window holds the lock 'frameroll'. */
+if(navigator.locks)navigator.locks.request('frameroll',{mode:'shared'},()=>new Promise(()=>{})).catch(()=>{});
+const alone=async()=>{try{return(await navigator.locks.query()).held.filter(l=>l.name==='frameroll').length===1}catch(e){return false}};
+function unused(leave){const k=new Set();(leave?[{layers}]:[{layers},...hist,...redo]).forEach(s=>s.layers.forEach(L=>L.m&&k.add(L.m)));return pool.filter(m=>!k.has(m)&&!m.wr&&!m.hurt)}   // wr, hurt: its file is just being written
+async function tidy(leave){
+  if(!unused(leave).length||!await alone()||!ready||busy)return;
+  const id=pid,l=unused(leave);pool=pool.filter(m=>!l.includes(m));const p=projData();
+  try{await idbOp('readwrite',s=>{s.put(p,'p:'+id);l.forEach(m=>{s.delete('media:'+m.id);s.delete('stab:'+m.id)})})}
+  catch(e){if(pid===id)pool.push(...l);return}   // nothing was deleted; the next save tries again
+  l.forEach(dropM);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 window.addEventListener('pagehide',()=>saveNow());
@@ -699,8 +711,9 @@ function defUI(){
 $('layDef').onclick=()=>saveDefs({margin:st.margin,gap:st.gap},'Saved. New projects start with this margin and gap.');
 $('useDef').onclick=()=>{const{bw,bc,r}=stT();Object.assign(D,{bw,bc,r});schedSave();saveDefs({bw,bc,r},'Saved. New photos and new projects start with this style.')};
 ['margin','gap','bw','rad'].forEach(i=>$(i).addEventListener('input',defUI));
+function dropM(m){stopMix(m);m.gone=true;m.buf=m.fit=null;needTap.delete(m);m.el.onload=null;if(m.type==='video'){m.el.pause();m.el.removeAttribute('src');m.el.load();m.el.remove()}URL.revokeObjectURL(m.url)}
 function blank(){
-  pool.forEach(m=>{stopMix(m);m.gone=true;m.buf=m.fit=null;needTap.delete(m);m.el.onload=null;if(m.type==='video'){m.el.pause();m.el.removeAttribute('src');m.el.load();m.el.remove()}URL.revokeObjectURL(m.url)});
+  pool.forEach(dropM);
   pool=[];layers=[];N=1;act=0;sel=null;multi=null;repL=null;cropMode=false;lift=null;drag=null;dropLooks();lookSrc=null;lookThumbs='';film0=null;pickF=false;pinch=null;hist=[];redo=[];pending=null;guides=[];lastThumb=null;
   freshSet();
 }
@@ -725,7 +738,7 @@ async function openProject(id){
   switching=true;const was=pid;
   try{
     if(!await saveNow()){say('Couldn’t save this project, so it stays open. The device may be out of storage.');closeProjects();return}
-    ready=false;clearTimeout(saveT);
+    await tidy(true);ready=false;clearTimeout(saveT);
     if(id==null){blank();pid=newPid();stored=false}else await loadProject(id);
     ready=true;shownProject();closeProjects();
     if(id!=null)saveNow();return true;
@@ -882,7 +895,8 @@ async function backUp(ids){
     let lost=0;
     for(const id of ids){
       const data=await idbGet('p:'+id),meta=await idbGet('m:'+id);if(!data)continue;const q={id,updated:meta&&meta.updated||0,thumb:meta&&meta.thumb||null,data,media:[],stab:{}};
-      for(const k of data.pool||[]){const r=await idbGet('media:'+k);if(r&&r.blob)r.blob=await healthy(r);if(!r||!r.blob){lost++;continue}const name='media/'+k+'.'+ext(r.blob);q.media.push({id:k,name:r.name,type:r.type,mime:r.blob.type,file:name});files.push({name,blob:r.blob});const sp=data.steady&&data.steady[k]&&await idbGet('stab:'+k);if(sp)q.stab[k]=sp}
+      const on=new Set(data.layers.map(L=>L.m));data.pool=(data.pool||[]).filter(k=>on.has(k));   // not what was taken off the slides
+      for(const k of data.pool){const r=await idbGet('media:'+k);if(r&&r.blob)r.blob=await healthy(r);if(!r||!r.blob){lost++;continue}const name='media/'+k+'.'+ext(r.blob);q.media.push({id:k,name:r.name,type:r.type,mime:r.blob.type,file:name});files.push({name,blob:r.blob});const sp=data.steady&&data.steady[k]&&await idbGet('stab:'+k);if(sp)q.stab[k]=sp}
       J.projects.push(q);if(bkStop)return;
     }
     if(!J.projects.length){bkShow('Nothing to back up yet','Add some photos to a project first.',null,'ok');return}

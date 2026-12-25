@@ -1,0 +1,43 @@
+# Frameroll project notes
+
+Goal: a better, personal version of the SCRL app (carousel and collage maker for Instagram), used on iPhone and iPad as a Home Screen web app. Single user. No accounts, no server.
+
+## What the user cares about (keep honoring these)
+- Easy to use on a phone, SCRL-like: canvas in the middle, bottom toolbar, panels that slide up, a context row under the canvas for the selected item.
+- Free layout: every photo, video and text is its own layer (drag, resize, rotate, pinch). Long press a photo, then drop it on another to swap.
+- Snapping must be weak (it was too strong before). Default is "Light".
+- No accidental crop: crop starts only from the Crop button.
+- Crop shows the rest of the photo faded outside the frame, with a ratio bar and a custom ratio at the end.
+- Style can be preset before selecting anything, then changed per photo.
+- A Position panel for arrange, align, fill and flip.
+- Exports like SCRL: separate carousel images, long image, scrolling panorama video, saved through the iOS share sheet.
+- Ratio custom field takes only a ratio (W : H), not pixels.
+
+## Architecture (app.js, one file, no build step, no libraries)
+- Coordinates: the whole project is one wide canvas in "slide units". Slide width `U = 1080`; height `st.h` from the ratio. Slide `i` covers x from `i*U` to `(i+1)*U`. Layers can sit anywhere, including across slide edges (that is how panorama works).
+- `layers[]`: `{t:'p'|'t', X,Y (center), w,h, rot, fx,fy (flip), ...}`. Photos also have `m` (media object), `cz` (zoom 1..6 on top of cover-fit), `cx,cy` (-1..1 pan inside frame), `bw,bc,r` (border width, color, corner radius). Text has `s, size, color, f`.
+- `pool[]`: imported media `{id, blob, url, el, type}`. Blobs are stored in IndexedDB (`media:<id>`); the project JSON is stored under `proj`. `schedSave()` runs from `sync()`.
+- `view {z,x,y,auto,fit}`: free zoom/pan of the editor. `drawR()` renders with the view transform. Export uses `draw(ctx, x0, scale, false)` with no UI.
+- `sel` = selected layer, `act` = active slide (used by layouts, add text, export "this slide"), `cropMode`, `lift` (long-press swap in progress), `D` = style preset for new photos, `st` = project settings, `ex` = export settings.
+- `sync()` refreshes every control from state. Call it after any state change. `dirty=true` just redraws the canvas (used during drags).
+- Undo: `save()` before a change pushes a snapshot of `N` and `layers`.
+- Pointer handling is in `cv.onpointerdown/move/up`. One finger: handle drag, crop pan, layer move, or empty-space pan. Two fingers: pinch on the selected layer (both fingers on it) or on the crop photo, otherwise zoom/pan the view.
+- Crop: `anchorOf/applyAnchor` keep the photo fixed in slide space while the frame changes. `frameRatio()` never makes the frame larger than the photo.
+- Export: `renderSlide / renderLong / renderScroll`. Videos are re-recorded in real time with MediaRecorder (MP4 on iOS) with audio routed through WebAudio. Result files are held in `pending` and handed to `navigator.share`, with download as fallback.
+- Service worker is network-first with cache fallback, so uploading new files is enough to update.
+
+## Known limits
+- Video export is real time and has no sound mixing beyond the videos' own audio.
+- No stickers, drawing, background removal, filters or per-photo opacity (SCRL has these).
+- Projects live in the browser storage of the device (clearing Safari website data erases them). No cloud sync, no export/import of a whole project yet.
+- Not yet tried on a real iPhone or iPad by the developer; only in headless Chrome (`tests/smoke.mjs`).
+
+## Backlog ideas
+- Project backup file (export/import).
+- Opacity and shadow per photo, filters, stickers, drawing.
+- Templates (saved layouts), more layout presets, lock layer, select multiple.
+- Drag a photo from the tray onto the canvas.
+- Video trimming and a play-all preview.
+
+## How to continue in a new chat
+Attach this project (or the zip), say what to change, and ask for the updated files. Keep the files flat and keep `smoke.mjs` passing.

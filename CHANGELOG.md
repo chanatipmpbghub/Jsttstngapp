@@ -1,0 +1,14 @@
+# Changelog
+
+## 6.0.0
+- Free zoom and pan of the whole canvas: pinch, two-finger drag, wheel, and − / + / fit buttons.
+- Double-tapping a photo no longer starts crop. Crop is only started with the Crop button.
+- Crop mode: whole photo shown faded outside the frame, full strength inside, third-lines grid, ratio bar (Free, Original, 1:1, 4:5, 3:4, 2:3, 9:16, 16:9, 4:3, 3:2, 5:7, 1.91:1) and a custom W : H ratio at the end. Resizing the frame or changing the ratio keeps the photo where it is.
+- Style sheet works before anything is selected (sets the style for new photos); selecting a photo edits only that photo. "Use for new photos" and "Apply to all photos" buttons.
+- New Position panel: arrange (forward, backward, front, back), align to slide, fill (slide, fit, width, height) and flip.
+- Project split into index.html, style.css, app.js. Network-first service worker. Version shown under Canvas.
+
+## 5.x
+- Home Screen app (PWA), automatic project saving, iPad side panel, Save to Photos through the share sheet.
+- Export as separate carousel images, one long image, or a scrolling panorama video.
+- Ratio presets and a custom ratio, weaker snapping, bottom toolbar and sheets, layouts, text, panorama, undo and redo.

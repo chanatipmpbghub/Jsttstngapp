@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.10.0
+- Contrast, Highlights, Shadows, Whites and Blacks reach much further towards the ends of their sliders; small changes stay as gentle as before.
+- Speed per video, 0.25 to 4 times, also in exports and backups. Voices keep their pitch.
+
 ## 7.9.0
 - Exposure, Contrast, Highlights, Shadows, Whites and Blacks reworked: each acts on its own part of the light and adapts to the picture. Darkening no longer turns whites grey so quickly, less contrast keeps black and white, Whites and Blacks also work on dull pictures. Temperature and Tint reach further.
 - New sliders: they never jump to the finger, move finer near zero, and get finer still the further the finger is from the slider. Double-tap resets, a tap beside the knob is one small step. Exposure moves in steps of 0.01.

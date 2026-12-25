@@ -39,6 +39,7 @@
       <button class="cb" id="cLook"><span data-ic="look"></span><span class="lb">Look</span></button>
       <button class="cb" id="cPlay"><span data-ic="play"></span><span class="lb">Play</span></button>
       <button class="cb" id="cTrim"><span data-ic="trim"></span><span class="lb">Trim</span></button>
+      <button class="cb" id="cSpd"><span data-ic="speed"></span><span class="lb">Speed</span></button>
       <button class="cb" id="cSnd"><span data-ic="sound"></span><span class="lb">Sound</span></button>
       <button class="cb" id="cRep"><span data-ic="swap"></span><span class="lb">Replace</span></button>
       <button class="cb" id="cEdit"><span data-ic="edit"></span><span class="lb">Edit</span></button>
@@ -164,6 +165,16 @@
         <p class="note" id="lTip">Double-tap a slider to reset it. Move your finger up or down while dragging for very small changes. Tap beside the knob for one step.</p>
       </div>
       <div class="row" id="lookBtns"><button class="b pri" id="lAuto">Auto</button><button class="b" id="lBefore">Hold for original</button><button class="b" id="lReset">Reset all</button><button class="b" id="lSave">Save as preset</button><button class="b" id="lAll">Use on all</button></div>
+    </div>
+    <div data-s="speed">
+      <p class="note" id="noSpd">Select a video first.</p>
+      <div id="spdCtl">
+        <div class="seg" id="spPre"></div>
+        <div class="ls"><span>Speed</span><input id="spd" type="range" min="-2" max="2" step="any" value="0" aria-label="Playback speed"><span class="v" id="spdV"></span></div>
+        <p class="note" id="spNote"></p>
+        <div class="row"><button class="b pri" id="spPlay">Play</button><button class="b" id="spEvery">Use for all videos</button></div>
+        <p class="note">Voices keep their pitch, and exports use the same speed. Videos filmed in slow motion look smoothest when slowed down. Double-tap the slider for normal speed.</p>
+      </div>
     </div>
     <div data-s="sound">
       <p class="note" id="noSnd">Select a video first.</p>

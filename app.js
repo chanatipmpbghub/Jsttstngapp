@@ -1,8 +1,8 @@
 'use strict';
-const APP_VERSION='6.0.0';
+const APP_VERSION='7.0.0';
 
 /* ---------- icons ---------- */
-const IC={plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
+const IC={home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
 move:'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20',tofront:'M12 20V8M6 14l6-6 6 6M5 4h14',toback:'M12 4v12M6 10l6 6 6-6M5 20h14',
 aL:'M4 3v18M8 7h12M8 14h8',aC:'M12 3v18M5 7h14M8 14h8',aR:'M20 3v18M4 7h12M8 14h8',aT:'M3 4h18M7 8v12M14 8v8',aM:'M3 12h18M7 5v14M14 8v8',aB:'M3 20h18M7 4v12M14 8v8',
 flipH:'M12 3v18M7 8l-5 4 5 4zM17 8l5 4-5 4z',flipV:'M3 12h18M8 7l4-5 4 5zM8 17l4 5 4-5z',fillS:'M3 3h18v18H3zM7 7h10v10H7z',fitS:'M3 3h18v18H3zM8 9h8v6H8z',fillW:'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4',fillH:'M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4'};
@@ -13,13 +13,14 @@ document.querySelectorAll('[data-ic]').forEach(e=>{e.innerHTML=ico(e.dataset.ic)
 const RATIOS=[['Post',4,5],['Square',1,1],['Portrait',3,4],['Story',9,16],['Tall',2,3],['Tall',1,2],['Classic',5,4],['Photo',4,3],['Photo',3,2],['Wide',16,9],['Landscape',1.91,1],['Card',5,7]];
 const CROPR=[['1:1',1,1],['4:5',4,5],['3:4',3,4],['2:3',2,3],['9:16',9,16],['16:9',16,9],['4:3',4,3],['3:2',3,2],['5:7',5,7],['1.91:1',1.91,1]];
 const ACC='#3b6bff',U=1080,ZMAX=2.5;
-const st={h:1350,ra:4,rb:5,bg:'#ffffff',bg2:'#f3ead8',grad:false,margin:40,gap:16,snap:1};   // project-wide settings
+const ST0={h:1350,ra:4,rb:5,bg:'#ffffff',bg2:'#f3ead8',grad:false,margin:40,gap:16,snap:1},D0={bw:0,bc:'#ffffff',r:0};
+const st={...ST0};   // project-wide settings
 const ex={fmt:'car',scope:'all',type:'png',q:1,dur:8,snd:true};                                // export settings
-const D={bw:0,bc:'#ffffff',r:0};                                                               // style preset for NEW photos
+const D={...D0};                                                               // style preset for NEW photos
 const view={z:.3,x:0,y:0,auto:true,fit:null};                                                   // free zoom/pan of the editor canvas
 const FONTS={sans:'"Bricolage Grotesque",system-ui,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'ui-monospace,Menlo,Consolas,monospace',script:'"Snell Roundhand","Brush Script MT",cursive'};
 let pending=null,mid=0,ready=false;
-let N=1,act=0,layers=[],pool=[],sel=null,cropMode=false,lift=null,guides=[],hist=[],redo=[],tool=null,dirty=true,busy=false,ac=null,toastT=0;
+let N=1,act=0,layers=[],pool=[],sel=null,cropMode=false,lift=null,guides=[],hist=[],redo=[],tool=null,repL=null,dirty=true,busy=false,ac=null,toastT=0;
 const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d');
 const H=()=>st.h,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function say(t,sticky){const m=$('msg');clearTimeout(toastT);if(!t){m.hidden=true;return}m.textContent=t;m.hidden=false;if(!sticky)toastT=setTimeout(()=>m.hidden=true,3200)}
@@ -30,7 +31,7 @@ $('ver').textContent='Frameroll v'+APP_VERSION;
 /* ---------- history ---------- */
 const snap=()=>({N,layers:layers.map(l=>({...l}))});
 function save(){hist.push(snap());if(hist.length>50)hist.shift();redo=[]}
-function restore(s){N=s.N;layers=s.layers;sel=null;lift=null;cropMode=false;act=cl(act,0,N-1);sync()}
+function restore(s){N=s.N;layers=s.layers;sel=null;lift=null;cropMode=false;act=cl(act,0,N-1);sync();settle()}
 $('undo').onclick=()=>{const s=hist.pop();if(!s)return;redo.push(snap());restore(s)};
 $('redo').onclick=()=>{const s=redo.pop();if(!s)return;hist.push(snap());restore(s)};
 
@@ -66,7 +67,10 @@ function drawL(c,L,ui,al){
 const K=()=>1/view.z;   // slide units per screen pixel
 function handles(L){
   const k=K(),co=Math.cos(L.rot),si=Math.sin(L.rot),w=(x,y)=>({x:L.X+x*co-y*si,y:L.Y+x*si+y*co});
-  const hs=[{n:'br',...w(L.w/2,L.h/2)},{n:'rot',...w(0,-L.h/2-60*k)}];
+  let rot=w(0,-L.h/2-60*k);
+  // above the frame normally; just inside it when that spot is off screen
+  if(((rot.y-view.y)*view.z<14||(rot.x-view.x)*view.z<14||(rot.x-view.x)*view.z>cv.clientWidth-14||(rot.y-view.y)*view.z>cv.clientHeight-14)&&L.h/2>90*k)rot=w(0,-L.h/2+44*k);
+  const hs=[{n:'br',...w(L.w/2,L.h/2)},{n:'rot',...rot}];
   if(L.t==='p')hs.push({n:'r',...w(L.w/2,0)},{n:'b',...w(0,L.h/2)});
   return hs;
 }
@@ -119,47 +123,78 @@ function drawR(c,x0,y0,s,ui){
 const draw=(c,x0,s,ui)=>drawR(c,x0,0,s,ui);
 const vidsIn=(x0,w)=>[...new Set(layers.filter(L=>L.t==='p'&&L.m&&L.m.type==='video'&&Math.abs(L.X-(x0+w/2))<w/2+Math.hypot(L.w,L.h)/2).map(L=>L.m))];
 function render(){const dpr=cv.width/(cv.clientWidth||1);drawR(cx,view.x,view.y,view.z*dpr,true)}
-function tick(){const pl=layers.some(L=>L.m&&L.m.type==='video'&&!L.m.el.paused);if(dirty||pl){render();dirty=false}requestAnimationFrame(tick)}
+function tick(now){stepFly(now);stepEdge(now);const pl=layers.some(L=>L.m&&L.m.type==='video'&&!L.m.el.paused);if(dirty||pl){render();dirty=false}requestAnimationFrame(tick)}
 
 /* ---------- free zoom and pan ---------- */
 const fz=(w,h)=>Math.min((cv.clientWidth-24)/w,(cv.clientHeight-24)/h);
 const zMin=()=>Math.max(.02,Math.min(fz(N*U,H()),fz(U,H()))*.5);
-function clampView(){
-  const vw=cv.clientWidth/view.z,vh=cv.clientHeight/view.z;
-  view.x=cl(view.x,-vw*.7,Math.max(-vw*.7,N*U-vw*.3));view.y=cl(view.y,-vh*.7,Math.max(-vh*.7,H()-vh*.3));
+// Where the view may rest at zoom z. Whatever fits the screen is locked to the centre, so swiping only goes left and right.
+function bounds(z){
+  const vw=cv.clientWidth/z,vh=cv.clientHeight/z,p=12/z,e=.5/z,W=N*U,b={};
+  if(W+2*p<=vw+e)b.x0=b.x1=W/2-vw/2;
+  else if(U<=vw){b.paged=true;b.x0=U/2-vw/2;b.x1=b.x0+(N-1)*U}
+  else{b.x0=-p;b.x1=W-vw+p}
+  if(H()<=vh+e)b.y0=b.y1=H()/2-vh/2;else{b.y0=-p;b.y1=H()-vh+p}
+  return b;
+}
+function clampView(){const b=bounds(view.z);view.x=cl(view.x,b.x0,b.x1);view.y=cl(view.y,b.y0,b.y1)}
+const rubber=(v,a,b)=>v<a?a+(v-a)*.3:v>b?b+(v-b)*.3:v;
+let fly=null;   // running view animation
+function stepFly(now){
+  if(!fly)return;if(fly.t0==null)fly.t0=now;
+  const t=cl((now-fly.t0)/fly.d,0,1),e=1-Math.pow(1-t,3),a=fly.a,b=fly.b;
+  view.x=a.x+(b.x-a.x)*e;view.y=a.y+(b.y-a.y)*e;view.z=a.z+(b.z-a.z)*e;if(t>=1)fly=null;dirty=true;
+}
+function flyTo(b,d=320){fly={a:{x:view.x,y:view.y,z:view.z},b,d,t0:null};dirty=true}
+const fitZ=()=>Math.max(.02,fz(U,H()));
+// Glide to slide i, keeping the current zoom (or the exact fit when the zoom is already about that)
+function flySlide(i){
+  if(!cv.clientWidth)return;
+  const f=fitZ(),z=Math.abs(view.z/f-1)<.03?f:view.z,b=bounds(z),vw=cv.clientWidth/z;
+  view.auto=z===f;if(view.auto)view.fit={x:i*U,y:0,w:U,h:H()};
+  flyTo({z,x:i*U+U/2-vw/2,y:cl(view.y,b.y0,b.y1)});
+}
+// End of a gesture. vx,vy: how fast the view was moving (slide units per ms). from: slide the swipe started on.
+function settle(vx=0,vy=0,from=null){
+  if(!cv.clientWidth)return;
+  const z=view.z,b=bounds(z),vw=cv.clientWidth/z;
+  if(b.paged){
+    const c=(view.x+vw/2)/U-.5;let i=Math.round(c+vx*180/U);
+    if(from!=null&&i===from){if(Math.abs(vx*z)>.25)i+=Math.sign(vx);else if(Math.abs(c-from)>.18)i+=Math.sign(c-from)}
+    i=cl(i,0,N-1);if(i!==act)sel=null;act=i;flySlide(i);return;
+  }
+  const x=cl(view.x+vx*260,b.x0,b.x1),y=cl(view.y+vy*260,b.y0,b.y1);
+  if(b.x0!==b.x1)act=cl(Math.floor((x+vw/2)/U),0,N-1);
+  if(Math.hypot(x-view.x,y-view.y)*z>.5){view.auto=false;flyTo({x,y,z},420)}
 }
 function fitRect(x0,y0,w,h){
   const sw=cv.clientWidth,sh=cv.clientHeight;if(!sw||!sh)return;
   const z=Math.max(.02,Math.min((sw-24)/w,(sh-24)/h));
-  view.z=z;view.x=x0+w/2-sw/2/z;view.y=y0+h/2-sh/2/z;view.auto=true;view.fit={x:x0,y:y0,w,h};clampView();dirty=true;
+  fly=null;view.z=z;view.x=x0+w/2-sw/2/z;view.y=y0+h/2-sh/2/z;view.auto=true;view.fit={x:x0,y:y0,w,h};dirty=true;
 }
 const fitSlide=i=>fitRect(i*U,0,U,H()),fitAll=()=>fitRect(0,0,N*U,H());
 function zoomAt(f,px,py){
-  if(!cv.clientWidth)return;if(px==null){px=cv.clientWidth/2;py=cv.clientHeight/2}
+  if(!cv.clientWidth)return;fly=null;if(px==null){px=cv.clientWidth/2;py=cv.clientHeight/2}
   const lx=view.x+px/view.z,ly=view.y+py/view.z;
   view.z=cl(view.z*f,zMin(),ZMAX);view.x=lx-px/view.z;view.y=ly-py/view.z;view.auto=false;clampView();dirty=true;
 }
 function actFromView(){act=cl(Math.floor((view.x+cv.clientWidth/2/view.z)/U),0,N-1)}
-function goSlide(i){
-  act=cl(i,0,N-1);
-  if(view.auto&&view.fit&&view.fit.w===U)fitSlide(act);
-  else{const vw=cv.clientWidth/view.z,vh=cv.clientHeight/view.z;view.x=act*U+U/2-vw/2;view.y=H()/2-vh/2;view.auto=false;clampView()}
-  sync();
-}
+function goSlide(i,light){act=cl(i,0,N-1);flySlide(act);sync(light)}   // light: nothing on the slides changed
 let lw=0,lh=0;
 function resizeCv(){
   const r=$('stage').getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height);if(w<20||h<20)return;
   const dpr=Math.min(2,window.devicePixelRatio||1);
+  if(fly){Object.assign(view,fly.b);fly=null}
   cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
   if(view.auto&&view.fit)fitRect(view.fit.x,view.fit.y,view.fit.w,view.fit.h);
   else if(lw){view.x+=(lw-w)/2/view.z;view.y+=(lh-h)/2/view.z;clampView()}
   lw=w;lh=h;dirty=true;
 }
 new ResizeObserver(resizeCv).observe($('stage'));
-$('zIn').onclick=()=>{zoomAt(1.3);actFromView();sync()};
-$('zOut').onclick=()=>{zoomAt(1/1.3);actFromView();sync()};
-$('zFit').onclick=()=>{if(view.auto&&view.fit&&view.fit.w===U&&N>1)fitAll();else fitSlide(curSlide());actFromView();sync()};
-$('prev').onclick=()=>{sel=null;goSlide(curSlide()-1)};$('next').onclick=()=>{sel=null;goSlide(curSlide()+1)};
+$('zIn').onclick=()=>{zoomAt(1.3);actFromView();sync(true)};
+$('zOut').onclick=()=>{zoomAt(1/1.3);actFromView();sync(true)};
+$('zFit').onclick=()=>{if(view.auto&&view.fit&&view.fit.w===U&&N>1)fitAll();else fitSlide(curSlide());sync(true)};
+$('prev').onclick=()=>{sel=null;goSlide(curSlide()-1,true)};$('next').onclick=()=>{sel=null;goSlide(curSlide()+1,true)};
 
 /* ---------- strip, tray ---------- */
 function strip(){
@@ -168,7 +203,7 @@ function strip(){
     const b=document.createElement('button');b.className='th';b.setAttribute('aria-label','Slide '+(i+1));
     if(i===curSlide())b.setAttribute('aria-current','true');
     const c=document.createElement('canvas'),sc=Math.min(1,54*2/H());c.width=Math.round(U*sc);c.height=Math.round(H()*sc);draw(c.getContext('2d'),i*U,sc,false);
-    b.appendChild(c);b.onclick=()=>{sel=null;cropMode=false;goSlide(i)};s.appendChild(b);
+    b.appendChild(c);b.onclick=()=>{sel=null;cropMode=false;goSlide(i,true)};s.appendChild(b);
   }
   const a=document.createElement('button');a.className='addS';a.setAttribute('aria-label','Add slide');a.innerHTML=ico('plus');
   a.onclick=()=>{save();N++;sel=null;goSlide(N-1)};s.appendChild(a);
@@ -176,17 +211,24 @@ function strip(){
   if(tool==='grid'){const g=$('grid');g.innerHTML='';
     for(let i=0;i<N;i++){const c=document.createElement('canvas'),sc=300/U;c.width=300;c.height=Math.round(H()*sc);draw(c.getContext('2d'),i*U,sc,false);g.appendChild(c)}}
 }
+function stripCur(){
+  let cur=null;[...$('strip').children].forEach((b,i)=>{if(!b.classList.contains('th'))return;if(i===curSlide()){b.setAttribute('aria-current','true');cur=b}else b.removeAttribute('aria-current')});
+  if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+let stripT=0;
+const stripSoon=()=>{clearTimeout(stripT);stripT=setTimeout(()=>{strip();schedSave()},120)};   // many photos can finish loading at once
 function trayR(){
   const t=$('tray');t.innerHTML='';
   pool.forEach(m=>{const b=document.createElement('button');b.setAttribute('aria-label','Use '+m.name);
     const e=document.createElement(m.type==='video'?'video':'img');
     if(m.type==='video'){e.muted=true;e.playsInline=true;e.preload='metadata';e.src=m.url+'#t=0.1'}else e.src=m.url;
-    b.appendChild(e);b.onclick=()=>put(m);t.appendChild(b)});
+    b.appendChild(e);b.onclick=()=>addMedia([m]);t.appendChild(b)});
 }
 
 /* ---------- sheets and toolbar ---------- */
 const wide=()=>matchMedia('(min-width:700px)').matches;
 function openTool(n){
+  if(n!=='add')repL=null;
   tool=(tool===n&&!wide())?null:n;
   $('sheet').hidden=!tool;
   document.querySelectorAll('[data-s]').forEach(d=>d.hidden=d.dataset.s!==tool);
@@ -197,7 +239,8 @@ document.querySelectorAll('#bar button').forEach(b=>b.onclick=()=>openTool(b.dat
 $('saveBtn').onclick=()=>openTool('export');
 function paint(id){const b=$(id);if(!b._get)return;[...b.children].forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===String(b._get()))))}
 const stT=()=>sel&&sel.t==='p'?sel:D;   // style target: the selected photo, or the preset for new photos
-function sync(){
+function sync(light){
+  if(sel!==repL)repL=null;
   if(!sel||sel.t!=='p'||!sel.m)cropMode=false;
   const p=sel&&sel.t==='p',t=sel&&sel.t==='t';
   $('empty').hidden=layers.length>0;
@@ -235,69 +278,185 @@ function sync(){
   $('undo').disabled=!hist.length;$('redo').disabled=!redo.length;
   $('title').textContent=N>1?'Slide '+(i+1)+' of '+N:'Frameroll';
   if(tool==='export')expUI();
-  dirty=true;strip();schedSave();
+  dirty=true;if(light)stripCur();else strip();schedSave();
 }
 
 /* ---------- adding media ---------- */
-function refit(m){layers.forEach(L=>{if(L.m===m&&L.auto){fitFrame(L,m);delete L.auto}});dirty=true;strip()}
+function refit(m){layers.forEach(L=>{if(L.m===m&&L.auto){if(inPile(L))toSlot(L,L.pile);else fitFrame(L,m);delete L.auto}});dirty=true;stripSoon()}
 function fitFrame(L,m){
   const[mw,mh]=sz(m.el),a=mw&&mh?mw/mh:.8,bw=U-2*st.margin,bh=H()-2*st.margin;
   let w=bw,h=w/a;if(h>bh){h=bh;w=h*a}L.w=w;L.h=h;
 }
-function newSlideFor(){
-  let i=-1;for(let s=act;s<N;s++){if(!layers.some(L=>L.t==='p'&&slideOf(L)===s)){i=s;break}}
-  if(i<0){N++;i=N-1}return i;
+// New photos are piled on the current slide. L.pile remembers the spot; once the user moves or resizes the photo it no longer matches and is left alone.
+const inPile=L=>{const p=L.pile,near=(a,b)=>Math.abs(a-b)<.5;return!!p&&!L.rot&&near(L.X-slideOf(L)*U,p.X)&&near(L.Y,p.Y)&&near(L.w,p.w)&&near(L.h,p.h)};
+function toSlot(L,p){
+  const[mw,mh]=L.m&&L.m.el?sz(L.m.el):[0,0],a=mw&&mh?mw/mh:.8,o=slideOf(L)*U;
+  let w=p.s,h=w/a;if(h>p.s*1.2){h=p.s*1.2;w=h*a}
+  const X=p.x+w/2,Y=p.y+h/2;
+  Object.assign(L,{w,h,X:o+X,Y,pile:{x:p.x,y:p.y,s:p.s,X,Y,w,h}});
 }
-function put(m){
-  save();
-  if(sel&&sel.t==='p'){Object.assign(sel,{m,cz:1,cx:0,cy:0});sync();return}
-  const e=layers.find(L=>L.t==='p'&&!L.m&&slideOf(L)===act)||layers.find(L=>L.t==='p'&&!L.m);
-  if(e){Object.assign(e,{m,cz:1,cx:0,cy:0});sel=e;goSlide(slideOf(e));return}
-  const i=newSlideFor(),L=mkP({m,X:i*U+U/2,Y:H()/2,auto:true});fitFrame(L,m);layers.push(L);sel=L;goSlide(i);
+// Corners step right and down. Later photos sit on top but always start further right or lower, so every photo keeps its own top-left corner free to tap.
+function pileUp(i,P2){
+  const n=P2.length,rest=layers.filter(L=>L.t==='p'&&slideOf(L)===i&&!P2.includes(L)),m=Math.max(24,Math.min(st.margin,120));
+  const W=U-2*m,Hh=H()-2*m,few=n<=5,s=Math.min(W,Hh/1.2)*(few?.56:n<=24?.42:.3);
+  const C=few?n:cl(Math.round(Math.sqrt(n*W/Hh)),2,n),Rw=few?n:Math.ceil(n/C);
+  const step=(room,k)=>k>1?Math.min(few?150:1e9,room/(k-1)):0,dx=step(W-s,C),dy=step(Hh-s*1.2,Rw);
+  const bw=s+dx*(C-1),bh=s*1.2+dy*(Rw-1);
+  // put the whole pile where it covers the least of what is already on the slide, centred when it makes no difference
+  let best=null;
+  for(let a=0;a<5;a++)for(let b=0;b<5;b++){
+    const x=m+(W-bw)*a/4,y=m+(Hh-bh)*b/4;
+    const c=rest.reduce((t,L)=>{const q=bb(L),X=L.X-i*U;return t+Math.max(0,Math.min(x+bw,X+q.w/2)-Math.max(x,X-q.w/2))*Math.max(0,Math.min(y+bh,L.Y+q.h/2)-Math.max(y,L.Y-q.h/2))},0)+Math.abs(a-2)+Math.abs(b-2);
+    if(!best||c<best.c)best={c,x,y}}
+  P2.forEach((L,j)=>{L.X=i*U+U/2;toSlot(L,{x:best.x+(few?j:j%C)*dx,y:best.y+(few?j:Math.floor(j/C))*dy,s})});
+}
+function addMedia(list){
+  save();const i=curSlide(),ms=[...list];let keep=null;
+  const fill=(L,m)=>Object.assign(L,{m,cz:1,cx:0,cy:0});
+  if(sel&&sel.t==='p'&&(!sel.m||sel===repL)){if(sel===repL)keep=sel;fill(sel,ms.shift())}   // Replace, or a selected empty frame
+  layers.filter(L=>L.t==='p'&&!L.m&&slideOf(L)===i).sort((a,b)=>(a.si??99)-(b.si??99)).forEach(L=>{if(ms.length)fill(L,ms.shift())});
+  if(ms.length){
+    const old=layers.filter(L=>L.t==='p'&&slideOf(L)===i&&inPile(L)),fresh=ms.map(m=>mkP({m,X:i*U+U/2,Y:H()/2,auto:!sz(m.el)[0]}));
+    const alone=fresh.length===1&&!layers.some(L=>slideOf(L)===i);
+    layers.push(...fresh);
+    if(alone)fitFrame(fresh[0],fresh[0].m);else pileUp(i,[...old,...fresh]);
+  }
+  repL=null;sel=ms.length?null:keep;cropMode=false;sync();   // nothing stays selected, so the next swipe changes slides instead of moving a photo
 }
 function mkEl(m){
   if(m.type==='video'){const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=m.url;
-    v.addEventListener('loadeddata',()=>{v.currentTime=.05;refit(m)});v.addEventListener('seeked',()=>{dirty=true;strip()});m.el=v}
+    v.addEventListener('loadeddata',()=>{v.currentTime=.05;refit(m)});v.addEventListener('seeked',()=>{dirty=true;stripSoon()});m.el=v}
   else{const im=new Image();im.onload=()=>refit(m);im.src=m.url;m.el=im}
 }
-$('file').onchange=e=>{
-  const files=[...e.target.files];
-  files.forEach(f=>{
+$('file').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  const wr=[],ms=files.map(f=>{
     const m={id:++mid,blob:f,url:URL.createObjectURL(f),name:f.name,type:f.type.startsWith('video/')?'video':'image'};
-    mkEl(m);idbSet('media:'+m.id,{id:m.id,name:m.name,type:m.type,blob:f});
-    pool.push(m);if(files.length>1)sel=null;put(m);
+    mkEl(m);wr.push(idbSet('media:'+m.id,{id:m.id,name:m.name,type:m.type,blob:f}));pool.push(m);return m;
   });
-  e.target.value='';trayR();if(files.length){say(files.length+(files.length>1?' items added':' item added'));if(!wide()&&tool==='add')openTool('add')}
+  addMedia(ms);trayR();say(files.length+(files.length>1?' items added to this slide':' item added'));
+  if(!wide()&&tool==='add')openTool('add');
+  const ok=(await Promise.all([...wr,saveNow()])).every(Boolean);
+  if(!ok)say('This device is out of storage for the app. Some items were not saved. Delete an old project to make room.');
 };
 
-/* ---------- storage (auto-save) ---------- */
+/* ---------- storage (auto-save) ----------
+   IndexedDB store 'kv':  p:<pid> project data   m:<pid> {id,updated,thumb}   media:<id> photo or video (ids are unique across projects)   cur last open pid */
 const idb=new Promise((res,rej)=>{const r=indexedDB.open('frameroll',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-const idbOp=(mode,fn)=>idb.then(db=>new Promise((res,rej)=>{const tx=db.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)}));
-const idbSet=(k,v)=>idbOp('readwrite',s=>s.put(v,k)).catch(()=>{});
-const idbGet=k=>idbOp('readonly',s=>s.get(k)).catch(()=>undefined);
-let saveT=0;
-const projData=()=>({N,act,st,D,ex,layers:layers.map(L=>({...L,m:L.m?L.m.id:null})),mutes:Object.fromEntries(pool.map(m=>[m.id,!!m.mute]))});
-function schedSave(){if(!ready)return;clearTimeout(saveT);saveT=setTimeout(()=>idbSet('proj',projData()),700)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&ready){clearTimeout(saveT);idbSet('proj',projData())}});
-async function restoreProj(){
-  try{
-    const p=await idbGet('proj');if(!p||!p.layers)return;
-    const keys=await idbOp('readonly',s=>s.getAllKeys());
-    for(const k of keys.filter(k=>String(k).startsWith('media:'))){const r=await idbGet(k);
-      if(r&&r.blob){const m={...r,url:URL.createObjectURL(r.blob),mute:!!(p.mutes&&p.mutes[r.id])};mid=Math.max(mid,r.id);mkEl(m);pool.push(m)}}
-    N=p.N;act=p.act;Object.assign(st,p.st);Object.assign(D,p.D);Object.assign(ex,p.ex);
-    layers=p.layers.map(L=>({fx:0,fy:0,...L,m:L.m?(pool.find(m=>m.id===L.m)||null):null}));
-    trayR();if(layers.length)say('Restored your last project');
-  }catch(e){}
+const idbOp=(mode,fn)=>idb.then(db=>new Promise((res,rej)=>{const tx=db.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=tx.onabort=()=>rej(tx.error)}));
+const idbSet=(k,v)=>idbOp('readwrite',s=>s.put(v,k)).then(()=>true,()=>false);
+const idbGet=k=>idbOp('readonly',s=>s.get(k));
+let saveT=0,pid=0,stored=false,switching=false,lastThumb=null;   // stored: this project already exists in the database
+const projData=()=>({N,act,st:{...st},D:{...D},ex:{...ex},pool:pool.map(m=>m.id),layers:layers.map(L=>({...L,m:L.m?L.m.id:null})),mutes:Object.fromEntries(pool.map(m=>[m.id,!!m.mute]))});
+const shown=m=>m.type==='video'?m.el.readyState>=2:m.el.complete;
+// cover picture = the first slide. While its photos are still loading, the previous cover is kept.
+function cover(){
+  if(layers.some(L=>L.t==='p'&&L.m&&Math.abs(L.X-U/2)<(U+Math.hypot(L.w,L.h))/2&&!shown(L.m)))return lastThumb;
+  try{const s=Math.min(400/U,600/H()),c=mkc(U*s,H()*s);draw(c.getContext('2d'),0,s,false);return lastThumb=c.toDataURL('image/jpeg',.8)}catch(e){return lastThumb}
 }
-let npArm=0;
-$('newProj').onclick=async()=>{
-  const b=$('newProj');
-  if(!npArm){npArm=1;b.textContent='Tap again to erase everything';setTimeout(()=>{npArm=0;b.textContent='Start a new project'},4000);return}
-  npArm=0;b.textContent='Start a new project';
-  try{const db=await idb;await new Promise(r=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').clear();tx.oncomplete=r;tx.onerror=r})}catch(e){}
-  pool.forEach(m=>URL.revokeObjectURL(m.url));pool=[];layers=[];N=1;act=0;sel=null;cropMode=false;hist=[];redo=[];pending=null;trayR();fitSlide(0);sync();say('New project');
-};
+function schedSave(){if(!ready)return;clearTimeout(saveT);saveT=setTimeout(saveNow,700)}
+function saveNow(){
+  clearTimeout(saveT);if(!ready)return Promise.resolve(true);
+  if(!stored&&!layers.length&&!pool.length&&N===1)return Promise.resolve(true);   // an untouched new project is not worth keeping
+  const id=pid,p=projData(),m={id,updated:Date.now(),thumb:cover()};stored=true;
+  return idbOp('readwrite',s=>{s.put(p,'p:'+id);s.put(m,'m:'+id);s.put(id,'cur')}).then(()=>true,()=>false);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
+window.addEventListener('pagehide',()=>saveNow());
+// Projects saved by version 6 and older: one project under 'proj' that owned every stored photo
+async function migrate(){
+  const old=await idbGet('proj');if(!old||!old.layers)return;
+  const ids=(await idbOp('readonly',s=>s.getAllKeys())).map(String).filter(k=>k.startsWith('media:')).map(k=>+k.slice(6));
+  await idbOp('readwrite',s=>{s.put({...old,pool:ids},'p:1');s.put({id:1,updated:Date.now(),thumb:null},'m:1');s.put(1,'cur');s.delete('proj')});
+}
+function blank(){
+  pool.forEach(m=>{m.el.onload=null;if(m.type==='video')m.el.pause();if(m.gain)m.gain.disconnect();URL.revokeObjectURL(m.url)});
+  pool=[];layers=[];N=1;act=0;sel=null;repL=null;cropMode=false;lift=null;drag=null;pinch=null;hist=[];redo=[];pending=null;guides=[];lastThumb=null;
+  Object.assign(st,ST0);Object.assign(D,D0);
+}
+// Everything is read before the open project is touched, so a failed read leaves things as they are.
+async function loadProject(id){
+  const p=await idbGet('p:'+id);if(!p||!p.layers)throw new Error('missing');
+  const recs=await Promise.all((p.pool||[]).map(k=>idbGet('media:'+k)));
+  const meta=await idbGet('m:'+id);
+  blank();
+  recs.forEach(r=>{if(r&&r.blob){const m={...r,url:URL.createObjectURL(r.blob),mute:!!(p.mutes&&p.mutes[r.id])};mkEl(m);pool.push(m)}});
+  N=p.N;act=p.act;Object.assign(st,p.st);Object.assign(D,p.D);Object.assign(ex,p.ex);
+  layers=p.layers.map(L=>({fx:0,fy:0,...L,m:L.m?(pool.find(m=>m.id===L.m)||null):null}));
+  pid=id;stored=true;lastThumb=meta&&meta.thumb||null;
+}
+const newPid=()=>Date.now();
+function shownProject(){trayR();fitSlide(curSlide());sync()}
+// id=null starts a new project
+async function openProject(id){
+  if(switching||busy)return;
+  if(id===pid){closeProjects();return}
+  switching=true;
+  try{
+    if(!await saveNow()){say('Couldn’t save this project, so it stays open. The device may be out of storage.');closeProjects();return}
+    ready=false;clearTimeout(saveT);
+    if(id==null){blank();pid=newPid();stored=false}else await loadProject(id);
+    ready=true;shownProject();closeProjects();
+    if(id==null)openAdd();else saveNow();
+  }catch(e){ready=true;closeProjects();say('Couldn’t open that project')}
+  finally{switching=false}
+}
+function openAdd(){if(tool!=='add')openTool('add')}
+async function deleteProject(id){
+  if(switching||busy)return;switching=true;
+  if(id===pid){ready=false;clearTimeout(saveT)}   // no autosave may bring it back
+  try{
+    const p=await idbGet('p:'+id);
+    await idbOp('readwrite',s=>{((p&&p.pool)||[]).forEach(k=>s.delete('media:'+k));s.delete('p:'+id);s.delete('m:'+id)});
+    if(id===pid){
+      const next=(await projList())[0];
+      let ok=false;if(next)try{await loadProject(next.id);ok=true}catch(e){}
+      if(!ok){blank();pid=newPid();stored=false}
+      ready=true;shownProject();
+    }
+  }catch(e){ready=true;say('Couldn’t delete that project')}
+  finally{switching=false}
+  await drawProjects();
+}
+async function projList(){
+  const keys=(await idbOp('readonly',s=>s.getAllKeys())).map(String).filter(k=>k.startsWith('p:'));
+  const l=await Promise.all(keys.map(async k=>(await idbGet('m:'+k.slice(2)))||{id:+k.slice(2),updated:0,thumb:null}));
+  return l.sort((a,b)=>b.updated-a.updated);
+}
+async function drawProjects(){
+  let l=[];try{l=await projList()}catch(e){}
+  const g=$('projGrid');g.innerHTML='';
+  const add=document.createElement('button');add.className='pjNew';add.setAttribute('aria-label','New project');add.innerHTML=ico('plus',34);add.onclick=()=>openProject(null);g.appendChild(add);
+  l.forEach((m,n)=>{
+    const d=document.createElement('div'),b=document.createElement('button'),x=document.createElement('button');d.className='pj';
+    b.className='pjOpen';b.setAttribute('aria-label','Open project '+(n+1)+(m.updated?', edited '+new Date(m.updated).toLocaleString():''));
+    if(m.id===pid)b.setAttribute('aria-current','true');
+    if(m.thumb){const im=new Image();im.alt='';im.src=m.thumb;b.appendChild(im)}
+    b.onclick=()=>openProject(m.id);
+    x.className='pjDel';x.setAttribute('aria-label','Delete project '+(n+1));x.innerHTML=ico('trash',18);
+    let arm=0;x.onclick=()=>{if(arm){clearTimeout(arm);deleteProject(m.id);return}
+      x.classList.add('arm');x.textContent='Delete?';arm=setTimeout(()=>{arm=0;x.classList.remove('arm');x.innerHTML=ico('trash',18)},3500)};
+    d.append(b,x);g.appendChild(d);
+  });
+}
+async function showProjects(){
+  if(switching)return;if(busy){say('Wait until the export is finished');return}
+  layers.forEach(L=>{if(L.m&&L.m.type==='video')L.m.el.pause()});
+  await saveNow();await drawProjects();$('projects').hidden=false;$('app').inert=true;$('projClose').focus({preventScroll:true});
+}
+function closeProjects(){$('projects').hidden=true;$('app').inert=false}
+$('projBtn').onclick=$('newProj').onclick=showProjects;$('projClose').onclick=closeProjects;
+async function startUp(){
+  pid=newPid();
+  try{
+    await migrate();
+    const keys=(await idbOp('readonly',s=>s.getAllKeys())).map(String);
+    mid=Math.max(0,...keys.filter(k=>k.startsWith('media:')).map(k=>+k.slice(6)));
+    const cur=await idbGet('cur');let ids=(await projList()).map(m=>m.id);if(ids.includes(cur))ids=[cur,...ids.filter(i=>i!==cur)];
+    if(ids.length)await loadProject(ids[0]);
+    trayR();
+  }catch(e){say('Couldn’t open your last project. It is still under Projects.')}
+}
 
 /* ---------- pointer interaction ---------- */
 const P=new Map();let drag=null,pinch=null,lp=0,didPinch=false;
@@ -314,7 +473,7 @@ function applyAnchor(L,a){
   L.cx=r.mx>1?cl(a.ax/r.mx,-1,1):0;L.cy=r.my>1?cl(a.ay/r.my,-1,1):0;
 }
 function startPinch(){
-  const[a,b]=[...P.values()];clearTimeout(lp);lift=null;drag=null;didPinch=true;
+  const[a,b]=[...P.values()];clearTimeout(lp);lift=null;drag=null;guides=[];didPinch=true;view.auto=false;
   const mid2=toXY((a.x+b.x)/2,(a.y+b.y)/2),pa=toXY(a.x,a.y),pb=toXY(b.x,b.y),d=Math.hypot(a.x-b.x,a.y-b.y),an=Math.atan2(b.y-a.y,b.x-a.x);
   const both=L=>L&&hit(L,pa.x,pa.y,40*K())&&hit(L,pb.x,pb.y,40*K());
   if(sel&&cropMode&&sel.t==='p'&&sel.m&&both(sel)){save();pinch={k:'crop',d,cz:sel.cz}}
@@ -326,25 +485,53 @@ cv.onpointerdown=e=>{
   clearTimeout(lp);
   if(P.size===2){startPinch();return}
   if(P.size>2)return;
-  didPinch=false;
+  didPinch=false;const wasFly=!!fly;fly=null;   // touching a gliding view stops it
   const l=toL(e);
   if(sel){const h=hitH(sel,l.x,l.y);
     if(h){drag={h,L:sel,w0:sel.w,h0:sel.h,s0:sel.size,sv:false,anc:cropMode&&sel.t==='p'?anchorOf(sel):null};return}}
   if(cropMode&&sel&&sel.t==='p'&&sel.m){
     drag={crop:1,L:sel,sx:l.x,sy:l.y,cx:e.clientX,cy:e.clientY,c0x:sel.cx,c0y:sel.cy,moved:false,sv:false};return}
+  // Only a photo that is already selected moves under the finger. Anything else: swipe = change slides, tap = select, hold = pick up.
+  if(sel&&hit(sel,l.x,l.y)){drag={mv:1,L:sel,sx:l.x,sy:l.y,X0:sel.X,Y0:sel.Y,cx:e.clientX,cy:e.clientY,px:e.clientX,py:e.clientY,moved:false,sv:false};return}
   const L=topHit(l.x,l.y);
-  if(L){
-    if(L!==sel)cropMode=false;
-    sel=L;act=slideOf(L);
-    drag={mv:1,L,sx:l.x,sy:l.y,X0:L.X,Y0:L.Y,cx:e.clientX,cy:e.clientY,moved:false,sv:false};
-    if(L.t==='p')lp=setTimeout(()=>{if(drag&&!drag.moved&&P.size===1){lift={L,x:l.x,y:l.y,tgt:null};drag=null;navigator.vibrate&&navigator.vibrate(25);say('Drop on another photo to swap');dirty=true}},450);
-  }else{
-    sel=null;cropMode=false;
-    if(l.x>=0&&l.x<N*U)act=cl(Math.floor(l.x/U),0,N-1);
-    drag={pan:1,vx:view.x,vy:view.y,cx:e.clientX,cy:e.clientY,moved:false};
-  }
-  sync();
+  drag={pan:1,L,wasFly,sx:l.x,sy:l.y,vx:view.x,vy:view.y,cx:e.clientX,cy:e.clientY,from:slideInView(),tr:[],moved:false};
+  if(L&&L.t==='p')lp=setTimeout(()=>{
+    if(!drag||drag.moved||P.size!==1)return;
+    const d=drag;drag=null;cropMode=false;sel=L;act=slideOf(L);lift={L,x:l.x,y:l.y,cx:d.cx,cy:d.cy,px:d.cx,py:d.cy,tgt:null,moved:false};
+    navigator.vibrate&&navigator.vibrate(25);say(L.pile?'Drop it where you want it':'Drop it where you want it, or on another photo to swap');sync(true)},450);
 };
+const slideInView=()=>cl(Math.floor((view.x+cv.clientWidth/2/view.z)/U),0,N-1);
+function panMove(e){
+  const d=drag,b=bounds(view.z);
+  if(!d.ax){   // decide the direction once: sideways swipes never drift up or down
+    const ax=Math.abs(e.clientX-d.cx),ay=Math.abs(e.clientY-d.cy);
+    d.ax=b.y0===b.y1||ax>1.5*ay?'x':ay>1.5*ax?'y':'xy';d.cx=e.clientX;d.cy=e.clientY}
+  if(d.ax!=='y')view.x=rubber(d.vx-(e.clientX-d.cx)/view.z,b.x0,b.x1);
+  if(d.ax!=='x')view.y=rubber(d.vy-(e.clientY-d.cy)/view.z,b.y0,b.y1);
+  d.tr.push({t:e.timeStamp,x:e.clientX,y:e.clientY});while(d.tr.length>2&&e.timeStamp-d.tr[0].t>90)d.tr.shift();
+  dirty=true;
+}
+function panEnd(d,t){
+  const a=d.tr[0],z=d.tr[d.tr.length-1],dt=a&&z?z.t-a.t:0,live=dt>0&&t-z.t<60;
+  settle(live&&d.ax!=='y'?-(z.x-a.x)/dt/view.z:0,live&&d.ax!=='x'?-(z.y-a.y)/dt/view.z:0,d.from);
+}
+// carrying a photo to the left or right edge of the screen scrolls to the neighbouring slides
+let edgeT=0;
+function stepEdge(now){
+  const g=lift||(drag&&drag.mv&&drag.moved?drag:null),dt=Math.min(40,now-edgeT);edgeT=now;if(!g)return;
+  const r=cv.getBoundingClientRect(),d=g.px>r.right-34&&g.px>g.cx+16?1:g.px<r.left+34&&g.px<g.cx-16?-1:0;if(!d)return;
+  const b=bounds(view.z),x=cl(view.x+d*dt*.55/view.z,b.x0,b.x1);if(x===view.x)return;
+  view.x=x;view.auto=false;g.edged=true;carry(g);dirty=true;
+}
+function carry(g){
+  const l=toXY(g.px,g.py);
+  if(g===lift){
+    g.x=l.x;g.y=l.y;const T=topHit(l.x,l.y,g.L);
+    // photos that came in as a pile are being arranged by hand: dropping them on each other moves, it never swaps (a layout clears L.pile)
+    g.tgt=T&&T.t==='p'&&!T.pile&&!g.L.pile&&!overlap(T,g.L)?T:null;return}
+  const[nx,ny]=snapMove(g.L,g.X0+l.x-g.sx,g.Y0+l.y-g.sy,l.k);g.L.X=nx;g.L.Y=ny;
+}
+function overlap(a,b){const p=bb(a),q=bb(b);return Math.abs(a.X-b.X)<(p.w+q.w)/2-4&&Math.abs(a.Y-b.Y)<(p.h+q.h)/2-4}
 function snapMove(L,nx,ny,k){
   guides=[];if(!st.snap||L.rot)return[nx,ny];
   const T=st.snap*4*k,xc=[],xe=[];
@@ -365,10 +552,10 @@ cv.onpointermove=e=>{
       else{sel.w=Math.max(60,pinch.w*r);sel.h=Math.max(60,pinch.h*r);sel.rot=pinch.rot+an-pinch.a}}
     else if(pinch.k==='view'){
       const rc=cv.getBoundingClientRect(),mx=(a.x+b.x)/2-rc.left,my=(a.y+b.y)/2-rc.top;
-      view.z=cl(pinch.z*r,zMin(),ZMAX);view.x=pinch.px-mx/view.z;view.y=pinch.py-my/view.z;view.auto=false;clampView()}
+      view.z=cl(pinch.z*r,zMin(),ZMAX);view.x=pinch.px-mx/view.z;view.y=pinch.py-my/view.z;const q=bounds(view.z);if(q.y0===q.y1)view.y=q.y0}
     dirty=true;return}
   const l=toL(e);
-  if(lift){lift.x=l.x;lift.y=l.y;lift.tgt=topHit(l.x,l.y,lift.L);if(lift.tgt&&lift.tgt.t!=='p')lift.tgt=null;dirty=true;return}
+  if(lift){lift.px=e.clientX;lift.py=e.clientY;if(Math.hypot(lift.px-lift.cx,lift.py-lift.cy)>8)lift.moved=true;carry(lift);dirty=true;return}
   if(!drag)return;
   if(drag.h){
     const L=drag.L,q=loc(L,l.x,l.y),lx=q.x,ly=q.y;
@@ -383,45 +570,69 @@ cv.onpointermove=e=>{
   }
   if(!drag.moved&&Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)>8){drag.moved=true;clearTimeout(lp)}
   if(!drag.moved)return;
-  if(drag.pan){view.x=drag.vx-(e.clientX-drag.cx)/view.z;view.y=drag.vy-(e.clientY-drag.cy)/view.z;view.auto=false;clampView();dirty=true;return}
+  if(drag.pan){panMove(e);return}
   const L=drag.L;if(!drag.sv){save();drag.sv=true}
   if(drag.crop){
     const r=mrect(L);if(r){const dx=l.x-drag.sx,dy=l.y-drag.sy,c=Math.cos(L.rot),s=Math.sin(L.rot),ldx=(dx*c+dy*s)*(L.fx?-1:1),ldy=(-dx*s+dy*c)*(L.fy?-1:1);
       if(r.mx>1)L.cx=drag.c0x+ldx/r.mx;if(r.my>1)L.cy=drag.c0y+ldy/r.my}
   }else{
-    const[nx,ny]=snapMove(L,drag.X0+l.x-drag.sx,drag.Y0+l.y-drag.sy,l.k);L.X=nx;L.Y=ny;
+    drag.px=e.clientX;drag.py=e.clientY;carry(drag);
   }
   dirty=true;
 };
 function endPtr(e){
   clearTimeout(lp);
+  const cancel=e.type==='pointercancel';
   if(lift){
-    const{L,tgt}=lift;lift=null;
-    if(tgt){save();for(const k of['m','cz','cx','cy']){const t=L[k];L[k]=tgt[k];tgt[k]=t}say('Swapped')}else say('');
-    P.delete(e.pointerId);sync();return;
+    const g=lift,{L,tgt}=g,inside=g.x>=0&&g.x<=N*U&&g.y>=0&&g.y<=H();lift=null;P.delete(e.pointerId);say('');
+    if(g.moved&&inside&&!cancel){
+      save();
+      if(tgt){for(const k of['m','cz','cx','cy']){const t=L[k];L[k]=tgt[k];tgt[k]=t}say('Swapped')}
+      else{L.X=g.x;L.Y=g.y;act=slideOf(L)}
+    }
+    if(g.edged||bounds(view.z).paged){const s=sel;settle();if(s&&slideOf(s)===act)sel=s}
+    sync();return;
   }
-  const d=drag,tap=d&&!d.moved&&d.mv&&P.size===1;
-  P.delete(e.pointerId);
+  const d=drag;P.delete(e.pointerId);
   if(P.size<2)pinch=null;
-  if(!P.size){
-    drag=null;guides=[];
-    if(d&&d.crop&&!d.moved&&!inImage(d.L,d.sx,d.sy))cropMode=false;   // tap outside the photo leaves crop mode
-    if(d&&d.L&&d.mv&&layers.includes(d.L))act=slideOf(d.L);
-    if((d&&d.pan&&d.moved)||didPinch){actFromView();didPinch=false}
-    if(tap&&d.L.t==='p'&&!d.L.m&&tool!=='add')openTool('add');else sync();
+  if(P.size)return;
+  drag=null;guides=[];
+  if(didPinch){didPinch=false;const s=sel;actFromView();settle();if(s&&slideOf(s)===act)sel=s;sync();return}
+  if(!d){sync();return}
+  if(d.pan){
+    if(d.moved){panEnd(d,e.timeStamp);sync(true);return}
+    if(d.wasFly||cancel){settle();sync(true);return}
+    cropMode=false;sel=d.L;if(sel)act=slideOf(sel);else if(d.sx>=0&&d.sx<N*U)act=cl(Math.floor(d.sx/U),0,N-1);
+    if(sel&&sel.t==='p'&&!sel.m&&tool!=='add')openTool('add');else sync(true);return;
   }
+  if(d.crop&&!d.moved&&!inImage(d.L,d.sx,d.sy))cropMode=false;   // tap outside the photo leaves crop mode
+  if(d.mv&&layers.includes(d.L)){
+    act=slideOf(d.L);
+    if(d.moved){if(d.edged){const s=sel;settle();if(s&&slideOf(s)===act)sel=s}}
+    else if(!cancel){   // tap: another photo on top gets selected, the same one is let go
+      const T=topHit(d.sx,d.sy);
+      if(T&&T!==d.L){sel=T;act=slideOf(T)}
+      else if(d.L.t==='p'&&!d.L.m){if(tool!=='add')openTool('add')}
+      else sel=null;
+    }
+  }
+  sync();
 }
 cv.onpointerup=endPtr;cv.onpointercancel=endPtr;
 let wT=0;
 cv.addEventListener('wheel',e=>{
   e.preventDefault();
   if(cropMode&&sel&&sel.t==='p'){sel.cz=cl(sel.cz*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),1,6);dirty=true;clearTimeout(wT);wT=setTimeout(sync,200);return}
+  if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&!e.ctrlKey){
+    fly=null;const b=bounds(view.z);view.x=cl(view.x+e.deltaX/view.z,b.x0,b.x1);dirty=true;
+    clearTimeout(wT);wT=setTimeout(()=>{settle();sync(true)},140);return}
   const rc=cv.getBoundingClientRect();
   zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX-rc.left,e.clientY-rc.top);
-  clearTimeout(wT);wT=setTimeout(()=>{actFromView();sync()},200);
+  clearTimeout(wT);wT=setTimeout(()=>{settle();sync(true)},200);
 },{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{
+  if(!$('projects').hidden){if(e.key==='Escape')closeProjects();return}
   if(/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||''))return;
   if(e.key==='Escape'){if(cropMode)cropMode=false;else sel=null;sync()}
   else if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();$('del').onclick()}
@@ -450,7 +661,7 @@ function frameRatio(r){
   let iw=Math.sqrt(r0.iw*r0.ih*q),ih=iw/q;const f=Math.min(1,r0.dw/iw,r0.dh/ih);iw*=f;ih*=f;
   L.w=iw+2*L.bw;L.h=ih+2*L.bw;applyAnchor(L,anc);sync();
 }
-$('cRep').onclick=()=>{if(tool!=='add')openTool('add');say('Tap a photo below to replace this one')};
+$('cRep').onclick=()=>{openAdd();repL=sel;say('Tap a photo below to replace this one')};
 $('cEdit').onclick=()=>{if(tool!=='text')openTool('text');setTimeout(()=>$('tin').focus(),60)};
 $('cPos').onclick=()=>{if(tool!=='position')openTool('position')};
 $('dup').onclick=()=>{if(!sel)return;save();const c={...sel,X:sel.X+50,Y:sel.Y+50};layers.push(c);sel=c;sync()};
@@ -521,7 +732,7 @@ function applyLayout(rows){
   save();
   on.sort((a,b)=>(a.si??99)-(b.si??99)||Math.round(a.Y/150)-Math.round(b.Y/150)||a.X-b.X);
   const order=on.filter(L=>L.m).concat(on.filter(L=>!L.m));
-  S.forEach((s,j)=>{let L=order[j];if(!L){L=mkP();layers.push(L)}Object.assign(L,s,{rot:0,cz:1,cx:0,cy:0,si:j})});
+  S.forEach((s,j)=>{let L=order[j];if(!L){L=mkP();layers.push(L)}Object.assign(L,s,{rot:0,cz:1,cx:0,cy:0,si:j,pile:null})});
   let gone=0;order.slice(S.length).forEach(L=>{if(L.m)gone++;layers.splice(layers.indexOf(L),1)});
   sel=null;cropMode=false;
   say(gone?gone+(gone>1?' photos don’t fit and were taken off the slide. They’re still in the Add tray.':' photo doesn’t fit and was taken off the slide. It’s still in the Add tray.'):'Layout applied');
@@ -673,4 +884,4 @@ $('doShare').onclick=shareFiles;$('doDl').onclick=dlFiles;
 /* ---------- start ---------- */
 matchMedia('(min-width:700px)').addEventListener('change',()=>{if(wide()&&!tool)openTool('add');else sync()});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-restoreProj().then(()=>{ready=true;resizeCv();if(wide()||!layers.length)openTool('add');else sync();fitSlide(act);tick()});
+startUp().then(()=>{ready=true;resizeCv();if(wide()||!layers.length)openTool('add');else sync();fitSlide(act);tick()});

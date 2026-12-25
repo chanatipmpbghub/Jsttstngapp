@@ -30,7 +30,7 @@ await tapAt(E,.5);await wait(60);await tapAt(E,.5);await wait(200);ok(await ex()
 f1=await pull(E,50,-130);const x3=await ex();ok(f1&&x3>0&&x3<x1/6,'far away from the slider the same drag changes very little',{x1,x3});await wait(450);await tapAt(E,.95);await wait(500);const x4=await ex();ok(Math.abs(x4-x3-.05)<.03,'a tap beside the knob is one small step',{x3,x4});
 await pg.click('#undo');ok(Math.abs(await ex()-x3)<.001,'and can be undone');await pg.click('#lReset');
 // --- looks on a video
-await pg.evaluate(()=>{layers=[];sel=null;multi=null;sync();if(tool!=='add')openTool('add')});await pg.setInputFiles('#file',path.join(here,'shaky.webm'));await wait(1500);await sel0();if(await pg.evaluate(()=>tool!=='look'))await pg.click('#cLook');await wait(500);
+await pg.evaluate(()=>{layers=[];sel=null;multi=null;sync();if(tool!=='layout')openTool('layout')});await pg.setInputFiles('#file',path.join(here,'shaky.webm'));await wait(1500);await sel0();if(await pg.evaluate(()=>tool!=='look'))await pg.click('#cLook');await wait(500);
 await tab('color');const v0=await at(.1,.1);await pg.evaluate(()=>{const i=document.querySelector('#lColor input.k-sa');i.value=-100;i.oninput()});let v1=await at(.1,.1);ok(Math.max(...v1)-Math.min(...v1)<4&&Math.max(...v0)-Math.min(...v0)>8,'a paused video takes a look',{v0,v1});await shot('l-video');
 await pg.click('#cPlay');await wait(500);const grey=[];for(let i=0;i<4;i++){grey.push(await at(.1,.1));await wait(120)}ok(grey.every(v=>Math.max(...v)-Math.min(...v)<4)&&new Set(grey.map(String)).size>1,'and a playing one, frame by frame',grey);
 ok(await pg.evaluate(()=>{const m=sel.m,n=m.lst.n;for(let i=0;i<5;i++)render();return m.lst.n===n||m.lst.n===(n+37)%997}),'each frame is worked out only once');await pg.click('#cPlay');

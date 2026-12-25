@@ -24,8 +24,8 @@ async function phone(){
   ok(r.bar[1]===932-34,'the bar reaches the bottom of the screen, above the home line',r);
   ok(await pg.evaluate(()=>{const h=$('projects').hidden;$('projects').hidden=false;const b=$('projects').getBoundingClientRect();$('projects').hidden=h;return b.top===0&&b.bottom===932}),'and so does the projects screen');await a.ctx.close();
   css=s=>s.replace(/\(display-mode: ?standalone\)/g,'(min-width:1px)');a=await open({viewport:{width:430,height:932}},{top:59,bottom:34,left:0,right:0});({pg,wait}=a);
-  await a.add(3);r=await a.tool('add');ok(r.slide>=230,'with three photos the Add panel is only as high as it needs to be',r);
-  await pg.evaluate(()=>{applyLayout([1,2]);$('arrange').onclick()});await wait(300);await pg.screenshot({path:shots+'/phone-panel-add.png'});
+  await a.add(3);r=await a.R();ok(!r.tool&&r.slide>=400,'Add needs no panel, the slide stays big',r);
+  await pg.evaluate(()=>{applyLayout([1,2]);$('arrange').onclick()});await wait(300);await pg.screenshot({path:shots+'/phone-panel-none.png'});
   await pg.evaluate(()=>{window.blank=0;window.sizes=0;new ResizeObserver(()=>{window.sizes++;const d=cx.getImageData(cv.width>>1,cv.height>>1,1,1).data;if(!d[3])window.blank++}).observe($('stage'))});await wait(100);
   for(const t of['look','layout']){
     if(t==='look')await pg.evaluate(()=>{sel=layers[0];sync()});
@@ -43,16 +43,15 @@ async function phone(){
   y=r.grip?(r.grip[0]+r.grip[1])/2:y;await a.drag([215,y],[215,y+190],{n:4,dt:0,end:0});r=await a.R();ok(!r.tool,'a quick pull down closes it',r);
   await a.tool('style');await pg.evaluate(()=>{const g=$('grip');if(g)g.click()});await wait(300);r=await a.R();ok(!r.tool,'a tap on the handle closes it',r);
   await pg.evaluate(()=>saveNow());await pg.reload();await pg.waitForFunction('ready');await wait(300);r=await a.tool('style');ok(r.sheet[0]===kept,'the height is remembered after a restart',[r,kept]);
-  await a.add(12);r=await a.tool('add');ok(r.sheet[1]-r.sheet[0]>400,'with many photos the Add panel is big',r);
   ok(!a.errs.length,'no script errors',a.errs);await a.ctx.close();
 }
 async function ipad(){
   const home=s=>s.replace(/\(display-mode: ?standalone\)/g,'(min-width:1px)'),inst=()=>{Object.defineProperty(navigator,'standalone',{value:true})};
   css=s=>home(s).replace(/100vh/g,'1200px');   // split view next to Photos: narrow, but the height must stay 100%
-  {const a=await open({viewport:{width:590,height:834},screen:{width:834,height:1194}},{top:24,bottom:20,left:0,right:0},inst),r=await a.R();ok(r.bar[1]===814&&r.grip[2]===590,'iPad split view: the full-height rule is not used',r);await a.ctx.close()}
+  {const a=await open({viewport:{width:590,height:834},screen:{width:834,height:1194}},{top:24,bottom:20,left:0,right:0},inst),r=await a.R();ok(r.bar[1]===814&&r.bar[2]===590,'iPad split view: the full-height rule is not used',r);await a.ctx.close()}
   // An installed app on an iPad of 1366x1024 gets a page of 992: the screen without the status bar
   css=s=>s.replace(/100vh/g,'1024px');
-  {const a=await open({viewport:{width:1366,height:992}},{top:32,bottom:25,left:0,right:0},inst);await a.add(2);let r=await a.R();ok(r.strip[1]===1024-17&&r.sheet[1]===1024-17&&r.stage[0]===80&&r.stage[1]===1024-17-68,'iPad: the app uses the whole screen',r);ok(r.slide>=660,'and the slide is at least 660 wide (was 580)',r.slide);
+  {const a=await open({viewport:{width:1366,height:992}},{top:32,bottom:25,left:0,right:0},inst);await a.add(2);let r=await a.R();ok(r.strip[1]===1024-17&&r.sheet[1]===1024-17&&r.stage[0]===80&&r.stage[1]===1024-17-68,'iPad: the app uses the whole screen',r);ok(r.slide>=640,'and the slide is at least 640 wide, with room for its buttons (was 580)',r.slide);
     ok(await a.pg.evaluate(()=>['projects','bkBox','dropIn'].every(id=>{const e=$(id),h=e.hidden;e.hidden=false;const b=e.getBoundingClientRect();e.hidden=h;return b.top===0&&b.bottom===1024})),'so do projects, backup and drop');
     await a.pg.screenshot({path:shots+'/ipad-whole.png'});await a.pg.setViewportSize({width:1366,height:1024});await a.wait(600);r=await a.R();ok(r.strip[1]===1024-17,'and it stays so when iPadOS has made the page bigger',r);
     await a.pg.setViewportSize({width:1366,height:700});await a.wait(600);r=await a.R();ok(r.strip[1]===700-17,'in a smaller window it is as high as the window',r);await a.ctx.close()}

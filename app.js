@@ -1,8 +1,8 @@
 'use strict';
-const APP_VERSION='7.14.0';
+const APP_VERSION='7.15.0';
 
 /* ---------- icons ---------- */
-const IC={speed:'M4 18a9 9 0 1 1 16 0M12 14l4-5M12 14h.01',save:'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',open:'M12 15V3M7 8l5-5 5 5M4 17v3h16v-3',look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',trim:'M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12',sound:'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',mute:'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
+const IC={grip:'M9 6v12M15 6v12',dots:'M5 12h.01M12 12h.01M19 12h.01',addL:'M20 4v16M4 6h11v12H4zM9.5 9.5v5M7 12h5',addR:'M4 4v16M9 6h11v12H9zM14.5 9.5v5M12 12h5',dupS:'M8 8h12v12H8zM14 11.5v5M11.5 14h5M4 15V4h11',mvL:'M20 4v16M4 6h11v12H4zM12 12H7M9 10l-2 2 2 2',mvR:'M4 4v16M9 6h11v12H9zM12 12h5M15 10l2 2-2 2',speed:'M4 18a9 9 0 1 1 16 0M12 14l4-5M12 14h.01',save:'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',open:'M12 15V3M7 8l5-5 5 5M4 17v3h16v-3',look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',trim:'M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12',sound:'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',mute:'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
 move:'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20',tofront:'M12 20V8M6 14l6-6 6 6M5 4h14',toback:'M12 4v12M6 10l6 6 6-6M5 20h14',
 aL:'M4 3v18M8 7h12M8 14h8',aC:'M12 3v18M5 7h14M8 14h8',aR:'M20 3v18M4 7h12M8 14h8',aT:'M3 4h18M7 8v12M14 8v8',aM:'M3 12h18M7 5v14M14 8v8',aB:'M3 20h18M7 4v12M14 8v8',
 flipH:'M12 3v18M7 8l-5 4 5 4zM17 8l5 4-5 4z',flipV:'M3 12h18M8 7l4-5 4 5zM8 17l4 5 4-5z',fillS:'M3 3h18v18H3zM7 7h10v10H7z',fitS:'M3 3h18v18H3zM8 9h8v6H8z',fillW:'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4',fillH:'M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4'};
@@ -236,15 +236,17 @@ function drawR(c,x0,y0,s,ui){
 }
 const draw=(c,x0,s,ui)=>drawR(c,x0,0,s,ui);
 const vidsIn=(x0,w)=>[...new Set(layers.filter(L=>L.t==='p'&&L.m&&L.m.type==='video'&&Math.abs(L.X-(x0+w/2))<w/2+Math.hypot(L.w,L.h)/2).map(L=>L.m))];
-function render(){const dpr=cv.width/(cv.clientWidth||1);drawR(cx,view.x,view.y,view.z*dpr,true)}
+function render(){const dpr=cv.width/(cv.clientWidth||1);drawR(cx,view.x,view.y,view.z*dpr,true);slideBtns()}
 function tick(now){stepFly(now);stepEdge(now);let pl=false;layers.forEach(L=>{if(L.m&&L.m.type==='video'&&!L.m.el.paused){pl=true;if(L.m.user&&!L.m.rec){looped(L.m);stepMix(L.m)}}});if(pl)trimHead();if(dirty||pl){render();dirty=false}requestAnimationFrame(tick)}
 
 /* ---------- free zoom and pan ---------- */
-const fz=(w,h)=>Math.min((cv.clientWidth-24)/w,(cv.clientHeight-24)/h);
+// A slide has 12 px around it, or 8 above and 42 below, where its buttons are. On a low stage (a panel is open on the phone) the slide gets that room instead.
+const roomK=()=>cl((cv.clientHeight-340)/44,0,1),lowPad=()=>34*roomK();   // lowPad: how much more there is below than above
+const fz=(w,h)=>Math.min((cv.clientWidth-24)/w,(cv.clientHeight-24-26*roomK())/h);
 const zMin=()=>Math.max(.02,Math.min(fz(N*U,H()),fz(U,H()))*.5);
 // Where the view may rest at zoom z. Whatever fits the screen is locked to the centre, so swiping only goes left and right.
 function bounds(z){
-  const vw=cv.clientWidth/z,vh=cv.clientHeight/z,p=12/z,e=.5/z,W=N*U,b={};
+  const vw=cv.clientWidth/z,vh=(cv.clientHeight-lowPad())/z,p=12/z,e=.5/z,W=N*U,b={};
   if(W+2*p<=vw+e)b.x0=b.x1=W/2-vw/2;
   else if(U<=vw){b.x0=U/2-vw/2;b.x1=b.x0+(N-1)*U}
   else{b.x0=-p;b.x1=W-vw+p}
@@ -288,8 +290,8 @@ function settle(vx=0,vy=0){
 }
 function fitRect(x0,y0,w,h){
   const sw=cv.clientWidth,sh=cv.clientHeight;if(!sw||!sh)return;
-  const z=Math.max(.02,Math.min((sw-24)/w,(sh-24)/h));
-  fly=null;view.z=z;view.x=x0+w/2-sw/2/z;view.y=y0+h/2-sh/2/z;view.auto=true;view.fit={x:x0,y:y0,w,h};dirty=true;
+  const z=Math.max(.02,fz(w,h));
+  fly=null;view.z=z;view.x=x0+w/2-sw/2/z;view.y=y0+h/2-(sh-lowPad())/2/z;view.auto=true;view.fit={x:x0,y:y0,w,h};dirty=true;
 }
 const fitSlide=i=>fitRect(i*U,0,U,H()),fitAll=()=>fitRect(0,0,N*U,H());
 function zoomAt(f,px,py){
@@ -301,7 +303,7 @@ function actFromView(){act=cl(Math.floor((view.x+cv.clientWidth/2/view.z)/U),0,N
 function goSlide(i,light){act=cl(i,0,N-1);flySlide(act);sync(light)}   // light: nothing on the slides changed
 let lw=0,lh=0;
 function resizeCv(){
-  const r=$('stage').getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height);if(w<20||h<20)return;
+  const r=$('stage').getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height);if(w<20||h<20)return;closeMenu();sortGone();
   const dpr=Math.min(2,window.devicePixelRatio||1);
   if(fly){Object.assign(view,fly.b);fly=null}
   cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
@@ -315,7 +317,7 @@ $('zOut').onclick=()=>{zoomAt(1/1.3);actFromView();sync(true)};
 $('zFit').onclick=()=>{if(view.auto&&view.fit&&view.fit.w===U&&Math.abs(view.fit.x-curSlide()*U)<2&&N>1)fitAll();else fitSlide(curSlide());sync(true)};
 $('prev').onclick=()=>{sel=null;goSlide(curSlide()-1,true)};$('next').onclick=()=>{sel=null;goSlide(curSlide()+1,true)};
 
-/* ---------- strip, tray ---------- */
+/* ---------- strip, and the buttons below each slide ---------- */
 function strip(){
   const s=$('strip');s.innerHTML='';
   for(let i=0;i<N;i++){
@@ -327,35 +329,78 @@ function strip(){
   const a=document.createElement('button');a.className='addS';a.setAttribute('aria-label','Add slide');a.innerHTML=ico('plus');
   a.onclick=()=>{save();N++;sel=null;goSlide(N-1)};s.appendChild(a);
   const cur=s.querySelector('[aria-current]');if(cur)showIn(s,cur);
-  if(tool==='grid')gridUI();
 }
-/* The Grid panel: tap a slide to go there, hold and drag it to another place. While dragging only the CSS order changes: Safari loses the touch when its element moves in the page. */
-let gd=null,gdT=0,gdEnd=0;
-function gridUI(){
-  if(gd)return;const g=$('grid');g.innerHTML='';
-  for(let i=0;i<N;i++){const b=document.createElement('button'),c=document.createElement('canvas'),sc=300/U;c.width=300;c.height=Math.round(H()*sc);draw(c.getContext('2d'),i*U,sc,false);
-    b.className='gS';b.setAttribute('aria-label','Slide '+(i+1));b.appendChild(c);b.onclick=()=>{if(performance.now()-gdEnd<400)return;sel=null;cropMode=false;goSlide(i,true)};g.appendChild(b)}
-  gridCur();
+/* Below every slide: a handle (drag it to move the slide, tap it for the menu) and the menu button. They lie over the canvas and follow it. Hidden while something is selected,
+   as the photo's own handles are there, and when the slide is zoomed in past the bottom. */
+const sB=[];
+function slideBtns(){
+  const box=$('sBtns'),z=view.z,w=U*z,y=Math.round((H()-view.y)*z)+4,on=ready&&!sel&&!multi&&!lift&&w>=44&&y>0&&y<=cv.clientHeight-36;
+  if(box.hidden===on)box.hidden=!on;if(!on||sortD)return;
+  box.className=(N<2?'solo ':'')+(w<88&&N>1?'one':'');
+  while(sB.length>N)sB.pop().remove();
+  while(sB.length<N){
+    const i=sB.length,d=document.createElement('div'),b=(c,ic,t)=>{const k=document.createElement('button');k.className='zc '+c;k.innerHTML=ico(ic,20);k.setAttribute('aria-label',t+' slide '+(i+1));d.appendChild(k);return k};
+    d.className='sB';const g=b('sG','grip','Move'),m=b('sM','dots','Menu of');g.setAttribute('aria-haspopup','menu');m.setAttribute('aria-haspopup','menu');
+    m.onclick=()=>slideMenu(i,m);g.onclick=()=>{if(performance.now()-sortT>400)slideMenu(i,g)};sortable(g,i);box.appendChild(d);sB.push(d)}
+  sB.forEach((d,i)=>{const x=(i*U+U/2-view.x)*z,off=x<-60||x>cv.clientWidth+60,t='translate('+x.toFixed(1)+'px,'+y+'px) translateX(-50%)';if(d.hidden!==off)d.hidden=off;if(!off&&d._t!==t)d.style.transform=d._t=t});
 }
-function gridCur(){[...$('grid').children].forEach((b,i)=>{if(i===curSlide())b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});$('gDel').textContent=N>1?'Delete slide '+(curSlide()+1):'Empty this slide'}
-{ const g=$('grid');let from=null;
-  const cell=n=>{const r=g.getBoundingClientRect(),p=gd.at[n];return{x:r.left+p.x,y:r.top+p.y}};
-  const place=()=>{
-    if(!gd)return;gd.gh.style.transform='translate('+(gd.x-gd.w/2)+'px,'+(gd.y-gd.h*.6)+'px) scale(1.06)';
-    let b=gd.to,m=1e9;gd.at.forEach((_,n)=>{const c=cell(n),d=Math.hypot(c.x-gd.x,c.y-gd.y);if(d<m){m=d;b=n}});if(b===gd.to)return;gd.to=b;
-    const o=slideOrder(gd.i,b);o.forEach((s,n)=>g.children[s].style.order=n)};
-  const stop=ok=>{clearTimeout(gdT);from=null;if(!gd)return;const d=gd;gd=null;gdEnd=performance.now();clearInterval(d.tm);d.gh.remove();[...g.children].forEach(b=>{b.style.order='';b.classList.remove('up')});if(ok&&d.to!==d.i)moveSlides(slideOrder(d.i,d.to),d.to);else gridUI()};
-  g.onpointerdown=e=>{
-    const b=e.target.closest('.gS');if(!b||gd||e.button)return;const i=[...g.children].indexOf(b);from={x:e.clientX,y:e.clientY,id:e.pointerId};clearTimeout(gdT);
-    gdT=setTimeout(()=>{
-      if(!from||N<2)return;const r=g.getBoundingClientRect(),q=b.getBoundingClientRect(),c=b.firstChild,gh=document.createElement('canvas');gh.width=c.width;gh.height=c.height;gh.getContext('2d').drawImage(c,0,0);gh.className='gGhost';gh.style.width=q.width+'px';gh.style.height=q.height+'px';document.body.appendChild(gh);
-      try{g.setPointerCapture(from.id)}catch(_){}
-      gd={i,to:i,x:from.x,y:from.y,w:q.width,h:q.height,gh,at:[...g.children].map(k=>{const a=k.getBoundingClientRect();return{x:a.left-r.left+a.width/2,y:a.top-r.top+a.height/2}})};b.classList.add('up');
-      gd.tm=setInterval(()=>{const s=$('sheet'),z=s.getBoundingClientRect(),d=gd.y<z.top+50?-8:gd.y>z.bottom-50?8:0;if(d){const o=s.scrollTop;s.scrollTop+=d;if(s.scrollTop!==o)place()}},16);
-      navigator.vibrate&&navigator.vibrate(25);place()},320)};
-  g.onpointermove=e=>{if(gd){gd.x=e.clientX;gd.y=e.clientY;place()}else if(from&&Math.hypot(e.clientX-from.x,e.clientY-from.y)>9){clearTimeout(gdT);from=null}};
-  g.onpointerup=()=>stop(true);g.onpointercancel=()=>stop(false);g.addEventListener('contextmenu',e=>e.preventDefault());
-  g.addEventListener('touchmove',e=>{if(gd&&e.cancelable)e.preventDefault()},{passive:false});   // or the panel would scroll
+/* Moving a slide: all slides shrink into a row under the finger (#sort, pictures of the slides over the canvas), the others make room, and near an edge the row scrolls. */
+let sortD=null,sortT=-1e9;
+function sortable(g,i){
+  let from=null,tm=0;
+  const go=()=>{clearTimeout(tm);if(from&&!sortD)sortStart(i,from.x,from.y,from.x0)},end=ok=>{clearTimeout(tm);from=null;if(sortD)sortEnd(ok)};
+  g.onpointerdown=e=>{if(e.button||from||sortD||N<2)return;try{g.setPointerCapture(e.pointerId)}catch(_){}from={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,id:e.pointerId};tm=setTimeout(go,220)};
+  g.onpointermove=e=>{if(!from||e.pointerId!==from.id)return;from.x=e.clientX;from.y=e.clientY;if(sortD)sortMove(e.clientX,e.clientY);else if(Math.hypot(from.x-from.x0,from.y-from.y0)>6)go()};
+  g.onpointerup=e=>{if(from&&e.pointerId===from.id)end(true)};g.onpointercancel=()=>end(false);g.addEventListener('contextmenu',e=>e.preventDefault());
+}
+function sortStart(i,px,py,x0){
+  fly=null;closeMenu();sortGone();const r=$('stage').getBoundingClientRect(),W=cv.clientWidth,Hs=cv.clientHeight,z=view.z,w0=U*z,h0=H()*z,w=Math.min(w0,W/3.4,Hs*.6*U/H()),h=w*H()/U,box=document.createElement('div');box.id='sort';
+  const el=[...Array(N).keys()].map(k=>{
+    const x=(k*U-view.x)*z,near=x<W&&x+w0>0,c=mkc(near?Math.min(1100,w0*1.5):w*2,1),s=c.width/U;c.height=Math.round(H()*s);draw(c.getContext('2d'),k*U,s,false);
+    c.style.width=w+'px';c.style.height=h+'px';c.style.transform=sortAt(x+w0/2,h0/2-view.y*z,w,h,w0/w);box.appendChild(c);return c});
+  const x=px-r.left,y=py-r.top;sortD={i,to:i,box,el,w,h,p:w+12,W,Hs,x,y,s:x0-r.left-i*(w+12),l:r.left,t:r.top,yc:cl(y-h/2-26,h/2+8,Hs-h/2-8)};
+  $('stage').appendChild(box);el[i].classList.add('up');box.offsetWidth;navigator.vibrate&&navigator.vibrate(25);sortPlace();
+  const d=sortD;setTimeout(()=>el[i].classList.add('free'),200);
+  d.tm=setInterval(()=>{const last=d.s+(N-1)*d.p,v=d.x>W-60&&last>W-w/2-16?-9:d.x<60&&d.s<w/2+16?9:0;if(v){d.s+=v;sortPlace()}},16);
+}
+const sortAt=(x,y,w,h,s=1)=>'translate('+(x-w*s/2).toFixed(1)+'px,'+(y-h*s/2).toFixed(1)+'px) scale('+s.toFixed(4)+')';
+function sortPlace(){
+  const d=sortD;d.to=cl(Math.round((d.x-d.s)/d.p),0,N-1);
+  slideOrder(d.i,d.to).forEach((k,n)=>{d.el[k].style.transform=k===d.i?sortAt(d.x,d.y-d.h/2-26,d.w,d.h,1.04):sortAt(d.s+n*d.p,d.yc,d.w,d.h)});
+}
+function sortMove(px,py){sortD.x=px-sortD.l;sortD.y=py-sortD.t;sortPlace()}
+function sortEnd(ok){
+  const d=sortD;sortD=null;sortT=performance.now();clearInterval(d.tm);const to=ok?d.to:d.i,o=slideOrder(d.i,to);
+  if(to!==d.i)moveSlides(o,to);else goSlide(to,true);
+  if(fly){Object.assign(view,fly.b);fly=null}render();   // the real slides are already in place below the pictures, which now grow back to full size
+  const z=view.z,w0=U*z;d.el[d.i].classList.remove('free');d.box.offsetWidth;o.forEach((k,n)=>d.el[k].style.transform=sortAt((n*U+U/2-view.x)*z,(H()/2-view.y)*z,d.w,d.h,w0/d.w));
+  setTimeout(()=>d.box.remove(),230);
+}
+function sortGone(){if(sortD){clearInterval(sortD.tm);sortD=null;sortT=performance.now()}const b=$('sort');if(b)b.remove()}
+/* ---------- the menu of a slide ---------- */
+function closeMenu(){$('slMenu').hidden=$('slBack').hidden=true}
+$('slBack').onclick=closeMenu;   // on click: any earlier, and the tap would also press what is behind it
+function slideMenu(i,b){
+  act=i;sync(true);const m=$('slMenu'),put=(ic,t,fn,o={})=>{const k=document.createElement('button');k.setAttribute('role','menuitem');k.innerHTML=ico(ic);k.append(t);k.disabled=!!o.off;if(o.red)k.className='danger';k.onclick=()=>{closeMenu();fn()};m.appendChild(k)},line=()=>m.appendChild(document.createElement('hr'));
+  m.innerHTML='';put('addL','Add left',()=>addSlide(i));put('addR','Add right',()=>addSlide(i+1));line();put('dupS','Duplicate',()=>dupSlide(i));line();
+  put('mvL','Move left',()=>stepSlide(i,-1),{off:i<1});put('mvR','Move right',()=>stepSlide(i,1),{off:i>=N-1});line();put('trash',N>1?'Delete':'Clear slide',()=>delSlide(i),{red:1});
+  $('slBack').hidden=m.hidden=false;const r=b.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
+  m.style.left=cl(r.left+r.width/2-w/2,8,innerWidth-w-8)+'px';m.style.top=Math.max($('vh').getBoundingClientRect().width+8,r.top-h-8)+'px';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('slMenu').hidden){e.stopImmediatePropagation();closeMenu()}});
+const CUT=' A photo that ran across two slides is cut now. Undo puts it back.';
+// does a photo or text run over the line in front of slide j?
+const across=j=>layers.some(L=>{if(L.t==='b')return false;const q=bb(L);return L.X-q.w/2<j*U-20&&L.X+q.w/2>j*U+20});
+function roomAt(j){const S=layers.map(slideOf);layers.forEach((L,n)=>{if(S[n]>=j)L.X+=U});N++}   // makes room for a new slide j
+function addSlide(j){const cut=j>0&&j<N&&across(j);save();roomAt(j);sel=null;cropMode=false;goSlide(j);say('Slide added.'+(cut?CUT:''))}
+function dupSlide(i){
+  const cut=i<N-1&&across(i+1);save();const c=layers.filter(L=>slideOf(L)===i).map(L=>({...L,uid:0,X:L.X+U,pile:L.pile?{...L.pile}:L.pile}));
+  roomAt(i+1);layers.push(...c);sel=null;cropMode=false;goSlide(i+1);say('Slide duplicated.'+(cut?CUT:''));
+}
+function stepSlide(i,d){const j=i+d;if(j>=0&&j<N)moveSlides(slideOrder(i,j),j)}
+function delSlide(i){
+  const n=N;save();const S=layers.map(slideOf);layers=layers.filter((L,k)=>S[k]!==i);layers.forEach(L=>{if(L.X>=(i+1)*U)L.X-=U});
+  N=Math.max(1,N-1);sel=null;cropMode=false;goSlide(cl(i,0,N-1));say(n>1?'Slide '+(i+1)+' deleted. Undo brings it back.':'Slide cleared. Undo brings it back.');
 }
 // the old slide numbers in their new order, when slide i goes to place j
 function slideOrder(i,j){const o=[...Array(N).keys()].filter(k=>k!==i);o.splice(j,0,i);return o}
@@ -364,41 +409,29 @@ function moveSlides(order,to){
   layers.forEach(L=>{const s=slideOf(L);if(L.t!=='b'){const q=bb(L),a=cl(Math.floor((L.X-q.w/2+20)/U),0,N-1),b=cl(Math.floor((L.X+q.w/2-20)/U),0,N-1);for(let k=a;k<=b;k++)if(at[k]-k!==at[s]-s)cut=true}L.X+=(at[s]-s)*U});
   sel=null;cropMode=false;goSlide(to);say(cut?'Moved. A photo that ran across two slides is cut now. Undo puts it back.':'Slide moved');
 }
-$('gDel').onclick=()=>{const i=curSlide(),n=N;$('delS').onclick();say(n>1?'Slide '+(i+1)+' deleted. Undo brings it back.':'Slide emptied. Undo brings it back.')};
 // scrolls only the row itself. scrollIntoView can also push the whole page up
 function showIn(row,el){const q=row.getBoundingClientRect(),r=el.getBoundingClientRect();row.scrollLeft+=Math.min(0,r.left-q.left-10)+Math.max(0,r.right-q.right+10)}
 function stripCur(){
   let cur=null;[...$('strip').children].forEach((b,i)=>{if(!b.classList.contains('th'))return;if(i===curSlide()){b.setAttribute('aria-current','true');cur=b}else b.removeAttribute('aria-current')});
-  if(cur)showIn($('strip'),cur);if(tool==='grid'&&!gd)gridCur();
+  if(cur)showIn($('strip'),cur);
 }
 let stripT=0;
 const stripSoon=()=>{clearTimeout(stripT);stripT=setTimeout(()=>{strip();schedSave()},120)};   // many photos can finish loading at once
-function trayR(){
-  const t=$('tray');t.innerHTML='';
-  pool.forEach(m=>{const b=document.createElement('button');b.setAttribute('aria-label','Use '+m.name);
-    let e;
-    if(m.type==='video'){   // the saved still, cropped square, with a play mark
-      e=mkc(240,240);const x=e.getContext('2d'),v=m.still;x.fillStyle='#5b6577';x.fillRect(0,0,240,240);
-      if(v){const q=Math.max(240/v.width,240/v.height);x.drawImage(v,120-v.width*q/2,120-v.height*q/2,v.width*q,v.height*q)}
-      x.fillStyle='rgba(0,0,0,.5)';x.beginPath();x.arc(120,120,38,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(108,99);x.lineTo(108,141);x.lineTo(143,120);x.fill();
-    }else{e=new Image();e.alt='';e.src=m.url}
-    b.appendChild(e);b.onclick=()=>addMedia([m]);t.appendChild(b)});
-}
 
 /* ---------- sheets and toolbar ---------- */
 const wide=()=>matchMedia('(min-width:700px)').matches;
 function openTool(n){
-  if(n!=='add')repL=null;pickF=false;
+  pickF=false;
   chosen=null;pickSlides();if(n==='layout')drawTemplates();
   tool=(tool===n&&!wide())?null:n;
-  $('sheet').hidden=!tool;$('app').classList.toggle('adding',tool==='add');$('app').classList.toggle('tall',tool==='trim'||tool==='look');
+  $('sheet').hidden=!tool;$('app').classList.toggle('tall',tool==='trim'||tool==='look');
   document.querySelectorAll('[data-s]').forEach(d=>d.hidden=d.dataset.s!==tool);
   document.querySelectorAll('#bar button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===tool)));
   sheetSize();sync();
 }
-// Phone: how high the panel is. The person sets it with the handle, once for Add, once for Look and Trim, once for all others (share of the app's height, kept in 'ui').
+// Phone: how high the panel is. The person sets it with the handle, once for Look and Trim, once for all others (share of the app's height, kept in 'ui').
 let ui={};
-const sheetK=()=>tool==='add'?'add':tool==='look'||tool==='trim'?'tall':'rest';
+const sheetK=()=>tool==='look'||tool==='trim'?'tall':'rest';
 function sheetSize(){const h=tool&&ui[sheetK()],a=$('app');$('grip').hidden=!tool;a.classList.toggle('sized',h>0);if(h>0)a.style.setProperty('--sh',h*100+'%')}
 { const p=$('grip'),a=$('app');let g=null,moved=false;
   p.onpointerdown=e=>{if(g||e.button)return;const h=$('sheet').offsetHeight;moved=false;g={id:e.pointerId,y:e.clientY,h,now:h,max:h+$('stage').offsetHeight-110,v:0,ly:e.clientY,t:e.timeStamp};p.setPointerCapture(e.pointerId)};
@@ -411,7 +444,9 @@ function sheetSize(){const h=tool&&ui[sheetK()],a=$('app');$('grip').hidden=!too
   p.onpointercancel=()=>{g=null;sheetSize()};
   p.onclick=e=>{if(!(e.detail&&moved)&&tool)openTool(tool)};
 }
-document.querySelectorAll('#bar button').forEach(b=>b.onclick=()=>openTool(b.dataset.t));
+document.querySelectorAll('#bar button').forEach(b=>b.onclick=()=>b.dataset.t==='add'?pickMedia():openTool(b.dataset.t));
+// Add has no panel: it opens the device's own menu (library, camera, files) at once. L: the photo to replace. Must be called straight from a tap.
+function pickMedia(L){repL=L||null;const f=$('file');f.value='';f.click()}
 $('saveBtn').onclick=()=>openTool('export');
 function paint(id){const b=$(id);if(!b._get)return;[...b.children].forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===String(b._get()))))}
 const stT=()=>sel&&sel.t==='p'?sel:D;   // style target: the selected photo, or the preset for new photos
@@ -428,7 +463,7 @@ function sync(light){
   const isV=!!(p&&sel.m&&sel.m.type==='video');['cPlay','cTrim','cSpd','cSnd'].forEach(id=>$(id).hidden=!isV);
   if(isV){need(sel.m);const on=sel.m.user;$('cSpd').querySelector('.lb').textContent=rateOf(sel.m)!==1?rateTxt(sel.m):'Speed';$('cPlay').firstChild.innerHTML=ico(on?'pause':'play');$('cPlay').querySelector('.lb').textContent=on?'Pause':'Play';$('cSnd').firstChild.innerHTML=ico(sel.m.mute?'mute':'sound');$('cSnd').querySelector('.lb').textContent=sel.m.mute?'Muted':volOf(sel.m)!==1?Math.round(volOf(sel.m)*100)+'%':'Sound'}
   $('cLook').hidden=!(p&&sel.m);if(tool==='trim')trimUI();if(tool==='sound')soundUI();if(tool==='speed')speedUI();if(tool==='look')lookUI();
-  $('cRep').hidden=!p;$('cEdit').hidden=!t;
+  $('cRep').hidden=!p;if(p)$('cRep').querySelector('.lb').textContent=sel.m?'Replace':'Add photo';$('cEdit').hidden=!t;
   ['dup','cPos','del'].forEach(id=>$(id).hidden=!sel);
   if(cropMode&&p){
     const q=sel.w/sel.h;let any=false;
@@ -535,7 +570,7 @@ function grab(m){
   if(m.cold)return false;const v=m.el,w=v.videoWidth,h=v.videoHeight;if(!w||v.readyState<2)return false;
   const k=Math.min(1,1600/Math.max(w,h)),c=mkc(w*k,h*k),x=c.getContext('2d');x.drawImage(v,0,0,c.width,c.height);
   if(!x.getImageData(c.width>>1,c.height>>1,1,1).data[3])return false;   // nothing was painted yet
-  const first=!m.still;m.still=c;m.sv=(m.sv||0)+1;m.stT=m.gT=v.currentTime;m.bad=false;needTap.delete(m);refit(m);if(first)trayR();return true;
+  m.still=c;m.sv=(m.sv||0)+1;m.stT=m.gT=v.currentTime;m.bad=false;needTap.delete(m);refit(m);return true;
 }
 async function prime(m){
   if(m.gone||m.bad||m.hurt||m.still&&!m.cold)return;const v=m.el;openV(m);if(!m.user)v.muted=true;
@@ -586,8 +621,7 @@ async function addFiles(files,at){
     const m={id:++mid,blob:f,url:URL.createObjectURL(f),name:f.name,type:isVid(f)?'video':'image'};
     mkEl(m);wr.push(ownCopy(f).then(blob=>idbSet('media:'+m.id,{id:m.id,name:m.name,type:m.type,blob}),()=>false));pool.push(m);return m;
   });
-  addMedia(ms,at);trayR();say(files.length+(files.length>1?' items added to this slide':' item added'));
-  if(!wide()&&tool==='add')openTool('add');
+  addMedia(ms,at);say(files.length+(files.length>1?' items added to this slide':' item added'));
   const ok=(await Promise.all([...wr,saveNow()])).every(Boolean);
   if(!ok)say('This device is out of storage for the app. Some items were not saved. Delete an old project to make room.');
 }
@@ -683,7 +717,7 @@ async function loadProject(id){
   pid=id;stored=true;lastThumb=meta&&meta.thumb||null;
 }
 const newPid=()=>Date.now();
-function shownProject(){trayR();fitSlide(curSlide());sync()}
+function shownProject(){fitSlide(curSlide());sync()}
 // id=null starts a new project
 async function openProject(id){
   if(switching||busy)return;
@@ -694,7 +728,7 @@ async function openProject(id){
     ready=false;clearTimeout(saveT);
     if(id==null){blank();pid=newPid();stored=false}else await loadProject(id);
     ready=true;shownProject();closeProjects();
-    if(id==null)openAdd();else saveNow();return true;
+    if(id!=null)saveNow();return true;
   }catch(e){
     console.error(e);
     if(!ready){   // the project that was open may be half gone from memory: bring it back, or go on under a new number, so that saving can never overwrite it
@@ -703,7 +737,6 @@ async function openProject(id){
     closeProjects();say('Couldn’t open that project ('+(e&&e.message||'unknown')+')')}
   finally{switching=false}
 }
-function openAdd(){if(tool!=='add')openTool('add')}
 async function deleteProject(id){
   if(switching||busy)return;switching=true;
   if(id===pid){ready=false;clearTimeout(saveT)}   // no autosave may bring it back
@@ -757,7 +790,6 @@ async function startUp(){
     mid=Math.max(0,...keys.filter(k=>k.startsWith('media:')).map(k=>+k.slice(6)));
     const cur=await idbGet('cur');let ids=(await projList()).map(m=>m.id);if(ids.includes(cur))ids=[cur,...ids.filter(i=>i!==cur)];
     if(ids.length)await loadProject(ids[0]);
-    trayR();
   }catch(e){say('Couldn’t open your last project. It is still under Projects.')}
 }
 
@@ -901,7 +933,7 @@ async function backUI(){let t=0;try{t=(await idbGet('backed')||{})[pid]||0}catch
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});   // asks the browser not to clear the projects by itself
 
 /* ---------- pointer interaction ---------- */
-const P=new Map();let drag=null,pinch=null,lp=0,didPinch=false;
+const P=new Map();let fillL=null,drag=null,pinch=null,lp=0,didPinch=false;
 const toXY=(px,py)=>{const b=cv.getBoundingClientRect();return{x:view.x+(px-b.left)/view.z,y:view.y+(py-b.top)/view.z,k:1/view.z}};
 const toL=e=>toXY(e.clientX,e.clientY);
 const topHit=(x,y,not)=>{for(let i=layers.length-1;i>=0;i--)if(layers[i]!==not&&layers[i].t!=='b'&&hit(layers[i],x,y))return layers[i];return null};
@@ -924,7 +956,7 @@ function startPinch(){
 }
 cv.onpointerdown=e=>{
   try{cv.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  clearTimeout(lp);
+  clearTimeout(lp);fillL=null;
   if(P.size===2){startPinch();return}
   if(P.size>2)return;
   didPinch=false;const wasFly=!!fly;fly=null;   // touching a gliding view stops it
@@ -1124,7 +1156,7 @@ function endPtr(e){
     if(d.wasFly||cancel){settle();sync(true);return}
     if(multi){pick(d.L);return}
     cropMode=false;sel=d.L;if(sel)act=slideOf(sel);else if(d.sx>=0&&d.sx<N*U)act=cl(Math.floor(d.sx/U),0,N-1);
-    if(sel&&sel.t==='p'&&!sel.m&&tool!=='add')openTool('add');else sync(true);return;
+    if(!cancel)fillL=sel;sync(true);return;
   }
   if(d.crop&&!d.moved&&!inImage(d.L,d.sx,d.sy))cropMode=false;   // tap outside the photo leaves crop mode
   if(d.grp){
@@ -1136,13 +1168,15 @@ function endPtr(e){
     else if(!cancel){   // tap: another photo on top gets selected, the same one is let go
       const T=topHit(d.sx,d.sy);
       if(T&&T!==d.L){sel=T;act=slideOf(T)}
-      else if(d.L.t==='p'&&!d.L.m){if(tool!=='add')openTool('add')}
+      else if(d.L.t==='p'&&!d.L.m)fillL=d.L;
       else sel=null;
     }
   }
   sync();
 }
 cv.onpointerup=endPtr;cv.onpointercancel=endPtr;
+// A tap on an empty frame asks for its photo at once. Here and not in endPtr(), because Safari opens the menu only from a click.
+cv.onclick=()=>{const L=fillL;fillL=null;if(L&&L===sel&&L.t==='p'&&!L.m)pickMedia()};
 let wT=0;
 cv.addEventListener('wheel',e=>{
   e.preventDefault();
@@ -1186,7 +1220,7 @@ function frameRatio(r){
   let iw=Math.sqrt(r0.iw*r0.ih*q),ih=iw/q;const f=Math.min(1,r0.dw/iw,r0.dh/ih);iw*=f;ih*=f;
   L.w=iw+2*L.bw;L.h=ih+2*L.bw;applyAnchor(L,anc);sync();
 }
-$('cRep').onclick=()=>{openAdd();repL=sel;say('Tap a photo below to replace this one')};
+$('cRep').onclick=()=>{if(sel)pickMedia(sel)};
 $('cEdit').onclick=()=>{if(tool!=='text')openTool('text');setTimeout(()=>$('tin').focus(),60)};
 $('cPos').onclick=()=>{if(tool!=='position')openTool('position')};
 $('dup').onclick=()=>{if(!sel)return;save();const c={...sel,uid:0,X:sel.X+50,Y:sel.Y+50};layers.push(c);sel=c;sync()};
@@ -1705,8 +1739,7 @@ function useTemplate(t){
   if(fresh){layers=[];N=0;st.h=t.h;st.ra=t.ra;st.rb=t.rb}
   else{
     j=curSlide()+1;
-    const across=x=>layers.some(L=>{if(L.t==='b')return false;const q=bb(L);return L.X-q.w/2<x-20&&L.X+q.w/2>x+20});
-    while(j<N&&across(j*U))j++;   // never cut through a photo that runs over two slides
+    while(j<N&&across(j))j++;   // never cut through a photo that runs over two slides
     layers.forEach(L=>{if(L.X>=j*U)L.X+=t.N*U})}
   const fy=H()/t.h,s=Math.min(1,fy);
   layers.push(...t.layers.map(o=>{
@@ -1725,15 +1758,7 @@ seg('pano',[['2','2 slides'],['3','3 slides'],['4','4 slides']],()=>'',v=>{
   save();const k=+v,i=curSlide();while(N<i+k)N++;
   Object.assign(sel,{w:k*U-2*st.margin,h:H()-2*st.margin,X:i*U+k*U/2,Y:H()/2,rot:0,cx:0,cy:0});
   fitRect(i*U,0,k*U,H())});
-$('delS').onclick=()=>{
-  save();const i=curSlide();
-  layers=layers.filter(L=>slideOf(L)!==i);
-  layers.forEach(L=>{if(L.X>=(i+1)*U)L.X-=U});
-  N=Math.max(1,N-1);sel=null;goSlide(cl(i,0,N-1));
-};
-function moveS(d){const i=curSlide(),j=i+d;if(j<0||j>=N)return;save();
-  layers.forEach(L=>{const s=slideOf(L);if(s===i)L.X+=d*U;else if(s===j)L.X-=d*U});sel=null;goSlide(j)}
-$('mvL').onclick=()=>moveS(-1);$('mvR').onclick=()=>moveS(1);
+$('delS').onclick=()=>delSlide(curSlide());$('mvL').onclick=()=>stepSlide(curSlide(),-1);$('mvR').onclick=()=>stepSlide(curSlide(),1);
 
 /* ---------- text sheet ---------- */
 const onSel=f=>{if(sel){f(sel);dirty=true}};
@@ -1892,6 +1917,6 @@ function wholeScreen(){
   document.documentElement.classList.toggle('full',!!(navigator.standalone||matchMedia('(display-mode:standalone)').matches)&&r.width>0&&Math.abs(gap-r.width)<2);
 }
 wholeScreen();addEventListener('resize',()=>{wholeScreen();setTimeout(wholeScreen,400)});
-matchMedia('(min-width:700px)').addEventListener('change',()=>{if(wide()&&!tool)openTool('add');else{sheetSize();sync()}});
+matchMedia('(min-width:700px)').addEventListener('change',()=>{if(wide()&&!tool)openTool('layout');else{sheetSize();sync()}});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-startUp().then(()=>{ready=true;resizeCv();if(wide()||!layers.length)openTool('add');else sync();fitSlide(act);tick()});
+startUp().then(()=>{ready=true;resizeCv();if(wide())openTool('layout');else sync();fitSlide(act);tick()});

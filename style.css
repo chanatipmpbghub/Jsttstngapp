@@ -69,6 +69,11 @@ input[type=text],input[type=number],select{font:inherit;width:100%;padding:8px 1
 .ratio input{width:70px;text-align:center}
 #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
 #grid canvas{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.gS{padding:0;border:none;background:none;position:relative;line-height:0;cursor:pointer;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.gS canvas{pointer-events:none}
+.gS[aria-current="true"]::after{content:"";position:absolute;inset:0;border:3px solid var(--acc);pointer-events:none}
+.gS.up canvas{opacity:.25}
+.gGhost{position:fixed;left:0;top:0;object-fit:cover;z-index:60;pointer-events:none;border-radius:4px;box-shadow:0 8px 26px rgba(0,0,0,.45)}
 .note{color:var(--mute);margin:4px 0 8px;font-size:14px}
 [hidden]{display:none!important}
 html{touch-action:manipulation}

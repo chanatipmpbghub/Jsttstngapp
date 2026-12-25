@@ -1,5 +1,14 @@
 # Changelog
 
+## 7.0.0
+- Swiping changes slides, even when the finger starts on a photo. A photo moves only after it is tapped (selected), or when it is held and picked up. Tapping a selected photo again deselects it.
+- SCRL-like sliding: locked to left and right, follows the finger, a short flick is enough, a hard flick passes several slides, and it always lands centred on a slide.
+- Carrying a photo to the screen edge scrolls to the neighbouring slides.
+- Imported photos are piled on the current slide, with every photo's top-left corner free, instead of each making a new slide. Photos the user has already placed are not moved.
+- Tapping a photo in the Add tray replaces the selected photo only after Replace was tapped; otherwise it is added.
+- Projects: picture-only list (first slide as cover), new project, delete (two taps). The version 6 project is carried over.
+- A message appears when the device is out of storage.
+
 ## 6.0.0
 - Free zoom and pan of the whole canvas: pinch, two-finger drag, wheel, and − / + / fit buttons.
 - Double-tapping a photo no longer starts crop. Crop is only started with the Crop button.

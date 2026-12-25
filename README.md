@@ -33,4 +33,4 @@ After a new version is made, upload only the changed files (usually `index.html`
 node tests/smoke.mjs
 ```
 
-It opens the app in a phone-size and an iPad-size browser, adds photos, zooms, crops, aligns, styles, swaps, exports and reloads, and saves screenshots to `/tmp/shots`.
+It opens the app in a phone-size and an iPad-size browser, swipes, selects, moves, imports piles, swaps, zooms, switches and deletes projects, exports and reloads, and saves screenshots to `/tmp/shots`.

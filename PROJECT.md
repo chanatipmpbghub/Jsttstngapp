@@ -4,7 +4,10 @@ Goal: a better, personal version of the SCRL app (carousel and collage maker for
 
 ## What the user cares about (keep honoring these)
 - Easy to use on a phone, SCRL-like: canvas in the middle, bottom toolbar, panels that slide up, a context row under the canvas for the selected item.
-- Free layout: every photo, video and text is its own layer (drag, resize, rotate, pinch). Long press a photo, then drop it on another to swap.
+- Free layout: every photo, video and text is its own layer (drag, resize, rotate, pinch). Long press picks a photo up; in a layout, dropping it on another frame swaps the two.
+- Swiping must never move a photo by accident: only a selected (tapped) or held photo moves. Sliding is locked to left and right like SCRL.
+- Imports stay on the current slide as a pile with reachable corners; never force new slides.
+- Several projects, shown as cover pictures without names or other text.
 - Snapping must be weak (it was too strong before). Default is "Light".
 - No accidental crop: crop starts only from the Crop button.
 - Crop shows the rest of the photo faded outside the frame, with a ratio bar and a custom ratio at the end.
@@ -16,12 +19,13 @@ Goal: a better, personal version of the SCRL app (carousel and collage maker for
 ## Architecture (app.js, one file, no build step, no libraries)
 - Coordinates: the whole project is one wide canvas in "slide units". Slide width `U = 1080`; height `st.h` from the ratio. Slide `i` covers x from `i*U` to `(i+1)*U`. Layers can sit anywhere, including across slide edges (that is how panorama works).
 - `layers[]`: `{t:'p'|'t', X,Y (center), w,h, rot, fx,fy (flip), ...}`. Photos also have `m` (media object), `cz` (zoom 1..6 on top of cover-fit), `cx,cy` (-1..1 pan inside frame), `bw,bc,r` (border width, color, corner radius). Text has `s, size, color, f`.
-- `pool[]`: imported media `{id, blob, url, el, type}`. Blobs are stored in IndexedDB (`media:<id>`); the project JSON is stored under `proj`. `schedSave()` runs from `sync()`.
-- `view {z,x,y,auto,fit}`: free zoom/pan of the editor. `drawR()` renders with the view transform. Export uses `draw(ctx, x0, scale, false)` with no UI.
-- `sel` = selected layer, `act` = active slide (used by layouts, add text, export "this slide"), `cropMode`, `lift` (long-press swap in progress), `D` = style preset for new photos, `st` = project settings, `ex` = export settings.
-- `sync()` refreshes every control from state. Call it after any state change. `dirty=true` just redraws the canvas (used during drags).
+- `pool[]`: imported media `{id, blob, url, el, type}`. IndexedDB: `media:<id>` blobs (ids unique across projects), `p:<pid>` project JSON (its `pool` lists its media ids), `m:<pid>` `{id,updated,thumb}` for the project list, `cur` last open project. `schedSave()` runs from `sync()`; `saveNow()` writes at once. `migrate()` converts the version 6 `proj` record.
+- Piles: `pileUp()` places photos, `L.pile` remembers the spot, `inPile()` is false once the user has moved or resized the photo.
+- `view {z,x,y,auto,fit}`: free zoom/pan of the editor. `bounds(z)` says where the view may rest, `settle()` ends every gesture (page snap, momentum), `flyTo()/stepFly()` animate. `drawR()` renders with the view transform. Export uses `draw(ctx, x0, scale, false)` with no UI.
+- `sel` = selected layer, `act` = active slide (used by layouts, add text, export "this slide"), `cropMode`, `lift` (long-press pick-up in progress), `D` = style preset for new photos, `st` = project settings, `ex` = export settings.
+- `sync()` refreshes every control from state. Call it after any state change; `sync(true)` skips redrawing the slide thumbnails when no slide changed. `dirty=true` just redraws the canvas (used during drags).
 - Undo: `save()` before a change pushes a snapshot of `N` and `layers`.
-- Pointer handling is in `cv.onpointerdown/move/up`. One finger: handle drag, crop pan, layer move, or empty-space pan. Two fingers: pinch on the selected layer (both fingers on it) or on the crop photo, otherwise zoom/pan the view.
+- Pointer handling is in `cv.onpointerdown/move/up`. One finger: handle drag, crop pan, moving the selected layer, otherwise swipe (tap selects, hold lifts). Two fingers: pinch on the selected layer (both fingers on it) or on the crop photo, otherwise zoom/pan the view.
 - Crop: `anchorOf/applyAnchor` keep the photo fixed in slide space while the frame changes. `frameRatio()` never makes the frame larger than the photo.
 - Export: `renderSlide / renderLong / renderScroll`. Videos are re-recorded in real time with MediaRecorder (MP4 on iOS) with audio routed through WebAudio. Result files are held in `pending` and handed to `navigator.share`, with download as fallback.
 - Service worker is network-first with cache fallback, so uploading new files is enough to update.

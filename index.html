@@ -18,6 +18,7 @@
 <body>
 <div id="app">
   <div class="top">
+    <button class="ib" id="projBtn" aria-label="Projects"><span data-ic="home"></span></button>
     <button class="ib" id="undo" aria-label="Undo"><span data-ic="undo"></span></button>
     <button class="ib" id="redo" aria-label="Redo"><span data-ic="redo"></span></button>
     <div class="t" id="title">Frameroll</div>
@@ -32,7 +33,7 @@
   </div>
   <div id="ctx">
     <div class="ctxIn" id="normBar">
-      <span class="hint" id="ctxHint">Pinch to zoom, drag empty space to move around. Hold a photo, then drag it onto another to swap.</span>
+      <span class="hint" id="ctxHint">Swipe to change slides. Tap a photo first, then drag to move it. Or hold it to pick it up.</span>
       <button class="cb" id="cCrop"><span data-ic="crop"></span><span class="lb">Crop</span></button>
       <button class="cb" id="cPlay"><span data-ic="play"></span><span class="lb">Play</span></button>
       <button class="cb" id="cRep"><span data-ic="swap"></span><span class="lb">Replace</span></button>
@@ -48,7 +49,7 @@
   <div id="side"><section id="sheet" hidden>
     <div data-s="add">
       <label class="big">Add photos or videos<input id="file" type="file" accept="image/*,video/*" multiple hidden></label>
-      <p class="note">New photos get their own slide. To fill a frame, select it first, then tap a photo below.</p>
+      <p class="note">Photos are stacked on the slide you are on. Drag them where you want. Empty frames on the slide are filled first.</p>
       <div class="tray" id="tray"></div>
     </div>
     <div data-s="layout">
@@ -98,7 +99,7 @@
       <div class="seg" id="snap"></div>
       <h3>Project</h3>
       <p class="note">Your work saves automatically on this device.</p>
-      <div class="row"><button class="b" id="newProj">Start a new project</button></div>
+      <div class="row"><button class="b" id="newProj">All projects</button></div>
       <p class="ver" id="ver"></p>
     </div>
     <div data-s="grid">
@@ -139,6 +140,10 @@
     <button data-t="grid"><span data-ic="grid"></span>Grid</button>
   </nav>
 </div></div>
+<div id="projects" role="dialog" aria-modal="true" aria-label="Projects" hidden>
+  <div class="top"><span class="ib"></span><div class="t">Projects</div><button class="ib" id="projClose" aria-label="Close"><span data-ic="close"></span></button></div>
+  <div id="projGrid"></div>
+</div>
 <script src="app.js"></script>
 </body>
 </html>

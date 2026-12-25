@@ -93,3 +93,12 @@ input[type=text],input[type=number],select{font-size:16px}
 .crx input{width:56px;height:36px;text-align:center;padding:0 4px}
 .chip svg{color:var(--ink)}
 .ver{color:var(--mute);font-size:12px;margin-top:14px}
+#projects{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#projGrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;align-content:start;width:100%;max-width:1000px;margin:0 auto;padding:8px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.pj{position:relative}
+.pjOpen,.pjNew{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/5;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;border:1px solid var(--line);background:var(--surf)}
+.pjNew{border:2px dashed var(--mute);color:var(--mute);background:none}
+.pjOpen img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.pjOpen[aria-current="true"]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.pjDel{position:absolute;right:8px;bottom:8px;min-width:40px;height:40px;padding:0 10px;border:none;border-radius:20px;background:rgba(20,25,34,.62);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pjDel.arm{background:#d23b3b}

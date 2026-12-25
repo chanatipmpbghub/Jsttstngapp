@@ -1,7 +1,7 @@
 // Developer-only browser test: node tests/smoke.mjs   (needs Playwright with Chromium). Screenshots go to $SHOTS or /tmp/shots.
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import{createRequire}from'node:module';import{fileURLToPath}from'node:url';
 const{chromium,devices}=createRequire(import.meta.url)('playwright');
-const root=process.env.APP||path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),shots=process.env.SHOTS||'/tmp/shots';fs.mkdirSync(shots,{recursive:true});
+const root0=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),root=process.env.APP||path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),shots=process.env.SHOTS||'/tmp/shots';fs.mkdirSync(shots,{recursive:true});
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.webmanifest':'application/json'};
 const srv=http.createServer((q,r)=>{const f=path.join(root,q.url.split('?')[0]==='/'?'index.html':q.url.split('?')[0]);
   fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':types[path.extname(f)]||'text/plain'});r.end(d)})}).listen(0);
@@ -118,6 +118,24 @@ async function run(name,opt){
   await two({X:700,Y:300,w:300,h:300});await pull(700,450,700,650+16*kk);z=await last();ok(Math.abs(z.bot-650-16*kk)<2,'and lets go again a little further',z);
   await two({X:700,Y:300,w:300,h:300},0);await pull(700,450,700,650+4*kk);z=await last();ok(Math.abs(z.bot-650-4*kk)<2,'no snapping when it is off',z);
   await two({X:700,Y:500,w:300,h:300});await pull(700,500,700+30,300+3*kk);z=await last();ok(Math.abs(z.top-150)<.01,'moving lines up with the neighbour’s top',z);
+  // photo looks
+  await two({X:700,Y:500,w:400,h:400});await pg.click('#cLook');await wait(500);
+  const rgb=(q=1)=>pg.evaluate(q=>{fine=q>1;const c=mkc(U*q,H()*q),x=c.getContext('2d');draw(x,6*U,q,false);fine=false;const p=x.getImageData((sel.X-6*U+120)*q,(sel.Y+120)*q,1,1).data;return[...p].slice(0,3)},q),slide=(k,v)=>pg.evaluate(([k,v])=>{const i=document.querySelector('.ls .k-'+k);i.dispatchEvent(new PointerEvent('pointerdown'));i.value=v;i.oninput();i.onchange()},[k,v]);
+  const c0_=await rgb();await slide('ex',1);const c1_=await rgb(),c2_=await rgb(2);ok(c1_[0]>c0_[0]+15&&c1_.every((v,i)=>Math.abs(v-c2_[i])<4),'exposure brightens, the same on screen and in the export',{c0_,c1_,c2_});
+  await pg.click('#undo');ok((await rgb()).join()===c0_.join(),'undo takes a look back, the photo stays selected');
+  await pg.click('.lp >> nth=7');let bw=await rgb();ok(Math.max(...bw)-Math.min(...bw)<4,'ready-made look (black and white)',bw);await wait(100);await pg.screenshot({path:shots+'/'+name+'-look.png'});
+  const hb=await pg.locator('#lBefore').boundingBox();await T('touchStart',[[hb.x+20,hb.y+15]]);const held=await pg.evaluate('before');await T('touchEnd',[]);ok(held&&!await pg.evaluate('before'),'hold shows the original');
+  await slide('ex',.5);await pg.click('#lSave');await wait(100);ok(await pg.locator('.lp').count()===9,'own look saved');await pg.evaluate(()=>{lookSet('sd',60);lookSet('tr',50)});bw=await rgb();ok(bw.every(v=>v>100),'transparency lets the background through',bw);
+  await pg.click('#lReset');ok((await rgb()).join()===c0_.join(),'reset gives the original back');
+  await pg.evaluate(()=>{multi=layers.slice(-2).map(tagged);sync()});await slide('sa',-100);ok(await pg.evaluate(()=>layers.slice(-2).every(L=>L.look&&L.look.sa===-100)),'several photos at once');
+  await pg.evaluate(()=>{multi=null;sel=null;if(tool!=='add')openTool('add');if(!wide()&&tool)openTool(tool);sync()});await wait(300);
+  // pinch: a slight twist stays straight, the size catches the neighbour
+  const pinchBy=async(X,Y,r,tw=0)=>{const c=await at(6480+X,Y),d=40,p=(q,a)=>[[c[0]-Math.cos(a)*d*q,c[1]-Math.sin(a)*d*q],[c[0]+Math.cos(a)*d*q,c[1]+Math.sin(a)*d*q]];await T('touchStart',p(1,.3));for(let i=1;i<=6;i++)await T('touchMove',p(1+(r-1)*i/6,.3+tw*i/6));await wait(40);const g=await pg.evaluate(()=>guides.length);await T('touchEnd',[]);await wait(500);return g};
+  kk=await two({X:700,Y:760,w:320,h:320});let gn=await pinchBy(700,760,(500-6*kk)/320,.08);z=await last();let rot=await pg.evaluate(()=>layers.at(-1).rot);ok(Math.abs(z.h-500)<.01&&rot===0&&gn>0,'pinch catches the same height and stays straight',{z,rot,gn});
+  await two({X:700,Y:760,w:320,h:320});await pinchBy(700,760,1.2,.6);rot=await pg.evaluate(()=>layers.at(-1).rot);ok(rot>.3&&rot<.6,'a real twist still turns it',rot);
+  // the middle between two slides
+  await two({X:200,Y:900,w:300,h:300});await pull(200,900,3*kk,900);z=await last();ok(Math.abs(z.X)<.01,'dragging catches the middle between two slides',z);
+  await two({X:300,Y:900,w:300,h:300});await pg.evaluate(()=>{sel=null;sync()});await drag(await at(6480+300,900),await at(6480+3*kk,900),{hold:550});z=await last();ok(Math.abs(z.X)<.01,'also when it was picked up by holding',z);
   // several at once
   const fresh=()=>pg.evaluate(()=>{multi=null;sel=null;layers=layers.filter(L=>slideOf(L)!==6);for(const[x,y,w,h]of[[200,300,260,300],[560,360,200,240],[860,320,240,300]])layers.push(mkP({m:pool[1],X:6*U+x,Y:y,w,h}));act=6;fitSlide(6);sync()});
   const G=()=>pg.evaluate(()=>({n:multi&&multi.length,act,L:layers.filter(L=>L.t==='p').slice(-3).map(L=>({X:L.X-6*U,Y:L.Y,w:L.w,h:L.h}))})),P6=(x,y)=>at(6480+x,y);
@@ -131,16 +149,19 @@ async function run(name,opt){
   await pg.click('#mSpace');g=await G();ok(Math.abs((g.L[1].X-g.L[0].X)-(g.L[2].X-g.L[1].X))<1,'even gaps',g);
   const c0=await pg.evaluate(()=>layers.length);await pg.click('#mCopy');ok(await pg.evaluate(n=>layers.length===n+3&&multi.length===3,c0),'copy');await pg.click('#mDel');ok(await pg.evaluate(n=>layers.length===n&&!multi.length,c0),'delete');
   await drag(await P6(540,1000),await P6(700,1000),{hold:550});g=await G();ok(g.n===0,'swiping still slides while selecting');await pg.click('#mDone');ok((await G()).n===null,'Done ends it');
+  await pg.evaluate(()=>{sel=layers.at(-1);sync()});await pg.click('#cSel');ok((await G()).n===1,'Select starts with the photo that was selected');await pg.click('#mDone');
   // templates
   await fresh();await pg.evaluate(()=>{layers.push({t:'t',s:'Title',f:'sans',X:6*U+540,Y:900,w:300,h:150,rot:0,fx:0,fy:0,size:100,color:'#111111'});layers.at(-2).bw=20;layers.at(-2).rot=.2;st.bg='#ffe0a0';if(tool!=='layout')openTool('layout');sync()});
-  await pg.click('#tSaveOne');await pg.waitForSelector('.tplUse');await wait(200);await pg.screenshot({path:shots+'/'+name+'-tpl.png'});
+  await pg.click('#tNew');await pg.click('#tSave2');await pg.waitForSelector('.tplUse');await wait(200);await pg.screenshot({path:shots+'/'+name+'-tpl.png'});
   await pg.evaluate(()=>{st.bg='#ffffff';act=1;fitSlide(1);sync()});const o0=await pg.evaluate(()=>({N,l:layers.map(L=>[L.X>2*U?L.X+U:L.X,L.Y,L.w])}));
   await pg.click('.tplUse');await wait(500);
   let r=await pg.evaluate(o=>{const on=layers.filter(L=>slideOf(L)===2),c=mkc(U,H()),x=c.getContext('2d');draw(x,2*U,1,false);return{N,act,p:on.filter(L=>L.t==='p'&&!L.m).length,t:on.filter(L=>L.t==='t').map(L=>L.s),same:JSON.stringify(layers.slice(0,o.l.length).map(L=>[L.X,L.Y,L.w]))===JSON.stringify(o.l),px:[...x.getImageData(5,5,1,1).data],bg:st.bg}},o0);
   ok(r.N===o0.N+1&&r.act===2&&r.p===3&&r.t[0]==='Title'&&r.same&&r.px[2]===160&&r.bg==='#ffffff','template adds one slide with frames, text and its background; other slides are untouched',r);
   await add(3,10);await pg.evaluate(()=>{if(tool!=='layout')openTool('layout')});await pg.click('#arrange');await wait(200);
   ok(await pg.evaluate(()=>{const f=layers.filter(L=>slideOf(L)===2&&L.t==='p');return f.length===3&&f.every(L=>L.m)&&f.some(L=>L.bw===20&&L.rot===.2)}),'arranging fills it and keeps border and angle');
-  await pg.evaluate(()=>{act=0;sync()});await pg.click('#tSaveAll');await wait(500);ok(await pg.locator('.tplUse').count()===2,'whole carousel saved as a second template');
+  await pg.evaluate(()=>{act=0;sync()});await pg.click('#tNew');await pg.click('.tSl >> nth=2');await pg.click('.tSl >> nth=3');await pg.screenshot({path:shots+'/'+name+'-tpick.png'});await pg.click('.tSl >> nth=0');await pg.click('#tSave2');await wait(500);
+  r=await pg.evaluate(async()=>{const k=(await idbOp('readonly',s=>s.getAllKeys())).filter(k=>String(k).startsWith('t:')).sort().pop(),T=await idbGet(k),n=i=>layers.filter(L=>L.t==='p'&&slideOf(L)===i).length;return{N:T.N,a:T.layers.filter(L=>L.t==='p'&&L.X<U).length===n(2),b:T.layers.filter(L=>L.t==='p'&&L.X>=U).length===n(3),c:document.querySelectorAll('.tplUse').length}});
+  ok(r.N===2&&r.a&&r.b&&r.c===2,'chosen slides become a template',r);
   await pg.click('.tpl .pjDel >> nth=0');await pg.click('.tpl .pjDel >> nth=0');await wait(300);ok(await pg.locator('.tplUse').count()===1,'template deleted after two taps');
   await pg.evaluate(()=>{if(tool)openTool(tool);if(tool)openTool('add')});await pg.evaluate(()=>{fitSlide(curSlide());sync()});await wait(300);
   // pinch zoom keeps working, then settles
@@ -174,6 +195,27 @@ async function run(name,opt){
   await wait(900);await pg.reload();await pg.waitForFunction('ready');await wait(1500);ok(await red(),'video picture shows after reopening');
   await pg.evaluate(()=>{ex.fmt='car';ex.scope='one';sync();if(tool!=='export')openTool('export')});await pg.click('#doExp');await pg.waitForFunction('pending',null,{timeout:15000});
   ok(await pg.evaluate(()=>pending[0].blob.type.startsWith('video')&&pending[0].blob.size>1000),'video slide exports as video');
+  // trimming and sound: tests/clip.webm changes colour and tone every second (red 300 Hz, green 500, blue 700, yellow 900, magenta 1100, cyan 1300)
+  await pg.evaluate(()=>{if(tool)openTool(tool);N=1;layers=[];act=0;sel=null;fitSlide(0);sync()});
+  await pg.setInputFiles('#file',path.join(root0,'tests/clip.webm'));await wait(1500);await pg.evaluate(()=>{sel=layers[0];sync()});await wait(100);
+  await pg.click('#cPlay');await wait(400);let v=await pg.evaluate(()=>({p:!sel.m.el.paused,mu:sel.m.el.muted}));ok(v.p&&!v.mu,'plays with sound',v);
+  await pg.click('#cSnd');v=await pg.evaluate(()=>[sel.m.el.muted,sel.m.mute]);ok(v[0]&&v[1],'sound button mutes',v);await pg.click('#cSnd');await pg.click('#cPlay');
+  await pg.click('#cTrim');await wait(1800);await pg.click('#tPre button >> nth=0');await wait(300);const V=()=>pg.evaluate(()=>{const r=range(sel.m);return{s:r.s,e:r.e,d:r.d,t:sel.m.el.currentTime}});
+  v=await V();ok(Math.abs(v.e-v.s-3)<.01&&v.d>5.5,'length preset',v);
+  const fb=await pg.locator('#film').boundingBox();await drag([fb.x+20,fb.y+20],[fb.x+20+fb.width*2/6,fb.y+20]);v=await V();ok(Math.abs(v.s-2)<.15&&Math.abs(v.e-v.s-3)<.01,'dragging the film moves the start, length stays',v);
+  await pg.evaluate(()=>{$('tStart').value=2;$('tStart').oninput({target:$('tStart')})});for(let i=0;i<12;i++)await pg.click('#tLenA');await wait(300);v=await V();ok(Math.abs(v.s-2)<.01&&Math.abs(v.e-v.s-1.8)<.01,'fine steps',v);
+  await pg.screenshot({path:shots+'/'+name+'-trim.png'});
+  await pg.click('#tSave');await pg.click('#tFull');ok(await pg.evaluate(()=>!sel.m.len&&lens.length===1),'own preset saved, full video again');await pg.click('#tPre button >> nth=0');await pg.evaluate(()=>{$('tStart').value=2;$('tStart').oninput({target:$('tStart')})});
+  await pg.click('#tPlay');const seen=[];for(let i=0;i<14;i++){await wait(180);seen.push((await V()).t)}ok(Math.min(...seen)>1.8&&Math.max(...seen)<4&&seen.some((x,i)=>i&&x<seen[i-1]),'plays only that part, in a loop',seen);await pg.click('#tPlay');await wait(300);
+  const col=()=>pg.evaluate(()=>{const c=mkc(U,H()),x=c.getContext('2d');draw(x,0,1,false);return[...x.getImageData(sel.X,sel.Y,1,1).data].slice(0,3)});
+  await pg.evaluate(()=>{$('tStart').value=2;$('tStart').oninput({target:$('tStart')})});await wait(400);v=await col();ok(v[2]>150&&v[0]<90&&v[1]<90,'the slide shows the first picture of that part',v);
+  await wait(900);await pg.reload();await pg.waitForFunction('ready');await wait(1500);await pg.evaluate(()=>{sel=layers[0];sync()});v=await V();ok(Math.abs(v.s-2)<.01&&Math.abs(v.e-v.s-1.8)<.01&&await pg.evaluate(()=>lens.length)===1,'trim and preset are still there after reopening',v);
+  await pg.evaluate(()=>{ex.fmt='car';ex.scope='one';pending=null;openTool('export')});await pg.click('#doExp');await pg.waitForFunction('pending',null,{timeout:15000});
+  v=await pg.evaluate(async()=>{const a=new OfflineAudioContext(1,48000,48000),b=await a.decodeAudioData(await pending[0].blob.arrayBuffer()),d=b.getChannelData(0),R=b.sampleRate;
+    const hz=t=>{let n=0,e=0;const i0=Math.floor(t*R),i1=Math.min(d.length,i0+R*.4|0);for(let i=i0+1;i<i1;i++){if(d[i-1]<0&&d[i]>=0)n++;e+=d[i]*d[i]}return[Math.round(n/((i1-i0)/R)),+Math.sqrt(e/(i1-i0)).toFixed(3)]};return{len:b.duration,a:hz(.35),b:hz(1.25)}});
+  ok(Math.abs(v.len-1.8)<.35&&Math.abs(v.a[0]-700)<40&&Math.abs(v.b[0]-900)<40&&v.a[1]>.02,'export has the right length and the right sound',v);
+  await pg.evaluate(()=>{sel=layers[0];sel.m.mute=true;pending=null;sync()});await pg.click('#doExp');await pg.waitForFunction('pending',null,{timeout:15000});
+  ok(await pg.evaluate(()=>new OfflineAudioContext(1,48000,48000).decodeAudioData?pending[0].blob.arrayBuffer().then(a=>new OfflineAudioContext(1,48000,48000).decodeAudioData(a)).then(()=>false,()=>true):false),'a muted video exports without sound');
   // data from version 6
   await pg.evaluate(async()=>{ready=false;const b=pool[0].blob;await idbOp('readwrite',s=>{s.clear();s.put({id:7,name:'a',type:'image',blob:b},'media:7');s.put({N:2,act:1,st:{...ST0,bg:'#ff0000'},D:{...D0},ex:{...ex},layers:[mkP({m:7,X:540,Y:600})].map(l=>({...l,m:7})),mutes:{}},'proj')})});
   await pg.reload();await pg.waitForFunction('ready');await wait(1200);t=await S();ok(t.N===2&&t.L[0].m===7&&t.pool===1,'version 6 project is carried over',t);

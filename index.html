@@ -36,7 +36,10 @@
       <span class="hint" id="ctxHint">Swipe to change slides. Tap a photo first, then drag to move it. Or hold it to pick it up.</span>
       <button class="cb" id="cSel"><span data-ic="select"></span><span class="lb">Select</span></button>
       <button class="cb" id="cCrop"><span data-ic="crop"></span><span class="lb">Crop</span></button>
+      <button class="cb" id="cLook"><span data-ic="look"></span><span class="lb">Look</span></button>
       <button class="cb" id="cPlay"><span data-ic="play"></span><span class="lb">Play</span></button>
+      <button class="cb" id="cTrim"><span data-ic="trim"></span><span class="lb">Trim</span></button>
+      <button class="cb" id="cSnd"><span data-ic="sound"></span><span class="lb">Sound</span></button>
       <button class="cb" id="cRep"><span data-ic="swap"></span><span class="lb">Replace</span></button>
       <button class="cb" id="cEdit"><span data-ic="edit"></span><span class="lb">Edit</span></button>
       <button class="cb" id="dup"><span data-ic="copy"></span><span class="lb">Copy</span></button>
@@ -47,6 +50,7 @@
       <button class="rc done" id="mDone"><span data-ic="check"></span>Done</button>
       <span id="mCount" role="status"></span>
       <button class="cb" id="mAll"><span data-ic="frame"></span><span class="lb">All</span></button>
+      <button class="cb" id="mLook"><span data-ic="look"></span><span class="lb">Look</span></button>
       <button class="cb" id="mCopy"><span data-ic="copy"></span><span class="lb">Copy</span></button>
       <button class="cb" id="mSame"><span data-ic="same"></span><span class="lb">Same size</span></button>
       <button class="cb" id="mSpace"><span data-ic="space"></span><span class="lb">Even gaps</span></button>
@@ -73,7 +77,12 @@
       <h3>My templates</h3>
       <p class="note" id="tplNote">Save a design to use it again. It keeps the frames, text and background, not the photos.</p>
       <div id="tpls"></div>
-      <div class="row"><button class="b" id="tSaveOne">Save this slide</button><button class="b" id="tSaveAll">Save all slides</button></div>
+      <div class="row"><button class="b" id="tNew">Save as template</button></div>
+      <div id="tPick" hidden>
+        <p class="note">Tap the slides you want in the template.</p>
+        <div id="tSlides"></div>
+        <div class="row"><button class="b pri" id="tSave2">Save</button><button class="b" id="tAllS">All slides</button><button class="b" id="tCancel">Cancel</button></div>
+      </div>
       <h3>Panorama</h3>
       <p class="note">Stretch the selected photo across several slides.</p>
       <div class="seg" id="pano"></div>
@@ -132,6 +141,34 @@
         <h3>Flip</h3><div class="chips" id="pFlip"></div>
       </div>
     </div>
+    <div data-s="look">
+      <p class="note" id="noLook">Select a photo first.</p>
+      <div id="lookCtl">
+        <p class="note" id="lookN"></p>
+        <p class="note" id="lookVid">Light and color work on photos. Videos can use transparency and shadow.</p>
+        <div id="lookColor">
+          <div id="lPre"></div>
+          <canvas id="hist" width="512" height="110" role="img" aria-label="Histogram"></canvas>
+          <h3>Light</h3><div id="lLight"></div>
+          <h3>Color</h3><div id="lColor"></div>
+        </div>
+        <h3>Effects</h3><div id="lFx"></div>
+        <p class="note">Double-tap a name or number to reset it.</p>
+      </div>
+      <div class="row" id="lookBtns"><button class="b" id="lBefore">Hold for original</button><button class="b" id="lReset">Reset all</button><button class="b" id="lSave">Save as preset</button><button class="b" id="lAll">Use on all photos</button></div>
+    </div>
+    <div data-s="trim">
+      <p class="note" id="noTrim">Select a video first.</p>
+      <div id="trimCtl">
+        <div class="row"><button class="b pri" id="tPlay">Play this part</button><span class="note" id="trimSum" style="margin:0"></span></div>
+        <div id="film"><canvas width="640" height="80"></canvas><div id="filmWin"></div><div id="filmHead" hidden></div></div>
+        <p class="note">Drag the bright part to choose where the video starts.</p>
+        <div class="tb"><label for="tStart">Start</label><button class="b" id="tStA" aria-label="Start earlier">−</button><input id="tStart" type="range" min="0" max="10" step="0.1"><button class="b" id="tStB" aria-label="Start later">+</button><span class="v" id="tStartV"></span></div>
+        <div class="tb"><label for="tLen">Length</label><button class="b" id="tLenA" aria-label="Shorter">−</button><input id="tLen" type="range" min="0" max="1000" step="1"><button class="b" id="tLenB" aria-label="Longer">+</button><span class="v" id="tLenV"></span></div>
+        <h3>Length presets</h3><div class="seg" id="tPre"></div>
+        <div class="row"><button class="b" id="tSave"></button><button class="b" id="tAll">Use this length for all videos</button><button class="b" id="tFull">Full video</button></div>
+      </div>
+    </div>
     <div data-s="export">
       <h3>Export as</h3><div class="seg" id="xf"></div>
       <div id="xScope"><h3>Slides</h3><div class="seg" id="xs"></div></div>
@@ -161,6 +198,7 @@
   <div class="top"><span class="ib"></span><div class="t">Projects</div><button class="ib" id="projClose" aria-label="Close"><span data-ic="close"></span></button></div>
   <div id="projGrid"></div>
 </div>
+<script src="look.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

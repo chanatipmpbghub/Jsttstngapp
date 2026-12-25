@@ -9,6 +9,7 @@ A personal carousel and collage maker for Instagram, in the spirit of SCRL, buil
 | `index.html` | Page structure: top bar, canvas, tool bars, panels |
 | `style.css` | Look and layout (phone layout, iPad side panel) |
 | `app.js` | All behavior (see `PROJECT.md` for how it is organized) |
+| `look.js` | Photo looks: the light and color engine |
 | `sw.js` | Service worker: offline use, and always fetches the newest files when online |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | Home Screen app info and icons |
 | `tests/smoke.mjs` | Developer-only browser test. Not needed on the website |

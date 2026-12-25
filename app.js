@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='7.12.0';
+const APP_VERSION='7.13.0';
 
 /* ---------- icons ---------- */
 const IC={speed:'M4 18a9 9 0 1 1 16 0M12 14l4-5M12 14h.01',save:'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',open:'M12 15V3M7 8l5-5 5 5M4 17v3h16v-3',look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',trim:'M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12',sound:'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',mute:'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
@@ -307,7 +307,7 @@ function resizeCv(){
   cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
   if(view.auto&&view.fit)fitRect(view.fit.x,view.fit.y,view.fit.w,view.fit.h);
   else if(lw){view.x+=(lw-w)/2/view.z;view.y+=(lh-h)/2/view.z;clampView()}
-  lw=w;lh=h;dirty=true;
+  lw=w;lh=h;dirty=true;if(ready){render();dirty=false}   // at once: a new size empties the canvas, and it would flash while the panel moves
 }
 new ResizeObserver(resizeCv).observe($('stage'));
 $('zIn').onclick=()=>{zoomAt(1.3);actFromView();sync(true)};
@@ -392,7 +392,22 @@ function openTool(n){
   $('sheet').hidden=!tool;$('app').classList.toggle('adding',tool==='add');$('app').classList.toggle('tall',tool==='trim'||tool==='look');
   document.querySelectorAll('[data-s]').forEach(d=>d.hidden=d.dataset.s!==tool);
   document.querySelectorAll('#bar button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===tool)));
-  sync();
+  sheetSize();sync();
+}
+// Phone: how high the panel is. The person sets it with the handle, once for Add, once for Look and Trim, once for all others (share of the app's height, kept in 'ui').
+let ui={};
+const sheetK=()=>tool==='add'?'add':tool==='look'||tool==='trim'?'tall':'rest';
+function sheetSize(){const h=tool&&ui[sheetK()],a=$('app');$('grip').hidden=!tool;a.classList.toggle('sized',h>0);if(h>0)a.style.setProperty('--sh',h*100+'%')}
+{ const p=$('grip'),a=$('app');let g=null,moved=false;
+  p.onpointerdown=e=>{if(g||e.button)return;const h=$('sheet').offsetHeight;moved=false;g={id:e.pointerId,y:e.clientY,h,now:h,max:h+$('stage').offsetHeight-110,v:0,ly:e.clientY,t:e.timeStamp};p.setPointerCapture(e.pointerId)};
+  p.onpointermove=e=>{if(!g||e.pointerId!==g.id)return;const d=e.clientY-g.y,dt=e.timeStamp-g.t;if(!moved&&Math.abs(d)<6)return;moved=true;
+    if(dt>0){g.v=g.v*.4+(e.clientY-g.ly)/dt*.6;g.ly=e.clientY;g.t=e.timeStamp}
+    g.now=cl(g.h-d,0,g.max);a.classList.add('sized');a.style.setProperty('--sh',g.now+'px')};
+  p.onpointerup=e=>{if(!g||e.pointerId!==g.id)return;const q=g;g=null;if(!moved)return;
+    if(q.now<70||(q.v>.75&&e.timeStamp-q.t<80)){openTool(tool);return}   // pulled to the bottom, or a quick pull down: close it, and keep the height for next time
+    ui[sheetK()]=q.now/a.clientHeight;idbSet('ui',ui);sheetSize()};
+  p.onpointercancel=()=>{g=null;sheetSize()};
+  p.onclick=e=>{if(!(e.detail&&moved)&&tool)openTool(tool)};
 }
 document.querySelectorAll('#bar button').forEach(b=>b.onclick=()=>openTool(b.dataset.t));
 $('saveBtn').onclick=()=>openTool('export');
@@ -735,7 +750,7 @@ async function startUp(){
   pid=newPid();
   try{
     await Promise.race([tmpGone(),sleep(800)]);   // left over when the app was closed while copying
-    defs=await idbGet('defs')||{};freshSet();await migrate();
+    defs=await idbGet('defs')||{};ui=await idbGet('ui')||{};freshSet();await migrate();
     const keys=(await idbOp('readonly',s=>s.getAllKeys())).map(String);
     mid=Math.max(0,...keys.filter(k=>k.startsWith('media:')).map(k=>+k.slice(6)));
     const cur=await idbGet('cur');let ids=(await projList()).map(m=>m.id);if(ids.includes(cur))ids=[cur,...ids.filter(i=>i!==cur)];
@@ -1868,6 +1883,6 @@ function dlFiles(){
 $('doShare').onclick=shareFiles;$('doDl').onclick=dlFiles;
 
 /* ---------- start ---------- */
-matchMedia('(min-width:700px)').addEventListener('change',()=>{if(wide()&&!tool)openTool('add');else sync()});
+matchMedia('(min-width:700px)').addEventListener('change',()=>{if(wide()&&!tool)openTool('add');else{sheetSize();sync()}});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 startUp().then(()=>{ready=true;resizeCv();if(wide()||!layers.length)openTool('add');else sync();fitSlide(act);tick()});

@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.13.0
+- iPhone: the handle above the panel works. Pull it down to make the panel lower and the slide bigger, pull it up for more room. A tap, a quick pull down, or pulling it to the bottom closes the panel. The height is remembered.
+- iPhone: the Add panel is only as high as its photos need, so the slide is much bigger.
+- Fixed on iPhone: opened from the Home Screen, the app stopped above the bottom of the screen and left an empty band there.
+- The full-screen iPad layout is unchanged.
+
 ## 7.12.0
 - Fixed: with several videos, Play started all of them. iPhone and iPad allow one video with sound at a time, so the chosen one stopped, another one played, and the button did not change. Play now starts only the selected video and stops the one before.
 - Fixed: videos that showed "Can't be opened" after opening a backup. Versions up to 7.10 stored videos over 150 MB damaged when a backup was opened, and a new backup of such a project was broken too. The original video is still inside: projects and backup files are repaired automatically.

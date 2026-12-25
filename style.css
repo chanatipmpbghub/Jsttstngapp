@@ -33,8 +33,10 @@ svg{display:block}
 .th canvas{height:54px;width:auto;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
 .th[aria-current="true"]{border-color:var(--acc)}
 .addS{flex:0 0 auto;height:58px;width:42px;border-radius:6px;border:1.5px dashed var(--mute);background:none;cursor:pointer;color:var(--mute);display:flex;align-items:center;justify-content:center}
-#sheet{flex:none;height:38%;background:var(--surf);border-top:1px solid var(--line);border-radius:16px 16px 0 0;overflow-y:auto;padding:6px 16px 14px;box-shadow:0 -6px 20px rgba(0,0,0,.08)}
-#sheet::before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:var(--line);margin:2px auto 8px}
+#sheet{flex:none;height:38%;background:var(--surf);overflow-y:auto;padding:0 16px 14px}
+/* phone: the handle above the panel. Drag it to make the panel lower or higher, tap it to close the panel. */
+#grip{flex:none;height:26px;padding:0;border:none;border-top:1px solid var(--line);border-radius:16px 16px 0 0;background:var(--surf);box-shadow:0 -6px 20px rgba(0,0,0,.08);touch-action:none;cursor:ns-resize}
+#grip::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--mute);opacity:.6;margin:0 auto}
 .bar{flex:none;height:60px;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);background:var(--surf)}
 .bar button{border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--mute);cursor:pointer;padding:0}
 .bar button[aria-pressed="true"]{color:var(--acc)}
@@ -84,8 +86,8 @@ input[type=text],input[type=number],select{font-size:16px}
  #app{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:52px minmax(0,1fr) 62px 74px;grid-template-areas:"top side" "stage side" "ctx side" "strip side"}
  .top{grid-area:top}#stage{grid-area:stage}#ctx{grid-area:ctx}.strip{grid-area:strip}
  #side{grid-area:side;display:flex;flex-direction:column-reverse;min-height:0;border-left:1px solid var(--line);background:var(--surf)}
- #sheet{flex:1;height:auto;border-radius:0;border-top:none;box-shadow:none;padding-top:14px}
- #sheet::before{display:none}
+ #sheet{flex:1;height:auto;padding-top:14px}
+ #grip{display:none}
  .bar{border-top:none;border-bottom:1px solid var(--line)}
 }
 #zoomCtl{position:absolute;left:8px;bottom:8px;display:flex;gap:6px}
@@ -109,9 +111,15 @@ input[type=text],input[type=number],select{font-size:16px}
 .pjDel.arm{background:#d23b3b}
 /* the photo picker gets most of the phone screen */
 @media (max-width:699.98px){
- .adding #sheet{height:62%}
+ .adding #sheet{height:auto;max-height:62%}
  .adding #ctx,.adding .strip,.tall .strip{display:none}
  .tall #sheet{height:52%}
+ #app.sized #sheet{height:var(--sh);max-height:none}
+}
+/* iPhone, opened from the Home Screen: 100% leaves out the height of the status bar, which left an empty band below the bar. 100vh is the whole screen there. Not for an iPad in split view (device-width). */
+@media (display-mode:standalone) and (max-width:699.98px) and (max-device-width:699.98px){
+ html{height:100vh}
+ #projects,#bkBox,#dropIn{bottom:auto;height:100vh}
 }
 #vids{position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1}
 #vids video{position:absolute;width:2px;height:2px}

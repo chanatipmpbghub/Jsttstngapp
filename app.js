@@ -1,8 +1,8 @@
 'use strict';
-const APP_VERSION='7.5.0';
+const APP_VERSION='7.6.0';
 
 /* ---------- icons ---------- */
-const IC={home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
+const IC={select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
 move:'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20',tofront:'M12 20V8M6 14l6-6 6 6M5 4h14',toback:'M12 4v12M6 10l6 6 6-6M5 20h14',
 aL:'M4 3v18M8 7h12M8 14h8',aC:'M12 3v18M5 7h14M8 14h8',aR:'M20 3v18M4 7h12M8 14h8',aT:'M3 4h18M7 8v12M14 8v8',aM:'M3 12h18M7 5v14M14 8v8',aB:'M3 20h18M7 4v12M14 8v8',
 flipH:'M12 3v18M7 8l-5 4 5 4zM17 8l5 4-5 4z',flipV:'M3 12h18M8 7l4-5 4 5zM8 17l4 5 4-5z',fillS:'M3 3h18v18H3zM7 7h10v10H7z',fitS:'M3 3h18v18H3zM8 9h8v6H8z',fillW:'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4',fillH:'M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4'};
@@ -20,7 +20,7 @@ const D={...D0};                                                               /
 const view={z:.3,x:0,y:0,auto:true,fit:null};                                                   // free zoom/pan of the editor canvas
 const FONTS={sans:'"Bricolage Grotesque",system-ui,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'ui-monospace,Menlo,Consolas,monospace',script:'"Snell Roundhand","Brush Script MT",cursive'};
 let pending=null,mid=0,ready=false;
-let N=1,act=0,layers=[],pool=[],sel=null,cropMode=false,lift=null,guides=[],hist=[],redo=[],tool=null,repL=null,dirty=true,busy=false,ac=null,toastT=0;
+let N=1,act=0,layers=[],pool=[],sel=null,cropMode=false,lift=null,guides=[],hist=[],redo=[],tool=null,repL=null,multi=null,ghost=false,dirty=true,busy=false,ac=null,toastT=0;
 const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d');
 const H=()=>st.h,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function say(t,sticky){const m=$('msg');clearTimeout(toastT);if(!t){m.hidden=true;return}m.textContent=t;m.hidden=false;if(!sticky)toastT=setTimeout(()=>m.hidden=true,3200)}
@@ -31,7 +31,7 @@ $('ver').textContent='Frameroll v'+APP_VERSION;
 /* ---------- history ---------- */
 const snap=()=>({N,layers:layers.map(l=>({...l}))});
 function save(){hist.push(snap());if(hist.length>50)hist.shift();redo=[]}
-function restore(s){N=s.N;layers=s.layers;sel=null;lift=null;cropMode=false;act=cl(act,0,N-1);sync();settle()}
+function restore(s){N=s.N;layers=s.layers;sel=null;if(multi){const k=new Set(multi.map(L=>L.uid));multi=layers.filter(L=>L.uid&&k.has(L.uid))}lift=null;cropMode=false;act=cl(act,0,N-1);sync();settle()}
 $('undo').onclick=()=>{const s=hist.pop();if(!s)return;redo.push(snap());restore(s)};
 $('redo').onclick=()=>{const s=redo.pop();if(!s)return;hist.push(snap());restore(s)};
 
@@ -58,19 +58,25 @@ function drawL(c,L,ui,al){
     L.w=c.measureText(L.s||' ').width+30;L.h=L.size*1.3;c.fillStyle=L.color;c.fillText(L.s,0,0);
     if(ui&&!L.s){c.setLineDash([12,10]);c.lineWidth=4;c.strokeStyle='rgba(120,130,150,.8)';c.strokeRect(-L.w/2,-L.h/2,L.w,L.h)}
   }else{
-    if(!L.m&&!ui){c.restore();return}   // empty frames are only a help while editing
+    if(!L.m&&!ui&&!ghost){c.restore();return}   // empty frames are only a help while editing
     const b=L.bw,iw=L.w-2*b,ih=L.h-2*b,u=Math.min(L.w,L.h);
     if(b>0){rrect(c,-L.w/2,-L.h/2,L.w,L.h,L.r);c.fillStyle=L.bc;c.fill()}
     if(iw>0&&ih>0){
       c.save();rrect(c,-iw/2,-ih/2,iw,ih,L.r-b);c.clip();
       if(L.m){const r=mrect(L);if(!r||!shown(L.m)){if(ui)waiting(c,L.m,iw,ih,u)}else{L.cx=cl(L.cx,-1,1);L.cy=cl(L.cy,-1,1);c.drawImage(pic(L.m),-r.dw/2+L.cx*r.mx,-r.dh/2+L.cy*r.my,r.dw,r.dh)}}
-      else if(ui){c.fillStyle='rgba(120,130,150,.22)';c.fillRect(-iw/2,-ih/2,iw,ih);
+      else if(ui||ghost){c.fillStyle='rgba(120,130,150,.22)';c.fillRect(-iw/2,-ih/2,iw,ih);
         c.setLineDash([16,12]);c.lineWidth=5;c.strokeStyle='rgba(120,130,150,.9)';c.strokeRect(-iw/2+3,-ih/2+3,iw-6,ih-6);
         c.fillStyle='rgba(120,130,150,.95)';c.font='700 '+Math.min(110,u*.4)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('+',0,0)}
       c.restore();
     }
   }
   c.restore();
+}
+// t:'b' = background of one slide {c1,c2,k,n}: slide k of a blend that runs over n slides
+function drawBack(c,L){
+  const x=slideOf(L)*U;
+  if(L.c2){const g=c.createLinearGradient(x-L.k*U,0,x+(L.n-L.k)*U,0);g.addColorStop(0,L.c1);g.addColorStop(1,L.c2);c.fillStyle=g}else c.fillStyle=L.c1;
+  c.fillRect(x,0,U,H());
 }
 const K=()=>1/view.z;   // slide units per screen pixel
 function handles(L){
@@ -97,8 +103,8 @@ function resizeFrom(g,l){
   if(sx&&sy){
     let r=(w*w0+h*h0)/(w0*w0+h0*h0);
     if(L.t==='t'){L.size=cl(g.s0*Math.max(.05,r),20,400);w=(w0-30)*L.size/g.s0+30;h=L.size*1.3}
-    else{r=Math.min(Math.max(r,60/Math.min(w0,h0)),a?Math.min(mw/w0,mh/h0):1e9);w=w0*r;h=h0*r}
-  }else{w=sx?cl(w,60,Math.max(60,mw)):w0;h=sy?cl(h,60,Math.max(60,mh)):h0}
+    else{r=Math.max(r,60/Math.min(w0,h0));[w,h]=snapSize(g,w0*r,h0*r);if(a){const m=Math.min(1,mw/w,mh/h);if(m<1){w*=m;h*=m;guides=[]}}}
+  }else{[w,h]=snapSize(g,w,h);if(sx&&w>mw||sy&&h>mh)guides=[];w=sx?cl(w,60,Math.max(60,mw)):w0;h=sy?cl(h,60,Math.max(60,mh)):h0}
   const ox=sx*(w-w0)/2,oy=sy*(h-h0)/2;
   L.w=w;L.h=h;L.X=g.X0+ox*c-oy*s;L.Y=g.Y0+ox*s+oy*c;
   if(a)applyAnchor(L,{kabs:a.kabs,ax:a.ax-fx*ox,ay:a.ay-fy*oy});
@@ -115,14 +121,15 @@ function drawR(c,x0,y0,s,ui){
   if(st.grad){const g=c.createLinearGradient(0,0,N*U,0);g.addColorStop(0,st.bg);g.addColorStop(1,st.bg2);c.fillStyle=g}else c.fillStyle=st.bg;
   c.save();if(ui){c.shadowColor='rgba(0,0,0,.3)';c.shadowBlur=14*(c.canvas.width/(cv.clientWidth||1))}c.fillRect(0,0,N*U,Hh);c.restore();
   c.save();if(ui){c.beginPath();c.rect(0,0,N*U,Hh);c.clip()}
-  layers.forEach(L=>drawL(c,L,ui,lift&&ui&&L===lift.L?.3:1));
+  layers.forEach(L=>{if(L.t==='b')drawBack(c,L)});   // slide backgrounds that came with a template, always at the very bottom
+  layers.forEach(L=>L.t!=='b'&&drawL(c,L,ui,lift&&ui&&L===lift.L?.3:1));
   c.restore();
   if(!ui)return;
   c.save();c.setLineDash([20*k,14*k]);c.lineWidth=2*k;c.strokeStyle='rgba(120,130,150,.8)';
   for(let j=1;j<N;j++){c.beginPath();c.moveTo(j*U,0);c.lineTo(j*U,Hh);c.stroke()}
   c.setLineDash([]);
   if(N>1){c.lineWidth=4*k;c.strokeStyle='rgba(59,107,255,.5)';c.strokeRect(curSlide()*U+2*k,2*k,U-4*k,Hh-4*k)}
-  c.lineWidth=2*k;c.strokeStyle=ACC;guides.forEach(g=>{c.beginPath();if(g.x!=null){c.moveTo(g.x,0);c.lineTo(g.x,Hh)}else{c.moveTo(0,g.y);c.lineTo(N*U,g.y)}c.stroke()});
+  c.lineWidth=2*k;c.strokeStyle=ACC;guides.forEach(g=>{if(g.L){c.save();c.setLineDash([10*k,6*k]);c.lineWidth=3*k;c.strokeRect(g.L.X-g.L.w/2,g.L.Y-g.L.h/2,g.L.w,g.L.h);c.restore();return}c.beginPath();if(g.x!=null){c.moveTo(g.x,0);c.lineTo(g.x,Hh)}else{c.moveTo(0,g.y);c.lineTo(N*U,g.y)}c.stroke()});
   c.restore();
   // crop mode: show the whole photo faded outside the frame, full strength inside
   if(cropMode&&sel&&sel.t==='p'&&layers.includes(sel)){
@@ -137,6 +144,12 @@ function drawR(c,x0,y0,s,ui){
       c.lineWidth=2.5*k;c.strokeStyle='#fff';c.strokeRect(-L.w/2,-L.h/2,L.w,L.h);
       c.restore();
     }
+  }
+  if(multi&&multi.length){
+    c.lineWidth=3*k;c.strokeStyle=ACC;
+    multi.forEach(L=>{c.save();c.translate(L.X,L.Y);c.rotate(L.rot);c.fillStyle='rgba(59,107,255,.14)';c.fillRect(-L.w/2,-L.h/2,L.w,L.h);c.strokeRect(-L.w/2,-L.h/2,L.w,L.h);c.restore()});
+    const b=gbox();c.save();c.setLineDash([8*k,6*k]);c.lineWidth=2*k;c.strokeRect(b.X-b.w/2,b.Y-b.h/2,b.w,b.h);c.restore();
+    gCorners(b).forEach(h=>{c.beginPath();c.arc(h.x,h.y,10*k,0,7);c.fillStyle='#fff';c.fill();c.stroke()});
   }
   if(sel&&!lift&&layers.includes(sel)){
     c.save();c.translate(sel.X,sel.Y);c.rotate(sel.rot);c.lineWidth=3*k;c.strokeStyle=ACC;c.strokeRect(-sel.w/2,-sel.h/2,sel.w,sel.h);c.restore();
@@ -266,6 +279,7 @@ function trayR(){
 const wide=()=>matchMedia('(min-width:700px)').matches;
 function openTool(n){
   if(n!=='add')repL=null;
+  if(n==='layout')drawTemplates();
   tool=(tool===n&&!wide())?null:n;
   $('sheet').hidden=!tool;$('app').classList.toggle('adding',tool==='add');
   document.querySelectorAll('[data-s]').forEach(d=>d.hidden=d.dataset.s!==tool);
@@ -281,8 +295,10 @@ function sync(light){
   if(!sel||sel.t!=='p'||!sel.m)cropMode=false;
   const p=sel&&sel.t==='p',t=sel&&sel.t==='t';
   $('empty').hidden=layers.length>0;
-  $('normBar').hidden=cropMode;$('cropBar').hidden=!cropMode;
-  $('ctxHint').hidden=!!sel;$('stage').classList.toggle('picked',!!sel);
+  if(multi){sel=null;cropMode=false;multi=multi.filter(L=>layers.includes(L));multiUI()}
+  $('multiBar').hidden=!multi;
+  $('normBar').hidden=cropMode||!!multi;$('cropBar').hidden=!cropMode;
+  $('ctxHint').hidden=!!sel;$('stage').classList.toggle('picked',!!sel||!!(multi&&multi.length));
   $('cCrop').hidden=!(p&&sel.m);
   $('cPlay').hidden=!(p&&sel.m&&sel.m.type==='video');
   $('cRep').hidden=!p;$('cEdit').hidden=!t;
@@ -353,7 +369,7 @@ function addMedia(list,at){
   if(sel&&sel.t==='p'&&(!sel.m||sel===repL)){if(sel===repL)keep=sel;fill(sel,ms.shift())}   // Replace, or a selected empty frame
   if(ms.length){
     const old=layers.filter(L=>L.t==='p'&&slideOf(L)===i&&inPile(L)),fresh=ms.map(m=>mkP({m,X:i*U+U/2,Y:H()/2,auto:!sz(m.el)[0]}));
-    const alone=fresh.length===1&&!layers.some(L=>slideOf(L)===i);
+    const alone=fresh.length===1&&!layers.some(L=>L.t!=='b'&&slideOf(L)===i);
     layers.push(...fresh);
     if(at&&fresh.length===1){const L=fresh[0];L.drop={x:at.x,y:at.y};L.pile={};atDrop(L)}   // pile:{} = loose photo, arranged by hand
     else if(alone)fitFrame(fresh[0],fresh[0].m);else pileUp(i,[...old,...fresh]);
@@ -474,7 +490,7 @@ async function migrate(){
 }
 function blank(){
   pool.forEach(m=>{m.gone=true;needTap.delete(m);m.el.onload=null;if(m.type==='video'){m.el.pause();m.el.remove()}if(m.gain)m.gain.disconnect();URL.revokeObjectURL(m.url)});
-  pool=[];layers=[];N=1;act=0;sel=null;repL=null;cropMode=false;lift=null;drag=null;pinch=null;hist=[];redo=[];pending=null;guides=[];lastThumb=null;
+  pool=[];layers=[];N=1;act=0;sel=null;multi=null;repL=null;cropMode=false;lift=null;drag=null;pinch=null;hist=[];redo=[];pending=null;guides=[];lastThumb=null;
   Object.assign(st,ST0);Object.assign(D,D0);
 }
 // Everything is read before the open project is touched, so a failed read leaves things as they are.
@@ -565,7 +581,7 @@ async function startUp(){
 const P=new Map();let drag=null,pinch=null,lp=0,didPinch=false;
 const toXY=(px,py)=>{const b=cv.getBoundingClientRect();return{x:view.x+(px-b.left)/view.z,y:view.y+(py-b.top)/view.z,k:1/view.z}};
 const toL=e=>toXY(e.clientX,e.clientY);
-const topHit=(x,y,not)=>{for(let i=layers.length-1;i>=0;i--)if(layers[i]!==not&&hit(layers[i],x,y))return layers[i];return null};
+const topHit=(x,y,not)=>{for(let i=layers.length-1;i>=0;i--)if(layers[i]!==not&&layers[i].t!=='b'&&hit(layers[i],x,y))return layers[i];return null};
 function inImage(L,x,y){const r=mrect(L);if(!r)return false;const p=loc(L,x,y),sx=L.fx?-1:1,sy=L.fy?-1:1;
   return Math.abs(p.x-sx*L.cx*r.mx)<=r.dw/2&&Math.abs(p.y-sy*L.cy*r.my)<=r.dh/2}
 // keep the photo exactly where it is while the crop frame changes size
@@ -590,6 +606,13 @@ cv.onpointerdown=e=>{
   if(P.size>2)return;
   didPinch=false;const wasFly=!!fly;fly=null;   // touching a gliding view stops it
   const l=toL(e);
+  if(multi){
+    const b=multi.length?gbox():null,m={L:multi[0],sx:l.x,sy:l.y,cx:e.clientX,cy:e.clientY,px:e.clientX,py:e.clientY,moved:false,sv:false,grp:multi.map(L=>({L,X:L.X,Y:L.Y,w:L.w,h:L.h,s:L.size})),box:b};
+    const c=b&&gCorners(b).map(h=>({...h,d:Math.hypot(h.x-l.x,h.y-l.y)*view.z})).sort((p,q)=>p.d-q.d)[0];
+    if(c&&c.d<26){drag={...m,gz:c};return}
+    if(multi.some(L=>hit(L,l.x,l.y))){drag={...m,mv:1,X0:b.X,Y0:b.Y};return}
+    drag={pan:1,L:topHit(l.x,l.y),wasFly,sx:l.x,sy:l.y,vx:view.x,vy:view.y,cx:e.clientX,cy:e.clientY,tr:[{t:e.timeStamp,x:e.clientX,y:e.clientY}],moved:false};return;
+  }
   if(sel){const h=hitH(sel,l.x,l.y);
     if(h){drag={h,L:sel,sx:l.x,sy:l.y,X0:sel.X,Y0:sel.Y,w0:sel.w,h0:sel.h,s0:sel.size,sv:false,anc:cropMode&&sel.t==='p'?anchorOf(sel):null};return}}
   if(cropMode&&sel&&sel.t==='p'&&sel.m){
@@ -632,18 +655,42 @@ function carry(g){
     // photos that came in as a pile are being arranged by hand: dropping them on each other moves, it never swaps (a layout clears L.pile)
     if(T&&T.t==='p'&&!T.m){g.tgt=g.L.m?T:null;return}   // an empty frame takes the photo
     g.tgt=T&&T.t==='p'&&!T.pile&&!g.L.pile&&!overlap(T,g.L)?T:null;return}
+  if(g.grp){
+    const[x,y]=snapMove(g.box,g.X0+l.x-g.sx,g.Y0+l.y-g.sy,l.k,multi);g.grp.forEach(o=>{o.L.X=o.X+x-g.X0;o.L.Y=o.Y+y-g.Y0});return}
   const[nx,ny]=snapMove(g.L,g.X0+l.x-g.sx,g.Y0+l.y-g.sy,l.k);g.L.X=nx;g.L.Y=ny;
 }
 function overlap(a,b){const p=bb(a),q=bb(b);return Math.abs(a.X-b.X)<(p.w+q.w)/2-4&&Math.abs(a.Y-b.Y)<(p.h+q.h)/2-4}
-function snapMove(L,nx,ny,k){
+// Straight photos and texts on the same slide (or reaching into it) that others can line up with. An untouched pile is left out: its many edges would catch everything.
+const mates=(L,not)=>{const i=slideOf(L);return layers.filter(o=>o.t!=='b'&&!not.includes(o)&&!o.rot&&!inPile(o)&&o.X+o.w/2>i*U+20&&o.X-o.w/2<(i+1)*U-20)};
+function snapMove(L,nx,ny,k,not=[L]){
   guides=[];if(!st.snap||L.rot)return[nx,ny];
-  const T=st.snap*4*k,xc=[],xe=[];
+  const T=st.snap*4*k,xc=[],xe=[],yc=[H()/2],ye=[0,H()];
   for(let j=0;j<=N;j++){xe.push(j*U);if(j<N)xc.push(j*U+U/2)}
+  mates(L,not).forEach(o=>{xe.push(o.X-o.w/2,o.X+o.w/2);xc.push(o.X);ye.push(o.Y-o.h/2,o.Y+o.h/2);yc.push(o.Y)});
   const pick=(pairs,ax)=>{let best=null;
     for(const[v,list]of pairs)for(const t of list){const d=t-v;if(Math.abs(d)<T&&(!best||Math.abs(d)<Math.abs(best.d)))best={d,t}}
     if(best)guides.push(ax==='x'?{x:best.t}:{y:best.t});return best?best.d:0};
-  const dx=pick([[nx,xc],[nx-L.w/2,xe],[nx+L.w/2,xe]],'x'),dy=pick([[ny,[H()/2]],[ny-L.h/2,[0]],[ny+L.h/2,[H()]]],'y');
+  const dx=pick([[nx,xc],[nx-L.w/2,xe],[nx+L.w/2,xe]],'x'),dy=pick([[ny,yc],[ny-L.h/2,ye],[ny+L.h/2,ye]],'y');
   return[nx+dx,ny+dy];
+}
+// While resizing: the dragged edge catches on slide edges and on other photos' edges, and the size catches on the width or height of another photo.
+function snapSize(g,w,h){
+  guides=[];const L=g.L,{sx,sy}=g.h;if(!st.snap||L.rot||L.t!=='p')return[w,h];
+  const T=st.snap*6*K(),fx=g.X0-sx*g.w0/2,fy=g.Y0-sy*g.h0/2,xs=[],ys=[];
+  if(sx)for(let j=0;j<=N;j++)xs.push({w:sx*(j*U-fx),x:j*U});
+  if(sy)for(const y of[0,H()])ys.push({h:sy*(y-fy),y});
+  mates(L,[L]).forEach(o=>{
+    if(sx){for(const x of[o.X-o.w/2,o.X+o.w/2])xs.push({w:sx*(x-fx),x});if(o.t==='p')xs.push({w:o.w,x:fx+sx*o.w,L:o})}
+    if(sy){for(const y of[o.Y-o.h/2,o.Y+o.h/2])ys.push({h:sy*(y-fy),y});if(o.t==='p')ys.push({h:o.h,y:fy+sy*o.h,L:o})}});
+  let bx=null,by=null;const less=(d,b)=>d<T&&(!b||d<b.d-.01);
+  xs.forEach(c=>{const d=Math.abs(c.w-w);if(c.w>=60&&less(d,bx))bx={...c,d}});
+  ys.forEach(c=>{const d=Math.abs(c.h-h);if(c.h>=60&&less(d,by))by={...c,d}});
+  if(sx&&sy){if(bx&&by){if(bx.d<by.d)by=null;else bx=null}   // a corner keeps the shape, so only one side can decide
+    const r=bx?bx.w/g.w0:by?by.h/g.h0:0;if(r){w=g.w0*r;h=g.h0*r}}
+  else{if(bx)w=bx.w;if(by)h=by.h}
+  // name every photo that now has the same width or height
+  const hitB=bx||by;if(hitB){guides.push(bx?{x:bx.x}:{y:by.y});mates(L,[L]).forEach(o=>{if(o.t==='p'&&(bx&&Math.abs(o.w-w)<.5||by&&Math.abs(o.h-h)<.5))guides.push({L:o})})}
+  return[w,h];
 }
 cv.onpointermove=e=>{
   const p=P.get(e.pointerId);if(!p)return;
@@ -671,6 +718,7 @@ cv.onpointermove=e=>{
   if(!drag.moved)return;
   if(drag.pan){panMove(e);return}
   const L=drag.L;if(!drag.sv){save();drag.sv=true}
+  if(drag.gz){groupSize(drag,l);dirty=true;return}
   if(drag.crop){
     const r=mrect(L);if(r){const dx=l.x-drag.sx,dy=l.y-drag.sy,c=Math.cos(L.rot),s=Math.sin(L.rot),ldx=(dx*c+dy*s)*(L.fx?-1:1),ldy=(-dx*s+dy*c)*(L.fy?-1:1);
       if(r.mx>1)L.cx=drag.c0x+ldx/r.mx;if(r.my>1)L.cy=drag.c0y+ldy/r.my}
@@ -705,10 +753,14 @@ function endPtr(e){
   if(d.pan){
     if(d.moved){panEnd(d,e.timeStamp);sync(true);return}
     if(d.wasFly||cancel){settle();sync(true);return}
+    if(multi){pick(d.L);return}
     cropMode=false;sel=d.L;if(sel)act=slideOf(sel);else if(d.sx>=0&&d.sx<N*U)act=cl(Math.floor(d.sx/U),0,N-1);
     if(sel&&sel.t==='p'&&!sel.m&&tool!=='add')openTool('add');else sync(true);return;
   }
   if(d.crop&&!d.moved&&!inImage(d.L,d.sx,d.sy))cropMode=false;   // tap outside the photo leaves crop mode
+  if(d.grp){
+    if(d.moved){if(d.mv)act=slideOf(gbox());if(d.edged)settle();sync()}else if(d.mv&&!cancel)pick(topHit(d.sx,d.sy));else sync();
+    return}
   if(d.mv&&layers.includes(d.L)){
     act=slideOf(d.L);
     if(d.moved){if(d.edged)settle();}
@@ -737,6 +789,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{
   if(!$('projects').hidden){if(e.key==='Escape')closeProjects();return}
   if(/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||''))return;
+  if(multi){if(e.key==='Escape')endMulti();else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();$('mDel').onclick()}return}
   if(e.key==='Escape'){if(cropMode)cropMode=false;else sel=null;sync()}
   else if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();$('del').onclick()}
 });
@@ -767,8 +820,41 @@ function frameRatio(r){
 $('cRep').onclick=()=>{openAdd();repL=sel;say('Tap a photo below to replace this one')};
 $('cEdit').onclick=()=>{if(tool!=='text')openTool('text');setTimeout(()=>$('tin').focus(),60)};
 $('cPos').onclick=()=>{if(tool!=='position')openTool('position')};
-$('dup').onclick=()=>{if(!sel)return;save();const c={...sel,X:sel.X+50,Y:sel.Y+50};layers.push(c);sel=c;sync()};
+$('dup').onclick=()=>{if(!sel)return;save();const c={...sel,uid:0,X:sel.X+50,Y:sel.Y+50};layers.push(c);sel=c;sync()};
 $('del').onclick=()=>{if(!sel)return;save();layers=layers.filter(L=>L!==sel);sel=null;sync()};
+/* ---------- several at once ---------- */
+// multi = null (off) or the list of picked layers, in the order they were picked
+const gbox=()=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;multi.forEach(L=>{const q=bb(L);a=Math.min(a,L.X-q.w/2);c=Math.max(c,L.X+q.w/2);b=Math.min(b,L.Y-q.h/2);d=Math.max(d,L.Y+q.h/2)});return{X:(a+c)/2,Y:(b+d)/2,w:c-a,h:d-b,rot:0}};
+const gCorners=b=>[[-1,-1],[1,-1],[-1,1],[1,1]].map(([sx,sy])=>({sx,sy,x:b.X+sx*b.w/2,y:b.Y+sy*b.h/2}));
+const tagged=L=>{L.uid=L.uid||Math.random();return L};   // lets undo find the picked layers again
+function pick(L){if(L){if(multi.includes(L))multi=multi.filter(q=>q!==L);else multi=[...multi,tagged(L)]}sync(true)}
+function endMulti(){multi=null;sync(true)}
+function groupSize(g,l){
+  const{sx,sy}=g.gz,b=g.box,w=b.w+sx*(l.x-g.sx),h=b.h+sy*(l.y-g.sy);let r=(w*b.w+h*b.h)/(b.w*b.w+b.h*b.h),lo=.02,hi=50;
+  g.grp.forEach(o=>{if(o.L.t==='t'){lo=Math.max(lo,20/o.s);hi=Math.min(hi,400/o.s)}else lo=Math.max(lo,60/Math.min(o.w,o.h))});
+  r=cl(r,Math.min(lo,1),Math.max(hi,1));const fx=b.X-sx*b.w/2,fy=b.Y-sy*b.h/2;   // the opposite corner stays
+  g.grp.forEach(o=>{const L=o.L;L.X=fx+(o.X-fx)*r;L.Y=fy+(o.Y-fy)*r;
+    if(L.t==='t'){L.size=o.s*r;L.w=(o.w-30)*r+30;L.h=L.size*1.3}else{L.w=o.w*r;L.h=o.h*r}});
+}
+function multiUI(){
+  const n=multi.length;$('mCount').textContent=n?n+' selected':'Tap photos';
+  $('mCopy').disabled=$('mDel').disabled=!n;$('mSame').disabled=multi.filter(L=>L.t==='p').length<2;$('mSpace').disabled=n<3;
+}
+$('cSel').onclick=()=>{multi=sel?[tagged(sel)]:[];sync(true)};
+$('mDone').onclick=endMulti;
+$('mAll').onclick=()=>{
+  const i=curSlide(),on=layers.filter(L=>slideOf(L)===i&&(L.t==='t'||L.t==='p'&&L.m)),all=on.length&&on.every(L=>multi.includes(L));
+  multi=all?multi.filter(L=>!on.includes(L)):[...multi,...on.filter(L=>!multi.includes(L)).map(tagged)];
+  if(!on.length)say('There is nothing on this slide yet');sync(true)};
+$('mCopy').onclick=()=>{if(!multi.length)return;save();const c=layers.filter(L=>multi.includes(L)).map(L=>tagged({...L,uid:0,X:L.X+50,Y:L.Y+50}));layers.push(...c);multi=c;sync()};
+$('mDel').onclick=()=>{if(!multi.length)return;save();const n=multi.length;layers=layers.filter(L=>!multi.includes(L));multi=[];sync();say(n+' deleted. Undo brings them back.')};
+$('mSame').onclick=()=>{const p=multi.filter(L=>L.t==='p');if(p.length<2)return;save();p.slice(1).forEach(L=>{L.w=p[0].w;L.h=p[0].h});sync();say('Same size as the first one you picked')};
+$('mSpace').onclick=()=>{
+  if(multi.length<3)return;save();
+  const xs=multi.map(L=>L.X),ys=multi.map(L=>L.Y),hor=Math.max(...xs)-Math.min(...xs)>=Math.max(...ys)-Math.min(...ys),A=hor?'X':'Y',S=hor?'w':'h';
+  const l=[...multi].sort((a,b)=>a[A]-b[A]),z=l.map(L=>bb(L)[S]),n=l.length,from=l[0][A]-z[0]/2,to=l[n-1][A]+z[n-1]/2;
+  const gap=(to-from-z.reduce((a,b)=>a+b,0))/(n-1);let p=from;l.forEach((L,i)=>{L[A]=p+z[i]/2;p+=z[i]+gap});sync();
+};
 function togglePlay(){
   const v=vidsIn(view.x,cv.clientWidth/view.z);if(!v.length)return;
   const play=v.every(m=>m.el.paused);
@@ -809,13 +895,14 @@ $('resetCrop').onclick=()=>{if(sel&&sel.t==='p'){save();sel.cz=1;sel.cx=0;sel.cy
 $('clear').onclick=()=>{if(sel&&sel.t==='p'){save();sel.m=null;sync()}};
 $('sound').onchange=e=>{if(sel&&sel.m){sel.m.mute=!e.target.checked;if(sel.m.gain)sel.m.gain.gain.value=sel.m.mute?0:1;schedSave()}};
 const COLORS=['#ffffff','#f3ead8','#111111','#e8c4c4','#c9d8f0'];
+const allBack=()=>{layers=layers.filter(L=>L.t!=='b')};   // choosing a background applies to every slide, also those from a template
 function swatches(id,label,get,set){
   const sw=$(id),ci=document.createElement('input');
   COLORS.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label',label+' '+c);b.onclick=()=>{set(c);ci.value=c;sync()};sw.appendChild(b)});
   ci.type='color';ci.value=get();ci.setAttribute('aria-label','Custom '+label.toLowerCase());ci.oninput=()=>{set(ci.value,true)};ci.onchange=()=>{sync()};sw.appendChild(ci);
 }
 swatches('bsw','Border color',()=>'#ffffff',(c,live)=>{if(!live)save();stT().bc=c;dirty=true});
-swatches('sw','Background',()=>st.bg,(c,live)=>{if(!live)save();st.bg=c;dirty=true});
+swatches('sw','Background',()=>st.bg,(c,live)=>{if(!live)save();allBack();st.bg=c;dirty=true});
 
 /* ---------- layout sheet ---------- */
 const LAY={'Single':[1],'2 side by side':[2],'2 stacked':[1,1],'1 + 2':[1,2],'2 + 1':[2,1],'3 rows':[1,1,1],'2 × 2':[2,2],'2 × 3':[2,2,2]};
@@ -850,11 +937,65 @@ $('arrange').onclick=()=>{
   save();const n=Math.min(fr.length,ph.length),left=ph.length-n;
   for(let j=0;j<n;j++){
     const f=fr[j],L=ph[j];layers=layers.filter(q=>q!==L);layers[layers.indexOf(f)]=L;
-    Object.assign(L,{X:f.X,Y:f.Y,w:f.w,h:f.h,si:f.si,rot:0,cz:1,cx:0,cy:0,pile:null,auto:false});
+    Object.assign(L,{X:f.X,Y:f.Y,w:f.w,h:f.h,si:f.si,rot:0,cz:1,cx:0,cy:0,pile:null,auto:false},f.tpl?{rot:f.rot,bw:f.bw,bc:f.bc,r:f.r,tpl:1}:{});   // a template frame brings its own border and angle
   }
   sel=null;cropMode=false;sync();
   say(left?left+(left>1?' photos didn’t fit and stay on the slide':' photo didn’t fit and stays on the slide'):'Photos arranged');
 };
+/* ---------- my templates ---------- */
+// t:<id> {id,N,h,ra,rb,layers,thumb}: frames, text and slide backgrounds, never the photos themselves
+function makeTemplate(from,n){
+  const got=layers.filter(L=>L.t!=='b'&&slideOf(L)>=from&&slideOf(L)<from+n);if(!got.length)return null;
+  const by=L=>[slideOf(L),Math.round((L.Y-L.h/2)/60),L.X-L.w/2],order=got.filter(L=>L.t==='p').sort((a,b)=>{const p=by(a),q=by(b);return p[0]-q[0]||p[1]-q[1]||p[2]-q[2]});
+  const at=L=>({X:L.X-from*U,uid:0,pile:null,drop:null,auto:false}),backs=[];
+  for(let k=0;k<n;k++){
+    const own=layers.find(L=>L.t==='b'&&slideOf(L)===from+k);
+    backs.push(own?{...own,X:k*U+U/2}:{t:'b',X:k*U+U/2,Y:0,w:0,h:0,rot:0,c1:st.bg,c2:st.grad?st.bg2:null,k:from+k,n:N})}
+  return{id:Date.now(),N:n,h:H(),ra:st.ra,rb:st.rb,layers:[...backs,...got.map(L=>L.t==='p'?{...L,...at(L),m:null,cz:1,cx:0,cy:0,fx:0,fy:0,si:order.indexOf(L),tpl:1}:{...L,...at(L)})]};
+}
+function tplThumb(t){
+  const s=Math.min(200/t.h,1400/(t.N*U)),c=mkc(t.N*U*s,t.h*s),keep=[N,layers,st.h];
+  [N,layers,st.h]=[t.N,t.layers,t.h];ghost=true;
+  try{drawR(c.getContext('2d'),0,0,s,false);const x=c.getContext('2d');x.strokeStyle='rgba(120,130,150,.8)';x.lineWidth=2/s;for(let i=1;i<t.N;i++){x.beginPath();x.moveTo(i*U,0);x.lineTo(i*U,t.h);x.stroke()}}
+  finally{[N,layers,st.h]=keep;ghost=false}
+  return c.toDataURL('image/png');
+}
+async function saveTemplate(from,n){
+  const t=makeTemplate(from,n);if(!t){say('Nothing to save yet. Add photos or a layout first.');return}
+  t.thumb=tplThumb(t);
+  if(await idbSet('t:'+t.id,t))say('Saved to My templates');else say('Couldn’t save. The device may be out of storage.');
+  drawTemplates();
+}
+$('tSaveOne').onclick=()=>saveTemplate(curSlide(),1);$('tSaveAll').onclick=()=>saveTemplate(0,N);
+async function drawTemplates(){
+  let l=[];try{const k=(await idbOp('readonly',s=>s.getAllKeys())).map(String).filter(k=>k.startsWith('t:'));l=(await Promise.all(k.map(idbGet))).filter(Boolean).sort((a,b)=>b.id-a.id)}catch(e){}
+  const g=$('tpls');g.innerHTML='';$('tplNote').hidden=l.length>0;
+  l.forEach((t,n)=>{
+    const d=document.createElement('div'),b=document.createElement('button'),x=document.createElement('button'),im=new Image();d.className='tpl';
+    im.alt='';im.src=t.thumb;b.className='tplUse';b.setAttribute('aria-label','Use template '+(n+1)+', '+t.N+(t.N>1?' slides':' slide'));b.appendChild(im);b.onclick=()=>useTemplate(t);
+    x.className='pjDel';x.setAttribute('aria-label','Delete template '+(n+1));x.innerHTML=ico('trash',16);
+    let arm=0;x.onclick=async()=>{if(arm){clearTimeout(arm);try{await idbOp('readwrite',s=>{s.delete('t:'+t.id)})}catch(e){say('Couldn’t delete that template')}drawTemplates();return}
+      x.classList.add('arm');x.textContent='Delete?';arm=setTimeout(()=>{arm=0;x.classList.remove('arm');x.innerHTML=ico('trash',16)},3500)};
+    d.append(b,x);g.appendChild(d)});
+}
+// Adds new slides after the current one; nothing that is already there changes. An untouched project takes over the template's ratio instead.
+function useTemplate(t){
+  save();const fresh=N===1&&!layers.some(L=>L.t!=='b');let j=0;
+  if(fresh){layers=[];N=0;st.h=t.h;st.ra=t.ra;st.rb=t.rb}
+  else{
+    j=curSlide()+1;
+    const across=x=>layers.some(L=>{if(L.t==='b')return false;const q=bb(L);return L.X-q.w/2<x-20&&L.X+q.w/2>x+20});
+    while(j<N&&across(j*U))j++;   // never cut through a photo that runs over two slides
+    layers.forEach(L=>{if(L.X>=j*U)L.X+=t.N*U})}
+  const fy=H()/t.h,s=Math.min(1,fy);
+  layers.push(...t.layers.map(o=>{
+    const L={...o};L.X+=j*U;if(L.t==='b')return L;
+    L.X=(slideOf0(o)+j)*U+U/2+(o.X-slideOf0(o)*U-U/2)*s;L.Y*=fy;L.w*=s;L.h*=s;if(L.t==='t')L.size*=s;else{L.bw*=s;L.r*=s}return L}));
+  N+=t.N;sel=null;multi=null;cropMode=false;view.auto=false;
+  if(fresh){act=0;fitSlide(0);sync()}else goSlide(j);
+  say('Template added. Fill the frames by hand, or tap Arrange my photos.');
+}
+const slideOf0=L=>Math.floor(L.X/U);
 $('margin').oninput=e=>{st.margin=+e.target.value;$('marginV').textContent=st.margin};
 $('gap').oninput=e=>{st.gap=+e.target.value;$('gapV').textContent=st.gap};
 function seg(id,list,get,set){const b=$(id);b._get=get;list.forEach(([v,l])=>{const x=document.createElement('button');x.textContent=l;x.dataset.v=v;x.onclick=()=>{set(v);sync()};b.appendChild(x)});return b}
@@ -895,13 +1036,13 @@ function setRatio(a,b){
   const h=Math.round(cl(U*b/a,360,3240));st.ra=a;st.rb=b;
   if(h===H()){sync();return}
   save();const fy=h/H();
-  layers.forEach(L=>{L.Y*=fy;const s=Math.min(1,fy);L.w*=s;L.h*=s;if(L.t==='t')L.size*=s;else{L.bw*=s;L.r*=s}});
+  layers.forEach(L=>{if(L.t==='b')return;L.Y*=fy;const s=Math.min(1,fy);L.w*=s;L.h*=s;if(L.t==='t')L.size*=s;else{L.bw*=s;L.r*=s}});
   st.h=h;fitSlide(curSlide());sync();
 }
 let rT=0;
 ['ra','rb'].forEach(id=>{$(id).oninput=()=>{clearTimeout(rT);rT=setTimeout(()=>setRatio($('ra').value,$('rb').value),450)};$(id).onchange=()=>{clearTimeout(rT);setRatio($('ra').value,$('rb').value)}});
 $('rSwap').onclick=()=>setRatio(st.rb,st.ra);
-$('grad').onchange=e=>{save();st.grad=e.target.checked;sync()};
+$('grad').onchange=e=>{save();allBack();st.grad=e.target.checked;sync()};
 $('bg2').oninput=e=>{st.bg2=e.target.value;dirty=true};$('bg2').onchange=()=>sync();
 seg('snap',[['0','Off'],['1','Light'],['2','Normal']],()=>st.snap,v=>{st.snap=+v});
 

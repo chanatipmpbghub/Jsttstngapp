@@ -202,7 +202,7 @@ async function run(name,opt){
   await pg.click('#cSnd');await pg.click('#sMute');v=await pg.evaluate(()=>[sel.m.el.muted,sel.m.mute]);ok(v[0]&&v[1],'mute button',v);await pg.click('#sMute');await pg.click('#cPlay');
   await pg.click('#cTrim');await wait(1800);await pg.click('#tPre button >> nth=0');await wait(300);const V=()=>pg.evaluate(()=>{const r=range(sel.m);return{s:r.s,e:r.e,d:r.d,t:sel.m.el.currentTime}});
   v=await V();ok(Math.abs(v.e-v.s-3)<.01&&v.d>5.5,'length preset',v);
-  await pg.locator('#film').scrollIntoViewIfNeeded();const fb=await pg.locator('#film').boundingBox();await drag([fb.x+20,fb.y+20],[fb.x+20+fb.width*2/6,fb.y+20]);v=await V();ok(Math.abs(v.s-2)<.15&&Math.abs(v.e-v.s-3)<.01,'dragging the film moves the start, length stays',v);
+  await pg.locator('#film').scrollIntoViewIfNeeded();const fb=await pg.locator('#film').boundingBox();await drag([fb.x+fb.width*.25,fb.y+20],[fb.x+fb.width*.7,fb.y+20]);await wait(300);v=await V();ok(v.s===0&&Math.abs(v.t-4.2)<.2&&Math.abs(v.e-v.s-3)<.01,'dragging along the film looks through the video, the cut stays',v);await pg.evaluate(()=>setTrim(sel.m,2,3));await wait(200);v=await V();
   await pg.evaluate(()=>{$('tStart').value=2;$('tStart').oninput({target:$('tStart')})});for(let i=0;i<12;i++)await pg.click('#tLenA');await wait(300);v=await V();ok(Math.abs(v.s-2)<.01&&Math.abs(v.e-v.s-1.8)<.01,'fine steps',v);
   await pg.screenshot({path:shots+'/'+name+'-trim.png'});
   await pg.click('#tSave');await pg.click('#tFull');ok(await pg.evaluate(()=>!sel.m.len&&lens.length===1),'own preset saved, full video again');await pg.click('#tPre button >> nth=0');await pg.evaluate(()=>{$('tStart').value=2;$('tStart').oninput({target:$('tStart')})});

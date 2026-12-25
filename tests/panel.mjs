@@ -1,4 +1,4 @@
-// Developer-only: the panel below the slide on iPhone (full height of the screen, handle to lower and raise it) and the iPad layout (whole screen, one or two rows under the slide).
+// Developer-only: the panel below the slide on iPhone (full height of the screen, handle to lower and raise it) and the iPad layout (whole screen, one row of tools under the slide).
 // node tests/panel.mjs [phone|ipad]
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import{createRequire}from'node:module';import{fileURLToPath}from'node:url';
 const{chromium}=createRequire(import.meta.url)('playwright'),root=process.env.APP||path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),shots=process.env.SHOTS||'/tmp/shots';fs.mkdirSync(shots,{recursive:true});
@@ -13,7 +13,7 @@ async function open(opt,insets,init){
   const drag=async(a,b,{n=10,dt=16,end=150}={})=>{await T('touchStart',a);for(let i=1;i<=n;i++){await T('touchMove',[a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]);await wait(dt)}await wait(end);await T('touchEnd');await wait(400)};
   const add=async n=>{const l=await pg.evaluate(n=>[...Array(n).keys()].map(i=>{const c=mkc(900,700),x=c.getContext('2d');x.fillStyle='hsl('+i*70+' 60% 50%)';x.fillRect(0,0,900,700);return c.toDataURL('image/png').split(',')[1]}),n);
     await pg.setInputFiles('#file',l.map((d,i)=>({name:i+'.png',mimeType:'image/png',buffer:Buffer.from(d,'base64')})));await wait(700)};
-  const R=()=>pg.evaluate(()=>{const r=q=>{const b=document.querySelector(q).getBoundingClientRect();return[Math.round(b.top),Math.round(b.bottom),Math.round(b.width)]};return{stage:r('#stage'),sheet:r('#sheet'),bar:r('.bar'),strip:r('.strip'),grip:document.querySelector('#grip')?r('#grip'):null,slide:Math.round(U*view.z),tool,pool:pool.length}});
+  const R=()=>pg.evaluate(()=>{const r=q=>{const b=document.querySelector(q).getBoundingClientRect();return[Math.round(b.top),Math.round(b.bottom),Math.round(b.width)]};return{stage:r('#stage'),sheet:r('#sheet'),bar:r('.bar'),ctx:r('#ctx'),grip:document.querySelector('#grip')?r('#grip'):null,slide:Math.round(U*view.z),tool,pool:pool.length}});
   const tool=async t=>{await pg.evaluate(t=>{if(tool!==t)openTool(t)},t);await wait(250);return R()};
   return{ctx,pg,errs,T,wait,drag,add,R,tool};
 }
@@ -51,18 +51,18 @@ async function ipad(){
   {const a=await open({viewport:{width:590,height:834},screen:{width:834,height:1194}},{top:24,bottom:20,left:0,right:0},inst),r=await a.R();ok(r.bar[1]===814&&r.bar[2]===590,'iPad split view: the full-height rule is not used',r);await a.ctx.close()}
   // An installed app on an iPad of 1366x1024 gets a page of 992: the screen without the status bar
   css=s=>s.replace(/100vh/g,'1024px');
-  {const a=await open({viewport:{width:1366,height:992}},{top:32,bottom:25,left:0,right:0},inst);await a.add(2);let r=await a.R();ok(r.strip[1]===1024-17&&r.sheet[1]===1024-17&&r.stage[0]===80&&r.stage[1]===1024-17-68,'iPad: the app uses the whole screen',r);ok(r.slide>=640,'and the slide is at least 640 wide, with room for its buttons (was 580)',r.slide);
+  {const a=await open({viewport:{width:1366,height:992}},{top:32,bottom:25,left:0,right:0},inst);await a.add(2);let r=await a.R();ok(r.ctx[1]===1024-17&&r.sheet[1]===1024-17&&r.stage[0]===80&&r.stage[1]===1024-17-56,'iPad: the app uses the whole screen',r);ok(r.slide>=640,'and the slide is at least 640 wide, with room for its buttons (was 580)',r.slide);
     ok(await a.pg.evaluate(()=>['projects','bkBox','dropIn'].every(id=>{const e=$(id),h=e.hidden;e.hidden=false;const b=e.getBoundingClientRect();e.hidden=h;return b.top===0&&b.bottom===1024})),'so do projects, backup and drop');
-    await a.pg.screenshot({path:shots+'/ipad-whole.png'});await a.pg.setViewportSize({width:1366,height:1024});await a.wait(600);r=await a.R();ok(r.strip[1]===1024-17,'and it stays so when iPadOS has made the page bigger',r);
-    await a.pg.setViewportSize({width:1366,height:700});await a.wait(600);r=await a.R();ok(r.strip[1]===700-17,'in a smaller window it is as high as the window',r);await a.ctx.close()}
-  {const a=await open({viewport:{width:1366,height:992}},{top:32,bottom:25,left:0,right:0}),r=await a.R();ok(r.strip[1]===992-17,'in Safari nothing sticks out at the bottom',r);await a.ctx.close()}
+    await a.pg.screenshot({path:shots+'/ipad-whole.png'});await a.pg.setViewportSize({width:1366,height:1024});await a.wait(600);r=await a.R();ok(r.ctx[1]===1024-17,'and it stays so when iPadOS has made the page bigger',r);
+    await a.pg.setViewportSize({width:1366,height:700});await a.wait(600);r=await a.R();ok(r.ctx[1]===700-17,'in a smaller window it is as high as the window',r);await a.ctx.close()}
+  {const a=await open({viewport:{width:1366,height:992}},{top:32,bottom:25,left:0,right:0}),r=await a.R();ok(r.ctx[1]===992-17,'in Safari nothing sticks out at the bottom',r);await a.ctx.close()}
   css=home;
-  for(const[w,h,top,row,strip,bot,side]of[[1024,1366,52,62,74,20,0],[744,1133,52,62,74,20,0],[1024,768,48,56,68,12,0],[1194,834,48,68,68,12,1],[1366,1024,48,68,68,12,1]]){   // side: slides and tools share one row
+  for(const[w,h,top,row,bot]of[[1024,1366,52,62,20],[744,1133,52,62,20],[1024,768,48,56,12],[1194,834,48,56,12],[1366,1024,48,56,12]]){
     const a=await open({viewport:{width:w,height:h}},{top:24,bottom:20,left:0,right:0});await a.add(3);let r=await a.R();const low=h-bot;
-    ok(r.stage[0]===24+top&&r.stage[1]===low-strip-(side?0:row)&&r.strip[1]===low&&r.bar[0]===24&&r.sheet[0]===84&&r.sheet[1]===low&&r.sheet[2]===379&&(!r.grip||r.grip[2]===0),'iPad '+w+'x'+h+': panel at the side, no handle, '+(side?'one row':'two rows')+' under the slide',r);
+    ok(r.stage[0]===24+top&&r.stage[1]===low-row&&r.ctx[1]===low&&r.ctx[2]===r.stage[2]&&r.bar[0]===24&&r.sheet[0]===84&&r.sheet[1]===low&&r.sheet[2]===379&&(!r.grip||r.grip[2]===0),'iPad '+w+'x'+h+': panel at the side, no handle, one row under the slide',r);
     const q=await a.tool('look');ok(q.sheet.join()===r.sheet.join()&&q.stage.join()===r.stage.join(),'and the same in Look',q);
-    const v=await a.pg.evaluate(async()=>{N=12;goSlide(8);strip();const L=layers[0];L.x=8*U+20;sel=L;sync();await new Promise(r=>setTimeout(r,700));const s=$('strip').getBoundingClientRect(),c=$('strip').querySelector('[aria-current]').getBoundingClientRect(),d=$('ctx').getBoundingClientRect();$('ctx').scrollLeft=9999;const e=$('del').getBoundingClientRect();return{seen:c.left>=s.left-1&&c.right<=s.right+1,apart:s.right<=d.left+1||s.bottom<=d.top+1||d.bottom<=s.top+1,w:Math.round(s.width),del:e.right<=d.right+1&&e.bottom<=innerHeight}});
-    ok(v.seen&&v.apart&&v.w>=150&&v.del,'with 12 slides and a photo picked, the current slide and all tools can be reached',v);
+    const v=await a.pg.evaluate(()=>{const mid=()=>{const b=[...$('normBar').children].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect()),d=$('ctx').getBoundingClientRect();return{off:Math.round((b[0].left+b.at(-1).right)/2-(d.left+d.right)/2),fits:b[0].left>=d.left-1&&b.at(-1).right<=d.right+1}},o={};sel=null;sync();o.none=mid();sel=layers[0];sync();o.photo=mid();$('ctx').scrollLeft=9999;const e=$('del').getBoundingClientRect(),d=$('ctx').getBoundingClientRect();o.del=e.right<=d.right+1&&e.bottom<=innerHeight;return o});
+    ok(v.none.fits&&Math.abs(v.none.off)<3&&(!v.photo.fits||Math.abs(v.photo.off)<3)&&v.del&&(w<800||v.photo.fits),'the tools stand in the middle under the slide, all can be reached',v);
     ok(!a.errs.length,'no script errors',a.errs);await a.ctx.close();
   }
 }

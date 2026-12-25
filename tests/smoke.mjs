@@ -93,6 +93,20 @@ async function run(name,opt){
   ok(await pg.evaluate(()=>getComputedStyle(document.getElementById('dropIn')).pointerEvents==='none'),'the drop field gets out of the way');
   await pg.evaluate(()=>{N=7;act=6;fitSlide(6);applyLayout([2])});await dropIn(1,await at(6480+800,600));
   ok(await pg.evaluate(()=>{const S=layers.filter(L=>slideOf(L)===6);return S.length===2&&S.some(L=>L.si===1&&L.m)&&S.some(L=>L.si===0&&!L.m)}),'dropping on an empty frame fills it');
+  // resizing: the opposite side or corner stays put
+  const edges=()=>pg.evaluate(()=>{const L=sel,c=Math.cos(L.rot),s=Math.sin(L.rot),p=(x,y)=>[L.X+x*L.w/2*c-y*L.h/2*s,L.Y+x*L.w/2*s+y*L.h/2*c];return{w:L.w,h:L.h,p:Object.fromEntries([-1,0,1].flatMap(x=>[-1,0,1].map(y=>[x+','+y,p(x,y)])))}});
+  const near=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<1.5;
+  for(const[rot,crop,text]of[[0,0,0],[.5,0,0],[0,1,0],[0,0,1]])for(const[sx,sy]of text?[[-1,-1],[1,1]]:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){
+    await pg.evaluate(([rot,crop,text])=>{layers=layers.filter(L=>slideOf(L)!==6);const o={X:6*U+540,Y:675,w:500,h:600,rot};const L=text?{t:'t',s:'Hello',f:'sans',size:120,color:'#111111',fx:0,fy:0,...o}:mkP({m:pool[0],cz:crop?2:1,...o});layers.push(L);sel=L;cropMode=!!crop;act=6;fitSlide(6);sync();render()},[rot,crop,text]);await wait(30);
+    const a=await edges(),from=a.p[sx+','+sy],u=[from[0]-(6*1080+540),from[1]-675],g=Math.hypot(...u),to=[from[0]+u[0]/g*90,from[1]+u[1]/g*90];
+    const pic0=await pg.evaluate(()=>{const r=mrect(sel);return r&&[sel.X+sel.cx*r.mx,sel.Y+sel.cy*r.my,r.dw]});
+    await T('touchStart',[await at(...from)]);for(let i=1;i<5;i++)await T('touchMove',[await at(from[0]+(to[0]-from[0])*i/4,from[1]+(to[1]-from[1])*i/4)]);await T('touchEnd',[]);await wait(40);
+    const b=await edges(),pic1=await pg.evaluate(()=>{const r=mrect(sel);return r&&[sel.X+sel.cx*r.mx,sel.Y+sel.cy*r.my,r.dw]});
+    const fixed=near(a.p[-sx+','+-sy],b.p[-sx+','+-sy]),grew=(!sx||b.w>a.w+30)&&(!sy||b.h>a.h+30)&&(sx||b.w===a.w)&&(sy||b.h===a.h),still=!crop||near(pic0,pic1)&&Math.abs(pic0[2]-pic1[2])<1.5;
+    if(!(fixed&&grew&&still))ok(false,'resize '+[sx,sy,rot,crop,text],{a,b,pic0,pic1})}
+  ok(true,'resizing pulls one side only (checked every handle, rotated, cropping, text)');
+  await pg.evaluate(()=>{layers=layers.filter(L=>slideOf(L)!==6);const L=mkP({m:pool[1],X:6*U+540,Y:675,w:600,h:700});layers.push(L);sel=L;cropMode=false;sync()});await wait(100);await pg.screenshot({path:shots+'/'+name+'-handles.png'});
+  await pg.evaluate(()=>{sel=null;cropMode=false;sync()});
   // pinch zoom keeps working, then settles
   await pg.evaluate(()=>{sel=null;sync()});await T('touchStart',[[m[0]-40,m[1]],[m[0]+40,m[1]]]);for(let i=1;i<6;i++){await T('touchMove',[[m[0]-40-i*15,m[1]],[m[0]+40+i*15,m[1]]]);await wait(15)}await T('touchEnd',[]);await wait(600);
   t=await S();ok(t.z*1080>t.cw&&t.L.length>10,'pinch zooms the view',t.z);await pg.click('#zFit');await wait(400);
@@ -101,7 +115,7 @@ async function run(name,opt){
   const before=await S();await pg.click('.pjNew');await wait(400);t=await S();ok(!t.L.length&&!t.pool&&t.N===1,'new project is empty',t);
   await add(3,200);await wait(200);await pg.click('#projBtn');await wait(300);ok(await pg.locator('.pjOpen img').count()===2,'two covers');
   ok((await pg.locator('#projGrid').innerText()).trim()==='','no text on the tiles');await pg.screenshot({path:shots+'/'+name+'-projects.png'});
-  await pg.click('.pjOpen >> nth=1');await wait(700);t=await S();ok(t.L.length===before.L.length&&t.N===before.N&&t.pool===before.pool&&t.L.every((l,i)=>l.m===before.L[i].m),'first project comes back whole');
+  await pg.click('.pjOpen >> nth=1');await wait(700);t=await S();ok(t.L.length===before.L.length&&t.N===before.N&&t.pool===before.pool&&t.L.every((l,i)=>(l.m??null)===(before.L[i].m??null)&&Math.abs(l.X-before.L[i].X)<1),'first project comes back whole');
   await wait(900);await pg.reload();await pg.waitForFunction('ready');await wait(500);t=await S();ok(t.L.length===before.L.length&&await pg.evaluate(()=>layers.every(l=>!l.m||l.m.el.naturalWidth>0)),'reload reopens the last project with its photos',await pg.evaluate(n=>({have:layers.length,want:n,m:layers.filter(l=>l.m&&!l.m.el.naturalWidth).map(l=>[l.m.id,l.m.name,l.m.type,l.m.bad,l.m.blob.size])}),before.L.length));
   await pg.click('#projBtn');await wait(300);await pg.click('.pjDel >> nth=0');ok(await pg.locator('.pj').count()===2,'one tap does not delete');await pg.click('.pjDel >> nth=0');await wait(500);
   t=await S();const k=await pg.evaluate(()=>idbOp('readonly',s=>s.getAllKeys()));ok(await pg.locator('.pj').count()===1&&t.pool===3&&k.filter(x=>String(x).startsWith('media:')).length===3,'deleting the open project removes its photos and opens the other one',k);

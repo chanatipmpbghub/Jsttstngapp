@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='7.4.0';
+const APP_VERSION='7.5.0';
 
 /* ---------- icons ---------- */
 const IC={home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
@@ -78,11 +78,31 @@ function handles(L){
   let rot=w(0,-L.h/2-60*k);
   // above the frame normally; just inside it when that spot is off screen
   if(((rot.y-view.y)*view.z<14||(rot.x-view.x)*view.z<14||(rot.x-view.x)*view.z>cv.clientWidth-14||(rot.y-view.y)*view.z>cv.clientHeight-14)&&L.h/2>90*k)rot=w(0,-L.h/2+44*k);
-  const hs=[{n:'br',...w(L.w/2,L.h/2)},{n:'rot',...rot}];
-  if(L.t==='p')hs.push({n:'r',...w(L.w/2,0)},{n:'b',...w(0,L.h/2)});
+  // sx,sy: which side or corner it pulls. Side handles are left out when the photo is too small on screen to tell them apart.
+  const hs=[{n:'rot',...rot}],add=(sx,sy)=>hs.push({n:'size',sx,sy,...w(sx*L.w/2,sy*L.h/2)});
+  for(const sx of[-1,1])for(const sy of[-1,1])add(sx,sy);
+  if(L.t==='p'){if(L.h*view.z>76){add(-1,0);add(1,0)}if(L.w*view.z>76){add(0,-1);add(0,1)}}
   return hs;
 }
-const hitH=(L,x,y)=>{const k=K();return(handles(L).find(h=>Math.hypot(h.x-x,h.y-y)<24*k)||{}).n};
+// nearest handle under the finger; on small photos they reach less far inward, so the middle can still be dragged
+function hitH(L,x,y){
+  const k=K(),inside=hit(L,x,y),far=(inside?cl(Math.min(L.w,L.h)*view.z*.28,9,24):24)*k;let best=null,bd=far;
+  for(const h of handles(L)){const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h}}return best;
+}
+// Pull one side or corner: the opposite side or corner stays exactly where it is.
+function resizeFrom(g,l){
+  const L=g.L,{sx,sy}=g.h,c=Math.cos(L.rot),s=Math.sin(L.rot),dx=l.x-g.sx,dy=l.y-g.sy,w0=g.w0,h0=g.h0;
+  let w=w0+sx*(dx*c+dy*s),h=h0+sy*(-dx*s+dy*c),mw=1e9,mh=1e9;const fx=L.fx?-1:1,fy=L.fy?-1:1,a=g.anc;
+  if(a){mw=sx*fx*a.ax+a.dw/2+w0/2+L.bw;mh=sy*fy*a.ay+a.dh/2+h0/2+L.bw}   // cropping: not past the edge of the photo
+  if(sx&&sy){
+    let r=(w*w0+h*h0)/(w0*w0+h0*h0);
+    if(L.t==='t'){L.size=cl(g.s0*Math.max(.05,r),20,400);w=(w0-30)*L.size/g.s0+30;h=L.size*1.3}
+    else{r=Math.min(Math.max(r,60/Math.min(w0,h0)),a?Math.min(mw/w0,mh/h0):1e9);w=w0*r;h=h0*r}
+  }else{w=sx?cl(w,60,Math.max(60,mw)):w0;h=sy?cl(h,60,Math.max(60,mh)):h0}
+  const ox=sx*(w-w0)/2,oy=sy*(h-h0)/2;
+  L.w=w;L.h=h;L.X=g.X0+ox*c-oy*s;L.Y=g.Y0+ox*s+oy*c;
+  if(a)applyAnchor(L,{kabs:a.kabs,ax:a.ax-fx*ox,ay:a.ay-fy*oy});
+}
 const loc=(L,x,y)=>{const dx=x-L.X,dy=y-L.Y,c=Math.cos(L.rot),s=Math.sin(L.rot);return{x:dx*c+dy*s,y:-dx*s+dy*c}};
 const hit=(L,x,y,pad=0)=>{const p=loc(L,x,y);return Math.abs(p.x)<=L.w/2+pad&&Math.abs(p.y)<=L.h/2+pad};
 
@@ -120,7 +140,7 @@ function drawR(c,x0,y0,s,ui){
   }
   if(sel&&!lift&&layers.includes(sel)){
     c.save();c.translate(sel.X,sel.Y);c.rotate(sel.rot);c.lineWidth=3*k;c.strokeStyle=ACC;c.strokeRect(-sel.w/2,-sel.h/2,sel.w,sel.h);c.restore();
-    handles(sel).forEach(h=>{c.beginPath();c.arc(h.x,h.y,12*k,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=3*k;c.strokeStyle=ACC;c.stroke()});
+    handles(sel).forEach(h=>{c.beginPath();c.arc(h.x,h.y,(h.n==='rot'?12:h.sx&&h.sy?10:7)*k,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=3*k;c.strokeStyle=ACC;c.stroke()});
   }
   if(lift){
     const T=lift.tgt;
@@ -262,7 +282,7 @@ function sync(light){
   const p=sel&&sel.t==='p',t=sel&&sel.t==='t';
   $('empty').hidden=layers.length>0;
   $('normBar').hidden=cropMode;$('cropBar').hidden=!cropMode;
-  $('ctxHint').hidden=!!sel;
+  $('ctxHint').hidden=!!sel;$('stage').classList.toggle('picked',!!sel);
   $('cCrop').hidden=!(p&&sel.m);
   $('cPlay').hidden=!(p&&sel.m&&sel.m.type==='video');
   $('cRep').hidden=!p;$('cEdit').hidden=!t;
@@ -549,7 +569,7 @@ const topHit=(x,y,not)=>{for(let i=layers.length-1;i>=0;i--)if(layers[i]!==not&&
 function inImage(L,x,y){const r=mrect(L);if(!r)return false;const p=loc(L,x,y),sx=L.fx?-1:1,sy=L.fy?-1:1;
   return Math.abs(p.x-sx*L.cx*r.mx)<=r.dw/2&&Math.abs(p.y-sy*L.cy*r.my)<=r.dh/2}
 // keep the photo exactly where it is while the crop frame changes size
-function anchorOf(L){const r=mrect(L);return r?{ax:L.cx*r.mx,ay:L.cy*r.my,kabs:r.dw/sz(L.m.el)[0]}:null}
+function anchorOf(L){const r=mrect(L);return r?{ax:L.cx*r.mx,ay:L.cy*r.my,dw:r.dw,dh:r.dh,kabs:r.dw/sz(L.m.el)[0]}:null}
 function applyAnchor(L,a){
   if(!a)return;const[mw,mh]=sz(L.m.el),iw=L.w-2*L.bw,ih=L.h-2*L.bw;if(iw<=0||ih<=0)return;
   L.cz=cl(a.kabs/Math.max(iw/mw,ih/mh),1,6);const r=mrect(L);
@@ -571,7 +591,7 @@ cv.onpointerdown=e=>{
   didPinch=false;const wasFly=!!fly;fly=null;   // touching a gliding view stops it
   const l=toL(e);
   if(sel){const h=hitH(sel,l.x,l.y);
-    if(h){drag={h,L:sel,w0:sel.w,h0:sel.h,s0:sel.size,sv:false,anc:cropMode&&sel.t==='p'?anchorOf(sel):null};return}}
+    if(h){drag={h,L:sel,sx:l.x,sy:l.y,X0:sel.X,Y0:sel.Y,w0:sel.w,h0:sel.h,s0:sel.size,sv:false,anc:cropMode&&sel.t==='p'?anchorOf(sel):null};return}}
   if(cropMode&&sel&&sel.t==='p'&&sel.m){
     drag={crop:1,L:sel,sx:l.x,sy:l.y,cx:e.clientX,cy:e.clientY,c0x:sel.cx,c0y:sel.cy,moved:false,sv:false};return}
   // Only a photo that is already selected moves under the finger. Anything else: swipe = change slides, tap = select, hold = pick up.
@@ -641,14 +661,10 @@ cv.onpointermove=e=>{
   if(lift){lift.px=e.clientX;lift.py=e.clientY;if(Math.hypot(lift.px-lift.cx,lift.py-lift.cy)>8)lift.moved=true;carry(lift);dirty=true;return}
   if(!drag)return;
   if(drag.h){
-    const L=drag.L,q=loc(L,l.x,l.y),lx=q.x,ly=q.y;
+    const L=drag.L;
     if(!drag.sv){save();drag.sv=true}
-    if(drag.h==='r')L.w=Math.max(60,2*lx);
-    else if(drag.h==='b')L.h=Math.max(60,2*ly);
-    else if(drag.h==='br'){const a=drag.w0/2,b=drag.h0/2,r=Math.max(.1,(lx*a+ly*b)/(a*a+b*b));
-      if(L.t==='t')L.size=cl(drag.s0*r,20,400);else{L.w=drag.w0*r;L.h=drag.h0*r}}
-    else if(drag.h==='rot'){let r=Math.atan2(l.y-L.Y,l.x-L.X)+Math.PI/2;const qq=Math.PI/2,n=Math.round(r/qq)*qq;if(st.snap&&Math.abs(r-n)<.03)r=n;L.rot=r}
-    if(drag.anc&&drag.h!=='rot')applyAnchor(L,drag.anc);
+    if(drag.h.n==='size')resizeFrom(drag,l);
+    else{let r=Math.atan2(l.y-L.Y,l.x-L.X)+Math.PI/2;const qq=Math.PI/2,n=Math.round(r/qq)*qq;if(st.snap&&Math.abs(r-n)<.03)r=n;L.rot=r}
     dirty=true;return;
   }
   if(!drag.moved&&Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)>8){drag.moved=true;clearTimeout(lp)}

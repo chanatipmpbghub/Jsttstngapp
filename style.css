@@ -114,3 +114,5 @@ input[type=text],input[type=number],select{font-size:16px}
 #stage.drop::after{content:"Drop to add";position:absolute;inset:6px;border:3px dashed var(--acc);border-radius:12px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;color:var(--acc);font-weight:700;pointer-events:none;z-index:2}
 #dropIn{position:fixed;inset:0;width:100%;height:100%;opacity:0;z-index:20;pointer-events:none;margin:0}
 #dropIn.on{pointer-events:auto}
+/* these would cover the corner and side handles of a selected photo */
+#stage.picked .nav,#stage.picked #zoomCtl{display:none}

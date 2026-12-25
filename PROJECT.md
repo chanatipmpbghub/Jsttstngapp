@@ -5,6 +5,7 @@ Goal: a better, personal version of the SCRL app (carousel and collage maker for
 ## What the user cares about (keep honoring these)
 - Easy to use on a phone, SCRL-like: canvas in the middle, bottom toolbar, panels that slide up, a context row under the canvas for the selected item.
 - Free layout: every photo, video and text is its own layer (drag, resize, rotate, pinch). Long press picks a photo up; in a layout, dropping it on another frame swaps the two.
+- Resizing is one-sided: the opposite side or corner never moves (`resizeFrom()`); no growing from the centre.
 - Swiping must never move a photo by accident: only a selected (tapped) or held photo moves. Sliding is one continuous strip with momentum; only the vertical direction is locked, no page-by-page snapping.
 - Imports stay on the current slide as one diagonal stack, however many; never spread them out or force new slides.
 - Several projects, shown as cover pictures without names or other text.

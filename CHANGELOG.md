@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.5.0
+- Resizing goes in the direction you drag: the opposite side or corner stays where it is. Every corner and every side has a handle.
+- In crop mode the frame stops at the edge of the photo.
+- The arrows and zoom buttons step aside while a photo or text is selected, so they no longer cover the handles.
+
 ## 7.4.0
 - Sliding is one continuous strip: it glides with momentum and stops anywhere. Only up and down is locked. Arrows and thumbnails still centre a slide.
 - Added photos always form one diagonal stack, however many there are.

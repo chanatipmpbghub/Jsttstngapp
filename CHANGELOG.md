@@ -1,5 +1,14 @@
 # Changelog
 
+## 7.11.0
+- Fixed: videos over 150 MB from an opened backup became unreadable on iPhone and iPad. Safari stores the whole backup file when a part of it is saved. Everything from a backup is now rewritten as its own file. Backups made before are fine; projects opened from them need to be opened from the backup again.
+- Fixed: when a project fails to open, the project that was open stays as it was, and the message says why.
+- Opening the wrong file (an exported picture, an unpacked backup, an unfinished download) is explained. Back up this project is also under Export, and a backup can be dropped onto the app.
+- Hold a photo or video, tapped before or not, and drop it on a photo of the layout: they change places, also when a loose photo lies over the layout. Tap and drag still moves freely.
+- Margin and gap start at 0. Save as default for margin and gap, and for the style of photos.
+- Fixed: Export did not mark which settings were chosen.
+- Grid: hold a slide and drag it to another place, tap to select, delete the selected slide.
+
 ## 7.10.0
 - Contrast, Highlights, Shadows, Whites and Blacks reach much further towards the ends of their sliders; small changes stay as gentle as before.
 - Speed per video, 0.25 to 4 times, also in exports and backups. Voices keep their pitch.

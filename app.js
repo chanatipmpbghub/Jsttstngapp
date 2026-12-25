@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='7.10.0';
+const APP_VERSION='7.11.0';
 
 /* ---------- icons ---------- */
 const IC={speed:'M4 18a9 9 0 1 1 16 0M12 14l4-5M12 14h.01',save:'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',open:'M12 15V3M7 8l5-5 5 5M4 17v3h16v-3',look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',trim:'M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12',sound:'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',mute:'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
@@ -13,7 +13,7 @@ document.querySelectorAll('[data-ic]').forEach(e=>{e.innerHTML=ico(e.dataset.ic)
 const RATIOS=[['Post',4,5],['Square',1,1],['Portrait',3,4],['Story',9,16],['Tall',2,3],['Tall',1,2],['Classic',5,4],['Photo',4,3],['Photo',3,2],['Wide',16,9],['Landscape',1.91,1],['Card',5,7]];
 const CROPR=[['1:1',1,1],['4:5',4,5],['3:4',3,4],['2:3',2,3],['9:16',9,16],['16:9',16,9],['4:3',4,3],['3:2',3,2],['5:7',5,7],['1.91:1',1.91,1]];
 const ACC='#3b6bff',U=1080,ZMAX=2.5;
-const ST0={h:1350,ra:4,rb:5,bg:'#ffffff',bg2:'#f3ead8',grad:false,margin:40,gap:16,snap:1},D0={bw:0,bc:'#ffffff',r:0};
+const ST0={h:1350,ra:4,rb:5,bg:'#ffffff',bg2:'#f3ead8',grad:false,margin:0,gap:0,snap:1},D0={bw:0,bc:'#ffffff',r:0};
 const st={...ST0};   // project-wide settings
 const ex={fmt:'car',scope:'all',type:'png',q:1,dur:8,snd:true};                                // export settings
 const D={...D0};                                                               // style preset for NEW photos
@@ -227,8 +227,10 @@ function drawR(c,x0,y0,s,ui){
   }
   if(lift){
     const T=lift.tgt;
-    if(T){c.save();c.translate(T.X,T.Y);c.rotate(T.rot);c.lineWidth=8*k;c.strokeStyle=ACC;c.strokeRect(-T.w/2,-T.h/2,T.w,T.h);c.restore()}
     const L=lift.L,f=.55;drawL(c,{...L,X:lift.x,Y:lift.y,w:L.w*f,h:L.h*f,rot:0,bw:L.bw*f,r:L.r*f},false,.85);
+    if(T){   // the frame that will take it, and what happens there
+      c.save();c.translate(T.X,T.Y);c.rotate(T.rot);c.lineWidth=8*k;c.strokeStyle=ACC;c.fillStyle='rgba(59,107,255,.22)';c.fillRect(-T.w/2,-T.h/2,T.w,T.h);c.strokeRect(-T.w/2+4*k,-T.h/2+4*k,T.w-8*k,T.h-8*k);
+      const s=T.m?'Swap':'Place here';c.font='700 '+16*k+'px sans-serif';c.textAlign='center';c.textBaseline='middle';const w=c.measureText(s).width+24*k,y=-T.h/2+28*k;c.fillStyle='#2446d6';c.beginPath();c.roundRect?c.roundRect(-w/2,y-15*k,w,30*k,15*k):c.rect(-w/2,y-15*k,w,30*k);c.fill();c.fillStyle='#fff';c.fillText(s,0,y);c.restore()}
   }
 }
 const draw=(c,x0,s,ui)=>drawR(c,x0,0,s,ui);
@@ -324,12 +326,47 @@ function strip(){
   const a=document.createElement('button');a.className='addS';a.setAttribute('aria-label','Add slide');a.innerHTML=ico('plus');
   a.onclick=()=>{save();N++;sel=null;goSlide(N-1)};s.appendChild(a);
   const cur=s.querySelector('[aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
-  if(tool==='grid'){const g=$('grid');g.innerHTML='';
-    for(let i=0;i<N;i++){const c=document.createElement('canvas'),sc=300/U;c.width=300;c.height=Math.round(H()*sc);draw(c.getContext('2d'),i*U,sc,false);g.appendChild(c)}}
+  if(tool==='grid')gridUI();
 }
+/* The Grid panel: tap a slide to go there, hold and drag it to another place. While dragging only the CSS order changes: Safari loses the touch when its element moves in the page. */
+let gd=null,gdT=0,gdEnd=0;
+function gridUI(){
+  if(gd)return;const g=$('grid');g.innerHTML='';
+  for(let i=0;i<N;i++){const b=document.createElement('button'),c=document.createElement('canvas'),sc=300/U;c.width=300;c.height=Math.round(H()*sc);draw(c.getContext('2d'),i*U,sc,false);
+    b.className='gS';b.setAttribute('aria-label','Slide '+(i+1));b.appendChild(c);b.onclick=()=>{if(performance.now()-gdEnd<400)return;sel=null;cropMode=false;goSlide(i,true)};g.appendChild(b)}
+  gridCur();
+}
+function gridCur(){[...$('grid').children].forEach((b,i)=>{if(i===curSlide())b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});$('gDel').textContent=N>1?'Delete slide '+(curSlide()+1):'Empty this slide'}
+{ const g=$('grid');let from=null;
+  const cell=n=>{const r=g.getBoundingClientRect(),p=gd.at[n];return{x:r.left+p.x,y:r.top+p.y}};
+  const place=()=>{
+    if(!gd)return;gd.gh.style.transform='translate('+(gd.x-gd.w/2)+'px,'+(gd.y-gd.h*.6)+'px) scale(1.06)';
+    let b=gd.to,m=1e9;gd.at.forEach((_,n)=>{const c=cell(n),d=Math.hypot(c.x-gd.x,c.y-gd.y);if(d<m){m=d;b=n}});if(b===gd.to)return;gd.to=b;
+    const o=slideOrder(gd.i,b);o.forEach((s,n)=>g.children[s].style.order=n)};
+  const stop=ok=>{clearTimeout(gdT);from=null;if(!gd)return;const d=gd;gd=null;gdEnd=performance.now();clearInterval(d.tm);d.gh.remove();[...g.children].forEach(b=>{b.style.order='';b.classList.remove('up')});if(ok&&d.to!==d.i)moveSlides(slideOrder(d.i,d.to),d.to);else gridUI()};
+  g.onpointerdown=e=>{
+    const b=e.target.closest('.gS');if(!b||gd||e.button)return;const i=[...g.children].indexOf(b);from={x:e.clientX,y:e.clientY,id:e.pointerId};clearTimeout(gdT);
+    gdT=setTimeout(()=>{
+      if(!from||N<2)return;const r=g.getBoundingClientRect(),q=b.getBoundingClientRect(),c=b.firstChild,gh=document.createElement('canvas');gh.width=c.width;gh.height=c.height;gh.getContext('2d').drawImage(c,0,0);gh.className='gGhost';gh.style.width=q.width+'px';gh.style.height=q.height+'px';document.body.appendChild(gh);
+      try{g.setPointerCapture(from.id)}catch(_){}
+      gd={i,to:i,x:from.x,y:from.y,w:q.width,h:q.height,gh,at:[...g.children].map(k=>{const a=k.getBoundingClientRect();return{x:a.left-r.left+a.width/2,y:a.top-r.top+a.height/2}})};b.classList.add('up');
+      gd.tm=setInterval(()=>{const s=$('sheet'),z=s.getBoundingClientRect(),d=gd.y<z.top+50?-8:gd.y>z.bottom-50?8:0;if(d){const o=s.scrollTop;s.scrollTop+=d;if(s.scrollTop!==o)place()}},16);
+      navigator.vibrate&&navigator.vibrate(25);place()},320)};
+  g.onpointermove=e=>{if(gd){gd.x=e.clientX;gd.y=e.clientY;place()}else if(from&&Math.hypot(e.clientX-from.x,e.clientY-from.y)>9){clearTimeout(gdT);from=null}};
+  g.onpointerup=()=>stop(true);g.onpointercancel=()=>stop(false);g.addEventListener('contextmenu',e=>e.preventDefault());
+  g.addEventListener('touchmove',e=>{if(gd&&e.cancelable)e.preventDefault()},{passive:false});   // or the panel would scroll
+}
+// the old slide numbers in their new order, when slide i goes to place j
+function slideOrder(i,j){const o=[...Array(N).keys()].filter(k=>k!==i);o.splice(j,0,i);return o}
+function moveSlides(order,to){
+  save();const at=[];order.forEach((s,n)=>at[s]=n);let cut=false;
+  layers.forEach(L=>{const s=slideOf(L);if(L.t!=='b'){const q=bb(L),a=cl(Math.floor((L.X-q.w/2+20)/U),0,N-1),b=cl(Math.floor((L.X+q.w/2-20)/U),0,N-1);for(let k=a;k<=b;k++)if(at[k]-k!==at[s]-s)cut=true}L.X+=(at[s]-s)*U});
+  sel=null;cropMode=false;goSlide(to);say(cut?'Moved. A photo that ran across two slides is cut now. Undo puts it back.':'Slide moved');
+}
+$('gDel').onclick=()=>{const i=curSlide(),n=N;$('delS').onclick();say(n>1?'Slide '+(i+1)+' deleted. Undo brings it back.':'Slide emptied. Undo brings it back.')};
 function stripCur(){
   let cur=null;[...$('strip').children].forEach((b,i)=>{if(!b.classList.contains('th'))return;if(i===curSlide()){b.setAttribute('aria-current','true');cur=b}else b.removeAttribute('aria-current')});
-  if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
+  if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});if(tool==='grid'&&!gd)gridCur();
 }
 let stripT=0;
 const stripSoon=()=>{clearTimeout(stripT);stripT=setTimeout(()=>{strip();schedSave()},120)};   // many photos can finish loading at once
@@ -385,7 +422,7 @@ function sync(light){
   }
   const T=stT();
   $('styTarget').textContent=p?'Editing the selected photo.':'No photo selected: this sets the style for new photos. Select a photo to change just that one.';
-  $('selOnly').hidden=!p;$('selBtns').hidden=!p;$('useDef').hidden=!p;
+  $('selOnly').hidden=!p;$('selBtns').hidden=!p;defUI();
   $('bw').value=T.bw;$('bwV').textContent=Math.round(T.bw);$('rad').value=T.r;$('radV').textContent=Math.round(T.r);
   if(p){$('zoom').value=sel.cz;$('zoomV').textContent=sel.cz.toFixed(1)+'×';$('soundL').hidden=!(sel.m&&sel.m.type==='video');if(sel.m)$('sound').checked=!sel.m.mute}
   if(t){$('tin').value=sel.s;$('tsize').value=sel.size;$('tsizeV').textContent=Math.round(sel.size);$('tcol').value=sel.color;$('tfont').value=sel.f||'sans'}
@@ -514,6 +551,7 @@ const dropMark=on=>{clearTimeout(leaveT);zone.classList.toggle('on',on);$('stage
 const onSlide=e=>{const r=cv.getBoundingClientRect(),l=toL(e);return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom&&l.x>=0&&l.x<N*U&&l.y>=0&&l.y<=H()?l:null};
 function takeDrop(files,at){
   clearTimeout(emptyT);dropMark(false);if(!files.length)return false;
+  const z=files.find(f=>/\.zip$/i.test(f.name)||f.type==='application/zip');if(z){openBackup(z);return true}   // a backup
   if(!files.some(f=>isVid(f)||isImg(f)))say('Only photos and videos can be dropped here'+(files[0].type?' (this was '+files[0].type+')':''));else addFiles(files,at);
   return true;
 }
@@ -562,10 +600,21 @@ async function migrate(){
   const ids=(await idbOp('readonly',s=>s.getAllKeys())).map(String).filter(k=>k.startsWith('media:')).map(k=>+k.slice(6));
   await idbOp('readwrite',s=>{s.put({...old,pool:ids},'p:1');s.put({id:1,updated:Date.now(),thumb:null},'m:1');s.put(1,'cur');s.delete('proj')});
 }
+/* The user's own defaults for new projects: record 'defs' {margin,gap,bw,bc,r}. Projects that exist keep their own values. */
+let defs={};const some=(o,k)=>Object.fromEntries(k.filter(n=>o[n]!=null).map(n=>[n,o[n]]));
+const freshSet=()=>{Object.assign(st,ST0,some(defs,['margin','gap']));Object.assign(D,D0,some(defs,['bw','bc','r']))};
+async function saveDefs(o,txt){defs={...defs,...o};say(await idbSet('defs',defs)?txt:'Couldn’t save. The device may be out of storage.');sync(true)}
+function defUI(){
+  const same=o=>Object.entries(o).every(([k,v])=>v===(defs[k]!=null?defs[k]:k in D0?D0[k]:ST0[k])),T=stT();
+  [['layDef',same({margin:st.margin,gap:st.gap})],['useDef',same({bw:T.bw,bc:T.bc,r:T.r})&&D.bw===T.bw&&D.bc===T.bc&&D.r===T.r]].forEach(([id,on])=>{$(id).disabled=on;$(id).textContent=on?'This is the default':'Save as default'});
+}
+$('layDef').onclick=()=>saveDefs({margin:st.margin,gap:st.gap},'Saved. New projects start with this margin and gap.');
+$('useDef').onclick=()=>{const{bw,bc,r}=stT();Object.assign(D,{bw,bc,r});schedSave();saveDefs({bw,bc,r},'Saved. New photos and new projects start with this style.')};
+['margin','gap','bw','rad'].forEach(i=>$(i).addEventListener('input',defUI));
 function blank(){
   pool.forEach(m=>{stopMix(m);m.gone=true;m.buf=m.fit=null;needTap.delete(m);m.el.onload=null;if(m.type==='video'){m.el.pause();m.el.remove()}URL.revokeObjectURL(m.url)});
   pool=[];layers=[];N=1;act=0;sel=null;multi=null;repL=null;cropMode=false;lift=null;drag=null;dropLooks();lookSrc=null;lookThumbs='';film0=null;pickF=false;pinch=null;hist=[];redo=[];pending=null;guides=[];lastThumb=null;
-  Object.assign(st,ST0);Object.assign(D,D0);
+  freshSet();
 }
 // Everything is read before the open project is touched, so a failed read leaves things as they are.
 async function loadProject(id){
@@ -584,14 +633,19 @@ function shownProject(){trayR();fitSlide(curSlide());sync()}
 async function openProject(id){
   if(switching||busy)return;
   if(id===pid){closeProjects();return}
-  switching=true;
+  switching=true;const was=pid;
   try{
     if(!await saveNow()){say('Couldn’t save this project, so it stays open. The device may be out of storage.');closeProjects();return}
     ready=false;clearTimeout(saveT);
     if(id==null){blank();pid=newPid();stored=false}else await loadProject(id);
     ready=true;shownProject();closeProjects();
-    if(id==null)openAdd();else saveNow();
-  }catch(e){ready=true;closeProjects();say('Couldn’t open that project')}
+    if(id==null)openAdd();else saveNow();return true;
+  }catch(e){
+    console.error(e);
+    if(!ready){   // the project that was open may be half gone from memory: bring it back, or go on under a new number, so that saving can never overwrite it
+      let ok=false;try{await loadProject(was);ok=true}catch(_){}
+      if(!ok){blank();pid=newPid();stored=false}ready=true;shownProject()}
+    closeProjects();say('Couldn’t open that project ('+(e&&e.message||'unknown')+')')}
   finally{switching=false}
 }
 function openAdd(){if(tool!=='add')openTool('add')}
@@ -642,7 +696,7 @@ $('projBtn').onclick=$('newProj').onclick=showProjects;$('projClose').onclick=cl
 async function startUp(){
   pid=newPid();
   try{
-    await migrate();
+    defs=await idbGet('defs')||{};freshSet();await migrate();
     const keys=(await idbOp('readonly',s=>s.getAllKeys())).map(String);
     mid=Math.max(0,...keys.filter(k=>k.startsWith('media:')).map(k=>+k.slice(6)));
     const cur=await idbGet('cur');let ids=(await projList()).map(m=>m.id);if(ids.includes(cur))ids=[cur,...ids.filter(i=>i!==cur)];
@@ -665,13 +719,34 @@ async function makeZip(files,tick){   // [{name,blob}]
   if(at+ds>4.2e9)throw new Error('big');
   return new Blob([...out,...dir,le([0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[ds,4],[at,4],[0,2])],{type:'application/zip'});
 }
-async function readZip(f){   // name -> function that gives the content as a Blob
+/* A Blob of its own with the content of a zip entry. Never put a slice of a file into IndexedDB: Safari then stores the WHOLE file, and after a restart the video reads as garbage.
+   Big ones go through a temporary file in the browser's private folder, so they don't have to fit into memory. */
+const TMP='restore.tmp',tmpGone=async()=>{try{await(await navigator.storage.getDirectory()).removeEntry(TMP)}catch(e){}};
+async function solid(z,type,big=6e7){
+  const whole=n=>{if(n!==z.size)throw new Error('cut')};
+  if(z.size>big&&navigator.storage&&navigator.storage.getDirectory&&window.Worker){
+    const u=URL.createObjectURL(new Blob([`let h,at=0;onmessage=async e=>{const d=e.data;try{
+      if(d.n){const f=await(await navigator.storage.getDirectory()).getFileHandle(d.n,{create:true});h=await f.createSyncAccessHandle();await h.truncate(0);at=0}
+      else if(d.b){if(h.write(d.b,{at})!==d.b.byteLength)throw new Error('full');at+=d.b.byteLength}else{await h.flush();await h.close()}postMessage('')}catch(x){postMessage(x.name+' '+x.message)}}`],{type:'text/javascript'})),w=new Worker(u);
+    const ask=(m,t)=>new Promise((y,n)=>{w.onmessage=e=>e.data?n(new Error(e.data)):y();w.onerror=()=>n(new Error('worker'));w.postMessage(m,t||[])});
+    try{
+      await ask({n:TMP});let n=0;for await(const b of z.parts()){const k=b.byteLength;await ask({b},[b.buffer]);n+=k}await ask({});whole(n);
+      return new Blob([await(await(await navigator.storage.getDirectory()).getFileHandle(TMP)).getFile()],{type});
+    }catch(e){if(/quota|full/i.test(e.message))throw new Error('full');if(e.message==='cut')throw e}   // otherwise try it in memory
+    finally{w.terminate();URL.revokeObjectURL(u)}
+  }
+  const l=[];let n=0;for await(const b of z.parts()){l.push(new Blob([b]));n+=b.byteLength}whole(n);return new Blob(l,{type});
+}
+async function readZip(f){   // name -> {size, parts()}
   const tail=new DataView(await f.slice(Math.max(0,f.size-66000)).arrayBuffer());let e=tail.byteLength-22;while(e>=0&&tail.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('nozip');
   const size=tail.getUint32(e+12,true),off=tail.getUint32(e+16,true),d=new DataView(await f.slice(off,off+size).arrayBuffer()),dec=new TextDecoder(),o=new Map();
   for(let p=0;p+46<=d.byteLength&&d.getUint32(p,true)===0x02014b50;){
     const how=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),at=d.getUint32(p+42,true),name=dec.decode(new Uint8Array(d.buffer,p+46,nl));
-    o.set(name,async type=>{const h=new DataView(await f.slice(at,at+30).arrayBuffer()),s=at+30+h.getUint16(26,true)+h.getUint16(28,true),b=f.slice(s,s+cs,type);if(!how)return b;
-      if(how!==8||typeof DecompressionStream==='undefined')throw new Error('packed');return new Blob([await new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()],{type})});
+    o.set(name,{size:d.getUint32(p+24,true),parts:async function*(){   // the content, piece by piece
+      const h=new DataView(await f.slice(at,at+30).arrayBuffer()),s=at+30+h.getUint16(26,true)+h.getUint16(28,true);
+      if(!how){for(let i=0;i<cs;i+=8e6)yield new Uint8Array(await f.slice(s+i,s+Math.min(cs,i+8e6)).arrayBuffer());return}
+      if(how!==8||typeof DecompressionStream==='undefined')throw new Error('packed');
+      const r=f.slice(s,s+cs).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();for(;;){const q=await r.read();if(q.done)return;yield q.value}}});
     p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true)}
   return o;
 }
@@ -683,7 +758,7 @@ async function backUp(ids){
   if(busy||switching)return;bkStop=false;bkFileOut=null;bkIds=ids;bkShow('Making the backup','Collecting your photos and videos…',0);
   try{
     if(!await saveNow())throw new Error('save');
-    const J={app:'frameroll',v:1,made:Date.now(),projects:[],templates:[],looks:myLooks,lens},files=[],ext=b=>({'image/jpeg':'jpg','image/png':'png','image/heic':'heic','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm'})[b.type]||'bin';
+    const J={app:'frameroll',v:1,made:Date.now(),projects:[],templates:[],looks:myLooks,lens,defs},files=[],ext=b=>({'image/jpeg':'jpg','image/png':'png','image/heic':'heic','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm'})[b.type]||'bin';
     const keys=(await idbOp('readonly',s=>s.getAllKeys())).map(String);if(ids===null){bkIds=ids=keys.filter(k=>k.startsWith('p:')).map(k=>+k.slice(2));J.templates=(await Promise.all(keys.filter(k=>k.startsWith('t:')).map(idbGet))).filter(Boolean)}
     let lost=0;
     for(const id of ids){
@@ -696,7 +771,7 @@ async function backUp(ids){
     const all=files.reduce((t,f)=>t+f.blob.size,0);let n=0;
     const z=await makeZip(files,k=>{if(bkStop)throw new Error('stop');n+=k;bkShow('Making the backup',mb(n)+' of '+mb(all),n/all)});if(bkStop)return;
     const d=new Date(),p2=v=>String(v).padStart(2,'0');bkFileOut=new File([z],'Frameroll backup '+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+'.'+p2(d.getMinutes())+'.zip',{type:'application/zip'});
-    bkShow('Your backup is ready',J.projects.length+(J.projects.length>1?' projects, ':' project, ')+mb(z.size)+'. Tap below, then choose Save to Files. iCloud Drive keeps it safe even if this iPad or iPhone is lost.'+(lost?' '+lost+' missing files could not be included.':''),null,'save');
+    bkShow(lost?'Your backup is ready, but not complete':'Your backup is ready',J.projects.length+(J.projects.length>1?' projects, ':' project, ')+mb(z.size)+'. Tap below, then choose Save to Files. iCloud Drive keeps it safe even if this iPad or iPhone is lost.'+' If you tap the file in the Files app it gets unpacked; that is not needed.'+(lost?' '+lost+(lost>1?' photos or videos':' photo or video')+' could not be read and are missing in it.':''),null,'save');
   }catch(e){if(!bkStop&&e.message!=='stop')bkShow('The backup didn’t work',e.message==='big'?'It would be larger than 4 GB. Please back up your projects one at a time.':'Something could not be read or saved. Nothing in the app was changed.',null,'ok')}
 }
 $('bkSave').onclick=async()=>{
@@ -705,32 +780,34 @@ $('bkSave').onclick=async()=>{
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});done();$('bkBox').hidden=true;say('Backup saved');return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);done();$('bkBox').hidden=true;say('Backup downloaded');
 };
-$('bkOne').onclick=()=>backUp([pid]);$('bkAll').onclick=()=>backUp(null);$('bkOpen').onclick=()=>$('bkFile').click();
+$('bkOne').onclick=$('bkExp').onclick=()=>backUp([pid]);$('bkAll').onclick=()=>backUp(null);$('bkOpen').onclick=()=>$('bkFile').click();
 $('bkFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openBackup(f)};
 // Always adds; projects that are already here are never replaced.
 async function openBackup(f){
   if(busy||switching)return;bkStop=false;bkShow('Opening the backup','Reading the file…',0,'wait');const wrote=[];let made=[];switching=true;
   try{
+    if(/^(image|video)\//.test(f.type)||/\.(png|jpe?g|heic|mov|mp4|webm)$/i.test(f.name))throw new Error('pic');if(/\.json$/i.test(f.name))throw new Error('unpacked');
     const z=await readZip(f),name=[...z.keys()].find(k=>/(^|\/)frameroll\.json$/.test(k)&&!k.startsWith('__MACOSX'));if(!name)throw new Error('nozip');
-    const root=name.slice(0,-14),J=JSON.parse(await(await z.get(name)()).text());if(J.app!=='frameroll'||!Array.isArray(J.projects))throw new Error('nozip');if(J.v>1)throw new Error('new');
+    const root=name.slice(0,-14),J=JSON.parse(await(await solid(z.get(name),'',Infinity)).text());if(J.app!=='frameroll'||!Array.isArray(J.projects))throw new Error('nozip');if(J.v>1)throw new Error('new');
     const keys=new Set((await idbOp('readonly',s=>s.getAllKeys())).map(String)),total=J.projects.reduce((t,p)=>t+p.media.length,0);let n=0,lost=0;
     for(const p of J.projects){
       let id=p.id;while(!id||keys.has('p:'+id)||id===pid)id=Date.now()+Math.floor(Math.random()*1e6);keys.add('p:'+id);const map={};
       for(const q of p.media){
-        const g=z.get(root+q.file);if(!g){lost++;continue}const nid=++mid;let b=await g(q.mime);if(b.size<15e7)b=new Blob([await b.arrayBuffer()],{type:q.mime});
+        const g=z.get(root+q.file);if(!g){lost++;continue}const nid=++mid,b=await solid(g,q.mime);
         const l=[['media:'+nid,{id:nid,name:q.name,type:q.type,blob:b}]];if(p.stab&&p.stab[q.id])l.push(['stab:'+nid,p.stab[q.id]]);
-        for(const[k,v]of l){if(!await idbSet(k,v))throw new Error('full');wrote.push(k)}map[q.id]=nid;bkShow('Opening the backup','Copying photo or video '+(++n)+' of '+total,n/Math.max(1,total),'wait')}
+        for(const[k,v]of l){if(!await idbSet(k,v))throw new Error('full');wrote.push(k)}map[q.id]=nid;if(b.size>6e7)await tmpGone();bkShow('Opening the backup','Copying photo or video '+(++n)+' of '+total,n/Math.max(1,total),'wait')}
       const re=o=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>map[k]).map(([k,v])=>[map[k],v])),d=p.data;
       const data={...d,pool:(d.pool||[]).map(k=>map[k]).filter(Boolean),layers:d.layers.map(L=>({...L,m:L.m?map[L.m]||null:null})),mutes:re(d.mutes),trims:re(d.trims),vols:re(d.vols),rates:re(d.rates),steady:re(d.steady)};
       for(const[k,v]of[['p:'+id,data],['m:'+id,{id,updated:p.updated||Date.now(),thumb:p.thumb}]]){if(!await idbSet(k,v))throw new Error('full');wrote.push(k)}made.push(id);
     }
     for(const t of J.templates||[])if(!keys.has('t:'+t.id))await idbSet('t:'+t.id,t);
-    const lk=new Set(myLooks.map(lookKey));(J.looks||[]).forEach(k=>{if(!lk.has(lookKey(k)))myLooks=[...myLooks,k]});idbSet('looks',myLooks);lens=[...new Set([...lens,...(J.lens||[])])];idbSet('lens',lens);
+    const lk=new Set(myLooks.map(lookKey));(J.looks||[]).forEach(k=>{if(!lk.has(lookKey(k)))myLooks=[...myLooks,k]});idbSet('looks',myLooks);lens=[...new Set([...lens,...(J.lens||[])])];idbSet('lens',lens);if(J.defs&&!Object.keys(defs).length&&J.projects.length>1){defs=J.defs;idbSet('defs',defs)}
     switching=false;bkShow(made.length>1?made.length+' projects are back':'Your project is back',(made.length>1?'You find them under Projects.':'It opens now.')+' Your other projects were not changed.'+(lost?' '+lost+' files were missing in the backup.':''),null,'ok');
-    if(made.length===1)await openProject(made[0]);else await drawProjects();
+    if(made.length>1)await drawProjects();else if(made.length&&!await openProject(made[0]))bkShow('Your project is saved, but didn’t open','You find it under Projects. If it doesn’t open there either, please send me a picture of this message.',null,'ok');
   }catch(e){
-    if(wrote.length)await idbOp('readwrite',s=>wrote.forEach(k=>s.delete(k))).catch(()=>{});   // all or nothing
-    bkShow('This backup can’t be opened',e.message==='full'?'There is not enough free space on this device. Nothing was changed.':e.message==='new'?'It was made with a newer version. Close and reopen the app to update it, then try again.':'Please choose a file that was made with Back up in Frameroll. Nothing was changed.',null,'ok');
+    console.error(e);if(wrote.length)await idbOp('readwrite',s=>wrote.forEach(k=>s.delete(k))).catch(()=>{});   // all or nothing
+    tmpGone();const zip='Choose the zip file that “Back up this project” made. ';
+    bkShow('This backup can’t be opened',e.message==='full'?'There is not enough free space on this device. Nothing was changed.':e.message==='new'?'It was made with a newer version. Close and reopen the app to update it, then try again.':e.message==='pic'?'This is a finished picture or video from Export. It can’t be turned back into a project. '+zip:e.message==='unpacked'?'This backup was unpacked. '+zip+'If you only have the folder, hold it in the Files app and choose Compress, then open that zip.':e.message==='cut'?'The file is not complete. If it is in iCloud Drive, wait until it has finished downloading, then try again.':e.message==='nozip'?'This file is not a Frameroll backup, or it is not complete. '+zip:'Something went wrong while reading it. Nothing was changed. (Details: '+(e.name||'')+' '+(e.message||e)+')',null,'ok');
   }finally{switching=false}
 }
 async function backUI(){let t=0;try{t=(await idbGet('backed')||{})[pid]||0}catch(e){}$('bkNote').textContent=t?'Last backup of this project: '+new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+'.':'No backup of this project yet. Clearing Safari’s data would erase it.'}
@@ -778,14 +855,37 @@ cv.onpointerdown=e=>{
   if(cropMode&&sel&&sel.t==='p'&&sel.m){
     drag={crop:1,L:sel,sx:l.x,sy:l.y,cx:e.clientX,cy:e.clientY,c0x:sel.cx,c0y:sel.cy,moved:false,sv:false};return}
   // Only a photo that is already selected moves under the finger. Anything else: swipe = change slides, tap = select, hold = pick up.
-  if(sel&&hit(sel,l.x,l.y)){drag={mv:1,L:sel,sx:l.x,sy:l.y,X0:sel.X,Y0:sel.Y,cx:e.clientX,cy:e.clientY,px:e.clientX,py:e.clientY,moved:false,sv:false};return}
+  // On the selected photo: dragging moves it freely, holding still first picks it up, to be placed in a frame or swapped.
+  if(sel&&hit(sel,l.x,l.y)){if(sel.t==='p')lp=setTimeout(()=>pickUp(sel,l),450);drag={mv:1,L:sel,sx:l.x,sy:l.y,X0:sel.X,Y0:sel.Y,cx:e.clientX,cy:e.clientY,px:e.clientX,py:e.clientY,moved:false,sv:false};return}
   const L=topHit(l.x,l.y);
   drag={pan:1,L,wasFly,sx:l.x,sy:l.y,vx:view.x,vy:view.y,cx:e.clientX,cy:e.clientY,tr:[{t:e.timeStamp,x:e.clientX,y:e.clientY}],moved:false};
-  if(L&&L.t==='p')lp=setTimeout(()=>{
-    if(!drag||drag.moved||P.size!==1)return;
-    const d=drag;drag=null;cropMode=false;sel=L;act=slideOf(L);lift={L,x:l.x,y:l.y,cx:d.cx,cy:d.cy,px:d.cx,py:d.cy,tgt:null,moved:false};
-    navigator.vibrate&&navigator.vibrate(25);say(L.m&&layers.some(f=>f!==L&&f.t==='p'&&!f.m)?'Drop it where you want it, or on an empty frame to fill it':L.pile?'Drop it where you want it':'Drop it where you want it, or on another photo to swap');sync(true)},450);
+  if(L&&L.t==='p')lp=setTimeout(()=>pickUp(L,l),450);
 };
+function pickUp(L,l){
+  if(!drag||drag.moved||P.size!==1||!layers.includes(L))return;
+  const d=drag,lay=layers.some(f=>f!==L&&f.t==='p'&&(f.si!=null||!f.m));drag=null;cropMode=false;sel=L;act=slideOf(L);lift={L,x:l.x,y:l.y,cx:d.cx,cy:d.cy,px:d.cx,py:d.cy,tgt:null,moved:false};
+  navigator.vibrate&&navigator.vibrate(25);say(lay?'Drop it on a photo of the layout to swap them, or on an empty frame':L.pile?'Drop it where you want it':'Drop it where you want it, or on another photo to swap');sync(true);
+}
+/* What a held photo would be dropped on. Frames of a layout always take it, also when loose photos lie on top of them or the photo itself lies over them; a tiny nudge doesn't count.
+   Loose photos only swap when they lie apart: those that came in as a pile are being arranged by hand (a layout clears L.pile). */
+function dropOn(g,l){
+  const far=Math.hypot(g.px-g.cx,g.py-g.cy)>36;
+  for(let i=layers.length-1,top=true;i>=0;i--){
+    const T=layers[i];if(T===g.L||T.t!=='p'||!hit(T,l.x,l.y))continue;
+    if(!T.m)return g.L.m&&(top||far)?T:null;
+    if(T.si!=null)return far?T:null;
+    if(!T.pile&&!g.L.pile&&!overlap(T,g.L))return T;
+    top=false}
+  return null;
+}
+/* Two photos change places. Frames keep their size, border and angle. A loose photo takes the shape of the picture it gets, unless it was cropped. */
+function swapPics(A,B){
+  const own=L=>{const[w,h]=L.m?sz(L.m.el):[0,0];return L.si==null&&w>0&&L.cz<1.01&&Math.abs(L.w/L.h/(w/h)-1)<.03},mixed=(A.si==null)!==(B.si==null),free=mixed?[A,B].filter(own):[];
+  for(const k of['m','cz','cx','cy','look','fx','fy']){const t=A[k];A[k]=B[k];B[k]=t}
+  if(mixed)[A,B].forEach(L=>{L.cz=1;L.cx=L.cy=0});
+  free.forEach(L=>{const[w,h]=L.m?sz(L.m.el):[0,0];if(!w)return;const a=L.w*L.h;L.w=Math.sqrt(a*w/h);L.h=a/L.w});
+  A.auto=B.auto=false;
+}
 function panMove(e){
   const d=drag,b=bounds(view.z);
   if(!d.ax){   // decide the direction once: sideways swipes never drift up or down
@@ -811,10 +911,7 @@ function stepEdge(now){
 function carry(g){
   const l=toXY(g.px,g.py);
   if(g===lift){
-    [g.x,g.y]=snapMove(g.L,l.x,l.y,l.k);const T=topHit(l.x,l.y,g.L);if(T&&T.t==='p'&&!T.m)guides=[];
-    // photos that came in as a pile are being arranged by hand: dropping them on each other moves, it never swaps (a layout clears L.pile)
-    if(T&&T.t==='p'&&!T.m){g.tgt=g.L.m?T:null;return}   // an empty frame takes the photo
-    g.tgt=T&&T.t==='p'&&!T.pile&&!g.L.pile&&!overlap(T,g.L)?T:null;return}
+    g.tgt=dropOn(g,l);if(g.tgt){g.x=l.x;g.y=l.y;guides=[]}else[g.x,g.y]=snapMove(g.L,l.x,l.y,l.k);return}
   if(g.grp){
     const[x,y]=snapMove(g.box,g.X0+l.x-g.sx,g.Y0+l.y-g.sy,l.k,multi);g.grp.forEach(o=>{o.L.X=o.X+x-g.X0;o.L.Y=o.Y+y-g.Y0});return}
   const[nx,ny]=snapMove(g.L,g.X0+l.x-g.sx,g.Y0+l.y-g.sy,l.k);g.L.X=nx;g.L.Y=ny;
@@ -912,10 +1009,10 @@ function endPtr(e){
     if(g.moved&&inside&&!cancel){
       save();
       if(tgt&&!tgt.m){
-        Object.assign(tgt,{m:L.m,cz:1,cx:0,cy:0,look:L.look});act=slideOf(tgt);sel=tgt;
+        Object.assign(tgt,{m:L.m,cz:1,cx:0,cy:0,look:L.look,fx:L.fx,fy:L.fy});act=slideOf(tgt);sel=tgt;
         if(L.auto)L.auto=false;
         if(L.si!=null)L.m=null;else layers=layers.filter(q=>q!==L);   // a layout frame stays behind, empty
-      }else if(tgt){for(const k of['m','cz','cx','cy','look']){const t=L[k];L[k]=tgt[k];tgt[k]=t}say('Swapped')}
+      }else if(tgt){swapPics(L,tgt);sel=tgt;act=slideOf(tgt);say('Swapped')}
       else{L.X=g.x;L.Y=g.y;act=slideOf(L)}
     }
     if(g.edged)settle();
@@ -1315,7 +1412,6 @@ $('zoom').oninput=e=>{if(sel&&sel.t==='p'){sel.cz=+e.target.value;$('zoomV').tex
 $('bw').oninput=e=>{stT().bw=+e.target.value;$('bwV').textContent=e.target.value;dirty=true};
 $('rad').oninput=e=>{stT().r=+e.target.value;$('radV').textContent=e.target.value;dirty=true};
 ['zoom','bw','rad'].forEach(id=>{$(id).onchange=()=>{strip();schedSave()};$(id).addEventListener('pointerdown',()=>save())});
-$('useDef').onclick=()=>{if(!sel||sel.t!=='p')return;D.bw=sel.bw;D.bc=sel.bc;D.r=sel.r;say('New photos will use this style');schedSave()};
 $('allStyle').onclick=()=>{const T=stT();save();layers.forEach(L=>{if(L.t==='p'){L.bw=T.bw;L.bc=T.bc;L.r=T.r}});sync();say('Applied to all photos')};
 $('resetCrop').onclick=()=>{if(sel&&sel.t==='p'){save();sel.cz=1;sel.cx=0;sel.cy=0;sync()}};
 $('clear').onclick=()=>{if(sel&&sel.t==='p'){save();sel.m=null;sync()}};
@@ -1574,6 +1670,7 @@ const vmime=()=>typeof MediaRecorder==='undefined'?null:['video/mp4','video/webm
 const exList=()=>ex.scope==='all'?[...Array(N).keys()]:[curSlide()];
 function qScale(w,h){return Math.min(ex.q,16000/w,100e6/(w*h))}
 function expUI(){
+  ['xf','xs','xt','xq','xd'].forEach(paint);
   const car=ex.fmt==='car',lg=ex.fmt==='long',vd=ex.fmt==='vid';
   $('xScope').hidden=!car;$('xImg').hidden=vd;$('xVid').hidden=!vd;
   $('xs').children[1].textContent='All slides ('+N+')';

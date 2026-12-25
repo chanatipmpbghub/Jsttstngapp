@@ -4,7 +4,7 @@ Goal: a better, personal version of the SCRL app (carousel and collage maker for
 
 ## What the user cares about (keep honoring these)
 - Easy to use on a phone, SCRL-like: canvas in the middle, bottom toolbar, panels that slide up, a context row under the canvas for the selected item.
-- Free layout: every photo, video and text is its own layer (drag, resize, rotate, pinch). Long press picks a photo up; in a layout, dropping it on another frame swaps the two.
+- Free layout: every photo, video and text is its own layer (drag, resize, rotate, pinch). Hold = place it (`pickUp()`, `dropOn()`, `swapPics()`): dropped on a layout photo the two change places, on an empty frame it fills it; works for tapped and untapped photos, loose or framed. Tap, then drag at once = move freely, also over a layout.
 - Resizing is one-sided: the opposite side or corner never moves (`resizeFrom()`); no growing from the centre.
 - Swiping must never move a photo by accident: only a selected (tapped) or held photo moves. Sliding is one continuous strip with momentum; only the vertical direction is locked, no page-by-page snapping.
 - Imports stay on the current slide as one diagonal stack, however many; never spread them out or force new slides.
@@ -24,6 +24,8 @@ Goal: a better, personal version of the SCRL app (carousel and collage maker for
 - `pool[]`: imported media `{id, blob, url, el, type}`. IndexedDB: `media:<id>` blobs (ids unique across projects), `p:<pid>` project JSON (its `pool` lists its media ids), `m:<pid>` `{id,updated,thumb}` for the project list, `cur` last open project. `schedSave()` runs from `sync()`; `saveNow()` writes at once. `migrate()` converts the version 6 `proj` record.
 - Files dropped from other apps land in the invisible file field `#dropIn` and go through `addFiles(files, at)`, the same path as the Add button. The system photo picker's size can't be changed by a web page.
 - Several at once: `multi` is null or the picked layers (`sel` is null meanwhile). `gbox()` is their box, `groupSize()` scales from a corner, `uid` lets undo find them again.
+- Defaults for new projects: record `defs` {margin,gap,bw,bc,r}, applied by `freshSet()`; existing projects keep their own values.
+- Grid panel: `gridUI()`; reordering goes through `moveSlides(order)`. While dragging only the CSS order changes.
 - Templates: `t:<id>` records in IndexedDB. `makeTemplate()` turns photos into empty frames (`tpl:1`), `useTemplate()` inserts slides. Slide backgrounds are layers with `t:'b'`, drawn first and never selectable.
 - Looks: `L.look` (all keys are listed at the top of `look.js`), `L.tr` transparency, `L.sd` shadow. `picL()` keeps finished pictures in `looks`; `fine` = export size. Playing videos go through `Look.run(..., live)` once per new frame (`m.fr`, from requestVideoFrameCallback). The vignette is drawn by `vignette()` because it follows the frame. The panel's sliders come from the table `LSL`. Replace `L.look`, never change it in place (undo shares it). Check with `node tests/look.mjs`.
 - Trim: `m.t0`, `m.len` belong to the video, not the layer; `range(m)` gives start and end, `looped()` repeats it. Presets: IndexedDB `lens`, `looks`.
@@ -32,7 +34,7 @@ Goal: a better, personal version of the SCRL app (carousel and collage maker for
 - Speed: `m.rate` (saved in `rates`), set on the element by `setRate()`. Sound played apart from the picture is stretched by `fitSound()`/`stretch()`, which keeps the pitch. Trim, looping and steadying all count in the video's own time; only `slideLen()` divides by the speed.
 - Whether a video plays is `m.user` (what the user started), not `el.paused`: a video that is only loading its first picture isn't paused either.
 - Steady: `steady.js` has no browser code (`node tests/steady.mjs`). `measure()` plays the part once and stores the camera path as `m.path` (IndexedDB `stab:<id>`); `m.sb {amt,f}` are the settings; `steadyAt()` gives the correction for the frame on screen and `put()` paints with it.
-- Backups: an uncompressed zip with `frameroll.json` and `media/`. `openBackup()` gives projects and media new ids and undoes everything when it fails. If a new kind of record belongs to a project, add it to `backUp()` and `openBackup()`.
+- Backups: an uncompressed zip with `frameroll.json` and `media/`. `openBackup()` gives projects and media new ids and undoes everything when it fails. **Never store a slice of a file in IndexedDB**: WebKit writes the whole file, and after a restart the slice reads as garbage (seen with WebKitGTK 2.52). `solid()` rewrites it, big ones through a temporary file in OPFS. If a new kind of record belongs to a project, add it to `backUp()` and `openBackup()`.
 - Sound: the video element plays its own sound (`playVid()` must be called straight from a tap). Exports decode it with `soundOf()`.
 - Videos: iOS paints nothing for a paused, never played video. `prime()` plays it muted briefly, `grab()` keeps a still (`m.still`), `pic(m)` chooses still or live element, `needTap` retries on the next tap.
 - Piles: `pileUp()` places photos, `L.pile` remembers the spot, `inPile()` is false once the user has moved or resized the photo.

@@ -1,5 +1,24 @@
 # Changelog
 
+## 7.2.0
+- Arrange my photos button in the Layout panel: puts the loose photos of the slide into its empty frames. Photos that don't fit stay on the slide.
+
+## 7.1.0
+- Videos show their picture instead of a blank box: each one is played silently for a moment and its first frame is kept. If iOS holds a video back it says "Tap to load"; a file that can't be opened says so.
+- Changing the layout never moves or removes photos. It only lays empty frames under them, and replaces the previous empty frames.
+- Added photos are never placed into layout frames automatically. To fill a frame, tap it first and add, or hold a photo and drop it on the frame.
+- Bigger photo picker: three large tiles per row, and on phones the Add panel takes most of the screen.
+- Empty frames are no longer exported when a border is set.
+
+## 7.0.0
+- Swiping changes slides, even when the finger starts on a photo. A photo moves only after it is tapped (selected), or when it is held and picked up. Tapping a selected photo again deselects it.
+- SCRL-like sliding: locked to left and right, follows the finger, a short flick is enough, a hard flick passes several slides, and it always lands centred on a slide.
+- Carrying a photo to the screen edge scrolls to the neighbouring slides.
+- Imported photos are piled on the current slide, with every photo's top-left corner free, instead of each making a new slide. Photos the user has already placed are not moved.
+- Tapping a photo in the Add tray replaces the selected photo only after Replace was tapped; otherwise it is added.
+- Projects: picture-only list (first slide as cover), new project, delete (two taps). The version 6 project is carried over.
+- A message appears when the device is out of storage.
+
 ## 6.0.0
 - Free zoom and pan of the whole canvas: pinch, two-finger drag, wheel, and − / + / fit buttons.
 - Double-tapping a photo no longer starts crop. Crop is only started with the Crop button.

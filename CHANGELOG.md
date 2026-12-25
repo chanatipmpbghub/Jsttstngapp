@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.6.0
+- Snapping while resizing: the edge catches on other photos' edges, and the size catches on the same width or height as another photo (that photo gets a dashed outline). Moving also lines up with other photos.
+- Select: pick several photos and texts, then move them together (also to another slide), resize from a corner, copy, delete, give them the same size or even gaps.
+- My templates (Layout panel): save one slide or all slides as a picture-only template with frames, text, borders and background. Using one adds new slides after the current one and never changes existing slides.
+
 ## 7.5.0
 - Resizing goes in the direction you drag: the opposite side or corner stays where it is. Every corner and every side has a handle.
 - In crop mode the frame stops at the edge of the photo.

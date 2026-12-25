@@ -10,7 +10,7 @@ Goal: a better, personal version of the SCRL app (carousel and collage maker for
 - Imports stay on the current slide as one diagonal stack, however many; never spread them out or force new slides.
 - Several projects, shown as cover pictures without names or other text.
 - A layout never moves, removes or auto-fills photos. The user arranges by hand, or taps Arrange my photos. Suggest first before changing this.
-- Snapping must be weak (it was too strong before). Default is "Light".
+- Snapping must be weak (it was too strong before). Default is "Light". It covers moving (`snapMove()`) and resizing (`snapSize()`: edges, same width, same height).
 - No accidental crop: crop starts only from the Crop button.
 - Crop shows the rest of the photo faded outside the frame, with a ratio bar and a custom ratio at the end.
 - Style can be preset before selecting anything, then changed per photo.
@@ -23,6 +23,8 @@ Goal: a better, personal version of the SCRL app (carousel and collage maker for
 - `layers[]`: `{t:'p'|'t', X,Y (center), w,h, rot, fx,fy (flip), ...}`. Photos also have `m` (media object), `cz` (zoom 1..6 on top of cover-fit), `cx,cy` (-1..1 pan inside frame), `bw,bc,r` (border width, color, corner radius). Text has `s, size, color, f`.
 - `pool[]`: imported media `{id, blob, url, el, type}`. IndexedDB: `media:<id>` blobs (ids unique across projects), `p:<pid>` project JSON (its `pool` lists its media ids), `m:<pid>` `{id,updated,thumb}` for the project list, `cur` last open project. `schedSave()` runs from `sync()`; `saveNow()` writes at once. `migrate()` converts the version 6 `proj` record.
 - Files dropped from other apps land in the invisible file field `#dropIn` and go through `addFiles(files, at)`, the same path as the Add button. The system photo picker's size can't be changed by a web page.
+- Several at once: `multi` is null or the picked layers (`sel` is null meanwhile). `gbox()` is their box, `groupSize()` scales from a corner, `uid` lets undo find them again.
+- Templates: `t:<id>` records in IndexedDB. `makeTemplate()` turns photos into empty frames (`tpl:1`), `useTemplate()` inserts slides. Slide backgrounds are layers with `t:'b'`, drawn first and never selectable.
 - Videos: iOS paints nothing for a paused, never played video. `prime()` plays it muted briefly, `grab()` keeps a still (`m.still`), `pic(m)` chooses still or live element, `needTap` retries on the next tap.
 - Piles: `pileUp()` places photos, `L.pile` remembers the spot, `inPile()` is false once the user has moved or resized the photo.
 - `view {z,x,y,auto,fit}`: free zoom/pan of the editor. `bounds(z)` says where the view may rest, `settle()` ends every gesture (momentum, ends of the strip), `flyTo()/stepFly()` animate. `drawR()` renders with the view transform. Export uses `draw(ctx, x0, scale, false)` with no UI.

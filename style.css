@@ -116,3 +116,12 @@ input[type=text],input[type=number],select{font-size:16px}
 #dropIn.on{pointer-events:auto}
 /* these would cover the corner and side handles of a selected photo */
 #stage.picked .nav,#stage.picked #zoomCtl{display:none}
+#ctx .hint{flex:0 1 auto;min-width:0}
+#multiBar .cb{width:62px;white-space:nowrap}
+.cb:disabled{opacity:.35}
+#mCount{flex:none;min-width:78px;text-align:center;font-weight:600;font-size:13px;color:var(--mute)}
+#tpls{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0}
+.tpl{position:relative;max-width:100%}
+.tplUse{display:block;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surf);cursor:pointer;max-width:100%;line-height:0}
+.tplUse img{height:120px;max-width:100%;object-fit:contain;pointer-events:none}
+.tpl .pjDel{right:4px;bottom:4px;min-width:36px;height:36px}

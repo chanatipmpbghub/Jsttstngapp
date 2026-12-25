@@ -107,12 +107,51 @@ async function run(name,opt){
   ok(true,'resizing pulls one side only (checked every handle, rotated, cropping, text)');
   await pg.evaluate(()=>{layers=layers.filter(L=>slideOf(L)!==6);const L=mkP({m:pool[1],X:6*U+540,Y:675,w:600,h:700});layers.push(L);sel=L;cropMode=false;sync()});await wait(100);await pg.screenshot({path:shots+'/'+name+'-handles.png'});
   await pg.evaluate(()=>{sel=null;cropMode=false;sync()});
+  // snapping to a neighbour
+  const two=(o,snap=1)=>pg.evaluate(([o,snap])=>{st.snap=snap;multi=null;layers=layers.filter(L=>slideOf(L)!==6);layers.push(mkP({m:pool[0],X:6*U+250,Y:400,w:300,h:500}));const L=mkP({m:pool[1],...o,X:6*U+o.X});layers.push(L);sel=L;cropMode=false;act=6;fitSlide(6);sync();render();return K()},[o,snap]);
+  const last=()=>pg.evaluate(()=>{const L=layers.at(-1);return{w:L.w,h:L.h,X:L.X-6*U,top:L.Y-L.h/2,bot:L.Y+L.h/2}});
+  const pull=async(x,y,X,Y,shot)=>{const a=await at(6480+x,y),b=await at(6480+X,Y);await T('touchStart',[a]);for(let i=1;i<=6;i++)await T('touchMove',[[a[0]+(b[0]-a[0])*i/6,a[1]+(b[1]-a[1])*i/6]]);await wait(40);const g=await pg.evaluate(()=>guides.map(g=>g.L?'size':'line'));if(shot)await pg.screenshot({path:shot});await T('touchEnd',[]);await wait(40);return g};
+  let kk=await two({X:700,Y:300,w:300,h:300}),gd=await pull(700,450,700,650+4*kk,shots+'/'+name+'-snap.png');let z=await last();
+  ok(Math.abs(z.bot-650)<.01&&Math.abs(z.h-500)<.01&&Math.abs(z.top-150)<.01&&gd.includes('size'),'pulling the bottom catches at the neighbour, same height',{z,gd});
+  await two({X:700,Y:700,w:300,h:300});gd=await pull(700,850,700,1050-4*kk);z=await last();ok(Math.abs(z.h-500)<.01&&gd.includes('size'),'same height also when not level',{z,gd});
+  await two({X:700,Y:700,w:200,h:300});await pull(800,850,800+100-3*kk,850+150-3*kk);z=await last();ok(Math.abs(z.w-300)<.01&&Math.abs(z.h-450)<.01,'a corner catches the same width and keeps the shape',z);
+  await two({X:700,Y:300,w:300,h:300});await pull(700,450,700,650+16*kk);z=await last();ok(Math.abs(z.bot-650-16*kk)<2,'and lets go again a little further',z);
+  await two({X:700,Y:300,w:300,h:300},0);await pull(700,450,700,650+4*kk);z=await last();ok(Math.abs(z.bot-650-4*kk)<2,'no snapping when it is off',z);
+  await two({X:700,Y:500,w:300,h:300});await pull(700,500,700+30,300+3*kk);z=await last();ok(Math.abs(z.top-150)<.01,'moving lines up with the neighbour’s top',z);
+  // several at once
+  const fresh=()=>pg.evaluate(()=>{multi=null;sel=null;layers=layers.filter(L=>slideOf(L)!==6);for(const[x,y,w,h]of[[200,300,260,300],[560,360,200,240],[860,320,240,300]])layers.push(mkP({m:pool[1],X:6*U+x,Y:y,w,h}));act=6;fitSlide(6);sync()});
+  const G=()=>pg.evaluate(()=>({n:multi&&multi.length,act,L:layers.filter(L=>L.t==='p').slice(-3).map(L=>({X:L.X-6*U,Y:L.Y,w:L.w,h:L.h}))})),P6=(x,y)=>at(6480+x,y);
+  await fresh();await wait(50);await pg.click('#cSel');await tap(await P6(200,300));await tap(await P6(560,360));let g=await G();ok(g.n===2,'tapping picks photos',g);
+  await tap(await P6(560,360));g=await G();ok(g.n===1,'tapping again lets go');await tap(await P6(560,360));
+  await drag(await P6(200,300),await P6(260,700));g=await G();ok(Math.abs(g.L[0].Y-700)<30&&Math.abs(g.L[1].Y-g.L[0].Y-60)<1&&g.L[2].Y===320,'picked photos move together, the rest stays',g);
+  await pg.click('#undo');await wait(100);g=await G();ok(g.n===2&&g.L[0].Y===300,'undo keeps the selection',g);
+  await pg.click('#mAll');g=await G();ok(g.n===3,'All picks the slide');await pg.screenshot({path:shots+'/'+name+'-multi.png'});
+  await drag(await P6(980,480),await P6(980-250,480-90),{end:120});g=await G();ok(g.L[0].w<240&&Math.abs(g.L[0].X-g.L[0].w/2-70)<1.5&&Math.abs(g.L[0].Y-g.L[0].h/2-150)<1.5,'group corner resizes, opposite corner stays',g);await pg.click('#undo');
+  await pg.click('#mSame');g=await G();ok(g.L.every(L=>L.w===g.L[0].w&&L.h===g.L[0].h),'same size',g);
+  await pg.click('#mSpace');g=await G();ok(Math.abs((g.L[1].X-g.L[0].X)-(g.L[2].X-g.L[1].X))<1,'even gaps',g);
+  const c0=await pg.evaluate(()=>layers.length);await pg.click('#mCopy');ok(await pg.evaluate(n=>layers.length===n+3&&multi.length===3,c0),'copy');await pg.click('#mDel');ok(await pg.evaluate(n=>layers.length===n&&!multi.length,c0),'delete');
+  await drag(await P6(540,1000),await P6(700,1000),{hold:550});g=await G();ok(g.n===0,'swiping still slides while selecting');await pg.click('#mDone');ok((await G()).n===null,'Done ends it');
+  // templates
+  await fresh();await pg.evaluate(()=>{layers.push({t:'t',s:'Title',f:'sans',X:6*U+540,Y:900,w:300,h:150,rot:0,fx:0,fy:0,size:100,color:'#111111'});layers.at(-2).bw=20;layers.at(-2).rot=.2;st.bg='#ffe0a0';if(tool!=='layout')openTool('layout');sync()});
+  await pg.click('#tSaveOne');await pg.waitForSelector('.tplUse');await wait(200);await pg.screenshot({path:shots+'/'+name+'-tpl.png'});
+  await pg.evaluate(()=>{st.bg='#ffffff';act=1;fitSlide(1);sync()});const o0=await pg.evaluate(()=>({N,l:layers.map(L=>[L.X>2*U?L.X+U:L.X,L.Y,L.w])}));
+  await pg.click('.tplUse');await wait(500);
+  let r=await pg.evaluate(o=>{const on=layers.filter(L=>slideOf(L)===2),c=mkc(U,H()),x=c.getContext('2d');draw(x,2*U,1,false);return{N,act,p:on.filter(L=>L.t==='p'&&!L.m).length,t:on.filter(L=>L.t==='t').map(L=>L.s),same:JSON.stringify(layers.slice(0,o.l.length).map(L=>[L.X,L.Y,L.w]))===JSON.stringify(o.l),px:[...x.getImageData(5,5,1,1).data],bg:st.bg}},o0);
+  ok(r.N===o0.N+1&&r.act===2&&r.p===3&&r.t[0]==='Title'&&r.same&&r.px[2]===160&&r.bg==='#ffffff','template adds one slide with frames, text and its background; other slides are untouched',r);
+  await add(3,10);await pg.evaluate(()=>{if(tool!=='layout')openTool('layout')});await pg.click('#arrange');await wait(200);
+  ok(await pg.evaluate(()=>{const f=layers.filter(L=>slideOf(L)===2&&L.t==='p');return f.length===3&&f.every(L=>L.m)&&f.some(L=>L.bw===20&&L.rot===.2)}),'arranging fills it and keeps border and angle');
+  await pg.evaluate(()=>{act=0;sync()});await pg.click('#tSaveAll');await wait(500);ok(await pg.locator('.tplUse').count()===2,'whole carousel saved as a second template');
+  await pg.click('.tpl .pjDel >> nth=0');await pg.click('.tpl .pjDel >> nth=0');await wait(300);ok(await pg.locator('.tplUse').count()===1,'template deleted after two taps');
+  await pg.evaluate(()=>{if(tool)openTool(tool);if(tool)openTool('add')});await pg.evaluate(()=>{fitSlide(curSlide());sync()});await wait(300);
   // pinch zoom keeps working, then settles
   await pg.evaluate(()=>{sel=null;sync()});await T('touchStart',[[m[0]-40,m[1]],[m[0]+40,m[1]]]);for(let i=1;i<6;i++){await T('touchMove',[[m[0]-40-i*15,m[1]],[m[0]+40+i*15,m[1]]]);await wait(15)}await T('touchEnd',[]);await wait(600);
   t=await S();ok(t.z*1080>t.cw&&t.L.length>10,'pinch zooms the view',t.z);await pg.click('#zFit');await wait(400);
   // 4: projects
   await pg.click('#projBtn');await wait(300);ok(await pg.locator('.pjOpen img').count()===1,'project list shows a cover');
   const before=await S();await pg.click('.pjNew');await wait(400);t=await S();ok(!t.L.length&&!t.pool&&t.N===1,'new project is empty',t);
+  r=await pg.evaluate(async()=>{const k=(await idbOp('readonly',s=>s.getAllKeys())).find(k=>String(k).startsWith('t:')),T=await idbGet(k);useTemplate({...T,h:1080,ra:1,rb:1});const o={N,h:H(),n:layers.filter(L=>L.t==='p').length,want:T.layers.filter(L=>L.t==='p').length,TN:T.N};
+    setRatio(4,5);useTemplate({...T,h:1080,ra:1,rb:1});o.N2=N;o.h2=H();o.in=layers.filter(L=>L.t==='p').every(L=>L.Y>0&&L.Y<H());layers=[];N=1;act=0;hist=[];fitSlide(0);sync();return o});
+  ok(r.N===r.TN&&r.h===1080&&r.n===r.want&&r.N2===2*r.TN&&r.h2===1350&&r.in,'a blank project takes the template ratio, another ratio is adapted',r);
   await add(3,200);await wait(200);await pg.click('#projBtn');await wait(300);ok(await pg.locator('.pjOpen img').count()===2,'two covers');
   ok((await pg.locator('#projGrid').innerText()).trim()==='','no text on the tiles');await pg.screenshot({path:shots+'/'+name+'-projects.png'});
   await pg.click('.pjOpen >> nth=1');await wait(700);t=await S();ok(t.L.length===before.L.length&&t.N===before.N&&t.pool===before.pool&&t.L.every((l,i)=>(l.m??null)===(before.L[i].m??null)&&Math.abs(l.X-before.L[i].X)<1),'first project comes back whole');

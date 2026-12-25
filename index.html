@@ -34,6 +34,7 @@
   <div id="ctx">
     <div class="ctxIn" id="normBar">
       <span class="hint" id="ctxHint">Swipe to change slides. Tap a photo first, then drag to move it. Or hold it to pick it up.</span>
+      <button class="cb" id="cSel"><span data-ic="select"></span><span class="lb">Select</span></button>
       <button class="cb" id="cCrop"><span data-ic="crop"></span><span class="lb">Crop</span></button>
       <button class="cb" id="cPlay"><span data-ic="play"></span><span class="lb">Play</span></button>
       <button class="cb" id="cRep"><span data-ic="swap"></span><span class="lb">Replace</span></button>
@@ -41,6 +42,15 @@
       <button class="cb" id="dup"><span data-ic="copy"></span><span class="lb">Copy</span></button>
       <button class="cb" id="cPos"><span data-ic="move"></span><span class="lb">Position</span></button>
       <button class="cb danger" id="del"><span data-ic="trash"></span><span class="lb">Delete</span></button>
+    </div>
+    <div class="ctxIn" id="multiBar" hidden>
+      <button class="rc done" id="mDone"><span data-ic="check"></span>Done</button>
+      <span id="mCount" role="status"></span>
+      <button class="cb" id="mAll"><span data-ic="frame"></span><span class="lb">All</span></button>
+      <button class="cb" id="mCopy"><span data-ic="copy"></span><span class="lb">Copy</span></button>
+      <button class="cb" id="mSame"><span data-ic="same"></span><span class="lb">Same size</span></button>
+      <button class="cb" id="mSpace"><span data-ic="space"></span><span class="lb">Even gaps</span></button>
+      <button class="cb danger" id="mDel"><span data-ic="trash"></span><span class="lb">Delete</span></button>
     </div>
     <div class="ctxIn" id="cropBar" hidden></div>
   </div>
@@ -60,6 +70,10 @@
       <button class="b" id="arrange" style="width:100%;margin-top:10px;padding:12px">Arrange my photos</button>
       <div class="f"><label for="margin">Margin</label><input id="margin" type="range" min="0" max="120" value="40"><span class="v" id="marginV"></span></div>
       <div class="f"><label for="gap">Gap</label><input id="gap" type="range" min="0" max="80" value="16"><span class="v" id="gapV"></span></div>
+      <h3>My templates</h3>
+      <p class="note" id="tplNote">Save a design to use it again. It keeps the frames, text and background, not the photos.</p>
+      <div id="tpls"></div>
+      <div class="row"><button class="b" id="tSaveOne">Save this slide</button><button class="b" id="tSaveAll">Save all slides</button></div>
       <h3>Panorama</h3>
       <p class="note">Stretch the selected photo across several slides.</p>
       <div class="seg" id="pano"></div>

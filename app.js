@@ -1,8 +1,8 @@
 'use strict';
-const APP_VERSION='7.16.0';
+const APP_VERSION='7.17.0';
 
 /* ---------- icons ---------- */
-const IC={grip:'M9 6v12M15 6v12',dots:'M5 12h.01M12 12h.01M19 12h.01',addL:'M20 4v16M4 6h11v12H4zM9.5 9.5v5M7 12h5',addR:'M4 4v16M9 6h11v12H9zM14.5 9.5v5M12 12h5',dupS:'M8 8h12v12H8zM14 11.5v5M11.5 14h5M4 15V4h11',mvL:'M20 4v16M4 6h11v12H4zM12 12H7M9 10l-2 2 2 2',mvR:'M4 4v16M9 6h11v12H9zM12 12h5M15 10l2 2-2 2',speed:'M4 18a9 9 0 1 1 16 0M12 14l4-5M12 14h.01',save:'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',open:'M12 15V3M7 8l5-5 5 5M4 17v3h16v-3',look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',trim:'M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12',sound:'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',mute:'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
+const IC={grip:'M9 6v12M15 6v12',dots:'M5 12h.01M12 12h.01M19 12h.01',addL:'M20 4v16M4 6h11v12H4zM9.5 9.5v5M7 12h5',addR:'M4 4v16M9 6h11v12H9zM14.5 9.5v5M12 12h5',dupS:'M8 8h12v12H8zM14 11.5v5M11.5 14h5M4 15V4h11',mvL:'M20 4v16M4 6h11v12H4zM12 12H7M9 10l-2 2 2 2',mvR:'M4 4v16M9 6h11v12H9zM12 12h5M15 10l2 2-2 2',save:'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',open:'M12 15V3M7 8l5-5 5 5M4 17v3h16v-3',look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',tune:'M3 7h9M18 7h3M15 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 17h3M12 17h9M9 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',check:'M5 13l4 4L19 7',
 move:'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20',tofront:'M12 20V8M6 14l6-6 6 6M5 4h14',toback:'M12 4v12M6 10l6 6 6-6M5 20h14',
 aL:'M4 3v18M8 7h12M8 14h8',aC:'M12 3v18M5 7h14M8 14h8',aR:'M20 3v18M4 7h12M8 14h8',aT:'M3 4h18M7 8v12M14 8v8',aM:'M3 12h18M7 5v14M14 8v8',aB:'M3 20h18M7 4v12M14 8v8',
 flipH:'M12 3v18M7 8l-5 4 5 4zM17 8l5 4-5 4z',flipV:'M3 12h18M8 7l4-5 4 5zM8 17l4 5 4-5z',fillS:'M3 3h18v18H3zM7 7h10v10H7z',fitS:'M3 3h18v18H3zM8 9h8v6H8z',fillW:'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4',fillH:'M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4'};
@@ -236,7 +236,7 @@ function drawR(c,x0,y0,s,ui){
 }
 const draw=(c,x0,s,ui)=>drawR(c,x0,0,s,ui);
 const vidsIn=(x0,w)=>[...new Set(layers.filter(L=>L.t==='p'&&L.m&&L.m.type==='video'&&Math.abs(L.X-(x0+w/2))<w/2+Math.hypot(L.w,L.h)/2).map(L=>L.m))];
-function render(){const dpr=cv.width/(cv.clientWidth||1);drawR(cx,view.x,view.y,view.z*dpr,true);slideBtns()}
+function render(){const dpr=cv.width/(cv.clientWidth||1);drawR(cx,view.x,view.y,view.z*dpr,true);slideBtns();frameBtns()}
 function tick(now){stepFly(now);stepEdge(now);let pl=false;layers.forEach(L=>{if(L.m&&L.m.type==='video'&&!L.m.el.paused){pl=true;if(L.m.user&&!L.m.rec){looped(L.m);stepMix(L.m)}}});if(pl)trimHead();if(dirty||pl){render();dirty=false}requestAnimationFrame(tick)}
 
 /* ---------- free zoom and pan ---------- */
@@ -315,7 +315,6 @@ new ResizeObserver(resizeCv).observe($('stage'));
 $('zIn').onclick=()=>{zoomAt(1.3);actFromView();sync(true)};
 $('zOut').onclick=()=>{zoomAt(1/1.3);actFromView();sync(true)};
 $('zFit').onclick=()=>{if(view.auto&&view.fit&&view.fit.w===U&&Math.abs(view.fit.x-curSlide()*U)<2&&N>1)fitAll();else fitSlide(curSlide());sync(true)};
-$('prev').onclick=()=>{sel=null;goSlide(curSlide()-1,true)};$('next').onclick=()=>{sel=null;goSlide(curSlide()+1,true)};
 
 /* ---------- strip, and the buttons below each slide ---------- */
 function strip(){
@@ -344,21 +343,21 @@ function slideBtns(){
     m.onclick=()=>slideMenu(i,m);g.onclick=()=>{if(performance.now()-sortT>400)slideMenu(i,g)};sortable(g,i);box.appendChild(d);sB.push(d)}
   sB.forEach((d,i)=>{const x=(i*U+U/2-view.x)*z,off=x<-60||x>cv.clientWidth+60,t='translate('+x.toFixed(1)+'px,'+y+'px) translateX(-50%)';if(d.hidden!==off)d.hidden=off;if(!off&&d._t!==t)d.style.transform=d._t=t});
 }
-/* Moving a slide: all slides shrink into a row under the finger (#sort, pictures of the slides over the canvas), the others make room, and near an edge the row scrolls. */
+/* Moving a slide: all slides shrink into a row in the middle, the held one follows the finger to the left and right (#sort, pictures of the slides over the canvas), the others make room, and near an edge the row scrolls. */
 let sortD=null,sortT=-1e9;
 function sortable(g,i){
   let from=null,tm=0;
-  const go=()=>{clearTimeout(tm);if(from&&!sortD)sortStart(i,from.x,from.y,from.x0)},end=ok=>{clearTimeout(tm);from=null;if(sortD)sortEnd(ok)};
+  const go=()=>{clearTimeout(tm);if(from&&!sortD)sortStart(i,from.x,from.x0)},end=ok=>{clearTimeout(tm);from=null;if(sortD)sortEnd(ok)};
   g.onpointerdown=e=>{if(e.button||from||sortD||N<2)return;try{g.setPointerCapture(e.pointerId)}catch(_){}from={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,id:e.pointerId};tm=setTimeout(go,220)};
-  g.onpointermove=e=>{if(!from||e.pointerId!==from.id)return;from.x=e.clientX;from.y=e.clientY;if(sortD)sortMove(e.clientX,e.clientY);else if(Math.hypot(from.x-from.x0,from.y-from.y0)>6)go()};
+  g.onpointermove=e=>{if(!from||e.pointerId!==from.id)return;from.x=e.clientX;from.y=e.clientY;if(sortD)sortMove(e.clientX);else if(Math.hypot(from.x-from.x0,from.y-from.y0)>6)go()};
   g.onpointerup=e=>{if(from&&e.pointerId===from.id)end(true)};g.onpointercancel=()=>end(false);g.addEventListener('contextmenu',e=>e.preventDefault());
 }
-function sortStart(i,px,py,x0){
+function sortStart(i,px,x0){
   fly=null;closeMenu();sortGone();const r=$('stage').getBoundingClientRect(),W=cv.clientWidth,Hs=cv.clientHeight,z=view.z,w0=U*z,h0=H()*z,w=Math.min(w0,W/3.4,Hs*.6*U/H()),h=w*H()/U,box=document.createElement('div');box.id='sort';
   const el=[...Array(N).keys()].map(k=>{
     const x=(k*U-view.x)*z,near=x<W&&x+w0>0,c=mkc(near?Math.min(1100,w0*1.5):w*2,1),s=c.width/U;c.height=Math.round(H()*s);draw(c.getContext('2d'),k*U,s,false);
     c.style.width=w+'px';c.style.height=h+'px';c.style.transform=sortAt(x+w0/2,h0/2-view.y*z,w,h,w0/w);box.appendChild(c);return c});
-  const x=px-r.left,y=py-r.top;sortD={i,to:i,box,el,w,h,p:w+12,W,Hs,x,y,s:x0-r.left-i*(w+12),l:r.left,t:r.top,yc:cl(y-h/2-26,h/2+8,Hs-h/2-8)};
+  const x=px-r.left;sortD={i,to:i,box,el,w,h,p:w+12,W,x,s:x0-r.left-i*(w+12),l:r.left,yc:cl(h0/2-view.y*z,h/2+8,Hs-h/2-8)};
   $('stage').appendChild(box);el[i].classList.add('up');box.offsetWidth;navigator.vibrate&&navigator.vibrate(25);sortPlace();
   const d=sortD;setTimeout(()=>el[i].classList.add('free'),200);
   d.tm=setInterval(()=>{const last=d.s+(N-1)*d.p,v=d.x>W-60&&last>W-w/2-16?-9:d.x<60&&d.s<w/2+16?9:0;if(v){d.s+=v;sortPlace()}},16);
@@ -366,9 +365,9 @@ function sortStart(i,px,py,x0){
 const sortAt=(x,y,w,h,s=1)=>'translate('+(x-w*s/2).toFixed(1)+'px,'+(y-h*s/2).toFixed(1)+'px) scale('+s.toFixed(4)+')';
 function sortPlace(){
   const d=sortD;d.to=cl(Math.round((d.x-d.s)/d.p),0,N-1);
-  slideOrder(d.i,d.to).forEach((k,n)=>{d.el[k].style.transform=k===d.i?sortAt(d.x,d.y-d.h/2-26,d.w,d.h,1.04):sortAt(d.s+n*d.p,d.yc,d.w,d.h)});
+  slideOrder(d.i,d.to).forEach((k,n)=>{d.el[k].style.transform=k===d.i?sortAt(d.x,d.yc-6,d.w,d.h,1.08):sortAt(d.s+n*d.p,d.yc,d.w,d.h)});
 }
-function sortMove(px,py){sortD.x=px-sortD.l;sortD.y=py-sortD.t;sortPlace()}
+function sortMove(px){sortD.x=px-sortD.l;sortPlace()}
 function sortEnd(ok){
   const d=sortD;sortD=null;sortT=performance.now();clearInterval(d.tm);const to=ok?d.to:d.i,o=slideOrder(d.i,to);
   if(to!==d.i)moveSlides(o,to);else goSlide(to,true);
@@ -429,7 +428,7 @@ function openTool(n){
   document.querySelectorAll('#bar button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===tool)));
   sheetSize();sync();
 }
-// Phone: how high the panel is. The person sets it with the handle, once for Look and Trim, once for all others (share of the app's height, kept in 'ui').
+// Phone: how high the panel is. The person sets it with the handle, once for Look and Edit (tool 'trim'), once for all others (share of the app's height, kept in 'ui').
 let ui={};
 const sheetK=()=>tool==='look'||tool==='trim'?'tall':'rest';
 function sheetSize(){const h=tool&&ui[sheetK()],a=$('app');$('grip').hidden=!tool;a.classList.toggle('sized',h>0);if(h>0)a.style.setProperty('--sh',h*100+'%')}
@@ -460,9 +459,9 @@ function sync(light){
   $('normBar').hidden=cropMode||!!multi;$('cropBar').hidden=!cropMode;
   $('ctxHint').hidden=!!sel;$('stage').classList.toggle('picked',!!sel||!!(multi&&multi.length));
   $('cCrop').hidden=!(p&&sel.m);
-  const isV=!!(p&&sel.m&&sel.m.type==='video');['cPlay','cTrim','cSpd','cSnd'].forEach(id=>$(id).hidden=!isV);
-  if(isV){need(sel.m);const on=sel.m.user;$('cSpd').querySelector('.lb').textContent=rateOf(sel.m)!==1?rateTxt(sel.m):'Speed';$('cPlay').firstChild.innerHTML=ico(on?'pause':'play');$('cPlay').querySelector('.lb').textContent=on?'Pause':'Play';$('cSnd').firstChild.innerHTML=ico(sel.m.mute?'mute':'sound');$('cSnd').querySelector('.lb').textContent=sel.m.mute?'Muted':volOf(sel.m)!==1?Math.round(volOf(sel.m)*100)+'%':'Sound'}
-  $('cLook').hidden=!(p&&sel.m);if(tool==='trim')trimUI();if(tool==='sound')soundUI();if(tool==='speed')speedUI();if(tool==='look')lookUI();
+  const isV=!!(p&&sel.m&&sel.m.type==='video');['cPlay','cTrim'].forEach(id=>$(id).hidden=!isV);
+  if(isV){need(sel.m);const on=sel.m.user;$('cPlay').firstChild.innerHTML=ico(on?'pause':'play');$('cPlay').querySelector('.lb').textContent=on?'Pause':'Play'}
+  $('cLook').hidden=!(p&&sel.m);if(tool==='trim')trimUI();if(tool==='look')lookUI();
   $('cRep').hidden=!p;if(p)$('cRep').querySelector('.lb').textContent=sel.m?'Replace':'Add photo';$('cEdit').hidden=!t;
   ['dup','cPos','del'].forEach(id=>$(id).hidden=!sel);
   if(cropMode&&p){
@@ -477,7 +476,7 @@ function sync(light){
   $('styTarget').textContent=p?'Editing the selected photo.':'No photo selected: this sets the style for new photos. Select a photo to change just that one.';
   $('selOnly').hidden=!p;$('selBtns').hidden=!p;defUI();
   $('bw').value=T.bw;$('bwV').textContent=Math.round(T.bw);$('rad').value=T.r;$('radV').textContent=Math.round(T.r);
-  if(p){$('zoom').value=sel.cz;$('zoomV').textContent=sel.cz.toFixed(1)+'×';$('soundL').hidden=!(sel.m&&sel.m.type==='video');if(sel.m)$('sound').checked=!sel.m.mute}
+  if(p){$('zoom').value=sel.cz;$('zoomV').textContent=sel.cz.toFixed(1)+'×';}
   if(t){$('tin').value=sel.s;$('tsize').value=sel.size;$('tsizeV').textContent=Math.round(sel.size);$('tcol').value=sel.color;$('tfont').value=sel.f||'sans'}
   $('textCtl').hidden=!t;$('noText').hidden=!!t;
   $('noPos').hidden=!!sel;$('posCtl').hidden=!sel;
@@ -489,7 +488,6 @@ function sync(light){
   ['pano','snap'].forEach(paint);
   $('grad').checked=st.grad;
   const i=curSlide();$('mvL').disabled=i<=0;$('mvR').disabled=i>=N-1;
-  $('prev').hidden=i<=0;$('next').hidden=i>=N-1;
   $('undo').disabled=!hist.length;$('redo').disabled=!redo.length;
   $('title').textContent=N>1?'Slide '+(i+1)+' of '+N:'Frameroll';
   if(tool==='export')expUI();if(tool==='canvas')backUI();
@@ -599,7 +597,7 @@ function mkEl(m){
     const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;
     ['muted','playsinline','webkit-playsinline'].forEach(a=>v.setAttribute(a,''));v.preload='auto';m.el=v;setRate(m);
     v.addEventListener('loadedmetadata',()=>{v._w=v.videoWidth;v._h=v.videoHeight;refit(m);if(!isFinite(v.duration))v.currentTime=1e7});   // some recordings only know their length after a look at the end
-    v.addEventListener('durationchange',()=>{if(isFinite(v.duration)&&v.duration<1e6)m.dur=v.duration;if(sel&&sel.m===m){if(tool==='trim')trimUI();if(tool==='speed')speedUI()}});
+    v.addEventListener('durationchange',()=>{if(isFinite(v.duration)&&v.duration<1e6)m.dur=v.duration;if(sel&&sel.m===m&&tool==='trim')trimUI()});
     v.addEventListener('loadeddata',()=>grab(m));
     v.addEventListener('seeked',()=>{if(v.paused&&!m.rec)grab(m);trimHead()});
     v.addEventListener('pause',()=>{if(m.rec||m.gone)return;grab(m);const early=performance.now()-m.since<250;setTimeout(()=>{   // stopped by the iPad itself: right at the start it gets a second try, otherwise the button must say Play again
@@ -947,7 +945,32 @@ async function backUI(){let t=0;try{t=(await idbGet('backed')||{})[pid]||0}catch
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});   // asks the browser not to clear the projects by itself
 
 /* ---------- pointer interaction ---------- */
-const P=new Map();let fillL=null,drag=null,pinch=null,lp=0,didPinch=false;
+/* The + of every empty frame is a real button over the canvas (like the Add button), because the photo menu opens only from a click. A finger that moves, holds, or is one of two goes on to the canvas.
+   Safari on iPhone and iPad drops a click when something new to tap (a toolbar) appears between touching and the click. So nothing is shown before it: see waitFill(). */
+const fB=[];let fP=null;   // fP: the finger on a +
+function frameBtns(){
+  const z=view.z;let n=0;
+  if(ready&&!multi&&!lift&&!cropMode)for(const L of layers){
+    if(L.t!=='p'||L.m)continue;const w=Math.min(64,Math.min(L.w,L.h)*z*.44),x=(L.X-view.x)*z,y=(L.Y-view.y)*z;
+    if(w<28||x<-w||y<-w||x>cv.clientWidth+w||y>cv.clientHeight+w||topHit(L.X,L.Y)!==L||sel&&sel!==L&&hitH(sel,L.X,L.Y))continue;
+    const b=fB[n]||(fB[n]=frameBtn()),t='translate('+(x-w/2).toFixed(1)+'px,'+(y-w/2).toFixed(1)+'px)',s=w.toFixed(1)+'px';n++;b._L=L;if(b._t!==t)b.style.transform=b._t=t;if(b._s!==s)b.style.width=b.style.height=b._s=s;if(b.hidden)b.hidden=false}
+  for(;n<fB.length;n++)if(!fB[n].hidden)fB[n].hidden=true;
+}
+function frameBtn(){
+  const b=document.createElement('button');b.className='fB';b.setAttribute('aria-label','Add a photo to this frame');let L=null;
+  b.onpointerdown=e=>{if(e.button)return;L=b._L;const p={pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY,timeStamp:e.timeStamp};
+    if(fP||P.size){L=null;cv.onpointerdown(p);return}   // a second finger
+    try{b.setPointerCapture(e.pointerId)}catch(_){}fP={...p,held:250,give:()=>{L=null},tm:setTimeout(giveF,250)}};
+  b.onpointermove=e=>{if(fP&&e.pointerId===fP.pointerId&&Math.hypot(e.clientX-fP.clientX,e.clientY-fP.clientY)>6){fP.held=0;giveF();cv.onpointermove(e)}};
+  b.onpointerup=b.onpointercancel=e=>{if(fP&&e.pointerId===fP.pointerId){clearTimeout(fP.tm);fP=null}};
+  b.onclick=()=>{const q=L||fillL;L=fillL=null;if(q)fillFrame(q)};
+  $('fBtns').appendChild(b);return b;
+}
+function giveF(){const q=fP;fP=null;if(q){clearTimeout(q.tm);q.give();cv.onpointerdown(q)}}
+let fillL=null,fillT=0;
+function fillFrame(L){clearTimeout(fillT);if(!layers.includes(L)||L.m)return;sel=L;act=slideOf(L);pickMedia();sync(true)}
+function waitFill(L){sel=fillL=L;dirty=true;clearTimeout(fillT);fillT=setTimeout(()=>{fillL=null;sync(true)},500)}   // an empty frame was tapped: the click comes next
+const P=new Map();let drag=null,pinch=null,lp=0,didPinch=false;
 const toXY=(px,py)=>{const b=cv.getBoundingClientRect();return{x:view.x+(px-b.left)/view.z,y:view.y+(py-b.top)/view.z,k:1/view.z}};
 const toL=e=>toXY(e.clientX,e.clientY);
 const topHit=(x,y,not)=>{for(let i=layers.length-1;i>=0;i--)if(layers[i]!==not&&layers[i].t!=='b'&&hit(layers[i],x,y))return layers[i];return null};
@@ -969,8 +992,9 @@ function startPinch(){
   else pinch={k:'view',d,z:view.z,px:mid2.x,py:mid2.y};
 }
 cv.onpointerdown=e=>{
+  if(fP&&fP.pointerId!==e.pointerId){fP.held=0;giveF()}const hold=450-(e.held||0);
   try{cv.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  clearTimeout(lp);fillL=null;
+  clearTimeout(lp);clearTimeout(fillT);fillL=null;
   if(P.size===2){startPinch();return}
   if(P.size>2)return;
   didPinch=false;const wasFly=!!fly;fly=null;   // touching a gliding view stops it
@@ -989,11 +1013,11 @@ cv.onpointerdown=e=>{
     drag={crop:1,L:sel,sx:l.x,sy:l.y,cx:e.clientX,cy:e.clientY,c0x:sel.cx,c0y:sel.cy,moved:false,sv:false};return}
   // Only a photo that is already selected moves under the finger. Anything else: swipe = change slides, tap = select, hold = pick up.
   // On the selected photo: dragging moves it freely, holding still first picks it up, to be placed in a frame or swapped.
-  if(sel&&hit(sel,l.x,l.y)){if(sel.t==='p')lp=setTimeout(()=>{const T=topHit(l.x,l.y);pickUp(T&&T.t==='p'?T:sel,l)},450);   // the photo you see there, also when the selected one lies under it
+  if(sel&&hit(sel,l.x,l.y)){if(sel.t==='p')lp=setTimeout(()=>{const T=topHit(l.x,l.y);pickUp(T&&T.t==='p'?T:sel,l)},hold);   // the photo you see there, also when the selected one lies under it
     drag={mv:1,L:sel,sx:l.x,sy:l.y,X0:sel.X,Y0:sel.Y,cx:e.clientX,cy:e.clientY,px:e.clientX,py:e.clientY,moved:false,sv:false};return}
   const L=topHit(l.x,l.y);
   drag={pan:1,L,wasFly,sx:l.x,sy:l.y,vx:view.x,vy:view.y,cx:e.clientX,cy:e.clientY,tr:[{t:e.timeStamp,x:e.clientX,y:e.clientY}],moved:false};
-  if(L&&L.t==='p')lp=setTimeout(()=>pickUp(L,l),450);
+  if(L&&L.t==='p')lp=setTimeout(()=>pickUp(L,l),hold);
 };
 function pickUp(L,l){
   if(!drag||drag.moved||P.size!==1||!layers.includes(L))return;
@@ -1170,7 +1194,7 @@ function endPtr(e){
     if(d.wasFly||cancel){settle();sync(true);return}
     if(multi){pick(d.L);return}
     cropMode=false;sel=d.L;if(sel)act=slideOf(sel);else if(d.sx>=0&&d.sx<N*U)act=cl(Math.floor(d.sx/U),0,N-1);
-    if(!cancel)fillL=sel;sync(true);return;
+    if(!cancel&&sel&&sel.t==='p'&&!sel.m)waitFill(sel);else sync(true);return;
   }
   if(d.crop&&!d.moved&&!inImage(d.L,d.sx,d.sy))cropMode=false;   // tap outside the photo leaves crop mode
   if(d.grp){
@@ -1182,17 +1206,16 @@ function endPtr(e){
     else if(!cancel){   // tap: another photo on top gets selected, the same one is let go
       const T=topHit(d.sx,d.sy);
       if(T&&T!==d.L){sel=T;act=slideOf(T)}
-      else if(d.L.t==='p'&&!d.L.m)fillL=d.L;
+      else if(d.L.t==='p'&&!d.L.m){waitFill(d.L);return}
       else sel=null;
     }
   }
   sync();
 }
 cv.onpointerup=endPtr;cv.onpointercancel=endPtr;
-// A tap on an empty frame asks for its photo at once. Here and not in endPtr(), because Safari opens the menu only from a click.
-cv.onclick=()=>{const L=fillL;fillL=null;if(L&&L===sel&&L.t==='p'&&!L.m)pickMedia()};
+cv.onclick=()=>{const L=fillL;fillL=null;if(L)fillFrame(L)};   // beside the + of an empty frame
 let wT=0;
-cv.addEventListener('wheel',e=>{
+$('stage').addEventListener('wheel',e=>{
   e.preventDefault();
   if(cropMode&&sel&&sel.t==='p'){sel.cz=cl(sel.cz*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),1,6);dirty=true;clearTimeout(wT);wT=setTimeout(sync,200);return}
   if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&!e.ctrlKey){
@@ -1395,7 +1418,7 @@ $('lAll').onclick=()=>{const L=lookT()[0];if(!L)return;save();let n=0;layers.for
 /* ---------- trim sheet ---------- */
 const trimM=()=>sel&&sel.t==='p'&&sel.m&&sel.m.type==='video'?sel.m:null,sec=t=>t<60?t.toFixed(1)+' s':Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
 let lens=[];idbGet('lens').then(l=>{if(Array.isArray(l))lens=l;if(tool==='trim')trimUI()},()=>{});   // the user's own lengths, shared by all projects
-$('cTrim').onclick=()=>{if(tool!=='trim')openTool('trim')};
+$('cTrim').onclick=()=>{audioOn();if(tool!=='trim')openTool('trim')};   // audioOn: the level slider may need it, and iPhone allows it only from a tap
 // the length bar is finer for short lengths, so a long recording can still be cut to exactly 3.5 s
 const lenTo=(v,d)=>.3+(d-.3)*Math.pow(v/1000,2),lenFrom=(l,d)=>d>.3?1000*Math.sqrt(cl((l-.3)/(d-.3),0,1)):0;
 let scrub=null;
@@ -1406,7 +1429,7 @@ function setTrim(m,s,l){
   if(m.user)looped(m);else showAt(m,m.t0+.05);trimUI();schedSave();
 }
 function trimUI(){
-  const m=trimM();$('noTrim').hidden=!!m;$('trimCtl').hidden=!m;if(!m)return;
+  const m=trimM();$('noTrim').hidden=!!m;$('trimCtl').hidden=!m;if(!m)return;speedUI();soundUI();
   const r=range(m),l=r.e-r.s;if(!r.d){$('trimSum').textContent='Loading the video…';return}
   $('tLen').value=lenFrom(l,r.d);$('tLenV').textContent=sec(l);$('tStart').max=Math.max(.1,r.d-l);$('tStart').value=r.s;$('tStart').disabled=l>=r.d-.05;$('tLen')._paint();$('tStart')._paint();$('tStartV').textContent=sec(r.s);
   $('filmWin').dataset.l=sec(l);$('trimSum').textContent='Plays '+sec(r.s)+' to '+sec(r.e)+' of '+sec(r.d)+(rateOf(m)!==1?', '+sec(l/rateOf(m))+' at '+rateTxt(m):'');
@@ -1418,7 +1441,7 @@ function trimUI(){
   const mine=lens.some(v=>Math.abs(v-l)<.05);$('tSave').textContent=mine?'Remove preset '+sec(l):'Save '+sec(l)+' as preset';$('tSave').disabled=!mine&&[3,5,10,15].some(v=>Math.abs(v-l)<.05);
   film(m);trimHead();steadyUI();
 }
-// the white line: where the video is now, in the Trim and the Look panel
+// the white line: where the video is now, in the Edit and the Look panel
 const nowOf=m=>m.user?m.el.currentTime:scrub!=null?scrub:m.cold||!inEl(m)?m.stT||0:m.el.currentTime;
 function trimHead(){
   const m=trimM();if(!m||tool!=='trim'&&tool!=='look')return;const d=range(m).d,t=nowOf(m),x=d?cl(t/d,0,1)*100+'%':'0';
@@ -1577,7 +1600,6 @@ $('rad').oninput=e=>{stT().r=+e.target.value;$('radV').textContent=e.target.valu
 $('allStyle').onclick=()=>{const T=stT();save();layers.forEach(L=>{if(L.t==='p'){L.bw=T.bw;L.bc=T.bc;L.r=T.r}});sync();say('Applied to all photos')};
 $('resetCrop').onclick=()=>{if(sel&&sel.t==='p'){save();sel.cz=1;sel.cx=0;sel.cy=0;sync()}};
 $('clear').onclick=()=>{if(sel&&sel.t==='p'){save();sel.m=null;sync()}};
-$('sound').onchange=e=>{if(sel&&sel.m)setMute(sel.m,!e.target.checked)};
 function setMute(m,q){m.mute=q;applySound(m);sync(true)}
 /* Sound level, 0 to 200%. iPhone and iPad don't let a web app change a video's volume, and no browser goes above 100%. In those cases the video plays silently and
    its sound, decoded from the file, plays next to it through a volume control (m.mix). At 100% the video simply plays its own sound. */
@@ -1628,29 +1650,25 @@ async function stretch(b,from,to,q){
   }
   O.forEach((y,c)=>o.copyToChannel(y.subarray(0,n),c));return o;
 }
-$('cSpd').onclick=()=>{if(tool!=='speed')openTool('speed')};
 const RATES=[.25,.5,.75,1,1.5,2,3,4];
 RATES.forEach(k=>{const b=document.createElement('button');b.textContent=k+'×';b.onclick=()=>{const m=trimM();if(m){newRate(m,k);sync(true)}};$('spPre').appendChild(b)});
 function newRate(m,k,moving){m.rate=cl(Math.round(k*100)/100,.25,4);setRate(m);if(m.mix)stopMix(m);if(!moving)applySound(m)}
 function speedUI(){
-  const m=trimM();$('noSpd').hidden=!!m;$('spdCtl').hidden=!m;if(!m)return;const k=rateOf(m),r=range(m),l=(r.e-r.s)/k;
-  $('spd').value=Math.log2(k);$('spd')._paint();$('spdV').textContent=rateTxt(m);[...$('spPre').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(RATES[i]===k)));$('spPlay').textContent=m.user?'Pause':'Play';
+  const m=trimM();if(!m)return;const k=rateOf(m),r=range(m),l=(r.e-r.s)/k;
+  $('spd').value=Math.log2(k);$('spd')._paint();$('spdV').textContent=rateTxt(m);[...$('spPre').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(RATES[i]===k)));
   $('spNote').textContent=r.d?(k===1?'Normal speed. Lasts '+sec(l)+'.':'Lasts '+sec(l)+' instead of '+sec(r.e-r.s)+'.')+(l>180?' Exports stop after 3 minutes.':''):'Loading the video…';
 }
 $('spd').oninput=()=>{const m=trimM();if(m){newRate(m,Math.pow(2,+$('spd').value),true);speedUI()}};$('spd').onchange=()=>{const m=trimM();if(m)applySound(m);sync(true)};
 slide($('spd'),{def:0,nudge:.05});
-$('spPlay').onclick=()=>{const m=trimM();if(m){if(m.user)pauseVid(m);else playVid(m);sync(true)}};
 $('spEvery').onclick=()=>{const m=trimM();if(!m)return;const l=pool.filter(q=>q.type==='video');l.forEach(q=>newRate(q,rateOf(m)));sync(true);say(l.length>1?'All '+l.length+' videos play at '+rateTxt(m)+' now':'This is the only video in the project')};
 const sndM=()=>trimM();
-$('cSnd').onclick=()=>{audioOn();if(tool!=='sound')openTool('sound')};
 function soundUI(){
-  const m=sndM();$('noSnd').hidden=!!m;$('sndCtl').hidden=!m;if(!m)return;const k=Math.round(volOf(m)*100);$('vol').value=k;$('vol')._paint();$('volV').textContent=k+'%';$('sndCtl').classList.toggle('off',!!m.mute);
-  $('sMute').textContent=m.mute?'Turn sound on':'Mute';$('sPlay').textContent=m.user?'Pause':'Play';$('sNoteV').textContent=m.mute?'This video is muted.':k>100?'Above 100% loud parts can sound rough.':'';
+  const m=sndM();if(!m)return;const k=Math.round(volOf(m)*100);$('vol').value=k;$('vol')._paint();$('volV').textContent=k+'%';$('sndCtl').classList.toggle('off',!!m.mute);
+  $('sMute').textContent=m.mute?'Turn sound on':'Mute';$('sNoteV').textContent=m.mute?'This video is muted.':k>100?'Above 100% loud parts can sound rough.':'';
 }
 $('vol').oninput=()=>{const m=sndM();if(!m)return;m.vol=Math.round(+$('vol').value)/100;m.mute=false;applySound(m);soundUI()};$('vol').onchange=()=>sync(true);
 slide($('vol'),{def:100,nudge:5});
 $('sMute').onclick=()=>{const m=sndM();if(m)setMute(m,!m.mute)};
-$('sPlay').onclick=()=>{const m=sndM();if(m){if(m.user)pauseVid(m);else playVid(m);sync(true)}};
 $('sEvery').onclick=()=>{const m=sndM();if(!m)return;let n=0;pool.forEach(q=>{if(q.type==='video'){q.vol=m.vol;q.mute=m.mute;applySound(q);n++}});sync(true);say(n>1?'All '+n+' videos use this level now':'This is the only video in the project')};
 const COLORS=['#ffffff','#f3ead8','#111111','#e8c4c4','#c9d8f0'];
 const allBack=()=>{layers=layers.filter(L=>L.t!=='b')};   // choosing a background applies to every slide, also those from a template

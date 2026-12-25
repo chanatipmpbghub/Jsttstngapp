@@ -16,9 +16,6 @@ svg{display:block}
 .save{background:var(--acc);color:var(--accink);border-radius:999px;height:38px;padding:0 18px;border:none;font-weight:700;cursor:pointer}
 #stage{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--surf);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 #cv{position:absolute;left:0;top:0;touch-action:none}
-.nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surf);cursor:pointer;opacity:.92;display:flex;align-items:center;justify-content:center}
-.nav:disabled{display:none}
-#prev{left:6px}#next{right:6px}
 #empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:var(--mute);text-align:center;padding:0 40px}
 #msg{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 12px;border-radius:999px;font-size:13px;max-width:80%;text-align:center;pointer-events:none;z-index:3}
 #ctx{flex:none;height:62px;display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
@@ -92,6 +89,10 @@ input[type=text],input[type=number],select{font-size:16px}
 }
 #zoomCtl{position:absolute;left:8px;bottom:4px;display:flex;gap:6px}
 .zc{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surf);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.95}
+/* the + in an empty frame: the canvas draws it, this is what you tap */
+#fBtns{position:absolute;left:0;top:0;width:0;height:0}
+.fB{position:absolute;left:0;top:0;padding:0;border:none;border-radius:50%;background:none;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.fB:active{background:rgba(120,130,150,.3)}
 /* every slide has two buttons below it: a handle to move it, and a menu */
 #sBtns{position:absolute;left:0;top:0;width:0;height:0}
 .sB{position:absolute;left:0;top:0;display:flex;gap:8px}
@@ -150,7 +151,7 @@ html.full{height:100vh}
 #dropIn{position:fixed;inset:0;width:100%;height:100%;opacity:0;z-index:20;pointer-events:none;margin:0}
 #dropIn.on{pointer-events:auto}
 /* these would cover the corner and side handles of a selected photo */
-#stage.picked .nav,#stage.picked #zoomCtl{display:none}
+#stage.picked #zoomCtl{display:none}
 #ctx .hint{flex:0 1 auto;min-width:0}
 #multiBar .cb{width:62px;white-space:nowrap}
 .cb:disabled{opacity:.35}

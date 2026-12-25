@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.17.0
+- A tap on the + of an empty frame opens the photo menu on iPhone and iPad too. Safari dropped the tap, because the toolbar appeared between touching and letting go.
+- A selected video has one Edit button instead of Trim, Speed and Sound. Its panel has the length, then the speed, then the sound, then steadying. "Keep this video's sound" in Style is gone, as Mute is in Edit.
+- While a slide is moved, the small slides stand in the middle of the screen instead of down at the finger.
+- The round arrows at the sides of the slide are gone. Swipe, or tap a small picture below.
+
 ## 7.16.0
 - Photos and videos you remove from the slides are deleted from Frameroll's storage by themselves, once Undo can't bring them back any more: after 50 more steps, when you open another project, or when the app was closed. What older versions left behind goes when you open that project. The originals in the Photos app are never touched.
 - Backups no longer contain photos and videos that are on no slide.

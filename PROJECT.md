@@ -5,8 +5,8 @@ Goal: a better, personal version of the SCRL app (carousel and collage maker for
 ## What the user cares about (keep honoring these)
 - Easy to use on a phone, SCRL-like: canvas in the middle, bottom toolbar, panels that slide up, a context row under the canvas for the selected item.
 - Free layout: every photo, video and text is its own layer (drag, resize, rotate, pinch). Long press picks a photo up; in a layout, dropping it on another frame swaps the two.
-- Swiping must never move a photo by accident: only a selected (tapped) or held photo moves. Sliding is locked to left and right like SCRL.
-- Imports stay on the current slide as a pile with reachable corners; never force new slides.
+- Swiping must never move a photo by accident: only a selected (tapped) or held photo moves. Sliding is one continuous strip with momentum; only the vertical direction is locked, no page-by-page snapping.
+- Imports stay on the current slide as one diagonal stack, however many; never spread them out or force new slides.
 - Several projects, shown as cover pictures without names or other text.
 - A layout never moves, removes or auto-fills photos. The user arranges by hand, or taps Arrange my photos. Suggest first before changing this.
 - Snapping must be weak (it was too strong before). Default is "Light".
@@ -21,10 +21,10 @@ Goal: a better, personal version of the SCRL app (carousel and collage maker for
 - Coordinates: the whole project is one wide canvas in "slide units". Slide width `U = 1080`; height `st.h` from the ratio. Slide `i` covers x from `i*U` to `(i+1)*U`. Layers can sit anywhere, including across slide edges (that is how panorama works).
 - `layers[]`: `{t:'p'|'t', X,Y (center), w,h, rot, fx,fy (flip), ...}`. Photos also have `m` (media object), `cz` (zoom 1..6 on top of cover-fit), `cx,cy` (-1..1 pan inside frame), `bw,bc,r` (border width, color, corner radius). Text has `s, size, color, f`.
 - `pool[]`: imported media `{id, blob, url, el, type}`. IndexedDB: `media:<id>` blobs (ids unique across projects), `p:<pid>` project JSON (its `pool` lists its media ids), `m:<pid>` `{id,updated,thumb}` for the project list, `cur` last open project. `schedSave()` runs from `sync()`; `saveNow()` writes at once. `migrate()` converts the version 6 `proj` record.
-- Files dropped from other apps go through `addFiles(files, at)`, the same path as the Add button. The system photo picker's size can't be changed by a web page.
+- Files dropped from other apps land in the invisible file field `#dropIn` and go through `addFiles(files, at)`, the same path as the Add button. The system photo picker's size can't be changed by a web page.
 - Videos: iOS paints nothing for a paused, never played video. `prime()` plays it muted briefly, `grab()` keeps a still (`m.still`), `pic(m)` chooses still or live element, `needTap` retries on the next tap.
 - Piles: `pileUp()` places photos, `L.pile` remembers the spot, `inPile()` is false once the user has moved or resized the photo.
-- `view {z,x,y,auto,fit}`: free zoom/pan of the editor. `bounds(z)` says where the view may rest, `settle()` ends every gesture (page snap, momentum), `flyTo()/stepFly()` animate. `drawR()` renders with the view transform. Export uses `draw(ctx, x0, scale, false)` with no UI.
+- `view {z,x,y,auto,fit}`: free zoom/pan of the editor. `bounds(z)` says where the view may rest, `settle()` ends every gesture (momentum, ends of the strip), `flyTo()/stepFly()` animate. `drawR()` renders with the view transform. Export uses `draw(ctx, x0, scale, false)` with no UI.
 - `sel` = selected layer, `act` = active slide (used by layouts, add text, export "this slide"), `cropMode`, `lift` (long-press pick-up in progress), `D` = style preset for new photos, `st` = project settings, `ex` = export settings.
 - `sync()` refreshes every control from state. Call it after any state change; `sync(true)` skips redrawing the slide thumbnails when no slide changed. `dirty=true` just redraws the canvas (used during drags).
 - Undo: `save()` before a change pushes a snapshot of `N` and `layers`.

@@ -26,11 +26,13 @@ async function run(name,opt){
   await pg.click('.addS');await pg.click('.addS');await pg.click('.th >> nth=0');await wait(450);
   // 1 + 2: swiping
   const m=await at(540,675);
-  await drag([m[0]+100,m[1]],[m[0]-20,m[1]+60]);let t=await S();
-  ok(t.act===1&&centred(t),'swipe on a photo goes to the next slide, no vertical drift',t);ok(t.L[0].X===s.L[0].X&&t.L[0].Y===s.L[0].Y,'swipe leaves the photo alone');
-  await drag([m[0]-60,m[1]],[m[0]-20,m[1]],{n:3});t=await S();ok(t.act===0&&centred(t),'a short flick is enough',t);
+  const flat=s=>Math.abs(s.y+s.ch/2/s.z-675)<1,mid=s=>s.x+s.cw/2/s.z,ends=async()=>{await wait(1500);return S()};
+  await drag([m[0]+100,m[1]],[m[0]-20,m[1]+60],{end:200});let t=await ends();
+  ok(Math.abs(mid(t)-540-105/t.z)<12&&flat(t),'a slow swipe stays where it is let go, no vertical drift',{mid:mid(t),z:t.z});ok(t.L[0].X===s.L[0].X&&t.L[0].Y===s.L[0].Y,'swipe leaves the photo alone');
+  await pg.click('.th >> nth=0');await wait(450);await drag([m[0]+60,m[1]],[m[0]-60,m[1]]);t=await ends();ok(mid(t)-540>200/t.z&&flat(t),'a flick glides on',mid(t));
+  await drag([m[0]+120,m[1]],[m[0]-130,m[1]],{n:5});t=await ends();ok(Math.abs(mid(t)-2700)<2&&t.act===2,'and stops at the last slide',mid(t));
+  await pg.click('#prev');await wait(450);t=await S();ok(t.act===1&&centred(t),'arrows centre a slide');await pg.click('#prev');await wait(450);
   await drag([m[0],m[1]],[m[0],m[1]-120]);t=await S();ok(t.act===0&&centred(t),'vertical swipe is locked',t);
-  await drag([m[0]+100,m[1]],[m[0]+75,m[1]],{end:200});t=await S();ok(t.act===0&&centred(t),'a tiny slow drag springs back',t);
   await tap(m);t=await S();ok(t.sel===0,'tap selects',t);
   await drag(m,[m[0]+40,m[1]+50]);t=await S();ok(t.act===0&&t.L[0].X>s.L[0].X+60&&t.L[0].Y>s.L[0].Y+60,'selected photo moves',t);
   await tap(await at(t.L[0].X,t.L[0].Y));t=await S();ok(t.sel===-1,'tap again deselects');
@@ -39,15 +41,15 @@ async function run(name,opt){
   await pg.click('.th >> nth=1');await wait(450);
   for(const n of[4,8,20]){
     await add(n,n*10);t=await S();ok(t.N===3&&t.L.slice(1).every(L=>L.s===1),n+' more stay on the current slide');
-    const c=await pg.evaluate(()=>{const P=layers.filter(L=>slideOf(L)===1);return{n:P.length,free:P.filter(L=>topHit(L.X-L.w/2+45,L.Y-L.h/2+45)===L).length,inside:P.every(L=>L.X-L.w/2>=1079&&L.X+L.w/2<=2161&&L.Y-L.h/2>=0&&L.Y+L.h/2<=1350)}});
-    ok(c.n===c.free&&c.inside,'every corner is reachable, '+c.n+' photos',c);await pg.screenshot({path:shots+'/'+name+'-pile'+c.n+'.png'})}
+    const c=await pg.evaluate(()=>{const P=layers.filter(L=>slideOf(L)===1);return{n:P.length,free:P.filter(L=>topHit(L.X-L.w/2+5,L.Y-L.h/2+5)===L).length,line:P.every((L,i)=>!i||Math.abs((L.X-L.w/2-P[i-1].X+P[i-1].w/2)-(L.Y-L.h/2-P[i-1].Y+P[i-1].h/2))<1&&L.X-L.w/2>P[i-1].X-P[i-1].w/2),inside:P.every(L=>L.X-L.w/2>=1079&&L.X+L.w/2<=2161&&L.Y-L.h/2>=0&&L.Y+L.h/2<=1350)}});
+    ok(c.n===c.free&&c.inside&&c.line,'one diagonal stack, every corner showing, '+c.n+' photos',c);await pg.screenshot({path:shots+'/'+name+'-pile'+c.n+'.png'})}
   // hold = pick up; dropping on the same pile moves
-  let L=(await S()).L[5];await drag(await at(L.X-L.w/2+45,L.Y-L.h/2+45),await at(1620,900),{hold:550});t=await S();
+  let L=(await S()).L[5];await drag(await at(L.X-L.w/2+6,L.Y-L.h/2+6),await at(1620,900),{hold:550});t=await S();
   ok(Math.abs(t.L[5].X-1620)<12&&Math.abs(t.L[5].Y-900)<12&&t.sel===5&&t.L[5].m===L.m,'hold and drag moves a photo inside the pile',t.L[5]);
   // edge carry
   L=t.L[5];const bx=await pg.evaluate(()=>{const r=cv.getBoundingClientRect();return r.right});
   await tap(await at(200+1080,30));await pg.evaluate(()=>{sel=layers[5];sync()});
-  if(bx<700){await drag(await at(L.X,L.Y),[bx-8,m[1]],{end:900});t=await S();ok(t.act===2&&t.L[5].s===2&&centred(t),'carrying to the edge scrolls to the next slide',{a:t.act,l:t.L[5]})}
+  if(bx<700){await drag(await at(L.X,L.Y),[bx-8,m[1]],{end:900});t=await S();ok(t.act===2&&t.L[5].s===2&&flat(t),'carrying to the edge scrolls to the next slide',{a:t.act,l:t.L[5]})}
   // swap still works between separate frames
   await pg.evaluate(()=>{act=2;layers=layers.filter(L=>slideOf(L)!==2);applyLayout([2]);const f=layers.filter(L=>slideOf(L)===2);f[0].m=pool[0];f[1].m=pool[1];fitSlide(2);sync()});await wait(200);
   await drag(await at(2160+280,675),await at(2160+800,675),{hold:550});t=await S();ok(t.L[0].m===2&&t.L[1].m===1,'hold and drop on another frame swaps',t.L.slice(0,2));
@@ -75,14 +77,20 @@ async function run(name,opt){
   const tb=await pg.locator('.tray button').first().boundingBox();ok(tb.width>100,'big picker tiles',tb);await pg.screenshot({path:shots+'/'+name+'-add.png'});
   if(name!=='ipad'){await pg.click('#bar [data-t=add]');await wait(300)}
   // photos dragged in from another app
-  const dropIn=async(n,p,type='image/png',fname='')=>{const l=await pics(n,60);await pg.evaluate(async([l,p,type,fname])=>{const d=new DataTransfer();for(const[i,b]of l.entries())d.items.add(new File([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],fname||i+'.png',{type}));
-    const o={bubbles:true,cancelable:true,dataTransfer:d,clientX:p[0],clientY:p[1]};cv.dispatchEvent(new DragEvent('dragover',o));window.__mark=document.getElementById('stage').classList.contains('drop');cv.dispatchEvent(new DragEvent('drop',o))},[l,p,type,fname]);await wait(700)};
+  // a real browser drag (CDP), not a made-up event
+  const dropIn=async(n,p,file='.png')=>{const l=await pics(n,60),files=l.map((b,i)=>{const f=path.join(shots,name+'-drop'+i+file);fs.writeFileSync(f,Buffer.from(b,'base64'));return f});
+    const D=type=>cdp.send('Input.dispatchDragEvent',{type,x:p[0],y:p[1],data:{items:[],files,dragOperationsMask:1}});
+    await D('dragEnter');await D('dragOver');await wait(60);await D('dragOver');await pg.evaluate(()=>{window.__mark=document.getElementById('stage').classList.contains('drop')});await D('drop');await wait(800)};
   const n0=await pg.evaluate(()=>{const n=layers.length;N=6;act=5;sel=null;fitSlide(5);sync();return n});
   await dropIn(1,await at(5400+300,400));q=await pg.evaluate(()=>{const L=layers.at(-1);return{n:layers.length,X:L.X-5400,Y:L.Y,a:L.w/L.h,m:window.__mark,off:!document.getElementById('stage').classList.contains('drop')}});
   ok(q.n===n0+1&&Math.abs(q.X-300)<4&&Math.abs(q.Y-400)<4&&Math.abs(q.a-.75)<.01&&q.m&&q.off,'one dropped photo lands under the finger',q);
   await dropIn(4,await at(5400+300,400));ok(await pg.evaluate(n=>layers.length===n+5&&layers.slice(-4).every(L=>slideOf(L)===5&&inPile(L)),n0),'several dropped photos stack on the slide');
-  await dropIn(1,await at(5400+300,400),'','IMG.PNG');ok(await pg.evaluate(n=>layers.length===n+6,n0),'a file without a type is recognised by its name');
-  await dropIn(1,await at(5400+300,400),'text/plain','a.txt');ok(await pg.evaluate(n=>layers.length===n+6,n0),'other files are refused');
+  await dropIn(1,await at(5400+300,400),'.webp');ok(await pg.evaluate(n=>layers.length===n+6,n0),'dropping again works');
+  await dropIn(1,await at(5400+300,400),'.txt');ok(await pg.evaluate(n=>layers.length===n+6,n0),'other files are refused');
+  // iPad case: the page itself sees an empty drop, only the file field receives the photo
+  await pg.evaluate(()=>{window.__h=e=>{Object.defineProperty(e,'dataTransfer',{value:{files:[],types:['Files']}})};window.addEventListener('drop',window.__h,true)});
+  await dropIn(1,await at(5400+700,900));ok(await pg.evaluate(n=>{window.removeEventListener('drop',window.__h,true);const L=layers.at(-1);return layers.length===n+7&&Math.abs(L.X-6100)<4&&Math.abs(L.Y-900)<4},n0),'a drop the page cannot read still arrives through the file field');
+  ok(await pg.evaluate(()=>getComputedStyle(document.getElementById('dropIn')).pointerEvents==='none'),'the drop field gets out of the way');
   await pg.evaluate(()=>{N=7;act=6;fitSlide(6);applyLayout([2])});await dropIn(1,await at(6480+800,600));
   ok(await pg.evaluate(()=>{const S=layers.filter(L=>slideOf(L)===6);return S.length===2&&S.some(L=>L.si===1&&L.m)&&S.some(L=>L.si===0&&!L.m)}),'dropping on an empty frame fills it');
   // pinch zoom keeps working, then settles
@@ -94,7 +102,7 @@ async function run(name,opt){
   await add(3,200);await wait(200);await pg.click('#projBtn');await wait(300);ok(await pg.locator('.pjOpen img').count()===2,'two covers');
   ok((await pg.locator('#projGrid').innerText()).trim()==='','no text on the tiles');await pg.screenshot({path:shots+'/'+name+'-projects.png'});
   await pg.click('.pjOpen >> nth=1');await wait(700);t=await S();ok(t.L.length===before.L.length&&t.N===before.N&&t.pool===before.pool&&t.L.every((l,i)=>l.m===before.L[i].m),'first project comes back whole');
-  await wait(900);await pg.reload();await pg.waitForFunction('ready');await wait(500);t=await S();ok(t.L.length===before.L.length&&await pg.evaluate(()=>layers.every(l=>!l.m||l.m.el.naturalWidth>0)),'reload reopens the last project with its photos');
+  await wait(900);await pg.reload();await pg.waitForFunction('ready');await wait(500);t=await S();ok(t.L.length===before.L.length&&await pg.evaluate(()=>layers.every(l=>!l.m||l.m.el.naturalWidth>0)),'reload reopens the last project with its photos',await pg.evaluate(n=>({have:layers.length,want:n,m:layers.filter(l=>l.m&&!l.m.el.naturalWidth).map(l=>[l.m.id,l.m.name,l.m.type,l.m.bad,l.m.blob.size])}),before.L.length));
   await pg.click('#projBtn');await wait(300);await pg.click('.pjDel >> nth=0');ok(await pg.locator('.pj').count()===2,'one tap does not delete');await pg.click('.pjDel >> nth=0');await wait(500);
   t=await S();const k=await pg.evaluate(()=>idbOp('readonly',s=>s.getAllKeys()));ok(await pg.locator('.pj').count()===1&&t.pool===3&&k.filter(x=>String(x).startsWith('media:')).length===3,'deleting the open project removes its photos and opens the other one',k);
   await pg.click('#projClose');await pg.click('#saveBtn');await pg.click('#doExp');await pg.waitForFunction('pending');ok(await pg.evaluate('pending.length')===1,'export works');

@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.4.0
+- Sliding is one continuous strip: it glides with momentum and stops anywhere. Only up and down is locked. Arrows and thumbnails still centre a slide.
+- Added photos always form one diagonal stack, however many there are.
+- Drops from other apps are received by a real file field, because iPadOS can hand a page an empty list for items from Photos. If nothing arrives, the app says so.
+
 ## 7.3.0
 - Drag photos and videos in from another app (iPad: Photos next to Frameroll). One lands where it is dropped, several are stacked on that slide, and one dropped on an empty frame fills it.
 

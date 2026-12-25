@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='7.3.0';
+const APP_VERSION='7.4.0';
 
 /* ---------- icons ---------- */
 const IC={home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
@@ -140,16 +140,22 @@ const zMin=()=>Math.max(.02,Math.min(fz(N*U,H()),fz(U,H()))*.5);
 function bounds(z){
   const vw=cv.clientWidth/z,vh=cv.clientHeight/z,p=12/z,e=.5/z,W=N*U,b={};
   if(W+2*p<=vw+e)b.x0=b.x1=W/2-vw/2;
-  else if(U<=vw){b.paged=true;b.x0=U/2-vw/2;b.x1=b.x0+(N-1)*U}
+  else if(U<=vw){b.x0=U/2-vw/2;b.x1=b.x0+(N-1)*U}
   else{b.x0=-p;b.x1=W-vw+p}
   if(H()<=vh+e)b.y0=b.y1=H()/2-vh/2;else{b.y0=-p;b.y1=H()-vh+p}
   return b;
 }
 function clampView(){const b=bounds(view.z);view.x=cl(view.x,b.x0,b.x1);view.y=cl(view.y,b.y0,b.y1)}
 const rubber=(v,a,b)=>v<a?a+(v-a)*.3:v>b?b+(v-b)*.3:v;
-let fly=null;   // running view animation
+let fly=null;const GLIDE=420;   // running view animation; how long a swipe keeps gliding (ms)
 function stepFly(now){
   if(!fly)return;if(fly.t0==null)fly.t0=now;
+  if(fly.v){   // momentum: slows down like a normal iPad scroll and stops at the ends
+    const g=fly,k=1-Math.exp(-(now-g.t0)/GLIDE),q=bounds(view.z);
+    view.x=cl(g.a.x+g.v.x*GLIDE*k,q.x0,q.x1);view.y=cl(g.a.y+g.v.y*GLIDE*k,q.y0,q.y1);
+    if((1-k)*GLIDE*Math.hypot(g.v.x,g.v.y)*view.z<.5||(view.x===g.b.x&&view.y===g.b.y))fly=null;
+    dirty=true;return;
+  }
   const t=cl((now-fly.t0)/fly.d,0,1),e=1-Math.pow(1-t,3),a=fly.a,b=fly.b;
   view.x=a.x+(b.x-a.x)*e;view.y=a.y+(b.y-a.y)*e;view.z=a.z+(b.z-a.z)*e;if(t>=1)fly=null;dirty=true;
 }
@@ -162,18 +168,17 @@ function flySlide(i){
   view.auto=z===f;if(view.auto)view.fit={x:i*U,y:0,w:U,h:H()};
   flyTo({z,x:i*U+U/2-vw/2,y:cl(view.y,b.y0,b.y1)});
 }
-// End of a gesture. vx,vy: how fast the view was moving (slide units per ms). from: slide the swipe started on.
-function settle(vx=0,vy=0,from=null){
+// End of a gesture. vx,vy: how fast the view was moving (slide units per ms). The view glides on and stops anywhere; it never jumps to a slide.
+function settle(vx=0,vy=0){
   if(!cv.clientWidth)return;
-  const z=view.z,b=bounds(z),vw=cv.clientWidth/z;
-  if(b.paged){
-    const c=(view.x+vw/2)/U-.5;let i=Math.round(c+vx*180/U);
-    if(from!=null&&i===from){if(Math.abs(vx*z)>.25)i+=Math.sign(vx);else if(Math.abs(c-from)>.18)i+=Math.sign(c-from)}
-    i=cl(i,0,N-1);if(i!==act)sel=null;act=i;flySlide(i);return;
-  }
-  const x=cl(view.x+vx*260,b.x0,b.x1),y=cl(view.y+vy*260,b.y0,b.y1);
+  const z=view.z,b=bounds(z),vw=cv.clientWidth/z,vh=cv.clientHeight/z,inside=view.x>=b.x0&&view.x<=b.x1&&view.y>=b.y0&&view.y<=b.y1;
+  const x=cl(view.x+vx*GLIDE,b.x0,b.x1),y=cl(view.y+vy*GLIDE,b.y0,b.y1);
   if(b.x0!==b.x1)act=cl(Math.floor((x+vw/2)/U),0,N-1);
-  if(Math.hypot(x-view.x,y-view.y)*z>.5){view.auto=false;flyTo({x,y,z},420)}
+  if(sel){const q=bb(sel);if(sel.X+q.w/2<x||sel.X-q.w/2>x+vw||sel.Y+q.h/2<y||sel.Y-q.h/2>y+vh)sel=null}   // scrolled out of sight
+  // at slide size the place is remembered, so opening a panel rescales around it
+  if(Math.abs(z/fitZ()-1)<.03){view.auto=true;view.fit={x:x+vw/2-U/2,y:0,w:U,h:H()}}else if(b.x0!==b.x1)view.auto=false;
+  if(inside&&Math.hypot(vx,vy)*z>.05){flyTo({x,y,z});fly.v={x:vx,y:vy}}
+  else if(Math.hypot(x-view.x,y-view.y)*z>.5)flyTo({x,y,z},380);
 }
 function fitRect(x0,y0,w,h){
   const sw=cv.clientWidth,sh=cv.clientHeight;if(!sw||!sh)return;
@@ -201,7 +206,7 @@ function resizeCv(){
 new ResizeObserver(resizeCv).observe($('stage'));
 $('zIn').onclick=()=>{zoomAt(1.3);actFromView();sync(true)};
 $('zOut').onclick=()=>{zoomAt(1/1.3);actFromView();sync(true)};
-$('zFit').onclick=()=>{if(view.auto&&view.fit&&view.fit.w===U&&N>1)fitAll();else fitSlide(curSlide());sync(true)};
+$('zFit').onclick=()=>{if(view.auto&&view.fit&&view.fit.w===U&&Math.abs(view.fit.x-curSlide()*U)<2&&N>1)fitAll();else fitSlide(curSlide());sync(true)};
 $('prev').onclick=()=>{sel=null;goSlide(curSlide()-1,true)};$('next').onclick=()=>{sel=null;goSlide(curSlide()+1,true)};
 
 /* ---------- strip, tray ---------- */
@@ -307,20 +312,18 @@ function toSlot(L,p){
   const X=p.x+w/2,Y=p.y+h/2;
   Object.assign(L,{w,h,X:o+X,Y,pile:{x:p.x,y:p.y,s:p.s,X,Y,w,h}});
 }
-// Corners step right and down. Later photos sit on top but always start further right or lower, so every photo keeps its own top-left corner free to tap.
+// One diagonal stack, however many there are: each photo sits a step right and down from the one before. More photos means smaller steps, never more piles.
 function pileUp(i,P2){
   const n=P2.length,rest=layers.filter(L=>L.t==='p'&&L.m&&slideOf(L)===i&&!P2.includes(L)),m=Math.max(24,Math.min(st.margin,120));
-  const W=U-2*m,Hh=H()-2*m,few=n<=5,s=Math.min(W,Hh/1.2)*(few?.56:n<=24?.42:.3);
-  const C=few?n:cl(Math.round(Math.sqrt(n*W/Hh)),2,n),Rw=few?n:Math.ceil(n/C);
-  const step=(room,k)=>k>1?Math.min(few?150:1e9,room/(k-1)):0,dx=step(W-s,C),dy=step(Hh-s*1.2,Rw);
-  const bw=s+dx*(C-1),bh=s*1.2+dy*(Rw-1);
+  const W=U-2*m,Hh=H()-2*m,s=Math.min(W,Hh/1.2)*(n<=5?.56:.5),step=n>1?Math.min(150,(W-s)/(n-1),(Hh-s*1.2)/(n-1)):0;
+  const bw=s+step*(n-1),bh=s*1.2+step*(n-1);
   // put the whole pile where it covers the least of what is already on the slide, centred when it makes no difference
   let best=null;
   for(let a=0;a<5;a++)for(let b=0;b<5;b++){
     const x=m+(W-bw)*a/4,y=m+(Hh-bh)*b/4;
     const c=rest.reduce((t,L)=>{const q=bb(L),X=L.X-i*U;return t+Math.max(0,Math.min(x+bw,X+q.w/2)-Math.max(x,X-q.w/2))*Math.max(0,Math.min(y+bh,L.Y+q.h/2)-Math.max(y,L.Y-q.h/2))},0)+Math.abs(a-2)+Math.abs(b-2);
     if(!best||c<best.c)best={c,x,y}}
-  P2.forEach((L,j)=>{L.X=i*U+U/2;toSlot(L,{x:best.x+(few?j:j%C)*dx,y:best.y+(few?j:Math.floor(j/C))*dy,s})});
+  P2.forEach((L,j)=>{L.X=i*U+U/2;toSlot(L,{x:best.x+j*step,y:best.y+j*step,s})});
 }
 function addMedia(list,at){
   save();if(at){sel=null;const s=cl(Math.floor(at.x/U),0,N-1);if(s!==act){act=s;flySlide(s)}
@@ -373,12 +376,14 @@ function mkEl(m){
 $('file').onchange=e=>{const files=[...e.target.files];e.target.value='';addFiles(files)};
 const isVid=f=>f.type?f.type.startsWith('video/'):/\.(mov|mp4|m4v|webm)$/i.test(f.name);
 const isImg=f=>f.type?f.type.startsWith('image/'):/\.(jpe?g|png|heic|heif|gif|webp|avif)$/i.test(f.name);
+// Photos are stored as our own bytes: a dropped file may only be a temporary one. Videos are too big to hold in memory, so the browser copies those.
+const ownCopy=async f=>isVid(f)?f:new Blob([await f.arrayBuffer()],{type:f.type});
 // at: where the files were dropped (slide units), or nothing when they came from the Add button
 async function addFiles(files,at){
   files=files.filter(f=>isVid(f)||isImg(f));if(!files.length)return;
   const wr=[],ms=files.map(f=>{
     const m={id:++mid,blob:f,url:URL.createObjectURL(f),name:f.name,type:isVid(f)?'video':'image'};
-    mkEl(m);wr.push(idbSet('media:'+m.id,{id:m.id,name:m.name,type:m.type,blob:f}));pool.push(m);return m;
+    mkEl(m);wr.push(ownCopy(f).then(blob=>idbSet('media:'+m.id,{id:m.id,name:m.name,type:m.type,blob}),()=>false));pool.push(m);return m;
   });
   addMedia(ms,at);trayR();say(files.length+(files.length>1?' items added to this slide':' item added'));
   if(!wide()&&tool==='add')openTool('add');
@@ -391,18 +396,33 @@ function atDrop(L){
   Object.assign(L,{w,h,X:L.drop.x,Y:L.drop.y});if(mw)L.drop=null;
 }
 const canDrop=()=>ready&&!busy&&!switching&&$('projects').hidden;
-const fromOutside=e=>{const t=[...(e.dataTransfer&&e.dataTransfer.types||[])];return !t.length||t.includes('Files')};
-let dropT=0;
-const dropMark=on=>{clearTimeout(dropT);$('stage').classList.toggle('drop',on);if(on)dropT=setTimeout(()=>dropMark(false),1500)};   // dragover repeats, so silence means the drag is gone
-['dragenter','dragover'].forEach(n=>document.addEventListener(n,e=>{if(!fromOutside(e))return;e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect=canDrop()?'copy':'none';if(canDrop())dropMark(true)}));
+/* The drop goes to a real, invisible file field (#dropIn) laid over the page while something is dragged. iPadOS hands Photos items to a file field,
+   but a page that reads the drop itself can get an empty list. */
+const zone=document.createElement('input');zone.type='file';zone.multiple=true;zone.id='dropIn';zone.tabIndex=-1;zone.setAttribute('aria-hidden','true');document.body.appendChild(zone);
+let leaveT=0,emptyT=0,dropAt=null;
+const dropMark=on=>{clearTimeout(leaveT);zone.classList.toggle('on',on);$('stage').classList.toggle('drop',on)};
+const onSlide=e=>{const r=cv.getBoundingClientRect(),l=toL(e);return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom&&l.x>=0&&l.x<N*U&&l.y>=0&&l.y<=H()?l:null};
+function takeDrop(files,at){
+  clearTimeout(emptyT);dropMark(false);if(!files.length)return false;
+  if(!files.some(f=>isVid(f)||isImg(f)))say('Only photos and videos can be dropped here'+(files[0].type?' (this was '+files[0].type+')':''));else addFiles(files,at);
+  return true;
+}
+['dragenter','dragover'].forEach(n=>document.addEventListener(n,e=>{
+  if(!canDrop()){e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='none';return}
+  dropMark(true);dropAt=onSlide(e);
+  if(e.target!==zone){e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='copy'}   // over the field the browser does the work
+}));
+document.addEventListener('dragleave',()=>{clearTimeout(leaveT);leaveT=setTimeout(()=>dropMark(false),400)});
 document.addEventListener('drop',e=>{
-  if(!fromOutside(e))return;e.preventDefault();dropMark(false);
-  const files=[...e.dataTransfer.files];   // only readable during the event
-  if(!canDrop())return;
-  if(!files.some(f=>isVid(f)||isImg(f))){say('Only photos and videos can be dropped here');return}
-  const r=cv.getBoundingClientRect(),l=toL(e),on=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom&&l.x>=0&&l.x<N*U&&l.y>=0&&l.y<=H();
-  addFiles(files,on?l:null);
+  if(!canDrop()){e.preventDefault();dropMark(false);return}
+  dropAt=onSlide(e);const files=[...e.dataTransfer.files];
+  clearTimeout(emptyT);emptyT=setTimeout(()=>say('The other app sent no photos. Please use the Add button for these.'),8000);
+  if(e.target===zone&&!files.length){dropMark(false);return}   // leave it to the field: 'change' follows
+  e.preventDefault();if(!takeDrop(files,dropAt))say('Waiting for the photos…');
 });
+zone.addEventListener('change',()=>{const files=[...zone.files];zone.value='';takeDrop(files,dropAt)});
+zone.addEventListener('click',e=>{e.preventDefault();dropMark(false)});
+document.addEventListener('pointerdown',()=>{if(zone.classList.contains('on'))dropMark(false)},true);
 
 /* ---------- storage (auto-save) ----------
    IndexedDB store 'kv':  p:<pid> project data   m:<pid> {id,updated,thumb}   media:<id> photo or video (ids are unique across projects)   cur last open pid */
@@ -557,13 +577,12 @@ cv.onpointerdown=e=>{
   // Only a photo that is already selected moves under the finger. Anything else: swipe = change slides, tap = select, hold = pick up.
   if(sel&&hit(sel,l.x,l.y)){drag={mv:1,L:sel,sx:l.x,sy:l.y,X0:sel.X,Y0:sel.Y,cx:e.clientX,cy:e.clientY,px:e.clientX,py:e.clientY,moved:false,sv:false};return}
   const L=topHit(l.x,l.y);
-  drag={pan:1,L,wasFly,sx:l.x,sy:l.y,vx:view.x,vy:view.y,cx:e.clientX,cy:e.clientY,from:slideInView(),tr:[],moved:false};
+  drag={pan:1,L,wasFly,sx:l.x,sy:l.y,vx:view.x,vy:view.y,cx:e.clientX,cy:e.clientY,tr:[{t:e.timeStamp,x:e.clientX,y:e.clientY}],moved:false};
   if(L&&L.t==='p')lp=setTimeout(()=>{
     if(!drag||drag.moved||P.size!==1)return;
     const d=drag;drag=null;cropMode=false;sel=L;act=slideOf(L);lift={L,x:l.x,y:l.y,cx:d.cx,cy:d.cy,px:d.cx,py:d.cy,tgt:null,moved:false};
     navigator.vibrate&&navigator.vibrate(25);say(L.m&&layers.some(f=>f!==L&&f.t==='p'&&!f.m)?'Drop it where you want it, or on an empty frame to fill it':L.pile?'Drop it where you want it':'Drop it where you want it, or on another photo to swap');sync(true)},450);
 };
-const slideInView=()=>cl(Math.floor((view.x+cv.clientWidth/2/view.z)/U),0,N-1);
 function panMove(e){
   const d=drag,b=bounds(view.z);
   if(!d.ax){   // decide the direction once: sideways swipes never drift up or down
@@ -576,7 +595,7 @@ function panMove(e){
 }
 function panEnd(d,t){
   const a=d.tr[0],z=d.tr[d.tr.length-1],dt=a&&z?z.t-a.t:0,live=dt>0&&t-z.t<60;
-  settle(live&&d.ax!=='y'?-(z.x-a.x)/dt/view.z:0,live&&d.ax!=='x'?-(z.y-a.y)/dt/view.z:0,d.from);
+  settle(live&&d.ax!=='y'?-(z.x-a.x)/dt/view.z:0,live&&d.ax!=='x'?-(z.y-a.y)/dt/view.z:0);
 }
 // carrying a photo to the left or right edge of the screen scrolls to the neighbouring slides
 let edgeT=0;
@@ -658,14 +677,14 @@ function endPtr(e){
       }else if(tgt){for(const k of['m','cz','cx','cy']){const t=L[k];L[k]=tgt[k];tgt[k]=t}say('Swapped')}
       else{L.X=g.x;L.Y=g.y;act=slideOf(L)}
     }
-    if(g.edged||bounds(view.z).paged){const s=sel;settle();if(s&&slideOf(s)===act)sel=s}
+    if(g.edged)settle();
     sync();return;
   }
   const d=drag;P.delete(e.pointerId);
   if(P.size<2)pinch=null;
   if(P.size)return;
   drag=null;guides=[];
-  if(didPinch){didPinch=false;const s=sel;actFromView();settle();if(s&&slideOf(s)===act)sel=s;sync();return}
+  if(didPinch){didPinch=false;actFromView();settle();sync();return}
   if(!d){sync();return}
   if(d.pan){
     if(d.moved){panEnd(d,e.timeStamp);sync(true);return}
@@ -676,7 +695,7 @@ function endPtr(e){
   if(d.crop&&!d.moved&&!inImage(d.L,d.sx,d.sy))cropMode=false;   // tap outside the photo leaves crop mode
   if(d.mv&&layers.includes(d.L)){
     act=slideOf(d.L);
-    if(d.moved){if(d.edged){const s=sel;settle();if(s&&slideOf(s)===act)sel=s}}
+    if(d.moved){if(d.edged)settle();}
     else if(!cancel){   // tap: another photo on top gets selected, the same one is let go
       const T=topHit(d.sx,d.sy);
       if(T&&T!==d.L){sel=T;act=slideOf(T)}

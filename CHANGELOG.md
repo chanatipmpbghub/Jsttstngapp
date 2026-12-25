@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.18.0
+- The row of small slides at the bottom is gone, so the slide has more room.
+- A round + stands beside the last slide and adds a new one after it. On the phone, swipe past the last slide to see it.
+- The tools of a photo or video (Crop, Look, Edit and so on) stand in the middle below the slide.
+
 ## 7.17.0
 - A tap on the + of an empty frame opens the photo menu on iPhone and iPad too. Safari dropped the tap, because the toolbar appeared between touching and letting go.
 - A selected video has one Edit button instead of Trim, Speed and Sound. Its panel has the length, then the speed, then the sound, then steadying. "Keep this video's sound" in Style is gone, as Mute is in Edit.

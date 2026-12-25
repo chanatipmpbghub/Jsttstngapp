@@ -25,11 +25,6 @@ svg{display:block}
 .cb{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:none;background:none;height:52px;width:58px;border-radius:10px;cursor:pointer;font-size:11px;font-weight:600}
 .cb[aria-pressed="true"]{background:var(--acc);color:var(--accink)}
 .cb.danger{color:#d23b3b}
-.strip{flex:none;height:74px;display:flex;gap:8px;overflow-x:auto;padding:5px 10px;align-items:center}
-.th{flex:0 0 auto;padding:0;border:2px solid transparent;border-radius:6px;background:none;cursor:pointer;line-height:0}
-.th canvas{height:54px;width:auto;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
-.th[aria-current="true"]{border-color:var(--acc)}
-.addS{flex:0 0 auto;height:58px;width:42px;border-radius:6px;border:1.5px dashed var(--mute);background:none;cursor:pointer;color:var(--mute);display:flex;align-items:center;justify-content:center}
 #sheet{flex:none;height:38%;background:var(--surf);overflow-y:auto;padding:0 16px 14px}
 /* phone: the handle above the panel. Drag it to make the panel lower or higher, tap it to close the panel. */
 #grip{flex:none;height:26px;padding:0;border:none;border-top:1px solid var(--line);border-radius:16px 16px 0 0;background:var(--surf);box-shadow:0 -6px 20px rgba(0,0,0,.08);touch-action:none;cursor:ns-resize}
@@ -70,22 +65,18 @@ body{overscroll-behavior:none}
 input[type=text],input[type=number],select{font-size:16px}
 #side{display:contents}
 @media (min-width:700px){
- #app{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:52px minmax(0,1fr) 62px 74px;grid-template-areas:"top side" "stage side" "ctx side" "strip side"}
- .top{grid-area:top}#stage{grid-area:stage}#ctx{grid-area:ctx}.strip{grid-area:strip}
+ #app{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:52px minmax(0,1fr) 62px;grid-template-areas:"top side" "stage side" "ctx side"}
+ .top{grid-area:top}#stage{grid-area:stage}#ctx{grid-area:ctx}
  #side{grid-area:side;display:flex;flex-direction:column-reverse;min-height:0;border-left:1px solid var(--line);background:var(--surf)}
  #sheet{flex:1;height:auto;padding-top:14px}
  #grip{display:none}
  .bar{border-top:none;border-bottom:1px solid var(--line)}
 }
-/* iPad on its side: the height decides how big a slide is, so everything around it is lower. On wide screens slides and tools share one row. The home line needs less room than iPadOS reserves. */
+/* iPad on its side: the height decides how big a slide is, so everything around it is lower. The home line needs less room than iPadOS reserves. */
 @media (min-width:700px) and (orientation:landscape){
  :root{padding-bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 8px))}
- #app{grid-template-rows:48px minmax(0,1fr) 56px 68px}
- .top{height:48px}#ctx{height:56px}.strip{height:68px}
-}
-@media (min-width:1100px) and (orientation:landscape){
- #app{grid-template-columns:minmax(150px,1fr) minmax(0,max-content) 380px;grid-template-rows:48px minmax(0,1fr) 68px;grid-template-areas:"top top side" "stage stage side" "strip ctx side"}
- #ctx{height:68px;border-left:1px solid var(--line)}
+ #app{grid-template-rows:48px minmax(0,1fr) 56px}
+ .top{height:48px}#ctx{height:56px}
 }
 #zoomCtl{position:absolute;left:8px;bottom:4px;display:flex;gap:6px}
 .zc{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surf);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.95}
@@ -101,6 +92,8 @@ input[type=text],input[type=number],select{font-size:16px}
 .sB .sG{cursor:grab}
 .sM svg{stroke-width:3.6}
 .solo .sG,.one .sM{display:none}
+/* beside the last slide */
+#addS{position:absolute;left:0;top:0;width:48px;height:48px;padding:0;touch-action:none;background:var(--line);border-color:transparent}
 #sort{position:absolute;inset:0;overflow:hidden;background:var(--surf);z-index:2}
 #sort canvas{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:4px;box-shadow:0 2px 12px rgba(0,0,0,.35);transition:transform .22s ease-out}
 #sort .up{z-index:1;box-shadow:0 0 0 3px var(--acc),0 12px 34px rgba(0,0,0,.5)}
@@ -130,7 +123,6 @@ input[type=text],input[type=number],select{font-size:16px}
 .pjDel{position:absolute;right:8px;bottom:8px;min-width:40px;height:40px;padding:0 10px;border:none;border-radius:20px;background:rgba(20,25,34,.62);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .pjDel.arm{background:#d23b3b}
 @media (max-width:699.98px){
- .tall .strip{display:none}
  .tall #sheet{height:52%}
  #app.sized #sheet{height:var(--sh)}
 }

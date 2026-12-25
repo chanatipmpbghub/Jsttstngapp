@@ -23,22 +23,31 @@ async function run(name,opt){
   const centred=s=>Math.abs(s.x+s.cw/2/s.z-(s.act*1080+540))<1&&Math.abs(s.y+s.ch/2/s.z-675)<1;
 
   await add(1);let s=await S();ok(s.N===1&&s.L.length===1&&s.sel===-1,'one photo lands on the slide, unselected',s);
-  await pg.click('.addS');await pg.click('.addS');await pg.click('.th >> nth=0');await wait(450);
+  // the round + beside the last slide. On the phone it comes into view when you swipe past the end.
+  const to=async i=>{await pg.evaluate(i=>{sel=null;cropMode=false;goSlide(i)},i);await wait(450)},plus=()=>pg.evaluate(()=>{const e=$('addS'),b=e.getBoundingClientRect(),c=cv.getBoundingClientRect(),k=[b.left+b.width/2,b.top+b.height/2];return{k,free:document.elementsFromPoint(...k)[0]?.closest('#addS')===e,gap:b.left-c.left-(N*U-view.x)*view.z,low:k[1]-c.top-(H()/2-view.y)*view.z,whole:b.right<=c.right&&b.left>=c.left}});
+  const m0=await at(540,675),end=async()=>{await drag([m0[0]+90,m0[1]],[m0[0]-90,m0[1]],{n:5});await wait(1300)};
+  await end();let p=await plus();ok(p.free&&p.whole&&p.gap>=4&&p.gap<20&&Math.abs(p.low)<2,'a round + stands beside the only slide, in the middle of its height',p);
+  await tap(p.k);await wait(300);s=await S();ok(s.N===2&&s.act===1&&s.L.length===1&&centred(s),'it adds a slide at the end and goes there',s);
+  await to(0);ok(!(await plus()).free,'it is not beside the first of two slides',await plus());
+  await to(1);await end();p=await plus();await drag(p.k,[p.k[0]+140,p.k[1]],{end:200});s=await S();ok(s.N===2&&s.x<(1080+540)-s.cw/2/s.z-40,'a swipe that starts on it swipes and adds nothing',s);await end();
+  p=await plus();await T('touchStart',[p.k]);await wait(420);await T('touchEnd',[]);await wait(600);s=await S();ok(s.N===3,'a slow tap works too',s);
+  await pg.evaluate(()=>{sel=layers[0];sync()});await wait(80);ok(await pg.evaluate(()=>$('addS').getClientRects().length===0),'and it makes room for the handles of a selected photo');
+  ok(await pg.evaluate(()=>!document.querySelector('.strip,.th')),'no row of small slides at the bottom');await to(0);s=await S();
   // 1 + 2: swiping
   const m=await at(540,675);
   const flat=s=>Math.abs(s.y+s.ch/2/s.z-675)<1,mid=s=>s.x+s.cw/2/s.z,ends=async()=>{await wait(1500);return S()};
   await drag([m[0]+100,m[1]],[m[0]-20,m[1]+60],{end:200});let t=await ends();
   ok(Math.abs(mid(t)-540-105/t.z)<12&&flat(t),'a slow swipe stays where it is let go, no vertical drift',{mid:mid(t),z:t.z});ok(t.L[0].X===s.L[0].X&&t.L[0].Y===s.L[0].Y,'swipe leaves the photo alone');
-  await pg.click('.th >> nth=0');await wait(450);await drag([m[0]+60,m[1]],[m[0]-60,m[1]]);t=await ends();ok(mid(t)-540>200/t.z&&flat(t),'a flick glides on',mid(t));
-  await drag([m[0]+120,m[1]],[m[0]-130,m[1]],{n:5});t=await ends();ok(Math.abs(mid(t)-2700)<2&&t.act===2,'and stops at the last slide',mid(t));
-  await pg.click('.th >> nth=1');await wait(450);t=await S();ok(t.act===1&&centred(t),'a small picture below centres its slide');ok(await pg.evaluate(()=>{const b=cv.getBoundingClientRect(),y=b.top+(U*.625-view.y)*view.z;return[24,b.width-24].every(x=>document.elementFromPoint(b.left+x,y)===cv)}),'no buttons lie over the sides of the slides');await pg.click('.th >> nth=0');await wait(450);
+  await to(0);await drag([m[0]+60,m[1]],[m[0]-60,m[1]]);t=await ends();ok(mid(t)-540>200/t.z&&flat(t),'a flick glides on',mid(t));
+  await drag([m[0]+120,m[1]],[m[0]-130,m[1]],{n:5});t=await ends();ok(mid(t)>2698&&mid(t)<2700+60/t.z&&t.act===2&&(await plus()).whole,'and stops at the last slide, with the + beside it',mid(t));
+  await to(1);t=await S();ok(t.act===1&&centred(t),'going to a slide centres it');ok(await pg.evaluate(()=>{const b=cv.getBoundingClientRect(),y=b.top+(U*.625-view.y)*view.z;return[24,b.width-24].every(x=>document.elementFromPoint(b.left+x,y)===cv)}),'no buttons lie over the sides of the slides');await to(0);
   await drag([m[0],m[1]],[m[0],m[1]-120]);t=await S();ok(t.act===0&&centred(t),'vertical swipe is locked',t);
   await tap(m);t=await S();ok(t.sel===0,'tap selects',t);
   await drag(m,[m[0]+40,m[1]+50]);t=await S();ok(t.act===0&&t.L[0].X>s.L[0].X+60&&t.L[0].Y>s.L[0].Y+60,'selected photo moves',t);
   await tap(await at(t.L[0].X,t.L[0].Y));t=await S();ok(t.sel===-1,'tap again deselects');
   await pg.click('#undo');await wait(400);
   // 3: piles
-  await pg.click('.th >> nth=1');await wait(450);
+  await to(1);
   for(const n of[4,8,20]){
     await add(n,n*10);t=await S();ok(t.N===3&&t.L.slice(1).every(L=>L.s===1),n+' more stay on the current slide');
     const c=await pg.evaluate(()=>{const P=layers.filter(L=>slideOf(L)===1);return{n:P.length,free:P.filter(L=>topHit(L.X-L.w/2+5,L.Y-L.h/2+5)===L).length,line:P.every((L,i)=>!i||Math.abs((L.X-L.w/2-P[i-1].X+P[i-1].w/2)-(L.Y-L.h/2-P[i-1].Y+P[i-1].h/2))<1&&L.X-L.w/2>P[i-1].X-P[i-1].w/2),inside:P.every(L=>L.X-L.w/2>=1079&&L.X+L.w/2<=2161&&L.Y-L.h/2>=0&&L.Y+L.h/2<=1350)}});
@@ -134,8 +143,9 @@ async function run(name,opt){
   kk=await two({X:700,Y:760,w:320,h:320});let gn=await pinchBy(700,760,(500-6*kk)/320,.08);z=await last();let rot=await pg.evaluate(()=>layers.at(-1).rot);ok(Math.abs(z.h-500)<.01&&rot===0&&gn>0,'pinch catches the same height and stays straight',{z,rot,gn});
   await two({X:700,Y:760,w:320,h:320});await pinchBy(700,760,1.2,.6);rot=await pg.evaluate(()=>layers.at(-1).rot);ok(rot>.3&&rot<.6,'a real twist still turns it',rot);
   // the middle between two slides
-  await two({X:200,Y:900,w:300,h:300});await pull(200,900,3*kk,900);z=await last();ok(Math.abs(z.X)<.01,'dragging catches the middle between two slides',z);
-  await two({X:300,Y:900,w:300,h:300});await pg.evaluate(()=>{sel=null;sync()});await drag(await at(6480+300,900),await at(6480+3*kk,900),{hold:550});z=await last();ok(Math.abs(z.X)<.01,'also when it was picked up by holding',z);
+  const between=()=>pg.evaluate(()=>{view.x=6*U-cv.clientWidth/2/view.z;view.auto=false;dirty=true}).then(()=>wait(80));   // away from the edge of the screen, where carrying a photo scrolls on
+  await two({X:200,Y:900,w:300,h:300});await between();await pull(200,900,3*kk,900);z=await last();ok(Math.abs(z.X)<.01,'dragging catches the middle between two slides',z);
+  await two({X:300,Y:900,w:300,h:300});await between();await pg.evaluate(()=>{sel=null;sync()});await drag(await at(6480+300,900),await at(6480+3*kk,900),{hold:550});z=await last();ok(Math.abs(z.X)<.01,'also when it was picked up by holding',z);
   // several at once
   const fresh=()=>pg.evaluate(()=>{multi=null;sel=null;layers=layers.filter(L=>slideOf(L)!==6);for(const[x,y,w,h]of[[200,300,260,300],[560,360,200,240],[860,320,240,300]])layers.push(mkP({m:pool[1],X:6*U+x,Y:y,w,h}));act=6;fitSlide(6);sync()});
   const G=()=>pg.evaluate(()=>({n:multi&&multi.length,act,L:layers.filter(L=>L.t==='p').slice(-3).map(L=>({X:L.X-6*U,Y:L.Y,w:L.w,h:L.h}))})),P6=(x,y)=>at(6480+x,y);

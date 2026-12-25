@@ -16,7 +16,7 @@ async function run(name,opt){
   const cdp=await ctx.newCDPSession(pg),T=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y],id)=>({x,y,id}))}),wait=ms=>pg.waitForTimeout(ms);
   const drag=async(a,b,{hold=0,n=8,dt=12,end=0}={})=>{await T('touchStart',[a]);await wait(hold);for(let i=1;i<=n;i++){await T('touchMove',[[a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]]);await wait(dt)}await wait(end);await T('touchEnd',[]);await wait(500)};
   const tap=async p=>{await T('touchStart',[p]);await T('touchEnd',[]);await wait(400)};
-  const S=()=>pg.evaluate(()=>({N,act,sel:layers.indexOf(sel),y:view.y,x:view.x,z:view.z,cw:cv.clientWidth,ch:cv.clientHeight,pool:pool.length,L:layers.map(L=>({X:L.X,Y:L.Y,w:L.w,h:L.h,m:L.m&&L.m.id,s:slideOf(L)}))}));
+  const S=()=>pg.evaluate(()=>({N,act,sel:layers.indexOf(sel),y:view.y,x:view.x,z:view.z,cw:cv.clientWidth,ch:cv.clientHeight-lowPad(),pool:pool.length,L:layers.map(L=>({X:L.X,Y:L.Y,w:L.w,h:L.h,m:L.m&&L.m.id,s:slideOf(L)}))}));
   const at=(x,y)=>pg.evaluate(([x,y])=>{const b=cv.getBoundingClientRect();return[b.left+(x-view.x)*view.z,b.top+(y-view.y)*view.z]},[x,y]);
   const pics=(n,seed=0)=>pg.evaluate(([n,seed])=>Promise.all([...Array(n).keys()].map(i=>new Promise(r=>{const c=document.createElement('canvas');[c.width,c.height]=[[600,800],[800,600],[700,700]][i%3];const x=c.getContext('2d');x.fillStyle='hsl('+((i*47+seed)%360)+' 65% 55%)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 200px sans-serif';x.fillText(i+1,40,200);r(c.toDataURL('image/png').split(',')[1])}))),[n,seed]);
   const add=async(n,seed)=>{const l=await pics(n,seed);await pg.setInputFiles('#file',l.map((d,i)=>({name:i+'.png',mimeType:'image/png',buffer:Buffer.from(d,'base64')})));await wait(700)};
@@ -73,9 +73,9 @@ async function run(name,opt){
   ok(await pg.evaluate(()=>{const S=layers.filter(L=>slideOf(L)===4);return S.length===3&&S.every(L=>L.m&&L.si!=null)}),'then works again after another layout');
   for(let u=0;u<3;u++)await pg.click('#undo');await wait(400);ok(await ph()===p0,'undo restores');
   if(name!=='ipad')await pg.click('#bar [data-t=layout]');await wait(300);
-  await pg.click('#bar [data-t=add]');await wait(300);if(name==='ipad'){await pg.click('#bar [data-t=add]');await wait(300)}
-  const tb=await pg.locator('.tray button').first().boundingBox();ok(tb.width>100,'big picker tiles',tb);await pg.screenshot({path:shots+'/'+name+'-add.png'});
-  if(name!=='ipad'){await pg.click('#bar [data-t=add]');await wait(300)}
+  // Add: one tap opens the device's own menu, there is no panel
+  const chooser=async f=>{const w=pg.waitForEvent('filechooser',{timeout:1500}).catch(()=>null);await f();return w},was=await pg.evaluate(()=>tool);
+  let fc=await chooser(()=>pg.tap('#bar [data-t=add]'));ok(fc&&fc.isMultiple()&&await pg.evaluate(w=>tool===w&&!document.querySelector('[data-s=add]'),was),'Add opens the photo menu at once, the panel stays as it is');
   // photos dragged in from another app
   // a real browser drag (CDP), not a made-up event
   const dropIn=async(n,p,file='.png')=>{const l=await pics(n,60),files=l.map((b,i)=>{const f=path.join(shots,name+'-drop'+i+file);fs.writeFileSync(f,Buffer.from(b,'base64'));return f});
@@ -128,7 +128,7 @@ async function run(name,opt){
   await slide('ex',.5);await pg.click('#lSave');await wait(100);ok(await pg.evaluate(()=>document.querySelectorAll('.lp').length===LP.length+1),'own look saved');await pg.evaluate(()=>{lookSet({sd:60,tr:50})});bw=await rgb();ok(bw.every(v=>v>100),'transparency lets the background through',bw);
   await pg.click('#lReset');ok((await rgb()).join()===c0_.join(),'reset gives the original back');
   await pg.evaluate(()=>{multi=layers.slice(-2).map(tagged);sync()});await slide('sa',-100);ok(await pg.evaluate(()=>layers.slice(-2).every(L=>L.look&&L.look.sa===-100)),'several photos at once');
-  await pg.evaluate(()=>{multi=null;sel=null;if(tool!=='add')openTool('add');if(!wide()&&tool)openTool(tool);sync()});await wait(300);
+  await pg.evaluate(()=>{multi=null;sel=null;if(wide())openTool('layout');else if(tool)openTool(tool);sync()});await wait(300);
   // pinch: a slight twist stays straight, the size catches the neighbour
   const pinchBy=async(X,Y,r,tw=0)=>{const c=await at(6480+X,Y),d=40,p=(q,a)=>[[c[0]-Math.cos(a)*d*q,c[1]-Math.sin(a)*d*q],[c[0]+Math.cos(a)*d*q,c[1]+Math.sin(a)*d*q]];await T('touchStart',p(1,.3));for(let i=1;i<=6;i++)await T('touchMove',p(1+(r-1)*i/6,.3+tw*i/6));await wait(40);const g=await pg.evaluate(()=>guides.length);await T('touchEnd',[]);await wait(500);return g};
   kk=await two({X:700,Y:760,w:320,h:320});let gn=await pinchBy(700,760,(500-6*kk)/320,.08);z=await last();let rot=await pg.evaluate(()=>layers.at(-1).rot);ok(Math.abs(z.h-500)<.01&&rot===0&&gn>0,'pinch catches the same height and stays straight',{z,rot,gn});
@@ -163,7 +163,7 @@ async function run(name,opt){
   r=await pg.evaluate(async()=>{const k=(await idbOp('readonly',s=>s.getAllKeys())).filter(k=>String(k).startsWith('t:')).sort().pop(),T=await idbGet(k),n=i=>layers.filter(L=>L.t==='p'&&slideOf(L)===i).length;return{N:T.N,a:T.layers.filter(L=>L.t==='p'&&L.X<U).length===n(2),b:T.layers.filter(L=>L.t==='p'&&L.X>=U).length===n(3),c:document.querySelectorAll('.tplUse').length}});
   ok(r.N===2&&r.a&&r.b&&r.c===2,'chosen slides become a template',r);
   await pg.click('.tpl .pjDel >> nth=0');await pg.click('.tpl .pjDel >> nth=0');await wait(300);ok(await pg.locator('.tplUse').count()===1,'template deleted after two taps');
-  await pg.evaluate(()=>{if(tool)openTool(tool);if(tool)openTool('add')});await pg.evaluate(()=>{fitSlide(curSlide());sync()});await wait(300);
+  await pg.evaluate(()=>{if(wide())openTool('layout');else if(tool)openTool(tool)});await pg.evaluate(()=>{fitSlide(curSlide());sync()});await wait(300);
   // pinch zoom keeps working, then settles
   await pg.evaluate(()=>{sel=null;sync()});await T('touchStart',[[m[0]-40,m[1]],[m[0]+40,m[1]]]);for(let i=1;i<6;i++){await T('touchMove',[[m[0]-40-i*15,m[1]],[m[0]+40+i*15,m[1]]]);await wait(15)}await T('touchEnd',[]);await wait(600);
   t=await S();ok(t.z*1080>t.cw&&t.L.length>10,'pinch zooms the view',t.z);await pg.click('#zFit');await wait(400);
@@ -177,7 +177,7 @@ async function run(name,opt){
   ok((await pg.locator('#projGrid').innerText()).trim()==='','no text on the tiles');await pg.screenshot({path:shots+'/'+name+'-projects.png'});
   await pg.click('.pjOpen >> nth=1');await wait(700);t=await S();ok(t.L.length===before.L.length&&t.N===before.N&&t.pool===before.pool&&t.L.every((l,i)=>(l.m??null)===(before.L[i].m??null)&&Math.abs(l.X-before.L[i].X)<1),'first project comes back whole');
   await wait(900);await pg.reload();await pg.waitForFunction('ready');await wait(500);t=await S();ok(t.L.length===before.L.length&&await pg.evaluate(()=>layers.every(l=>!l.m||l.m.el.naturalWidth>0)),'reload reopens the last project with its photos',await pg.evaluate(n=>({have:layers.length,want:n,m:layers.filter(l=>l.m&&!l.m.el.naturalWidth).map(l=>[l.m.id,l.m.name,l.m.type,l.m.bad,l.m.blob.size])}),before.L.length));
-  await pg.click('#projBtn');await wait(300);await pg.click('.pjDel >> nth=0');ok(await pg.locator('.pj').count()===2,'one tap does not delete');await pg.click('.pjDel >> nth=0');await wait(500);
+  await pg.click('#projBtn');await wait(300);await pg.click('#projGrid .pjDel >> nth=0');ok(await pg.locator('.pj').count()===2,'one tap does not delete');await pg.click('#projGrid .pjDel >> nth=0');await wait(500);
   t=await S();const k=await pg.evaluate(()=>idbOp('readonly',s=>s.getAllKeys()));ok(await pg.locator('.pj').count()===1&&t.pool===3&&k.filter(x=>String(x).startsWith('media:')).length===3,'deleting the open project removes its photos and opens the other one',k);
   await pg.click('#projClose');await pg.click('#saveBtn');await pg.click('#doExp');await pg.waitForFunction('pending');ok(await pg.evaluate('pending.length')===1,'export works');
   // video, with a browser that like iOS loads nothing until play()

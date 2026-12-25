@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.15.0
+- Add opens the device's photo menu with one tap. The Add panel and its list of photos that were already added are gone. A tap on an empty frame and Replace open the menu at once too.
+- Every slide has two round buttons below it. Drag the left one to move the slide: all slides shrink into a row and make room, and the row scrolls near the edges.
+- The right one opens a menu for that slide: add a slide left or right, duplicate, move left or right, delete.
+- The Grid tab is gone, as the new buttons replace it.
+- iPad: the side panel starts with Layout.
+
 ## 7.14.0
 - The Light sliders (Exposure, Contrast, Highlights, Shadows, Whites, Blacks) are fitted to Lightroom, from the same photo edited in both apps. Lower Exposure and Whites keep the sun white instead of grey, Whites no longer burns out the sky, Blacks lifts dark tones without haze, Contrast turns around the same brightness, and Shadows and Highlights reach the same areas with the same strength. Photos that already have Light settings look a little different now. Auto was adapted.
 - iPad: the app uses the whole screen when opened from the Home Screen. It stopped 32 points above the bottom.

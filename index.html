@@ -150,6 +150,7 @@
       <div id="lookCtl">
         <p class="note" id="lookN"></p>
         <p class="note" id="lookVid" hidden>Light and color need WebGL 2, which this browser does not offer.</p>
+        <div id="lkVid" hidden><button class="b" id="lkPlay" aria-label="Play"></button><div id="lkFilm" class="film"><canvas width="640" height="80"></canvas><div id="lkWin" hidden></div><div id="lkHead" class="fHead"></div></div><span class="v" id="lkT"></span></div>
         <canvas id="hist" width="512" height="110" role="img" aria-label="Histogram"></canvas>
         <div id="lTabs" role="tablist"></div>
         <div data-l="pre"><div id="lPre"></div></div>
@@ -191,8 +192,8 @@
       <p class="note" id="noTrim">Select a video first.</p>
       <div id="trimCtl">
         <div class="row"><button class="b pri" id="tPlay">Play this part</button><span class="note" id="trimSum" style="margin:0"></span></div>
-        <div id="film"><canvas width="640" height="80"></canvas><div id="filmWin"></div><div id="filmHead" hidden></div></div>
-        <p class="note">Drag the ends to cut, or the bright part to move it.</p>
+        <div id="film" class="film"><canvas width="640" height="80"></canvas><div id="filmWin"></div><div id="filmHead" class="fHead"></div></div>
+        <p class="note">Drag along the pictures to look through the video. Drag the ends to cut. Start below moves the whole part.</p>
         <div class="tb"><label for="tStart">Start</label><button class="b" id="tStA" aria-label="Start earlier">−</button><input id="tStart" type="range" min="0" max="10" step="0.1"><button class="b" id="tStB" aria-label="Start later">+</button><span class="v" id="tStartV"></span></div>
         <div class="tb"><label for="tLen">Length</label><button class="b" id="tLenA" aria-label="Shorter">−</button><input id="tLen" type="range" min="0" max="1000" step="1"><button class="b" id="tLenB" aria-label="Longer">+</button><span class="v" id="tLenV"></span></div>
         <h3>Length presets</h3><div class="seg" id="tPre"></div>

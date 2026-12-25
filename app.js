@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='7.11.1';
+const APP_VERSION='7.12.0';
 
 /* ---------- icons ---------- */
 const IC={speed:'M4 18a9 9 0 1 1 16 0M12 14l4-5M12 14h.01',save:'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',open:'M12 15V3M7 8l5-5 5 5M4 17v3h16v-3',look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',trim:'M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12',sound:'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',mute:'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
@@ -24,7 +24,7 @@ let N=1,act=0,layers=[],pool=[],sel=null,cropMode=false,lift=null,guides=[],hist
 const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d');
 const H=()=>st.h,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function say(t,sticky){const m=$('msg');clearTimeout(toastT);if(!t){m.hidden=true;return}m.textContent=t;m.hidden=false;if(!sticky)toastT=setTimeout(()=>m.hidden=true,3200)}
-const sz=el=>el.tagName==='VIDEO'?[el.videoWidth,el.videoHeight]:[el.naturalWidth,el.naturalHeight];
+const sz=el=>el.tagName==='VIDEO'?[el.videoWidth||el._w||0,el.videoHeight||el._h||0]:[el.naturalWidth,el.naturalHeight];
 const curSlide=()=>cl(act,0,N-1),slideOf=L=>cl(Math.floor(L.X/U),0,N-1);
 $('ver').textContent='Frameroll v'+APP_VERSION;
 
@@ -71,7 +71,7 @@ function mrect(L){
   const k=Math.max(iw/mw,ih/mh)*L.cz,dw=mw*k,dh=mh*k;return{iw,ih,dw,dh,mx:(dw-iw)/2,my:(dh-ih)/2,k};
 }
 // What to paint for a photo or video. iOS often paints nothing for a paused video, so a paused one is drawn from its saved still (m.still).
-const pic=m=>m.type==='video'&&m.still&&m.el.paused&&!m.rec?m.still:m.el;
+const pic=m=>m.type==='video'&&m.still&&(m.el.paused||m.cold||m.el.readyState<2)&&!m.rec?m.still:m.el;
 // The photo with its look (see look.js). On screen a reduced version is worked out once and kept; exports use the size they need.
 const looks=new Map();let fine=false,before=false;
 function dropLooks(){looks.forEach(c=>{c.width=0});looks.clear()}
@@ -112,7 +112,8 @@ function vignette(c,L,iw,ih){
 const shown=m=>m.type==='video'?!!m.still||m.el.readyState>=2&&!m.el.paused:m.el.complete&&m.el.naturalWidth>0;
 function waiting(c,m,iw,ih,u){
   c.fillStyle='#5b6577';c.fillRect(-iw/2,-ih/2,iw,ih);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
-  c.font='600 '+Math.min(60,u*.1)+'px sans-serif';c.fillText(m.bad?'Can’t be opened':needTap.has(m)?'Tap to load':'Loading…',0,0);
+  c.font='600 '+Math.min(60,u*.1)+'px sans-serif';c.fillText(m.bad?'Can’t be opened':m.hurt?'Repairing…':needTap.has(m)?'Tap to load':'Loading…',0,0);
+  if(m.bad){c.font='500 '+Math.min(40,u*.065)+'px sans-serif';c.fillText('Tap to try again',0,Math.min(70,u*.12))}
 }
 function drawL(c,L,ui,al){
   c.save();c.globalAlpha=al==null?1:al;c.translate(L.X,L.Y);c.rotate(L.rot);c.scale(L.fx?-1:1,L.fy?-1:1);
@@ -236,7 +237,7 @@ function drawR(c,x0,y0,s,ui){
 const draw=(c,x0,s,ui)=>drawR(c,x0,0,s,ui);
 const vidsIn=(x0,w)=>[...new Set(layers.filter(L=>L.t==='p'&&L.m&&L.m.type==='video'&&Math.abs(L.X-(x0+w/2))<w/2+Math.hypot(L.w,L.h)/2).map(L=>L.m))];
 function render(){const dpr=cv.width/(cv.clientWidth||1);drawR(cx,view.x,view.y,view.z*dpr,true)}
-function tick(now){stepFly(now);stepEdge(now);let pl=false;layers.forEach(L=>{if(L.m&&L.m.type==='video'&&!L.m.el.paused){pl=true;if(L.m.user&&!L.m.rec){looped(L.m);stepMix(L.m)}}});if(pl&&tool==='trim')trimHead();if(dirty||pl){render();dirty=false}requestAnimationFrame(tick)}
+function tick(now){stepFly(now);stepEdge(now);let pl=false;layers.forEach(L=>{if(L.m&&L.m.type==='video'&&!L.m.el.paused){pl=true;if(L.m.user&&!L.m.rec){looped(L.m);stepMix(L.m)}}});if(pl)trimHead();if(dirty||pl){render();dirty=false}requestAnimationFrame(tick)}
 
 /* ---------- free zoom and pan ---------- */
 const fz=(w,h)=>Math.min((cv.clientWidth-24)/w,(cv.clientHeight-24)/h);
@@ -408,7 +409,7 @@ function sync(light){
   $('ctxHint').hidden=!!sel;$('stage').classList.toggle('picked',!!sel||!!(multi&&multi.length));
   $('cCrop').hidden=!(p&&sel.m);
   const isV=!!(p&&sel.m&&sel.m.type==='video');['cPlay','cTrim','cSpd','cSnd'].forEach(id=>$(id).hidden=!isV);
-  if(isV){const on=sel.m.user;$('cSpd').querySelector('.lb').textContent=rateOf(sel.m)!==1?rateTxt(sel.m):'Speed';$('cPlay').firstChild.innerHTML=ico(on?'pause':'play');$('cPlay').querySelector('.lb').textContent=on?'Pause':'Play';$('cSnd').firstChild.innerHTML=ico(sel.m.mute?'mute':'sound');$('cSnd').querySelector('.lb').textContent=sel.m.mute?'Muted':volOf(sel.m)!==1?Math.round(volOf(sel.m)*100)+'%':'Sound'}
+  if(isV){need(sel.m);const on=sel.m.user;$('cSpd').querySelector('.lb').textContent=rateOf(sel.m)!==1?rateTxt(sel.m):'Speed';$('cPlay').firstChild.innerHTML=ico(on?'pause':'play');$('cPlay').querySelector('.lb').textContent=on?'Pause':'Play';$('cSnd').firstChild.innerHTML=ico(sel.m.mute?'mute':'sound');$('cSnd').querySelector('.lb').textContent=sel.m.mute?'Muted':volOf(sel.m)!==1?Math.round(volOf(sel.m)*100)+'%':'Sound'}
   $('cLook').hidden=!(p&&sel.m);if(tool==='trim')trimUI();if(tool==='sound')soundUI();if(tool==='speed')speedUI();if(tool==='look')lookUI();
   $('cRep').hidden=!p;$('cEdit').hidden=!t;
   ['dup','cPos','del'].forEach(id=>$(id).hidden=!sel);
@@ -489,35 +490,71 @@ function addMedia(list,at){
    If iOS refuses (Low Power Mode), it is tried again on the next tap. */
 const bin=document.createElement('div');bin.id='vids';bin.setAttribute('aria-hidden','true');document.body.appendChild(bin);
 const needTap=new Set();let primeQ=Promise.resolve();
+/* Every loaded video costs the iPad a decoder and memory; with too many of them, healthy videos fail to load. So they are loaded one after the other, a failed one is tried again,
+   and only KEEP stay loaded: the others are parked (m.cold), shown from their still, and loaded again when they are selected, played or exported. */
+const KEEP=4;let useN=0;
+const inEl=m=>!!m.el.getAttribute('src');
+function openV(m){m.used=++useN;if(!inEl(m)){m.el.src=m.url;m.el.load()}}
+function park(m){if(m.gone||!m.still||m.cold||m.user||m.rec||m.hold||!m.el.paused||!inEl(m)||sel&&sel.m===m)return;m.cold=true;m.el.removeAttribute('src');m.el.load()}
+function spare(n=KEEP){const l=pool.filter(m=>m.type==='video'&&inEl(m)).sort((a,b)=>a.used-b.used);for(let i=0;i<l.length-n;i++)park(l[i])}
+const need=m=>m.wp||(!m.gone&&!m.bad&&!m.hurt&&(!m.still||m.cold)?m.wp=prime(m).catch(()=>{}).finally(()=>{m.wp=null}):Promise.resolve());
+// After an error: at the end of the queue, when the other videos are done and can be parked. True when there will be another try.
+function again(m){
+  m.tries=(m.tries||0)+1;m.again=m.tries<6;if(m.type==='video'){stopMix(m);m.el.removeAttribute('src');m.el.load();if(m.still)m.cold=true}
+  const go=()=>sleep(150*m.tries).then(()=>reopen(m)).catch(()=>{});if(m.again){if(m.user||m.type!=='video')go();else primeQ=primeQ.then(go)}return m.again;
+}
+// Loads a photo or video again after an error, with a fresh copy from the database
+async function reopen(m){
+  if(m.wp)await m.wp;if(m.gone)return;if(m.tries>1)spare(0);
+  const r=await idbGet('media:'+m.id).catch(()=>null);if(m.gone)return;
+  if(r&&r.blob){URL.revokeObjectURL(m.url);m.blob=r.blob;m.url=URL.createObjectURL(r.blob)}
+  m.again=false;if(m.type!=='video'){m.el.src=m.url;return}
+  if(!m.hurt&&await isZip(m.blob)){m.hurt=true;await mend(m)}
+  if(m.user){m.user=false;playVid(m)}else return need(m);
+}
+function retry(m){if(m.bad&&!m.gone){m.bad=false;m.tries=0;m.again=true;dirty=true;reopen(m)}}
+cv.addEventListener('click',()=>{if(sel&&sel.m&&sel.m.bad)retry(sel.m)});
 function grab(m){
-  const v=m.el,w=v.videoWidth,h=v.videoHeight;if(!w||v.readyState<2)return false;
+  if(m.cold)return false;const v=m.el,w=v.videoWidth,h=v.videoHeight;if(!w||v.readyState<2)return false;
   const k=Math.min(1,1600/Math.max(w,h)),c=mkc(w*k,h*k),x=c.getContext('2d');x.drawImage(v,0,0,c.width,c.height);
   if(!x.getImageData(c.width>>1,c.height>>1,1,1).data[3])return false;   // nothing was painted yet
-  const first=!m.still;m.still=c;m.sv=(m.sv||0)+1;m.stT=v.currentTime;m.bad=false;needTap.delete(m);refit(m);if(first)trayR();return true;
+  const first=!m.still;m.still=c;m.sv=(m.sv||0)+1;m.stT=m.gT=v.currentTime;m.bad=false;needTap.delete(m);refit(m);if(first)trayR();return true;
 }
 async function prime(m){
-  if(m.gone||m.still)return;const v=m.el;
-  try{await Promise.race([v.play(),sleep(5000).then(()=>{throw new Error('slow')})])}catch(e){if(!m.gone&&!m.still&&!m.bad){needTap.add(m);dirty=true}return}
-  for(let i=0;i<40&&!m.gone&&!grab(m);i++)await sleep(50);
-  if(m.gone)return;
-  if(!m.still)needTap.add(m);
-  if(!m.user){v.pause();v.currentTime=range(m).s+.05}
+  if(m.gone||m.bad||m.hurt||m.still&&!m.cold)return;const v=m.el;openV(m);if(!m.user)v.muted=true;
+  try{await Promise.race([v.play(),sleep(5000).then(()=>{throw new Error('slow')})])}catch(e){
+    await sleep(80);if(m.gone||m.again||m.bad)return;
+    if(!m.user)v.pause();   // or it would start by itself later
+    if(e.message==='slow'&&!m.still&&(m.tries||0)<3){again(m);return}
+    m.cold=false;if(!m.still){needTap.add(m);dirty=true}return}
+  if(m.cold){if(!m.user&&!m.gone){v.pause();await seekTo(v,m.stT||0)}if(m.again)return;m.cold=false;if(!m.user&&Math.abs((m.gT||0)-(m.stT||0))>.02)grab(m)}   // back to the picture that is shown
+  else{
+    for(let i=0;i<40&&!m.gone&&!m.again&&!grab(m);i++)await sleep(50);
+    if(m.gone||m.again)return;
+    if(!m.still)needTap.add(m);
+    if(!m.user){v.pause();v.currentTime=range(m).s+.05}
+  }
+  if(m.gone)return;m.tries=0;if(scrub!=null&&trimM()===m)showAt(m,scrub);spare();
 }
-const wake=()=>{if(needTap.size){const l=[...needTap];needTap.clear();l.forEach(prime)}};
+const wake=()=>{if(needTap.size){const l=[...needTap];needTap.clear();l.forEach(need)}};
 document.addEventListener('pointerup',wake);document.addEventListener('click',wake);
 function mkEl(m){
-  const fail=()=>{if(m.gone)return;m.bad=true;needTap.delete(m);dirty=true;say('“'+m.name+'” can’t be opened on this device')};
+  const fail=()=>{
+    if(m.gone||m.again||m.type==='video'&&!inEl(m))return;
+    if(again(m))return;
+    m.user=false;m.bad=true;needTap.delete(m);dirty=true;say('“'+m.name+'” can’t be opened on this device');sync(true)};
   if(m.type==='video'){
     const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;
     ['muted','playsinline','webkit-playsinline'].forEach(a=>v.setAttribute(a,''));v.preload='auto';m.el=v;setRate(m);
-    v.addEventListener('loadedmetadata',()=>{refit(m);if(!isFinite(v.duration))v.currentTime=1e7});   // some recordings only know their length after a look at the end
-    v.addEventListener('durationchange',()=>{if(sel&&sel.m===m){if(tool==='trim')trimUI();if(tool==='speed')speedUI()}});
+    v.addEventListener('loadedmetadata',()=>{v._w=v.videoWidth;v._h=v.videoHeight;refit(m);if(!isFinite(v.duration))v.currentTime=1e7});   // some recordings only know their length after a look at the end
+    v.addEventListener('durationchange',()=>{if(isFinite(v.duration)&&v.duration<1e6)m.dur=v.duration;if(sel&&sel.m===m){if(tool==='trim')trimUI();if(tool==='speed')speedUI()}});
     v.addEventListener('loadeddata',()=>grab(m));
-    v.addEventListener('seeked',()=>{if(v.paused&&!m.rec)grab(m)});
-    v.addEventListener('pause',()=>{if(m.rec||m.gone)return;grab(m);setTimeout(()=>{if(m.user&&v.paused&&!m.gone&&!m.rec){pauseVid(m);sync(true)}},250)});   // stopped by the iPad itself: the button must say Play again
+    v.addEventListener('seeked',()=>{if(v.paused&&!m.rec)grab(m);trimHead()});
+    v.addEventListener('pause',()=>{if(m.rec||m.gone)return;grab(m);const early=performance.now()-m.since<250;setTimeout(()=>{   // stopped by the iPad itself: right at the start it gets a second try, otherwise the button must say Play again
+      if(!m.user||!v.paused||m.gone||m.rec||!inEl(m))return;const end=()=>{pauseVid(m);sync(true)};if(early&&!m.redo){m.redo=true;v.play().catch(end)}else end()},250)});
     v.addEventListener('error',fail);
-    if(v.requestVideoFrameCallback){m.fr=0;const f=(_,d)=>{if(m.gone)return;m.fr++;m.mt=d.mediaTime;m.hasF=true;v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}   // which frame is on screen
-    v.src=m.url;bin.appendChild(v);v.load();primeQ=primeQ.then(()=>prime(m));
+    if(v.requestVideoFrameCallback){m.fr=0;const f=(_,d)=>{if(m.gone)return;m.fr++;m.mt=d.mediaTime;m.hasF=true;if(v.paused&&!m.rec&&m.still)grab(m);v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}   // which frame is on screen
+    bin.appendChild(v);primeQ=primeQ.then(()=>m.hurt?mend(m):0).then(()=>need(m)).catch(()=>{});
   }else{const im=new Image();im.onload=()=>refit(m);im.onerror=fail;im.src=m.url;m.el=im}
 }
 $('file').onchange=e=>{const files=[...e.target.files];e.target.value='';addFiles(files)};
@@ -612,7 +649,7 @@ $('layDef').onclick=()=>saveDefs({margin:st.margin,gap:st.gap},'Saved. New proje
 $('useDef').onclick=()=>{const{bw,bc,r}=stT();Object.assign(D,{bw,bc,r});schedSave();saveDefs({bw,bc,r},'Saved. New photos and new projects start with this style.')};
 ['margin','gap','bw','rad'].forEach(i=>$(i).addEventListener('input',defUI));
 function blank(){
-  pool.forEach(m=>{stopMix(m);m.gone=true;m.buf=m.fit=null;needTap.delete(m);m.el.onload=null;if(m.type==='video'){m.el.pause();m.el.remove()}URL.revokeObjectURL(m.url)});
+  pool.forEach(m=>{stopMix(m);m.gone=true;m.buf=m.fit=null;needTap.delete(m);m.el.onload=null;if(m.type==='video'){m.el.pause();m.el.removeAttribute('src');m.el.load();m.el.remove()}URL.revokeObjectURL(m.url)});
   pool=[];layers=[];N=1;act=0;sel=null;multi=null;repL=null;cropMode=false;lift=null;drag=null;dropLooks();lookSrc=null;lookThumbs='';film0=null;pickF=false;pinch=null;hist=[];redo=[];pending=null;guides=[];lastThumb=null;
   freshSet();
 }
@@ -620,9 +657,10 @@ function blank(){
 async function loadProject(id){
   const p=await idbGet('p:'+id);if(!p||!p.layers)throw new Error('missing');
   const recs=await Promise.all((p.pool||[]).map(k=>idbGet('media:'+k)));
+  const hurt=await Promise.all(recs.map(r=>r&&r.blob&&r.type==='video'?isZip(r.blob):false));
   const paths=await Promise.all((p.pool||[]).map(k=>p.steady&&p.steady[k]?idbGet('stab:'+k):null)),meta=await idbGet('m:'+id);
   blank();
-  recs.forEach(r=>{if(r&&r.blob){const m={...r,url:URL.createObjectURL(r.blob),mute:!!(p.mutes&&p.mutes[r.id])};if(p.vols&&p.vols[r.id]!=null)m.vol=p.vols[r.id];if(p.rates&&p.rates[r.id])m.rate=p.rates[r.id];if(p.trims&&p.trims[r.id])[m.t0,m.len]=p.trims[r.id];const sp=paths[(p.pool||[]).indexOf(r.id)];if(sp){m.sb=p.steady[r.id];m.path=sp}mkEl(m);pool.push(m)}});
+  recs.forEach((r,ri)=>{if(r&&r.blob){const m={...r,hurt:hurt[ri],url:URL.createObjectURL(r.blob),mute:!!(p.mutes&&p.mutes[r.id])};if(p.vols&&p.vols[r.id]!=null)m.vol=p.vols[r.id];if(p.rates&&p.rates[r.id])m.rate=p.rates[r.id];if(p.trims&&p.trims[r.id])[m.t0,m.len]=p.trims[r.id];const sp=paths[(p.pool||[]).indexOf(r.id)];if(sp){m.sb=p.steady[r.id];m.path=sp}mkEl(m);pool.push(m)}});
   N=p.N;act=p.act;Object.assign(st,p.st);Object.assign(D,p.D);Object.assign(ex,p.ex);
   layers=p.layers.map(L=>({fx:0,fy:0,...L,m:L.m?(pool.find(m=>m.id===L.m)||null):null}));
   pid=id;stored=true;lastThumb=meta&&meta.thumb||null;
@@ -688,7 +726,7 @@ async function drawProjects(){
 }
 async function showProjects(){
   if(switching)return;if(busy){say('Wait until the export is finished');return}
-  layers.forEach(L=>{if(L.m&&L.m.type==='video')pauseVid(L.m)});
+  pool.forEach(m=>{if(m.type==='video')pauseVid(m)});
   await saveNow();await drawProjects();$('projects').hidden=false;$('app').inert=true;$('projClose').focus({preventScroll:true});
 }
 function closeProjects(){$('projects').hidden=true;$('app').inert=false}
@@ -696,6 +734,7 @@ $('projBtn').onclick=$('newProj').onclick=showProjects;$('projClose').onclick=cl
 async function startUp(){
   pid=newPid();
   try{
+    await Promise.race([tmpGone(),sleep(800)]);   // left over when the app was closed while copying
     defs=await idbGet('defs')||{};freshSet();await migrate();
     const keys=(await idbOp('readonly',s=>s.getAllKeys())).map(String);
     mid=Math.max(0,...keys.filter(k=>k.startsWith('media:')).map(k=>+k.slice(6)));
@@ -717,29 +756,60 @@ async function makeZip(files,tick){   // [{name,blob}]
     out.push(le([0x04034b50,4],...mid2),n,f.blob);const h=le([0x02014b50,4],[20,2],...mid2,[0,2],[0,2],[0,2],[0,4],[at,4]);dir.push(h,n);ds+=h.length+n.length;at+=30+n.length+s;
   }
   if(at+ds>4.2e9)throw new Error('big');
-  return new Blob([...out,...dir,le([0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[ds,4],[at,4],[0,2])],{type:'application/zip'});
+  const z=new Blob([...out,...dir,le([0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[ds,4],[at,4],[0,2])],{type:'application/zip'});if(z.size!==at+ds+22)throw new Error('size');return z;
 }
 /* A Blob of its own with the content of a zip entry. Never put a slice of a file into IndexedDB: Safari then stores the WHOLE file, and after a restart the video reads as garbage.
    Big ones go through a temporary file in the browser's private folder, so they don't have to fit into memory. */
-const TMP='restore.tmp',tmpGone=async()=>{try{await(await navigator.storage.getDirectory()).removeEntry(TMP)}catch(e){}};
+let tmpN=0;const TMP='restore',tmpOf=new WeakMap();
+async function tmpGone(b){try{const d=await navigator.storage.getDirectory(),l=[];if(b)l.push(tmpOf.get(b));else for await(const k of d.keys())if(k.startsWith(TMP))l.push(k);for(const n of l)if(n)await d.removeEntry(n)}catch(e){}}
 async function solid(z,type,big=6e7){
   const whole=n=>{if(n!==z.size)throw new Error('cut')};
+  const tmp=TMP+Date.now()+'-'+(++tmpN);
   if(z.size>big&&navigator.storage&&navigator.storage.getDirectory&&window.Worker){
     const u=URL.createObjectURL(new Blob([`let h,at=0;onmessage=async e=>{const d=e.data;try{
       if(d.n){const f=await(await navigator.storage.getDirectory()).getFileHandle(d.n,{create:true});h=await f.createSyncAccessHandle();await h.truncate(0);at=0}
       else if(d.b){if(h.write(d.b,{at})!==d.b.byteLength)throw new Error('full');at+=d.b.byteLength}else{await h.flush();await h.close()}postMessage('')}catch(x){postMessage(x.name+' '+x.message)}}`],{type:'text/javascript'})),w=new Worker(u);
     const ask=(m,t)=>new Promise((y,n)=>{w.onmessage=e=>e.data?n(new Error(e.data)):y();w.onerror=()=>n(new Error('worker'));w.postMessage(m,t||[])});
     try{
-      await ask({n:TMP});let n=0;for await(const b of z.parts()){const k=b.byteLength;await ask({b},[b.buffer]);n+=k}await ask({});whole(n);
-      return new Blob([await(await(await navigator.storage.getDirectory()).getFileHandle(TMP)).getFile()],{type});
+      await ask({n:tmp});let n=0;for await(const b of z.parts()){const k=b.byteLength;await ask({b},[b.buffer]);n+=k}await ask({});whole(n);
+      const b=new Blob([await(await(await navigator.storage.getDirectory()).getFileHandle(tmp)).getFile()],{type});tmpOf.set(b,tmp);return b;
     }catch(e){if(/quota|full/i.test(e.message))throw new Error('full');if(e.message==='cut')throw e}   // otherwise try it in memory
     finally{w.terminate();URL.revokeObjectURL(u)}
   }
   const l=[];let n=0;for await(const b of z.parts()){l.push(new Blob([b]));n+=b.byteLength}whole(n);return new Blob(l,{type});
 }
+const isZip=async b=>{try{return new DataView(await b.slice(0,4).arrayBuffer()).getUint32(0,true)===0x04034b50}catch(e){return false}};
+/* Reads a backup from entry to entry instead of by its table of contents. Up to 7.10, videos over 150 MB were stored as a slice, and Safari kept the whole backup file in their place.
+   Such a record (r.blob.size is right, but the content is the backup from its first byte) still holds the video, and a backup made from it has whole backups where its videos should be. */
+async function walkZip(f,p=0){
+  const o=new Map(),at=async(a,n)=>new DataView(await f.slice(a,a+n).arrayBuffer()),sig=async a=>{const d=await at(a,4);return d.byteLength<4?0:d.getUint32(0,true)};
+  for(;;){
+    const h=await at(p,30);if(h.byteLength<30||h.getUint32(0,true)!==0x04034b50)break;
+    const cs=h.getUint32(18,true),size=h.getUint32(22,true),nl=h.getUint16(26,true),s=p+30+nl+h.getUint16(28,true),name=new TextDecoder().decode(await f.slice(p+30,p+30+nl).arrayBuffer());
+    if(h.getUint16(8,true))break;   // packed by another program
+    let e={size,parts:async function*(){for(let i=0;i<cs;i+=8e6)yield new Uint8Array(await f.slice(s+i,s+Math.min(cs,i+8e6)).arrayBuffer())}},next=s+cs;
+    if(!name.endsWith('.json')&&await sig(s)===0x04034b50){const q=await walkZip(f,s);e=[...q.o.values()].find(x=>x.size===size);next=q.end}
+    if(e)o.set(name,e);p=next}
+  while(await sig(p)===0x02014b50){const d=await at(p,46);p+=46+d.getUint16(28,true)+d.getUint16(30,true)+d.getUint16(32,true)}
+  return{o,end:await sig(p)===0x06054b50?p+22:p};
+}
+async function healthy(r){   // a record from the database -> the video itself, or null when it can't be saved
+  if(r.type!=='video'||!await isZip(r.blob))return r.blob;
+  try{const e=[...(await walkZip(r.blob)).o.values()].find(x=>x.size===r.blob.size);if(!e)return null;
+    const b=await solid(e,r.blob.type);if(await isZip(b))return null;
+    if(!await idbSet('media:'+r.id,{...r,blob:b}))return b;   // no room to keep it: good for now, tried again next time
+    tmpGone(b);return(await idbGet('media:'+r.id)).blob}catch(e){console.error(e);return null}
+}
+async function mend(m){
+  const r=await idbGet('media:'+m.id).catch(()=>null),b=r&&r.blob&&await healthy(r);m.hurt=false;if(m.gone)return;
+  if(b){URL.revokeObjectURL(m.url);m.blob=b;m.url=URL.createObjectURL(b);say('A video that an older version had damaged is repaired')}
+  else{m.bad=true;say('“'+m.name+'” is damaged and can’t be repaired. Select it and tap Replace.')}dirty=true;
+}
+const twin=async(a,b)=>{const t=async x=>new Uint8Array(await new Blob([await x.slice(0,32).arrayBuffer(),await x.slice(-32).arrayBuffer()]).arrayBuffer()).join();return a.size===b.size&&await t(a)===await t(b)};
 async function readZip(f){   // name -> {size, parts()}
   const tail=new DataView(await f.slice(Math.max(0,f.size-66000)).arrayBuffer());let e=tail.byteLength-22;while(e>=0&&tail.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('nozip');
   const size=tail.getUint32(e+12,true),off=tail.getUint32(e+16,true),d=new DataView(await f.slice(off,off+size).arrayBuffer()),dec=new TextDecoder(),o=new Map();
+  if(size&&(d.byteLength<4||d.getUint32(0,true)!==0x02014b50)){const w=(await walkZip(f)).o;if(w.size)return w}
   for(let p=0;p+46<=d.byteLength&&d.getUint32(p,true)===0x02014b50;){
     const how=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),at=d.getUint32(p+42,true),name=dec.decode(new Uint8Array(d.buffer,p+46,nl));
     o.set(name,{size:d.getUint32(p+24,true),parts:async function*(){   // the content, piece by piece
@@ -763,7 +833,7 @@ async function backUp(ids){
     let lost=0;
     for(const id of ids){
       const data=await idbGet('p:'+id),meta=await idbGet('m:'+id);if(!data)continue;const q={id,updated:meta&&meta.updated||0,thumb:meta&&meta.thumb||null,data,media:[],stab:{}};
-      for(const k of data.pool||[]){const r=await idbGet('media:'+k);if(!r||!r.blob){lost++;continue}const name='media/'+k+'.'+ext(r.blob);q.media.push({id:k,name:r.name,type:r.type,mime:r.blob.type,file:name});files.push({name,blob:r.blob});const sp=data.steady&&data.steady[k]&&await idbGet('stab:'+k);if(sp)q.stab[k]=sp}
+      for(const k of data.pool||[]){const r=await idbGet('media:'+k);if(r&&r.blob)r.blob=await healthy(r);if(!r||!r.blob){lost++;continue}const name='media/'+k+'.'+ext(r.blob);q.media.push({id:k,name:r.name,type:r.type,mime:r.blob.type,file:name});files.push({name,blob:r.blob});const sp=data.steady&&data.steady[k]&&await idbGet('stab:'+k);if(sp)q.stab[k]=sp}
       J.projects.push(q);if(bkStop)return;
     }
     if(!J.projects.length){bkShow('Nothing to back up yet','Add some photos to a project first.',null,'ok');return}
@@ -793,16 +863,16 @@ async function openBackup(f){
     for(const p of J.projects){
       let id=p.id;while(!id||keys.has('p:'+id)||id===pid)id=Date.now()+Math.floor(Math.random()*1e6);keys.add('p:'+id);const map={};
       for(const q of p.media){
-        const g=z.get(root+q.file);if(!g){lost++;continue}const nid=++mid,b=await solid(g,q.mime);
+        const g=z.get(root+q.file);if(!g){lost++;continue}const b=await solid(g,q.mime);if(q.type==='video'&&await isZip(b)){lost++;await tmpGone(b);continue}const nid=++mid;
         const l=[['media:'+nid,{id:nid,name:q.name,type:q.type,blob:b}]];if(p.stab&&p.stab[q.id])l.push(['stab:'+nid,p.stab[q.id]]);
-        for(const[k,v]of l){if(!await idbSet(k,v))throw new Error('full');wrote.push(k)}map[q.id]=nid;if(b.size>6e7)await tmpGone();bkShow('Opening the backup','Copying photo or video '+(++n)+' of '+total,n/Math.max(1,total),'wait')}
+        for(const[k,v]of l){if(!await idbSet(k,v))throw new Error('full');wrote.push(k)}map[q.id]=nid;if(!await twin((await idbGet('media:'+nid)).blob,b))throw new Error('copy');if(tmpOf.has(b))await tmpGone(b);bkShow('Opening the backup','Copying photo or video '+(++n)+' of '+total,n/Math.max(1,total),'wait')}
       const re=o=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>map[k]).map(([k,v])=>[map[k],v])),d=p.data;
       const data={...d,pool:(d.pool||[]).map(k=>map[k]).filter(Boolean),layers:d.layers.map(L=>({...L,m:L.m?map[L.m]||null:null})),mutes:re(d.mutes),trims:re(d.trims),vols:re(d.vols),rates:re(d.rates),steady:re(d.steady)};
       for(const[k,v]of[['p:'+id,data],['m:'+id,{id,updated:p.updated||Date.now(),thumb:p.thumb}]]){if(!await idbSet(k,v))throw new Error('full');wrote.push(k)}made.push(id);
     }
     for(const t of J.templates||[])if(!keys.has('t:'+t.id))await idbSet('t:'+t.id,t);
     const lk=new Set(myLooks.map(lookKey));(J.looks||[]).forEach(k=>{if(!lk.has(lookKey(k)))myLooks=[...myLooks,k]});idbSet('looks',myLooks);lens=[...new Set([...lens,...(J.lens||[])])];idbSet('lens',lens);if(J.defs&&!Object.keys(defs).length&&J.projects.length>1){defs=J.defs;idbSet('defs',defs)}
-    switching=false;bkShow(made.length>1?made.length+' projects are back':'Your project is back',(made.length>1?'You find them under Projects.':'It opens now.')+' Your other projects were not changed.'+(lost?' '+lost+' files were missing in the backup.':''),null,'ok');
+    switching=false;bkShow(made.length>1?made.length+' projects are back':'Your project is back',(made.length>1?'You find them under Projects.':'It opens now.')+' Your other projects were not changed.'+(lost?' '+lost+(lost>1?' photos or videos are':' photo or video is')+' missing or damaged in this backup.':''),null,'ok');
     if(made.length>1)await drawProjects();else if(made.length&&!await openProject(made[0]))bkShow('Your project is saved, but didn’t open','You find it under Projects. If it doesn’t open there either, please send me a picture of this message.',null,'ok');
   }catch(e){
     console.error(e);if(wrote.length)await idbOp('readwrite',s=>wrote.forEach(k=>s.delete(k))).catch(()=>{});   // all or nothing
@@ -1139,18 +1209,20 @@ $('mSpace').onclick=()=>{
 };
 // Called straight from a tap, as iOS only allows sound then.
 function playVid(m){
-  const v=m.el,r=range(m);m.user=true;v.removeAttribute('muted');v.loop=true;setRate(m);applySound(m);
-  if(v.currentTime<r.s-.1||v.currentTime>=r.e-.05)v.currentTime=r.s;
-  const p=v.play();if(p)p.then(()=>{if(!m.user&&!m.rec)v.pause()},()=>{if(m.gone||!m.user)return;v.muted=true;v.play().then(()=>say('Playing without sound. Tap Pause, then Play again.'),()=>{m.user=false;sync(true)})});
+  if(m.hurt){say('This video is being repaired. Please wait a moment.');return}
+  pool.forEach(o=>{if(o!==m&&o.user)pauseVid(o)});   // iPhone and iPad play one video with sound at a time: starting a second one stops the first
+  const v=m.el,r=range(m),t=m.cold||!inEl(m)?m.stT||0:v.currentTime;m.user=true;m.since=performance.now();m.redo=false;if(m.bad){retry(m);return}if(m.again)return;
+  const go=t<r.s-.1||t>=r.e-.05?r.s:t;   // where to start
+  if(m.cold||!inEl(m)||!v.readyState){openV(m);m.cold=false;if(go>.2)v.addEventListener('loadeddata',()=>{if(m.user)v.currentTime=go},{once:true})}   // a place chosen before it is loaded can leave Safari's player stuck
+  else if(go!==t)v.currentTime=go;m.used=++useN;scrub=null;v.removeAttribute('muted');v.loop=true;setRate(m);applySound(m);
+  const p=v.play();if(p)p.then(()=>{if(!m.user&&!m.rec)v.pause()},e=>{if(m.gone||!m.user||m.again||m.bad||e&&e.name==='AbortError')return;v.muted=true;v.play().then(()=>say('Playing without sound. Tap Pause, then Play again.'),()=>{m.user=false;sync(true)})});
 }
 function pauseVid(m){m.user=false;stopMix(m);m.el.pause()}
 function togglePlay(){
-  // Goes by what the user started (m.user), not by el.paused: a video that is only loading its first picture is not paused either.
-  const own=sel&&sel.m&&sel.m.type==='video'?sel.m:null,v=[...new Set([...(own?[own]:[]),...vidsIn(view.x,cv.clientWidth/view.z)])];if(!v.length)return;
-  const play=own?!own.user:!v.some(m=>m.user);
-  v.forEach(m=>play?playVid(m):pauseVid(m));sync(true);
+  // Only the selected video. Goes by what the user started (m.user), not by el.paused: a video that is only loading its first picture is not paused either.
+  const m=trimM();if(!m)return;if(m.user)pauseVid(m);else playVid(m);sync(true);
 }
-$('cPlay').onclick=togglePlay;
+$('cPlay').onclick=$('lkPlay').onclick=togglePlay;
 
 /* ---------- look sheet ---------- */
 const lookT=()=>(multi||(sel?[sel]:[])).filter(L=>L.t==='p'&&L.m);
@@ -1189,7 +1261,7 @@ function lookNums(){
   cancelAnimationFrame(histT);histT=requestAnimationFrame(histo);
 }
 function lookUI(){
-  const T=lookT();$('noLook').hidden=T.length>0;$('lookCtl').hidden=$('lookBtns').hidden=!T.length;if(!T.length)return;
+  const T=lookT();$('noLook').hidden=T.length>0;$('lookCtl').hidden=$('lookBtns').hidden=!T.length;if(!T.length)return;lookFilm();
   $('lookN').hidden=T.length<2;$('lookN').textContent='Changes apply to all '+T.length+' selected.';
   document.querySelectorAll('[data-l]').forEach(d=>d.hidden=d.dataset.l!==lTab);$('lTip').hidden=['pre','curve'].includes(lTab);$('hist').hidden=lTab==='curve';
   $('lookVid').hidden=Look.ok();
@@ -1262,7 +1334,7 @@ $('cTrim').onclick=()=>{if(tool!=='trim')openTool('trim')};
 // the length bar is finer for short lengths, so a long recording can still be cut to exactly 3.5 s
 const lenTo=(v,d)=>.3+(d-.3)*Math.pow(v/1000,2),lenFrom=(l,d)=>d>.3?1000*Math.sqrt(cl((l-.3)/(d-.3),0,1)):0;
 let scrub=null;
-function showAt(m,t){if(m.user)return;scrub=t;const go=()=>{if(scrub==null||m.gone||m.user)return;const x=scrub;scrub=null;m.el.currentTime=x};if(!m.el.seeking)go();else m.el.addEventListener('seeked',go,{once:true})}
+function showAt(m,t){if(m.user)return;scrub=t;if(m.cold||!inEl(m)){m.stT=t;need(m);return}const go=()=>{if(scrub==null||m.gone||m.user)return;const x=scrub;scrub=null;m.el.currentTime=x};if(!m.el.seeking)go();else m.el.addEventListener('seeked',go,{once:true})}
 function setTrim(m,s,l){
   const d=range(m).d;if(!d)return;l=cl(Math.round(l*10)/10,.3,d);s=cl(Math.round(s*10)/10,0,Math.max(0,d-l));
   m.len=l>=d-.05?0:l;m.t0=m.len?s:0;
@@ -1281,22 +1353,39 @@ function trimUI(){
   const mine=lens.some(v=>Math.abs(v-l)<.05);$('tSave').textContent=mine?'Remove preset '+sec(l):'Save '+sec(l)+' as preset';$('tSave').disabled=!mine&&[3,5,10,15].some(v=>Math.abs(v-l)<.05);
   film(m);trimHead();steadyUI();
 }
-function trimHead(){const m=trimM();if(!m)return;const d=range(m).d;$('filmHead').hidden=!m.user;if(d)$('filmHead').style.left=cl(m.el.currentTime/d,0,1)*100+'%'}
+// the white line: where the video is now, in the Trim and the Look panel
+const nowOf=m=>m.user?m.el.currentTime:scrub!=null?scrub:m.cold||!inEl(m)?m.stT||0:m.el.currentTime;
+function trimHead(){
+  const m=trimM();if(!m||tool!=='trim'&&tool!=='look')return;const d=range(m).d,t=nowOf(m),x=d?cl(t/d,0,1)*100+'%':'0';
+  if(tool==='trim'){$('filmHead').style.left=x;$('filmHead').dataset.t=sec(t)}else{$('lkHead').style.left=x;$('lkT').textContent=sec(t)}
+}
+// moving it: the slide shows the picture at that place, with the look and everything else
+function scrubTo(m,box,e){const b=box.getBoundingClientRect(),d=range(m).d;if(!d||!b.width)return;if(m.user){pauseVid(m);sync(true)}showAt(m,cl((e.clientX-b.left)/b.width*d,0,Math.max(0,d-.05)));trimHead()}
+const scrubEnd=()=>{const m=trimM(),go=()=>{lookThumbs='';sync(true);stripSoon()};if(m&&(m.el.seeking||m.wp))m.el.addEventListener('seeked',()=>setTimeout(go,30),{once:true});else go()};   // the presets then show this moment too
+{ const f=$('lkFilm');let g=null;
+  f.onpointerdown=e=>{const m=trimM();if(!m)return;try{f.setPointerCapture(e.pointerId)}catch(_){}g=m;scrubTo(m,f,e)};
+  f.onpointermove=e=>{if(g&&trimM()===g)scrubTo(g,f,e)};f.onpointerup=f.onpointercancel=()=>{if(g){g=null;scrubEnd()}};
+}
+function lookFilm(){
+  const m=trimM();$('lkVid').hidden=!m;if(!m)return;const r=range(m),w=$('lkWin');film(m,'lkFilm');trimHead();
+  w.hidden=!r.d||r.e-r.s>=r.d-.05;if(r.d){w.style.left=r.s/r.d*100+'%';w.style.width=(r.e-r.s)/r.d*100+'%'}
+  $('lkPlay').innerHTML=ico(m.user?'pause':'play');$('lkPlay').setAttribute('aria-label',m.user?'Pause':'Play');
+}
 $('tLen').oninput=e=>{const m=trimM();if(m&&range(m).d)setTrim(m,m.t0||0,lenTo(+e.target.value,range(m).d))};
 $('tStart').oninput=e=>{const m=trimM();if(m){const r=range(m);setTrim(m,+e.target.value,r.e-r.s)}};
 [['tLenA',0,-.1],['tLenB',0,.1],['tStA',-.1,0],['tStB',.1,0]].forEach(([id,a,b])=>$(id).onclick=()=>{const m=trimM();if(m){const r=range(m);setTrim(m,r.s+a,r.e-r.s+b)}});
 slide($('tLen'),{nudge:0});slide($('tStart'),{nudge:.1});
-$('tPlay').onclick=()=>{const m=trimM();if(m){if(m.user)pauseVid(m);else{m.el.currentTime=range(m).s;playVid(m)}sync(true)}};
+$('tPlay').onclick=()=>{const m=trimM();if(m){if(m.user)pauseVid(m);else{if(m.cold||!inEl(m))m.stT=range(m).s;else m.el.currentTime=range(m).s;playVid(m)}sync(true)}};
 $('tFull').onclick=()=>{const m=trimM();if(m)setTrim(m,0,1e9)};
 $('tSave').onclick=()=>{const m=trimM();if(!m)return;const r=range(m),l=Math.round((r.e-r.s)*10)/10,had=lens.some(v=>Math.abs(v-l)<.05);lens=had?lens.filter(v=>Math.abs(v-l)>=.05):[...lens,l];idbSet('lens',lens);trimUI();say(had?'Preset removed':'Saved. Tap it to give any video this length.')};
 $('tAll').onclick=()=>{
   const m=trimM();if(!m)return;const r=range(m),l=r.e-r.s,vs=[...new Set(layers.filter(L=>L.t==='p'&&L.m&&L.m.type==='video').map(L=>L.m))];let short=0;
-  vs.forEach(v=>{if(v===m)return;const q=range(v);if(!q.d)return;if(q.d<l-.05)short++;v.len=l>=q.d-.05?0:l;v.t0=v.len?Math.min(v.t0||0,q.d-l):0;if(!v.user)v.el.currentTime=v.t0+.05});
+  vs.forEach(v=>{if(v===m)return;const q=range(v);if(!q.d)return;if(q.d<l-.05)short++;v.len=l>=q.d-.05?0:l;v.t0=v.len?Math.min(v.t0||0,q.d-l):0;if(v.user)return;if(v.cold){v.stT=v.t0+.05;primeQ=primeQ.then(()=>need(v))}else v.el.currentTime=v.t0+.05});
   schedSave();say(vs.length<2?'This is the only video in the project':'All '+vs.length+' videos now play '+sec(l)+(short?'. '+short+' shorter than that '+(short>1?'play':'plays')+' in full':''));
 };
 // small pictures behind the start bar, taken from a separate copy so the slide itself does not flicker
-async function film(m){
-  const box=$('film').querySelector('canvas');if(box._m===m)return;box._m=m;const x=box.getContext('2d'),n=8,w=box.width/n,h=box.height;x.fillStyle='#5b6577';x.fillRect(0,0,box.width,h);
+async function film(m,id='film'){
+  const box=$(id).querySelector('canvas');if(box._m===m)return;box._m=m;const x=box.getContext('2d'),n=8,w=box.width/n,h=box.height;x.fillStyle='#5b6577';x.fillRect(0,0,box.width,h);
   if(m.film){x.drawImage(m.film,0,0);return}
   const cover=(s,sw,sh,i)=>{const k=Math.max(w/sw,h/sh);x.save();x.beginPath();x.rect(i*w,0,w,h);x.clip();x.drawImage(s,i*w+w/2-sw*k/2,h/2-sh*k/2,sw*k,sh*k);x.restore()};
   if(m.still)for(let i=0;i<n;i++)cover(m.still,m.still.width,m.still.height,i);
@@ -1307,18 +1396,18 @@ async function film(m){
     m.film=mkc(box.width,h);m.film.getContext('2d').drawImage(box,0,0);
   }catch(e){}finally{v.pause();v.removeAttribute('src');v.load();v.remove();if(!m.film&&box._m===m)box._m=null}
 }
-{ // drag the bright window along the film
+{ // the ends cut, everywhere else moves the white line
   const f=$('film');let g=null;
-  f.onpointerdown=e=>{const m=trimM();if(!m)return;try{f.setPointerCapture(e.pointerId)}catch(_){}const r=range(m),b=f.getBoundingClientRect(),t=(e.clientX-b.left)/b.width*r.d;let s=r.s;
+  f.onpointerdown=e=>{const m=trimM();if(!m)return;try{f.setPointerCapture(e.pointerId)}catch(_){}const r=range(m),b=f.getBoundingClientRect(),s=r.s;if(!r.d)return;
     const xa=e.clientX-b.left-r.s/r.d*b.width,xb=e.clientX-b.left-r.e/r.d*b.width,w=xa-xb,inn=Math.min(18,w/3),end=xa<inn&&xa>-22?-1:xb>-inn&&xb<22?1:0;
     if(end){g={m,x:e.clientX,s,l:r.e-r.s,k:r.d/b.width,end};return}
-    if(t<r.s||t>r.e){s=t-(r.e-r.s)/2;setTrim(m,s,r.e-r.s);s=range(m).s}g={m,x:e.clientX,s,l:r.e-r.s,k:r.d/b.width}};
+    g={m};scrubTo(m,f,e)};
   f.onpointermove=e=>{
-    if(!g||trimM()!==g.m)return;const d=(e.clientX-g.x)*g.k,D=range(g.m).d;
+    if(!g||trimM()!==g.m)return;const d=g.end?(e.clientX-g.x)*g.k:0,D=range(g.m).d;
     if(g.end<0){const s=cl(g.s+d,0,g.s+g.l-.3);setTrim(g.m,s,g.s+g.l-s)}   // left handle: the end stays
     else if(g.end>0){const l=cl(g.l+d,.3,D-g.s);setTrim(g.m,g.s,l);showAt(g.m,Math.max(g.s,g.s+l-.08))}   // right handle: the start stays, the slide shows the last picture
-    else setTrim(g.m,g.s+d,g.l)};
-  f.onpointerup=f.onpointercancel=()=>{if(g&&g.end>0)showAt(g.m,range(g.m).s+.05);g=null};
+    else scrubTo(g.m,f,e)};
+  f.onpointerup=f.onpointercancel=()=>{if(!g)return;if(g.end>0)showAt(g.m,range(g.m).s+.05);g=null;scrubEnd()};
 }
 
 /* ---------- steady a shaky video (engine: steady.js) ----------
@@ -1663,7 +1752,7 @@ seg('snap',[['0','Off'],['1','Light'],['2','Normal']],()=>st.snap,v=>{st.snap=+v
 
 /* ---------- video and sound ---------- */
 /* The part of a video that is used: m.t0 = start, m.len = length in seconds (none = to the end) */
-function range(m){const d=isFinite(m.el.duration)?m.el.duration||0:0;if(!d)return{s:0,e:1e9,d:0};const s=cl(m.t0||0,0,Math.max(0,d-.3)),e=Math.min(d,s+Math.max(.3,m.len||d));return{s,e,d}}
+function range(m){const d=isFinite(m.el.duration)&&m.el.duration||m.dur||0;if(!d)return{s:0,e:1e9,d:0};const s=cl(m.t0||0,0,Math.max(0,d-.3)),e=Math.min(d,s+Math.max(.3,m.len||d));return{s,e,d}}
 const looped=m=>{const r=range(m),v=m.el;if(r.d&&!v.seeking&&(v.currentTime>=r.e-.02&&r.e<r.d-.05||v.currentTime<r.s-.15))v.currentTime=r.s};
 
 /* ---------- export ---------- */
@@ -1720,7 +1809,8 @@ async function recVideo(W,Hh,vids,total,frame){
   const stream=c.captureStream(30);if(dest)dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
   const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8e6}),chunks=[],nodes=[];
   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};const stopped=new Promise(r=>rec.onstop=r);
-  vids.forEach(m=>{m.user=false;stopMix(m);m.rec=true;m.el.pause();m.el.muted=true;m.el.loop=true;setRate(m)});
+  pool.forEach(m=>{if(m.user)pauseVid(m)});vids.forEach(m=>m.hold=true);await Promise.all(vids.map(need));
+  vids.forEach(m=>{m.hold=false;m.user=false;stopMix(m);m.rec=true;m.el.pause();m.el.muted=true;m.el.loop=true;setRate(m)});
   try{
     await Promise.all([...vids.map(m=>seekTo(m.el,range(m).s)),...extra.map(([v,r])=>seekTo(v,r.s))]);frame(ctx,0);rec.start();
     await Promise.all([...vids.map(m=>m.el.play()),...extra.map(([v])=>v.play().catch(()=>{}))]);
@@ -1728,7 +1818,7 @@ async function recVideo(W,Hh,vids,total,frame){
     const t0=performance.now();
     await new Promise(res=>{const f=()=>{const t=(performance.now()-t0)/1000;if(t>=total){res();return}vids.forEach(looped);extra.forEach(([v,r])=>{if(v.currentTime>=r.e||v.ended){v.currentTime=r.s;v.play().catch(()=>{})}});frame(ctx,t);requestAnimationFrame(f)};f()});
     rec.stop();await stopped;
-  }finally{nodes.forEach(n=>{try{n.stop()}catch(e){}});extra.forEach(([v])=>{v.pause();v.remove()});vids.forEach(m=>{m.rec=false;m.el.pause();m.el.currentTime=range(m).s+.05})}
+  }finally{nodes.forEach(n=>{try{n.stop()}catch(e){}});extra.forEach(([v])=>{v.pause();v.remove()});vids.forEach(m=>{m.rec=false;m.el.pause();m.el.currentTime=range(m).s+.05});spare()}
   return{blob:new Blob(chunks,{type:mime.split(';')[0]}),ext:mime.includes('mp4')?'mp4':'webm'};
 }
 // a slide lasts as long as its longest video; shorter ones repeat

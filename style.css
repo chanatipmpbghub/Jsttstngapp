@@ -140,10 +140,16 @@ input[type=text],input[type=number],select{font-size:16px}
 .tb{display:grid;grid-template-columns:52px 40px 1fr 40px 56px;gap:8px;align-items:center;margin:9px 0}
 .tb .b{padding:0;height:36px;font-size:18px}
 .tb .v{color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
-#film{position:relative;height:56px;border-radius:8px;overflow:hidden;touch-action:none;cursor:grab;margin:10px 0 4px}
-#film canvas{width:100%;height:100%;display:block}
+.film{position:relative;height:56px;border-radius:8px;overflow:hidden;touch-action:none;cursor:ew-resize;margin:10px 0 4px}
+.film canvas{width:100%;height:100%;display:block}
 #filmWin{position:absolute;top:0;bottom:0;border:3px solid var(--acc);border-radius:8px;box-shadow:0 0 0 999px rgba(0,0,0,.55);min-width:10px}
-#filmHead{position:absolute;top:0;bottom:0;width:2px;background:#fff}
+.fHead{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.55);pointer-events:none}
+#lkVid{display:grid;grid-template-columns:44px 1fr 48px;gap:8px;align-items:center;margin:0 0 8px}
+#lkVid[hidden]{display:none}
+#lkVid .film{height:44px;margin:0;touch-action:pan-y}
+#lkPlay{padding:0;height:44px;display:grid;place-items:center}
+#lkWin{position:absolute;top:0;bottom:0;box-shadow:0 0 0 999px rgba(0,0,0,.55);pointer-events:none}
+#lkWin[hidden]{display:none}
 #lPre{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
 .lp{flex:none;width:72px;padding:0;border:none;background:none;cursor:pointer;font-size:11px;font-weight:600;color:var(--mute);text-align:center}
 .lp canvas{display:block;width:72px;height:72px;border-radius:10px;border:2px solid transparent;margin-bottom:3px}

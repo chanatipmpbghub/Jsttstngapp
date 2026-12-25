@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.12.0
+- Fixed: with several videos, Play started all of them. iPhone and iPad allow one video with sound at a time, so the chosen one stopped, another one played, and the button did not change. Play now starts only the selected video and stops the one before.
+- Fixed: videos that showed "Can't be opened" after opening a backup. Versions up to 7.10 stored videos over 150 MB damaged when a backup was opened, and a new backup of such a project was broken too. The original video is still inside: projects and backup files are repaired automatically.
+- Every backup is checked before it is called ready, and every file is compared after a backup is opened.
+- Videos load one after the other, a failed one is tried again, and only a few stay loaded at once. A video that still can't be opened is tried again with a tap.
+- Look has a strip to go through the video, to check light and color at any moment. In Trim, dragging along the pictures now does the same; Start moves the whole part.
+
 ## 7.11.1
 - Fixed: after a few swaps a photo could no longer be swapped, and a photo of the layout moved to where the finger let go. A hold now always takes the photo you see under the finger; on a slide with a layout it swaps with whichever photo it is dropped on, framed or loose.
 - A layout photo that is held and let go over its own frame, or in the gap beside it, keeps its place. To move it freely, tap it, then drag.

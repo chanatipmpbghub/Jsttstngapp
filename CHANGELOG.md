@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.1.0
+- Videos show their picture instead of a blank box: each one is played silently for a moment and its first frame is kept. If iOS holds a video back it says "Tap to load"; a file that can't be opened says so.
+- Changing the layout never moves or removes photos. It only lays empty frames under them, and replaces the previous empty frames.
+- Added photos are never placed into layout frames automatically. To fill a frame, tap it first and add, or hold a photo and drop it on the frame.
+- Bigger photo picker: three large tiles per row, and on phones the Add panel takes most of the screen.
+- Empty frames are no longer exported when a border is set.
+
 ## 7.0.0
 - Swiping changes slides, even when the finger starts on a photo. A photo moves only after it is tapped (selected), or when it is held and picked up. Tapping a selected photo again deselects it.
 - SCRL-like sliding: locked to left and right, follows the finger, a short flick is enough, a hard flick passes several slides, and it always lands centred on a slide.

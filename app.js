@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='7.0.0';
+const APP_VERSION='7.1.0';
 
 /* ---------- icons ---------- */
 const IC={home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
@@ -44,6 +44,13 @@ function mrect(L){
   const iw=L.w-2*L.bw,ih=L.h-2*L.bw;if(iw<=0||ih<=0)return null;
   const k=Math.max(iw/mw,ih/mh)*L.cz,dw=mw*k,dh=mh*k;return{iw,ih,dw,dh,mx:(dw-iw)/2,my:(dh-ih)/2,k};
 }
+// What to paint for a photo or video. iOS often paints nothing for a paused video, so a paused one is drawn from its saved still (m.still).
+const pic=m=>m.type==='video'&&m.still&&m.el.paused&&!m.rec?m.still:m.el;
+const shown=m=>m.type==='video'?!!m.still||m.el.readyState>=2&&!m.el.paused:m.el.complete&&m.el.naturalWidth>0;
+function waiting(c,m,iw,ih,u){
+  c.fillStyle='#5b6577';c.fillRect(-iw/2,-ih/2,iw,ih);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
+  c.font='600 '+Math.min(60,u*.1)+'px sans-serif';c.fillText(m.bad?'Can’t be opened':needTap.has(m)?'Tap to load':'Loading…',0,0);
+}
 function drawL(c,L,ui,al){
   c.save();c.globalAlpha=al==null?1:al;c.translate(L.X,L.Y);c.rotate(L.rot);c.scale(L.fx?-1:1,L.fy?-1:1);
   if(L.t==='t'){
@@ -51,11 +58,12 @@ function drawL(c,L,ui,al){
     L.w=c.measureText(L.s||' ').width+30;L.h=L.size*1.3;c.fillStyle=L.color;c.fillText(L.s,0,0);
     if(ui&&!L.s){c.setLineDash([12,10]);c.lineWidth=4;c.strokeStyle='rgba(120,130,150,.8)';c.strokeRect(-L.w/2,-L.h/2,L.w,L.h)}
   }else{
+    if(!L.m&&!ui){c.restore();return}   // empty frames are only a help while editing
     const b=L.bw,iw=L.w-2*b,ih=L.h-2*b,u=Math.min(L.w,L.h);
     if(b>0){rrect(c,-L.w/2,-L.h/2,L.w,L.h,L.r);c.fillStyle=L.bc;c.fill()}
     if(iw>0&&ih>0){
       c.save();rrect(c,-iw/2,-ih/2,iw,ih,L.r-b);c.clip();
-      if(L.m){const r=mrect(L);if(r){L.cx=cl(L.cx,-1,1);L.cy=cl(L.cy,-1,1);c.drawImage(L.m.el,-r.dw/2+L.cx*r.mx,-r.dh/2+L.cy*r.my,r.dw,r.dh)}}
+      if(L.m){const r=mrect(L);if(!r||!shown(L.m)){if(ui)waiting(c,L.m,iw,ih,u)}else{L.cx=cl(L.cx,-1,1);L.cy=cl(L.cy,-1,1);c.drawImage(pic(L.m),-r.dw/2+L.cx*r.mx,-r.dh/2+L.cy*r.my,r.dw,r.dh)}}
       else if(ui){c.fillStyle='rgba(120,130,150,.22)';c.fillRect(-iw/2,-ih/2,iw,ih);
         c.setLineDash([16,12]);c.lineWidth=5;c.strokeStyle='rgba(120,130,150,.9)';c.strokeRect(-iw/2+3,-ih/2+3,iw-6,ih-6);
         c.fillStyle='rgba(120,130,150,.95)';c.font='700 '+Math.min(110,u*.4)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('+',0,0)}
@@ -102,8 +110,8 @@ function drawR(c,x0,y0,s,ui){
     if(r){
       c.save();c.translate(L.X,L.Y);c.rotate(L.rot);c.scale(L.fx?-1:1,L.fy?-1:1);
       const ox=-r.dw/2+L.cx*r.mx,oy=-r.dh/2+L.cy*r.my;
-      c.globalAlpha=.4;c.drawImage(L.m.el,ox,oy,r.dw,r.dh);c.globalAlpha=1;
-      c.save();rrect(c,-r.iw/2,-r.ih/2,r.iw,r.ih,L.r-L.bw);c.clip();c.drawImage(L.m.el,ox,oy,r.dw,r.dh);c.restore();
+      c.globalAlpha=.4;c.drawImage(pic(L.m),ox,oy,r.dw,r.dh);c.globalAlpha=1;
+      c.save();rrect(c,-r.iw/2,-r.ih/2,r.iw,r.ih,L.r-L.bw);c.clip();c.drawImage(pic(L.m),ox,oy,r.dw,r.dh);c.restore();
       c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.5*k;
       for(let i=1;i<3;i++){c.beginPath();c.moveTo(-L.w/2+L.w*i/3,-L.h/2);c.lineTo(-L.w/2+L.w*i/3,L.h/2);c.moveTo(-L.w/2,-L.h/2+L.h*i/3);c.lineTo(L.w/2,-L.h/2+L.h*i/3);c.stroke()}
       c.lineWidth=2.5*k;c.strokeStyle='#fff';c.strokeRect(-L.w/2,-L.h/2,L.w,L.h);
@@ -220,8 +228,12 @@ const stripSoon=()=>{clearTimeout(stripT);stripT=setTimeout(()=>{strip();schedSa
 function trayR(){
   const t=$('tray');t.innerHTML='';
   pool.forEach(m=>{const b=document.createElement('button');b.setAttribute('aria-label','Use '+m.name);
-    const e=document.createElement(m.type==='video'?'video':'img');
-    if(m.type==='video'){e.muted=true;e.playsInline=true;e.preload='metadata';e.src=m.url+'#t=0.1'}else e.src=m.url;
+    let e;
+    if(m.type==='video'){   // the saved still, cropped square, with a play mark
+      e=mkc(240,240);const x=e.getContext('2d'),v=m.still;x.fillStyle='#5b6577';x.fillRect(0,0,240,240);
+      if(v){const q=Math.max(240/v.width,240/v.height);x.drawImage(v,120-v.width*q/2,120-v.height*q/2,v.width*q,v.height*q)}
+      x.fillStyle='rgba(0,0,0,.5)';x.beginPath();x.arc(120,120,38,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(108,99);x.lineTo(108,141);x.lineTo(143,120);x.fill();
+    }else{e=new Image();e.alt='';e.src=m.url}
     b.appendChild(e);b.onclick=()=>addMedia([m]);t.appendChild(b)});
 }
 
@@ -230,7 +242,7 @@ const wide=()=>matchMedia('(min-width:700px)').matches;
 function openTool(n){
   if(n!=='add')repL=null;
   tool=(tool===n&&!wide())?null:n;
-  $('sheet').hidden=!tool;
+  $('sheet').hidden=!tool;$('app').classList.toggle('adding',tool==='add');
   document.querySelectorAll('[data-s]').forEach(d=>d.hidden=d.dataset.s!==tool);
   document.querySelectorAll('#bar button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===tool)));
   sync();
@@ -297,7 +309,7 @@ function toSlot(L,p){
 }
 // Corners step right and down. Later photos sit on top but always start further right or lower, so every photo keeps its own top-left corner free to tap.
 function pileUp(i,P2){
-  const n=P2.length,rest=layers.filter(L=>L.t==='p'&&slideOf(L)===i&&!P2.includes(L)),m=Math.max(24,Math.min(st.margin,120));
+  const n=P2.length,rest=layers.filter(L=>L.t==='p'&&L.m&&slideOf(L)===i&&!P2.includes(L)),m=Math.max(24,Math.min(st.margin,120));
   const W=U-2*m,Hh=H()-2*m,few=n<=5,s=Math.min(W,Hh/1.2)*(few?.56:n<=24?.42:.3);
   const C=few?n:cl(Math.round(Math.sqrt(n*W/Hh)),2,n),Rw=few?n:Math.ceil(n/C);
   const step=(room,k)=>k>1?Math.min(few?150:1e9,room/(k-1)):0,dx=step(W-s,C),dy=step(Hh-s*1.2,Rw);
@@ -314,7 +326,6 @@ function addMedia(list){
   save();const i=curSlide(),ms=[...list];let keep=null;
   const fill=(L,m)=>Object.assign(L,{m,cz:1,cx:0,cy:0});
   if(sel&&sel.t==='p'&&(!sel.m||sel===repL)){if(sel===repL)keep=sel;fill(sel,ms.shift())}   // Replace, or a selected empty frame
-  layers.filter(L=>L.t==='p'&&!L.m&&slideOf(L)===i).sort((a,b)=>(a.si??99)-(b.si??99)).forEach(L=>{if(ms.length)fill(L,ms.shift())});
   if(ms.length){
     const old=layers.filter(L=>L.t==='p'&&slideOf(L)===i&&inPile(L)),fresh=ms.map(m=>mkP({m,X:i*U+U/2,Y:H()/2,auto:!sz(m.el)[0]}));
     const alone=fresh.length===1&&!layers.some(L=>slideOf(L)===i);
@@ -323,10 +334,38 @@ function addMedia(list){
   }
   repL=null;sel=ms.length?null:keep;cropMode=false;sync();   // nothing stays selected, so the next swipe changes slides instead of moving a photo
 }
+/* Videos: iPhone loads no picture for a video until it plays, so each one is played silently for a moment and its first frame is kept as a still.
+   If iOS refuses (Low Power Mode), it is tried again on the next tap. */
+const bin=document.createElement('div');bin.id='vids';bin.setAttribute('aria-hidden','true');document.body.appendChild(bin);
+const needTap=new Set();let primeQ=Promise.resolve();
+function grab(m){
+  const v=m.el,w=v.videoWidth,h=v.videoHeight;if(!w||v.readyState<2)return false;
+  const k=Math.min(1,1600/Math.max(w,h)),c=mkc(w*k,h*k),x=c.getContext('2d');x.drawImage(v,0,0,c.width,c.height);
+  if(!x.getImageData(c.width>>1,c.height>>1,1,1).data[3])return false;   // nothing was painted yet
+  const first=!m.still;m.still=c;m.bad=false;needTap.delete(m);refit(m);if(first)trayR();return true;
+}
+async function prime(m){
+  if(m.gone||m.still)return;const v=m.el;
+  try{await Promise.race([v.play(),sleep(5000).then(()=>{throw new Error('slow')})])}catch(e){if(!m.gone&&!m.still&&!m.bad){needTap.add(m);dirty=true}return}
+  for(let i=0;i<40&&!m.gone&&!grab(m);i++)await sleep(50);
+  if(m.gone)return;
+  if(!m.still)needTap.add(m);
+  if(!m.user){v.pause();v.currentTime=.05}
+}
+const wake=()=>{if(needTap.size){const l=[...needTap];needTap.clear();l.forEach(prime)}};
+document.addEventListener('pointerup',wake);document.addEventListener('click',wake);
 function mkEl(m){
-  if(m.type==='video'){const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=m.url;
-    v.addEventListener('loadeddata',()=>{v.currentTime=.05;refit(m)});v.addEventListener('seeked',()=>{dirty=true;stripSoon()});m.el=v}
-  else{const im=new Image();im.onload=()=>refit(m);im.src=m.url;m.el=im}
+  const fail=()=>{if(m.gone)return;m.bad=true;needTap.delete(m);dirty=true;say('“'+m.name+'” can’t be opened on this device')};
+  if(m.type==='video'){
+    const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;
+    ['muted','playsinline','webkit-playsinline'].forEach(a=>v.setAttribute(a,''));v.preload='auto';m.el=v;
+    v.addEventListener('loadedmetadata',()=>refit(m));
+    v.addEventListener('loadeddata',()=>grab(m));
+    v.addEventListener('seeked',()=>{if(v.paused&&!m.rec)grab(m)});
+    v.addEventListener('pause',()=>{if(!m.rec&&!m.gone)grab(m)});
+    v.addEventListener('error',fail);
+    v.src=m.url;bin.appendChild(v);v.load();primeQ=primeQ.then(()=>prime(m));
+  }else{const im=new Image();im.onload=()=>refit(m);im.onerror=fail;im.src=m.url;m.el=im}
 }
 $('file').onchange=async e=>{
   const files=[...e.target.files];e.target.value='';if(!files.length)return;
@@ -348,10 +387,9 @@ const idbSet=(k,v)=>idbOp('readwrite',s=>s.put(v,k)).then(()=>true,()=>false);
 const idbGet=k=>idbOp('readonly',s=>s.get(k));
 let saveT=0,pid=0,stored=false,switching=false,lastThumb=null;   // stored: this project already exists in the database
 const projData=()=>({N,act,st:{...st},D:{...D},ex:{...ex},pool:pool.map(m=>m.id),layers:layers.map(L=>({...L,m:L.m?L.m.id:null})),mutes:Object.fromEntries(pool.map(m=>[m.id,!!m.mute]))});
-const shown=m=>m.type==='video'?m.el.readyState>=2:m.el.complete;
 // cover picture = the first slide. While its photos are still loading, the previous cover is kept.
 function cover(){
-  if(layers.some(L=>L.t==='p'&&L.m&&Math.abs(L.X-U/2)<(U+Math.hypot(L.w,L.h))/2&&!shown(L.m)))return lastThumb;
+  if(layers.some(L=>L.t==='p'&&L.m&&Math.abs(L.X-U/2)<(U+Math.hypot(L.w,L.h))/2&&!shown(L.m)&&!L.m.bad))return lastThumb;
   try{const s=Math.min(400/U,600/H()),c=mkc(U*s,H()*s);draw(c.getContext('2d'),0,s,false);return lastThumb=c.toDataURL('image/jpeg',.8)}catch(e){return lastThumb}
 }
 function schedSave(){if(!ready)return;clearTimeout(saveT);saveT=setTimeout(saveNow,700)}
@@ -370,7 +408,7 @@ async function migrate(){
   await idbOp('readwrite',s=>{s.put({...old,pool:ids},'p:1');s.put({id:1,updated:Date.now(),thumb:null},'m:1');s.put(1,'cur');s.delete('proj')});
 }
 function blank(){
-  pool.forEach(m=>{m.el.onload=null;if(m.type==='video')m.el.pause();if(m.gain)m.gain.disconnect();URL.revokeObjectURL(m.url)});
+  pool.forEach(m=>{m.gone=true;needTap.delete(m);m.el.onload=null;if(m.type==='video'){m.el.pause();m.el.remove()}if(m.gain)m.gain.disconnect();URL.revokeObjectURL(m.url)});
   pool=[];layers=[];N=1;act=0;sel=null;repL=null;cropMode=false;lift=null;drag=null;pinch=null;hist=[];redo=[];pending=null;guides=[];lastThumb=null;
   Object.assign(st,ST0);Object.assign(D,D0);
 }
@@ -498,7 +536,7 @@ cv.onpointerdown=e=>{
   if(L&&L.t==='p')lp=setTimeout(()=>{
     if(!drag||drag.moved||P.size!==1)return;
     const d=drag;drag=null;cropMode=false;sel=L;act=slideOf(L);lift={L,x:l.x,y:l.y,cx:d.cx,cy:d.cy,px:d.cx,py:d.cy,tgt:null,moved:false};
-    navigator.vibrate&&navigator.vibrate(25);say(L.pile?'Drop it where you want it':'Drop it where you want it, or on another photo to swap');sync(true)},450);
+    navigator.vibrate&&navigator.vibrate(25);say(L.m&&layers.some(f=>f!==L&&f.t==='p'&&!f.m)?'Drop it where you want it, or on an empty frame to fill it':L.pile?'Drop it where you want it':'Drop it where you want it, or on another photo to swap');sync(true)},450);
 };
 const slideInView=()=>cl(Math.floor((view.x+cv.clientWidth/2/view.z)/U),0,N-1);
 function panMove(e){
@@ -528,6 +566,7 @@ function carry(g){
   if(g===lift){
     g.x=l.x;g.y=l.y;const T=topHit(l.x,l.y,g.L);
     // photos that came in as a pile are being arranged by hand: dropping them on each other moves, it never swaps (a layout clears L.pile)
+    if(T&&T.t==='p'&&!T.m){g.tgt=g.L.m?T:null;return}   // an empty frame takes the photo
     g.tgt=T&&T.t==='p'&&!T.pile&&!g.L.pile&&!overlap(T,g.L)?T:null;return}
   const[nx,ny]=snapMove(g.L,g.X0+l.x-g.sx,g.Y0+l.y-g.sy,l.k);g.L.X=nx;g.L.Y=ny;
 }
@@ -587,7 +626,11 @@ function endPtr(e){
     const g=lift,{L,tgt}=g,inside=g.x>=0&&g.x<=N*U&&g.y>=0&&g.y<=H();lift=null;P.delete(e.pointerId);say('');
     if(g.moved&&inside&&!cancel){
       save();
-      if(tgt){for(const k of['m','cz','cx','cy']){const t=L[k];L[k]=tgt[k];tgt[k]=t}say('Swapped')}
+      if(tgt&&!tgt.m){
+        Object.assign(tgt,{m:L.m,cz:1,cx:0,cy:0});act=slideOf(tgt);sel=tgt;
+        if(L.auto)L.auto=false;
+        if(L.si!=null)L.m=null;else layers=layers.filter(q=>q!==L);   // a layout frame stays behind, empty
+      }else if(tgt){for(const k of['m','cz','cx','cy']){const t=L[k];L[k]=tgt[k];tgt[k]=t}say('Swapped')}
       else{L.X=g.x;L.Y=g.y;act=slideOf(L)}
     }
     if(g.edged||bounds(view.z).paged){const s=sel;settle();if(s&&slideOf(s)===act)sel=s}
@@ -669,7 +712,7 @@ $('del').onclick=()=>{if(!sel)return;save();layers=layers.filter(L=>L!==sel);sel
 function togglePlay(){
   const v=vidsIn(view.x,cv.clientWidth/view.z);if(!v.length)return;
   const play=v.every(m=>m.el.paused);
-  v.forEach(m=>{if(play){route(m);m.el.loop=true;m.el.play()}else m.el.pause()});
+  v.forEach(m=>{m.user=play;if(play){route(m);m.el.loop=true;m.el.play()}else m.el.pause()});
   $('cPlay').querySelector('.lb').textContent=play?'Pause':'Play';
 }
 $('cPlay').onclick=togglePlay;
@@ -726,16 +769,14 @@ function slots(i,rows){
   const M=st.margin,G=st.gap,w=U-2*M,h=H()-2*M,rh=(h-G*(rows.length-1))/rows.length,out=[];
   rows.forEach((c,ri)=>{const cw=(w-G*(c-1))/c;for(let ci=0;ci<c;ci++)out.push({X:i*U+M+ci*(cw+G)+cw/2,Y:M+ri*(rh+G)+rh/2,w:cw,h:rh})});return out;
 }
+// Photos are never moved or removed: the layout only lays empty frames under them, replacing the empty frames of the previous layout.
 function applyLayout(rows){
-  const i=curSlide(),S=slots(i,rows);
-  const on=layers.filter(L=>L.t==='p'&&slideOf(L)===i&&L.w<U*1.3);
+  const i=curSlide(),any=layers.some(L=>L.t==='p'&&L.m&&slideOf(L)===i);
   save();
-  on.sort((a,b)=>(a.si??99)-(b.si??99)||Math.round(a.Y/150)-Math.round(b.Y/150)||a.X-b.X);
-  const order=on.filter(L=>L.m).concat(on.filter(L=>!L.m));
-  S.forEach((s,j)=>{let L=order[j];if(!L){L=mkP();layers.push(L)}Object.assign(L,s,{rot:0,cz:1,cx:0,cy:0,si:j,pile:null})});
-  let gone=0;order.slice(S.length).forEach(L=>{if(L.m)gone++;layers.splice(layers.indexOf(L),1)});
+  layers=layers.filter(L=>!(L.t==='p'&&!L.m&&L.si!=null&&slideOf(L)===i));
+  layers.unshift(...slots(i,rows).map((s,j)=>mkP({...s,si:j})));
   sel=null;cropMode=false;
-  say(gone?gone+(gone>1?' photos don’t fit and were taken off the slide. They’re still in the Add tray.':' photo doesn’t fit and was taken off the slide. It’s still in the Add tray.'):'Layout applied');
+  say(any?'Frames added behind your photos. Hold a photo and drop it on a frame to fill it.':'Layout applied');
   sync();
 }
 $('margin').oninput=e=>{st.margin=+e.target.value;$('marginV').textContent=st.margin};
@@ -826,7 +867,7 @@ const toBlob=(c,type)=>new Promise(r=>type==='jpg'?c.toBlob(r,'image/jpeg',.95):
 async function recVideo(W,Hh,vids,loop,frame,done){
   const mime=vmime();if(!mime)throw new Error('Video export isn’t supported in this browser.');
   const c=mkc(W,Hh),ctx=c.getContext('2d'),audio=ex.snd&&vids.length>0;
-  vids.forEach(m=>{route(m);m.el.pause();m.el.loop=loop;m.gain.disconnect()});
+  vids.forEach(m=>{route(m);m.rec=true;m.el.pause();m.el.loop=loop;m.gain.disconnect()});
   let dest=null;if(audio){dest=ac.createMediaStreamDestination();vids.forEach(m=>m.gain.connect(dest))}
   const stream=c.captureStream(30);if(dest)dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
   const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8e6}),chunks=[];
@@ -836,7 +877,7 @@ async function recVideo(W,Hh,vids,loop,frame,done){
     await Promise.all(vids.map(m=>m.el.play()));const t0=performance.now();
     await new Promise(res=>{const f=()=>{const t=(performance.now()-t0)/1000;frame(ctx,t);if(done(t)||t>180)res();else requestAnimationFrame(f)};f()});
     await sleep(200);rec.stop();await stopped;
-  }finally{vids.forEach(m=>{m.gain.disconnect();m.gain.connect(ac.destination);m.el.loop=true;m.el.currentTime=.05})}
+  }finally{vids.forEach(m=>{m.gain.disconnect();m.gain.connect(ac.destination);m.rec=false;m.el.pause();m.el.loop=true;m.el.currentTime=.05})}
   return{blob:new Blob(chunks,{type:mime.split(';')[0]}),ext:mime.includes('mp4')?'mp4':'webm'};
 }
 async function renderSlide(i){

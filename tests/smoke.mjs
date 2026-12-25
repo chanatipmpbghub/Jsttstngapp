@@ -1,7 +1,7 @@
 // Developer-only browser test: node tests/smoke.mjs   (needs Playwright with Chromium). Screenshots go to $SHOTS or /tmp/shots.
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import{createRequire}from'node:module';import{fileURLToPath}from'node:url';
 const{chromium,devices}=createRequire(import.meta.url)('playwright');
-const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),shots=process.env.SHOTS||'/tmp/shots';fs.mkdirSync(shots,{recursive:true});
+const root=process.env.APP||path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),shots=process.env.SHOTS||'/tmp/shots';fs.mkdirSync(shots,{recursive:true});
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.webmanifest':'application/json'};
 const srv=http.createServer((q,r)=>{const f=path.join(root,q.url.split('?')[0]==='/'?'index.html':q.url.split('?')[0]);
   fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':types[path.extname(f)]||'text/plain'});r.end(d)})}).listen(0);
@@ -50,7 +50,20 @@ async function run(name,opt){
   if(bx<700){await drag(await at(L.X,L.Y),[bx-8,m[1]],{end:900});t=await S();ok(t.act===2&&t.L[5].s===2&&centred(t),'carrying to the edge scrolls to the next slide',{a:t.act,l:t.L[5]})}
   // swap still works between separate frames
   await pg.evaluate(()=>{act=2;layers=layers.filter(L=>slideOf(L)!==2);applyLayout([2]);const f=layers.filter(L=>slideOf(L)===2);f[0].m=pool[0];f[1].m=pool[1];fitSlide(2);sync()});await wait(200);
-  await drag(await at(2160+280,675),await at(2160+800,675),{hold:550});t=await S();ok(t.L.at(-2).m===2&&t.L.at(-1).m===1,'hold and drop on another frame swaps',t.L.slice(-2));
+  await drag(await at(2160+280,675),await at(2160+800,675),{hold:550});t=await S();ok(t.L[0].m===2&&t.L[1].m===1,'hold and drop on another frame swaps',t.L.slice(0,2));
+  // changing the layout leaves photos alone
+  const ph=()=>pg.evaluate(()=>JSON.stringify(layers.filter(L=>L.m).map(L=>[L.m.id,L.X,L.Y,L.w,L.h])));let p0=await ph();
+  await pg.evaluate(()=>{act=1;fitSlide(1);applyLayout([1]);applyLayout([2,2])});ok(await ph()===p0,'layout change keeps every photo in place');
+  ok(await pg.evaluate(()=>layers.filter(L=>!L.m).length)===4,'only the last layout leaves frames');
+  // adding to an empty layout stacks, does not fill; then hold and drop fills a frame
+  await pg.evaluate(()=>{N=4;act=3;fitSlide(3);applyLayout([2,2])});await add(2,300);
+  let q=await pg.evaluate(()=>({e:layers.filter(L=>!L.m&&slideOf(L)===3).length,p:layers.filter(L=>L.m&&slideOf(L)===3).map(L=>[L.X,L.Y,L.w,L.h]),n:layers.length}));ok(q.e===4&&q.p.length===2,'adding does not fill frames',q);
+  await pg.screenshot({path:shots+'/'+name+'-layout.png'});
+  await drag(await at(q.p[0][0]-q.p[0][2]/2+40,q.p[0][1]-q.p[0][3]/2+40),await at(3240+950,1200),{hold:550});
+  q=await pg.evaluate(()=>({e:layers.filter(L=>!L.m&&slideOf(L)===3).length,n:layers.length,f:layers.some(L=>L.m&&L.si===3&&slideOf(L)===3)}));ok(q.e===3&&q.f,'dropping on a frame fills it',q);
+  await pg.click('#bar [data-t=add]');await wait(300);if(name==='ipad'){await pg.click('#bar [data-t=add]');await wait(300)}
+  const tb=await pg.locator('.tray button').first().boundingBox();ok(tb.width>100,'big picker tiles',tb);await pg.screenshot({path:shots+'/'+name+'-add.png'});
+  if(name!=='ipad'){await pg.click('#bar [data-t=add]');await wait(300)}
   // pinch zoom keeps working, then settles
   await pg.evaluate(()=>{sel=null;sync()});await T('touchStart',[[m[0]-40,m[1]],[m[0]+40,m[1]]]);for(let i=1;i<6;i++){await T('touchMove',[[m[0]-40-i*15,m[1]],[m[0]+40+i*15,m[1]]]);await wait(15)}await T('touchEnd',[]);await wait(600);
   t=await S();ok(t.z*1080>t.cw&&t.L.length>10,'pinch zooms the view',t.z);await pg.click('#zFit');await wait(400);
@@ -64,12 +77,28 @@ async function run(name,opt){
   await pg.click('#projBtn');await wait(300);await pg.click('.pjDel >> nth=0');ok(await pg.locator('.pj').count()===2,'one tap does not delete');await pg.click('.pjDel >> nth=0');await wait(500);
   t=await S();const k=await pg.evaluate(()=>idbOp('readonly',s=>s.getAllKeys()));ok(await pg.locator('.pj').count()===1&&t.pool===3&&k.filter(x=>String(x).startsWith('media:')).length===3,'deleting the open project removes its photos and opens the other one',k);
   await pg.click('#projClose');await pg.click('#saveBtn');await pg.click('#doExp');await pg.waitForFunction('pending');ok(await pg.evaluate('pending.length')===1,'export works');
+  // video, with a browser that like iOS loads nothing until play()
+  const vb=await pg.evaluate(async()=>{const c=document.createElement('canvas');c.width=320;c.height=240;const x=c.getContext('2d'),r=new MediaRecorder(c.captureStream(30),{mimeType:'video/webm'}),d=[];r.ondataavailable=e=>d.push(e.data);r.start();
+    for(let i=0;i<30;i++){x.fillStyle='#e01010';x.fillRect(0,0,320,240);await new Promise(q=>setTimeout(q,33))}
+    await new Promise(q=>{r.onstop=q;r.stop()});const a=new Uint8Array(await new Blob(d).arrayBuffer());let s='';a.forEach(b=>s+=String.fromCharCode(b));return btoa(s)});
+  const red=()=>pg.evaluate(()=>{const L=layers.at(-1),c=mkc(U,H()),x=c.getContext('2d');draw(x,slideOf(L)*U,1,false);const p=x.getImageData(L.X-slideOf(L)*U,L.Y,1,1).data;return L.m.type==='video'&&p[0]>180&&p[1]<70&&p[2]<70});
+  const lazy=()=>{const P=HTMLMediaElement.prototype,V=HTMLVideoElement.prototype,o=P.play;window.__no=true;   // no size and no picture before a permitted play()
+    for(const[p,k]of[[P,'readyState'],[V,'videoWidth'],[V,'videoHeight']]){const g=Object.getOwnPropertyDescriptor(p,k).get;Object.defineProperty(p,k,{get(){return this.__pl?g.call(this):0}})}
+    P.play=function(){if(window.__no)return Promise.reject(new Error('NotAllowed'));this.__pl=true;return o.call(this)}};
+  const vid={name:'v.webm',mimeType:'video/webm',buffer:Buffer.from(vb,'base64')};
+  await pg.evaluate(lazy);await pg.setInputFiles('#file',vid);await wait(800);ok(!await red(),'(blocked video shows the loading box)');await pg.screenshot({path:shots+'/'+name+'-vwait.png'});
+  await pg.evaluate(()=>{window.__no=false});await tap(await at(20,1340));await wait(1200);ok(await red(),'blocked video appears after a tap');
+  await pg.setInputFiles('#file',vid);await wait(1500);ok(await red(),'video picture shows');ok(await pg.evaluate(()=>pool.filter(m=>m.type==='video').every(m=>m.el.paused)),'videos stay paused');
+  await wait(900);await pg.reload();await pg.waitForFunction('ready');await wait(1500);ok(await red(),'video picture shows after reopening');
+  await pg.evaluate(()=>{ex.fmt='car';ex.scope='one';sync();if(tool!=='export')openTool('export')});await pg.click('#doExp');await pg.waitForFunction('pending',null,{timeout:15000});
+  ok(await pg.evaluate(()=>pending[0].blob.type.startsWith('video')&&pending[0].blob.size>1000),'video slide exports as video');
   // data from version 6
   await pg.evaluate(async()=>{ready=false;const b=pool[0].blob;await idbOp('readwrite',s=>{s.clear();s.put({id:7,name:'a',type:'image',blob:b},'media:7');s.put({N:2,act:1,st:{...ST0,bg:'#ff0000'},D:{...D0},ex:{...ex},layers:[mkP({m:7,X:540,Y:600})].map(l=>({...l,m:7})),mutes:{}},'proj')})});
   await pg.reload();await pg.waitForFunction('ready');await wait(1200);t=await S();ok(t.N===2&&t.L[0].m===7&&t.pool===1,'version 6 project is carried over',t);
   await pg.click('#projBtn');await wait(300);ok(await pg.locator('.pjOpen img').count()===1,'and gets a cover');
   ok(!errs.length,'no script errors',errs);await ctx.close();
 }
-await run('phone',devices['iPhone 13']);
-await run('ipad',{viewport:{width:1024,height:768},hasTouch:true});
+const only=process.argv[2];   // phone or ipad; both when left out
+if(only!=='ipad')await run('phone',devices['iPhone 13']);
+if(only!=='phone')await run('ipad',{viewport:{width:1024,height:768},hasTouch:true});
 await br.close();srv.close();console.log(bad?'\n'+bad+' failed':'\nall passed');process.exit(bad?1:0);

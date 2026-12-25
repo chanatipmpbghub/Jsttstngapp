@@ -74,6 +74,17 @@ async function run(name,opt){
   await pg.click('#bar [data-t=add]');await wait(300);if(name==='ipad'){await pg.click('#bar [data-t=add]');await wait(300)}
   const tb=await pg.locator('.tray button').first().boundingBox();ok(tb.width>100,'big picker tiles',tb);await pg.screenshot({path:shots+'/'+name+'-add.png'});
   if(name!=='ipad'){await pg.click('#bar [data-t=add]');await wait(300)}
+  // photos dragged in from another app
+  const dropIn=async(n,p,type='image/png',fname='')=>{const l=await pics(n,60);await pg.evaluate(async([l,p,type,fname])=>{const d=new DataTransfer();for(const[i,b]of l.entries())d.items.add(new File([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],fname||i+'.png',{type}));
+    const o={bubbles:true,cancelable:true,dataTransfer:d,clientX:p[0],clientY:p[1]};cv.dispatchEvent(new DragEvent('dragover',o));window.__mark=document.getElementById('stage').classList.contains('drop');cv.dispatchEvent(new DragEvent('drop',o))},[l,p,type,fname]);await wait(700)};
+  const n0=await pg.evaluate(()=>{const n=layers.length;N=6;act=5;sel=null;fitSlide(5);sync();return n});
+  await dropIn(1,await at(5400+300,400));q=await pg.evaluate(()=>{const L=layers.at(-1);return{n:layers.length,X:L.X-5400,Y:L.Y,a:L.w/L.h,m:window.__mark,off:!document.getElementById('stage').classList.contains('drop')}});
+  ok(q.n===n0+1&&Math.abs(q.X-300)<4&&Math.abs(q.Y-400)<4&&Math.abs(q.a-.75)<.01&&q.m&&q.off,'one dropped photo lands under the finger',q);
+  await dropIn(4,await at(5400+300,400));ok(await pg.evaluate(n=>layers.length===n+5&&layers.slice(-4).every(L=>slideOf(L)===5&&inPile(L)),n0),'several dropped photos stack on the slide');
+  await dropIn(1,await at(5400+300,400),'','IMG.PNG');ok(await pg.evaluate(n=>layers.length===n+6,n0),'a file without a type is recognised by its name');
+  await dropIn(1,await at(5400+300,400),'text/plain','a.txt');ok(await pg.evaluate(n=>layers.length===n+6,n0),'other files are refused');
+  await pg.evaluate(()=>{N=7;act=6;fitSlide(6);applyLayout([2])});await dropIn(1,await at(6480+800,600));
+  ok(await pg.evaluate(()=>{const S=layers.filter(L=>slideOf(L)===6);return S.length===2&&S.some(L=>L.si===1&&L.m)&&S.some(L=>L.si===0&&!L.m)}),'dropping on an empty frame fills it');
   // pinch zoom keeps working, then settles
   await pg.evaluate(()=>{sel=null;sync()});await T('touchStart',[[m[0]-40,m[1]],[m[0]+40,m[1]]]);for(let i=1;i<6;i++){await T('touchMove',[[m[0]-40-i*15,m[1]],[m[0]+40+i*15,m[1]]]);await wait(15)}await T('touchEnd',[]);await wait(600);
   t=await S();ok(t.z*1080>t.cw&&t.L.length>10,'pinch zooms the view',t.z);await pg.click('#zFit');await wait(400);

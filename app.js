@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='7.2.0';
+const APP_VERSION='7.3.0';
 
 /* ---------- icons ---------- */
 const IC={home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
@@ -294,7 +294,7 @@ function sync(light){
 }
 
 /* ---------- adding media ---------- */
-function refit(m){layers.forEach(L=>{if(L.m===m&&L.auto){if(inPile(L))toSlot(L,L.pile);else fitFrame(L,m);delete L.auto}});dirty=true;stripSoon()}
+function refit(m){layers.forEach(L=>{if(L.m===m&&L.auto){if(L.drop)atDrop(L);else if(inPile(L))toSlot(L,L.pile);else fitFrame(L,m);delete L.auto}});dirty=true;stripSoon()}
 function fitFrame(L,m){
   const[mw,mh]=sz(m.el),a=mw&&mh?mw/mh:.8,bw=U-2*st.margin,bh=H()-2*st.margin;
   let w=bw,h=w/a;if(h>bh){h=bh;w=h*a}L.w=w;L.h=h;
@@ -322,15 +322,18 @@ function pileUp(i,P2){
     if(!best||c<best.c)best={c,x,y}}
   P2.forEach((L,j)=>{L.X=i*U+U/2;toSlot(L,{x:best.x+(few?j:j%C)*dx,y:best.y+(few?j:Math.floor(j/C))*dy,s})});
 }
-function addMedia(list){
-  save();const i=curSlide(),ms=[...list];let keep=null;
+function addMedia(list,at){
+  save();if(at){sel=null;const s=cl(Math.floor(at.x/U),0,N-1);if(s!==act){act=s;flySlide(s)}
+    const T=list.length===1&&topHit(at.x,at.y);if(T&&T.t==='p'&&!T.m)sel=T}   // dropped on an empty frame: fill it
+  const i=curSlide(),ms=[...list];let keep=null;
   const fill=(L,m)=>Object.assign(L,{m,cz:1,cx:0,cy:0});
   if(sel&&sel.t==='p'&&(!sel.m||sel===repL)){if(sel===repL)keep=sel;fill(sel,ms.shift())}   // Replace, or a selected empty frame
   if(ms.length){
     const old=layers.filter(L=>L.t==='p'&&slideOf(L)===i&&inPile(L)),fresh=ms.map(m=>mkP({m,X:i*U+U/2,Y:H()/2,auto:!sz(m.el)[0]}));
     const alone=fresh.length===1&&!layers.some(L=>slideOf(L)===i);
     layers.push(...fresh);
-    if(alone)fitFrame(fresh[0],fresh[0].m);else pileUp(i,[...old,...fresh]);
+    if(at&&fresh.length===1){const L=fresh[0];L.drop={x:at.x,y:at.y};L.pile={};atDrop(L)}   // pile:{} = loose photo, arranged by hand
+    else if(alone)fitFrame(fresh[0],fresh[0].m);else pileUp(i,[...old,...fresh]);
   }
   repL=null;sel=ms.length?null:keep;cropMode=false;sync();   // nothing stays selected, so the next swipe changes slides instead of moving a photo
 }
@@ -367,17 +370,39 @@ function mkEl(m){
     v.src=m.url;bin.appendChild(v);v.load();primeQ=primeQ.then(()=>prime(m));
   }else{const im=new Image();im.onload=()=>refit(m);im.onerror=fail;im.src=m.url;m.el=im}
 }
-$('file').onchange=async e=>{
-  const files=[...e.target.files];e.target.value='';if(!files.length)return;
+$('file').onchange=e=>{const files=[...e.target.files];e.target.value='';addFiles(files)};
+const isVid=f=>f.type?f.type.startsWith('video/'):/\.(mov|mp4|m4v|webm)$/i.test(f.name);
+const isImg=f=>f.type?f.type.startsWith('image/'):/\.(jpe?g|png|heic|heif|gif|webp|avif)$/i.test(f.name);
+// at: where the files were dropped (slide units), or nothing when they came from the Add button
+async function addFiles(files,at){
+  files=files.filter(f=>isVid(f)||isImg(f));if(!files.length)return;
   const wr=[],ms=files.map(f=>{
-    const m={id:++mid,blob:f,url:URL.createObjectURL(f),name:f.name,type:f.type.startsWith('video/')?'video':'image'};
+    const m={id:++mid,blob:f,url:URL.createObjectURL(f),name:f.name,type:isVid(f)?'video':'image'};
     mkEl(m);wr.push(idbSet('media:'+m.id,{id:m.id,name:m.name,type:m.type,blob:f}));pool.push(m);return m;
   });
-  addMedia(ms);trayR();say(files.length+(files.length>1?' items added to this slide':' item added'));
+  addMedia(ms,at);trayR();say(files.length+(files.length>1?' items added to this slide':' item added'));
   if(!wide()&&tool==='add')openTool('add');
   const ok=(await Promise.all([...wr,saveNow()])).every(Boolean);
   if(!ok)say('This device is out of storage for the app. Some items were not saved. Delete an old project to make room.');
-};
+}
+/* Dragging photos in from another app (iPad: Photos next to Frameroll). One photo lands under the finger, several are piled on that slide. */
+function atDrop(L){
+  const[mw,mh]=sz(L.m.el),a=mw&&mh?mw/mh:.8,s=Math.min(U,H()/1.2)*.5;let w=s,h=w/a;if(h>s*1.2){h=s*1.2;w=h*a}
+  Object.assign(L,{w,h,X:L.drop.x,Y:L.drop.y});if(mw)L.drop=null;
+}
+const canDrop=()=>ready&&!busy&&!switching&&$('projects').hidden;
+const fromOutside=e=>{const t=[...(e.dataTransfer&&e.dataTransfer.types||[])];return !t.length||t.includes('Files')};
+let dropT=0;
+const dropMark=on=>{clearTimeout(dropT);$('stage').classList.toggle('drop',on);if(on)dropT=setTimeout(()=>dropMark(false),1500)};   // dragover repeats, so silence means the drag is gone
+['dragenter','dragover'].forEach(n=>document.addEventListener(n,e=>{if(!fromOutside(e))return;e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect=canDrop()?'copy':'none';if(canDrop())dropMark(true)}));
+document.addEventListener('drop',e=>{
+  if(!fromOutside(e))return;e.preventDefault();dropMark(false);
+  const files=[...e.dataTransfer.files];   // only readable during the event
+  if(!canDrop())return;
+  if(!files.some(f=>isVid(f)||isImg(f))){say('Only photos and videos can be dropped here');return}
+  const r=cv.getBoundingClientRect(),l=toL(e),on=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom&&l.x>=0&&l.x<N*U&&l.y>=0&&l.y<=H();
+  addFiles(files,on?l:null);
+});
 
 /* ---------- storage (auto-save) ----------
    IndexedDB store 'kv':  p:<pid> project data   m:<pid> {id,updated,thumb}   media:<id> photo or video (ids are unique across projects)   cur last open pid */

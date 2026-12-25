@@ -8,7 +8,7 @@ Goal: a better, personal version of the SCRL app (carousel and collage maker for
 - Swiping must never move a photo by accident: only a selected (tapped) or held photo moves. Sliding is locked to left and right like SCRL.
 - Imports stay on the current slide as a pile with reachable corners; never force new slides.
 - Several projects, shown as cover pictures without names or other text.
-- A layout never moves, removes or auto-fills photos. The user arranges by hand. Suggest first before changing this.
+- A layout never moves, removes or auto-fills photos. The user arranges by hand, or taps Arrange my photos. Suggest first before changing this.
 - Snapping must be weak (it was too strong before). Default is "Light".
 - No accidental crop: crop starts only from the Crop button.
 - Crop shows the rest of the photo faded outside the frame, with a ratio bar and a custom ratio at the end.

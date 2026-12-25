@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='7.1.0';
+const APP_VERSION='7.2.0';
 
 /* ---------- icons ---------- */
 const IC={home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
@@ -774,11 +774,27 @@ function applyLayout(rows){
   const i=curSlide(),any=layers.some(L=>L.t==='p'&&L.m&&slideOf(L)===i);
   save();
   layers=layers.filter(L=>!(L.t==='p'&&!L.m&&L.si!=null&&slideOf(L)===i));
+  layers.forEach(L=>{if(L.m&&slideOf(L)===i)L.si=null});   // photos from the previous layout are loose now
   layers.unshift(...slots(i,rows).map((s,j)=>mkP({...s,si:j})));
   sel=null;cropMode=false;
-  say(any?'Frames added behind your photos. Hold a photo and drop it on a frame to fill it.':'Layout applied');
+  say(any?'Frames added behind your photos. Drop photos on them, or tap Arrange my photos.':'Layout applied');
   sync();
 }
+// Only on request: loose photos of this slide go into its empty frames, in reading order. The rest stay where they are.
+$('arrange').onclick=()=>{
+  const i=curSlide(),on=layers.filter(L=>L.t==='p'&&slideOf(L)===i),by=L=>[Math.round((L.Y-L.h/2)/60),L.X-L.w/2];
+  const fr=on.filter(L=>!L.m&&L.si!=null).sort((a,b)=>a.si-b.si);
+  const ph=on.filter(L=>L.m&&L.si==null&&L.w<U*1.3).sort((a,b)=>{const p=by(a),q=by(b);return p[0]-q[0]||p[1]-q[1]});
+  if(!ph.length){say('There are no loose photos on this slide to arrange');return}
+  if(!fr.length){say('Pick a layout above first');return}
+  save();const n=Math.min(fr.length,ph.length),left=ph.length-n;
+  for(let j=0;j<n;j++){
+    const f=fr[j],L=ph[j];layers=layers.filter(q=>q!==L);layers[layers.indexOf(f)]=L;
+    Object.assign(L,{X:f.X,Y:f.Y,w:f.w,h:f.h,si:f.si,rot:0,cz:1,cx:0,cy:0,pile:null,auto:false});
+  }
+  sel=null;cropMode=false;sync();
+  say(left?left+(left>1?' photos didn’t fit and stay on the slide':' photo didn’t fit and stays on the slide'):'Photos arranged');
+};
 $('margin').oninput=e=>{st.margin=+e.target.value;$('marginV').textContent=st.margin};
 $('gap').oninput=e=>{st.gap=+e.target.value;$('gapV').textContent=st.gap};
 function seg(id,list,get,set){const b=$(id);b._get=get;list.forEach(([v,l])=>{const x=document.createElement('button');x.textContent=l;x.dataset.v=v;x.onclick=()=>{set(v);sync()};b.appendChild(x)});return b}

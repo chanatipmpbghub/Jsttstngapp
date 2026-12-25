@@ -1,5 +1,8 @@
 # Changelog
 
+## 7.2.0
+- Arrange my photos button in the Layout panel: puts the loose photos of the slide into its empty frames. Photos that don't fit stay on the slide.
+
 ## 7.1.0
 - Videos show their picture instead of a blank box: each one is played silently for a moment and its first frame is kept. If iOS holds a video back it says "Tap to load"; a file that can't be opened says so.
 - Changing the layout never moves or removes photos. It only lays empty frames under them, and replaces the previous empty frames.

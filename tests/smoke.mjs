@@ -61,6 +61,16 @@ async function run(name,opt){
   await pg.screenshot({path:shots+'/'+name+'-layout.png'});
   await drag(await at(q.p[0][0]-q.p[0][2]/2+40,q.p[0][1]-q.p[0][3]/2+40),await at(3240+950,1200),{hold:550});
   q=await pg.evaluate(()=>({e:layers.filter(L=>!L.m&&slideOf(L)===3).length,n:layers.length,f:layers.some(L=>L.m&&L.si===3&&slideOf(L)===3)}));ok(q.e===3&&q.f,'dropping on a frame fills it',q);
+  // arrange button: only on request, leftovers stay, one undo brings everything back
+  await pg.evaluate(()=>{N=5;act=4;fitSlide(4);applyLayout([2])});await add(3,120);p0=await ph();
+  if(name!=='ipad')await pg.click('#bar [data-t=layout]');else await pg.evaluate(()=>openTool('layout'));await wait(300);
+  await pg.click('#arrange');await wait(300);
+  q=await pg.evaluate(()=>{const S=layers.filter(L=>slideOf(L)===4),want=slots(4,[2]);return{n:S.length,ids:S.map(L=>L.m&&L.m.id),fit:want.every((w,j)=>S.some(L=>L.m&&L.si===j&&Math.abs(L.X-w.X)<1&&Math.abs(L.w-w.w)<1)),loose:S.filter(L=>L.si==null).length,top:S.at(-1).si==null}});
+  ok(q.n===3&&new Set(q.ids).size===3&&q.fit&&q.loose===1&&q.top,'arrange fills the frames and keeps the extra photo',q);await pg.screenshot({path:shots+'/'+name+'-arrange.png'});
+  await pg.evaluate(()=>applyLayout([1,1,1]));await pg.click('#arrange');await wait(200);
+  ok(await pg.evaluate(()=>{const S=layers.filter(L=>slideOf(L)===4);return S.length===3&&S.every(L=>L.m&&L.si!=null)}),'then works again after another layout');
+  for(let u=0;u<3;u++)await pg.click('#undo');await wait(400);ok(await ph()===p0,'undo restores');
+  if(name!=='ipad')await pg.click('#bar [data-t=layout]');await wait(300);
   await pg.click('#bar [data-t=add]');await wait(300);if(name==='ipad'){await pg.click('#bar [data-t=add]');await wait(300)}
   const tb=await pg.locator('.tray button').first().boundingBox();ok(tb.width>100,'big picker tiles',tb);await pg.screenshot({path:shots+'/'+name+'-add.png'});
   if(name!=='ipad'){await pg.click('#bar [data-t=add]');await wait(300)}

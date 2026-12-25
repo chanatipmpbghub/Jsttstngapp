@@ -109,3 +109,6 @@ input[type=text],input[type=number],select{font-size:16px}
 }
 #vids{position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1}
 #vids video{position:absolute;width:2px;height:2px}
+.padTip{display:none}
+@media (min-width:480px){.padTip{display:block}}
+#stage.drop::after{content:"Drop to add";position:absolute;inset:6px;border:3px dashed var(--acc);border-radius:12px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;color:var(--acc);font-weight:700;pointer-events:none;z-index:2}

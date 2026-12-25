@@ -1,5 +1,8 @@
 # Changelog
 
+## 7.3.0
+- Drag photos and videos in from another app (iPad: Photos next to Frameroll). One lands where it is dropped, several are stacked on that slide, and one dropped on an empty frame fills it.
+
 ## 7.2.0
 - Arrange my photos button in the Layout panel: puts the loose photos of the slide into its empty frames. Photos that don't fit stay on the slide.
 

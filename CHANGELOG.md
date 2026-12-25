@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.14.0
+- The Light sliders (Exposure, Contrast, Highlights, Shadows, Whites, Blacks) are fitted to Lightroom, from the same photo edited in both apps. Lower Exposure and Whites keep the sun white instead of grey, Whites no longer burns out the sky, Blacks lifts dark tones without haze, Contrast turns around the same brightness, and Shadows and Highlights reach the same areas with the same strength. Photos that already have Light settings look a little different now. Auto was adapted.
+- iPad: the app uses the whole screen when opened from the Home Screen. It stopped 32 points above the bottom.
+- iPad on its side: slides and tools share one row (screens from 1100 points wide), and the top bar is lower. The slide is about 15% bigger on a 12.9-inch iPad.
+
 ## 7.13.0
 - iPhone: the handle above the panel works. Pull it down to make the panel lower and the slide bigger, pull it up for more room. A tap, a quick pull down, or pulling it to the bottom closes the panel. The height is remembered.
 - iPhone: the Add panel is only as high as its photos need, so the slide is much bigger.

@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='7.13.0';
+const APP_VERSION='7.14.0';
 
 /* ---------- icons ---------- */
 const IC={speed:'M4 18a9 9 0 1 1 16 0M12 14l4-5M12 14h.01',save:'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',open:'M12 15V3M7 8l5-5 5 5M4 17v3h16v-3',look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',trim:'M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12',sound:'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',mute:'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
@@ -326,7 +326,7 @@ function strip(){
   }
   const a=document.createElement('button');a.className='addS';a.setAttribute('aria-label','Add slide');a.innerHTML=ico('plus');
   a.onclick=()=>{save();N++;sel=null;goSlide(N-1)};s.appendChild(a);
-  const cur=s.querySelector('[aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
+  const cur=s.querySelector('[aria-current]');if(cur)showIn(s,cur);
   if(tool==='grid')gridUI();
 }
 /* The Grid panel: tap a slide to go there, hold and drag it to another place. While dragging only the CSS order changes: Safari loses the touch when its element moves in the page. */
@@ -365,9 +365,11 @@ function moveSlides(order,to){
   sel=null;cropMode=false;goSlide(to);say(cut?'Moved. A photo that ran across two slides is cut now. Undo puts it back.':'Slide moved');
 }
 $('gDel').onclick=()=>{const i=curSlide(),n=N;$('delS').onclick();say(n>1?'Slide '+(i+1)+' deleted. Undo brings it back.':'Slide emptied. Undo brings it back.')};
+// scrolls only the row itself. scrollIntoView can also push the whole page up
+function showIn(row,el){const q=row.getBoundingClientRect(),r=el.getBoundingClientRect();row.scrollLeft+=Math.min(0,r.left-q.left-10)+Math.max(0,r.right-q.right+10)}
 function stripCur(){
   let cur=null;[...$('strip').children].forEach((b,i)=>{if(!b.classList.contains('th'))return;if(i===curSlide()){b.setAttribute('aria-current','true');cur=b}else b.removeAttribute('aria-current')});
-  if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});if(tool==='grid'&&!gd)gridCur();
+  if(cur)showIn($('strip'),cur);if(tool==='grid'&&!gd)gridCur();
 }
 let stripT=0;
 const stripSoon=()=>{clearTimeout(stripT);stripT=setTimeout(()=>{strip();schedSave()},120)};   // many photos can finish loading at once
@@ -1261,7 +1263,7 @@ Object.entries(LSL).forEach(([box,l])=>l.forEach(([k,name,min=-100,max=100,step=
   const i=d.querySelector('input'),reset=()=>{save();lookSet({[key()]:LOOK_DEF[k]||0});stripSoon()};i._k=key;i.dataset.tk='k-'+k;
   i.addEventListener('pointerdown',()=>save());i.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow'))save()});i.oninput=()=>lookSet({[key()]:+i.value});i.onchange=()=>stripSoon();
   dbl(d.querySelector('.ln'),reset);dbl(d.querySelector('.v'),reset);$(box).appendChild(d);slide(i,{def:LOOK_DEF[k]||0,start:save,pow:k==='ex'?1.7:min<0?1.25:1.15,nudge:k==='ex'?.05:1})}));
-LTABS.forEach(([id,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.tab=id;b.setAttribute('role','tab');b.onclick=()=>{lTab=id;lookUI();b.scrollIntoView({block:'nearest',inline:'nearest'})};$('lTabs').appendChild(b)});
+LTABS.forEach(([id,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.tab=id;b.setAttribute('role','tab');b.onclick=()=>{lTab=id;lookUI();showIn($('lTabs'),b)};$('lTabs').appendChild(b)});
 HUES.forEach(([n,c],i)=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label',n);b.onclick=()=>{hueI=i;lookNums()};$('lDots').appendChild(b)});
 [['cu','All','#8a93a3'],['cr','Red','#e04545'],['cg','Green','#4cb354'],['cb','Blue','#3f6fe0']].forEach(([k,n,c])=>{const b=document.createElement('button');b.textContent=n;b.dataset.v=k;b.onclick=()=>{chan=k;lookNums()};dbl(b,()=>{save();lookSet({[k]:null});stripSoon()});$('lCh').appendChild(b)});
 function lookNums(){
@@ -1883,6 +1885,13 @@ function dlFiles(){
 $('doShare').onclick=shareFiles;$('doDl').onclick=dlFiles;
 
 /* ---------- start ---------- */
+// The page of an installed app can be too short by the status bar (see html.full in style.css). #vh is as high as 100vh and as wide as the status bar is high.
+function wholeScreen(){
+  if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&document.activeElement.type!=='range')return;   // the keyboard is open
+  const r=$('vh').getBoundingClientRect(),gap=Math.round(r.height)-document.documentElement.clientHeight;if(Math.abs(gap)<2)return;   // no difference (any more): nothing to change
+  document.documentElement.classList.toggle('full',!!(navigator.standalone||matchMedia('(display-mode:standalone)').matches)&&r.width>0&&Math.abs(gap-r.width)<2);
+}
+wholeScreen();addEventListener('resize',()=>{wholeScreen();setTimeout(wholeScreen,400)});
 matchMedia('(min-width:700px)').addEventListener('change',()=>{if(wide()&&!tool)openTool('add');else{sheetSize();sync()}});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 startUp().then(()=>{ready=true;resizeCv();if(wide()||!layers.length)openTool('add');else sync();fitSlide(act);tick()});

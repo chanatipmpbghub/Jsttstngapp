@@ -1,5 +1,8 @@
 # Changelog
 
+## 7.21.1
+- An update of momento no longer removes the offline copy of other apps on the same web address, such as Friendly Planner.
+
 ## 7.21.0
 - Noise reduction didn't work on a real iPad: the graphics chip gave no result there, and the app used the old blur without saying so. It now runs on the main processor, which gives the same result on every device, and shows how far it is. If it ever fails, the photo stays as it is and the panel says why. At 50 it does 72 % of its work, as in Lightroom.
 - Zoomed in, an edited photo is as sharp as the photo itself. Before, everything edited came from a version of at most 12 megapixels, so Sharpening and Noise reduction looked soft. The same for large exports.

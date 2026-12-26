@@ -756,7 +756,7 @@ async function loadProject(id){
   const paths=await Promise.all((p.pool||[]).map(k=>p.steady&&p.steady[k]?idbGet('stab:'+k):null)),meta=await idbGet('m:'+id);
   blank();
   recs.forEach((r,ri)=>{if(r&&r.blob){const m={...r,hurt:hurt[ri],url:URL.createObjectURL(r.blob),mute:!!(p.mutes&&p.mutes[r.id])};if(p.vols&&p.vols[r.id]!=null)m.vol=p.vols[r.id];if(p.rates&&p.rates[r.id])m.rate=p.rates[r.id];if(p.trims&&p.trims[r.id])[m.t0,m.len]=p.trims[r.id];const sp=paths[(p.pool||[]).indexOf(r.id)];if(sp){m.sb=p.steady[r.id];m.path=sp}mkEl(m);pool.push(m)}});
-  N=p.N;act=p.act;Object.assign(st,p.st);Object.assign(D,p.D);Object.assign(ex,p.ex);
+  N=p.N;act=p.act;Object.assign(st,p.st);Object.assign(D,p.D);Object.assign(ex,p.ex);mySize();
   layers=p.layers.map(L=>({fx:0,fy:0,...L,look:newLook(L.look),m:L.m?(pool.find(m=>m.id===L.m)||null):null}));
   pid=id;stored=true;lastThumb=meta&&meta.thumb||null;
 }
@@ -829,7 +829,7 @@ async function startUp(){
   pid=newPid();
   try{
     await Promise.race([tmpGone(),sleep(800)]);   // left over when the app was closed while copying
-    defs=await idbGet('defs')||{};ui=await idbGet('ui')||{};freshSet();await migrate();
+    defs=await idbGet('defs')||{};ui=await idbGet('ui')||{};mySize();freshSet();await migrate();
     const keys=(await idbOp('readonly',s=>s.getAllKeys())).map(String);
     mid=Math.max(0,...keys.filter(k=>k.startsWith('media:')).map(k=>+k.slice(6)));
     const cur=await idbGet('cur');let ids=(await projList()).map(m=>m.id);if(ids.includes(cur))ids=[cur,...ids.filter(i=>i!==cur)];
@@ -1896,13 +1896,22 @@ const looped=m=>{const r=range(m),v=m.el;if(r.d&&!v.seeking&&(v.currentTime>=r.e
 seg('xf',[['car','Carousel'],['long','Long image'],['vid','Scroll video']],()=>ex.fmt,v=>{ex.fmt=v;pending=null});
 seg('xs',[['one','This slide'],['all','All slides']],()=>ex.scope,v=>{ex.scope=v;pending=null});
 seg('xt',[['png','PNG'],['jpg','JPG']],()=>ex.type,v=>{ex.type=v;pending=null});
-seg('xq',[['1','Standard'],['2','Sharp 2×']],()=>ex.q,v=>{ex.q=+v;pending=null});
+// Resolution: how many pixels wide a slide is. Videos stop at 2160 (4K), more than that can't be recorded.
+const mySize=()=>{if(PXS.some(([v])=>v===ui.px))ex.q=ui.px/U};   // the size chosen last on this device, for all projects
+const PXS=[[1080,'Full HD'],[1440,'2K'],[2160,'4K'],[3240,'Largest']];
+seg('xq',PXS.map(([v])=>[v,v]),()=>Math.round(ex.q*U),v=>{ex.q=v/U;ui.px=v;idbSet('ui',ui);pending=null});PXS.forEach(([,l],i)=>{const s=document.createElement('small');s.textContent=l;$('xq').children[i].append(s)});
 seg('xd',[['5','5 s'],['8','8 s'],['12','12 s'],['20','20 s']],()=>ex.dur,v=>{ex.dur=+v;pending=null});
 ['xf','xs','xt','xq','xd'].forEach(id=>{const b=$(id);const g=b._get;b._get=()=>String(g())});
 $('xsnd').onchange=e=>{ex.snd=e.target.checked};
 const vmime=()=>typeof MediaRecorder==='undefined'?null:['video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
 const exList=()=>ex.scope==='all'?[...Array(N).keys()]:[curSlide()];
-function qScale(w,h){return Math.min(ex.q,16000/w,100e6/(w*h))}
+/* The largest picture iPhone and iPad can make is 8192 x 8192 points, before iOS 18 only a quarter of that. A picture that is too big comes out empty, so paper() tries it and takes the smaller one then. */
+const BIG=8192*8192;
+const qScale=(w,h,most=BIG)=>Math.min(ex.q,16000/w,Math.sqrt(most/(w*h))),vScale=()=>Math.min(ex.q,2160/U),even=v=>2*Math.round(v/2);
+function paper(w,h){
+  for(const m of[BIG,4096*4096]){const q=qScale(w,h,m),c=mkc(w*q,h*q);if(c.width*c.height<=4096*4096)return[c,q];
+    const x=c.getContext('2d');x.fillRect(c.width-1,c.height-1,1,1);if(x&&x.getImageData(c.width-1,c.height-1,1,1).data[3]){x.clearRect(0,0,c.width,c.height);return[c,q]}c.width=0}
+}
 function expUI(){
   ['xf','xs','xt','xq','xd'].forEach(paint);
   const car=ex.fmt==='car',lg=ex.fmt==='long',vd=ex.fmt==='vid';
@@ -1910,10 +1919,10 @@ function expUI(){
   $('xs').children[1].textContent='All slides ('+N+')';
   const t=ex.type.toUpperCase(),vx=(vmime()||'').includes('mp4')?'MP4':'WebM';
   let s='';
-  if(car){const l=exList(),nv=l.filter(i=>vidsIn(i*U,U).length).length,q=ex.q;
-    s='Saves '+l.length+(l.length>1?' files':' file')+', each '+Math.round(U*q)+' × '+Math.round(H()*q)+' px '+t+'.'+(nv?' '+nv+(nv>1?' slides contain':' slide contains')+' video and will save as '+vx+' instead (recorded in real time, 1080 px wide).':'')}
+  if(car){const l=exList(),nv=l.filter(i=>vidsIn(i*U,U).length).length,q=qScale(U,H());
+    s='Saves '+l.length+(l.length>1?' files':' file')+', each '+Math.round(U*q)+' × '+Math.round(H()*q)+' px '+t+'.'+(nv?' '+nv+(nv>1?' slides contain':' slide contains')+' video and will save as '+vx+' instead (recorded in real time, '+U*vScale()+' px wide).':'')}
   else if(lg){const q=qScale(N*U,H());s='Saves 1 image: all '+N+' slides joined, '+Math.round(N*U*q)+' × '+Math.round(H()*q)+' px '+t+'. Videos appear as still frames.'}
-  else{s=N<2?'Add a second slide first. The video scrolls across your slides.':'Saves 1 '+vx+' video, '+U+' × '+H()+' px: the view slides across all '+N+' slides over '+ex.dur+' seconds, like SCRL’s panoramic video. It records in real time.'}
+  else{s=N<2?'Add a second slide first. The video scrolls across your slides.':'Saves 1 '+vx+' video, '+even(U*vScale())+' × '+even(H()*vScale())+' px: the view slides across all '+N+' slides over '+ex.dur+' seconds, like SCRL’s panoramic video. It records in real time.'}
   $('xsum').textContent=s;$('doExp').disabled=busy||(vd&&N<2);$('doExp').textContent=busy?'Exporting…':'Export';
   $('xReady').hidden=!pending;if(pending)$('xReadyTxt').textContent='Ready: '+pending.length+(pending.length>1?' files':' file')+'. Tap below to save '+(pending.length>1?'them':'it')+'.';
   $('xsnd').parentElement.hidden=!(layers.some(L=>L.m&&L.m.type==='video')&&!lg);
@@ -1944,7 +1953,7 @@ async function recVideo(W,Hh,vids,total,frame){
       else if(!m.mute&&volOf(m)){const v=document.createElement('video');v.playsInline=true;v.preload='auto';v.src=m.url;bin.appendChild(v);setRate({el:v,rate:m.rate});try{ac.createMediaElementSource(v).connect(g);extra.push([v,r])}catch(e){v.remove()}}   // plan B: a second copy that only gives the sound
     }}
   const stream=c.captureStream(30);if(dest)dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
-  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8e6}),chunks=[],nodes=[];
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:Math.min(4e7,8e6*Math.max(1,W*Hh/1.5e6))}),chunks=[],nodes=[];
   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};const stopped=new Promise(r=>rec.onstop=r);
   pool.forEach(m=>{if(m.user)pauseVid(m)});vids.forEach(m=>m.hold=true);await Promise.all(vids.map(need));
   vids.forEach(m=>{m.hold=false;m.user=false;stopMix(m);m.rec=true;m.el.pause();m.el.muted=true;m.el.loop=true;setRate(m)});
@@ -1961,20 +1970,19 @@ async function recVideo(W,Hh,vids,total,frame){
 // a slide lasts as long as its longest video; shorter ones repeat
 const slideLen=vids=>Math.min(180,Math.max(...vids.map(m=>{const r=range(m);return r.d?(r.e-r.s)/rateOf(m):10})));
 async function renderSlide(i){
-  dropLooks();await readyFor(i*U,U,vidsIn(i*U,U).length?1:ex.q);
-  const vids=vidsIn(i*U,U);
-  if(!vids.length){const q=ex.q,c=mkc(U*q,H()*q);draw(c.getContext('2d'),i*U,q,false);return{blob:await toBlob(c,ex.type),ext:ex.type}}
-  return recVideo(U,H(),vids,slideLen(vids),ctx=>draw(ctx,i*U,1,false));
+  const vids=vidsIn(i*U,U),v=vScale();dropLooks();await readyFor(i*U,U,vids.length?v:qScale(U,H()));
+  if(!vids.length){const[c,q]=paper(U,H());draw(c.getContext('2d'),i*U,q,false);return{blob:await toBlob(c,ex.type),ext:ex.type}}
+  return recVideo(even(U*v),even(H()*v),vids,slideLen(vids),ctx=>draw(ctx,i*U,v,false));
 }
 async function renderLong(){
-  const q=qScale(N*U,H()),c=mkc(N*U*q,H()*q);await readyFor(0,N*U,q);draw(c.getContext('2d'),0,q,false);
+  const[c,q]=paper(N*U,H());await readyFor(0,N*U,q);draw(c.getContext('2d'),0,q,false);
   return{blob:await toBlob(c,ex.type),ext:ex.type};
 }
 async function renderScroll(){
-  await readyFor(0,N*U,1);
+  const v=vScale();await readyFor(0,N*U,v);
   const D2=ex.dur,vids=vidsIn(0,N*U),span=(N-1)*U;
-  return recVideo(U,H(),vids,D2,(ctx,t)=>{
-    const p=cl((t-.5)/(D2-1),0,1),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;draw(ctx,e*span,1,false)});
+  return recVideo(even(U*v),even(H()*v),vids,D2,(ctx,t)=>{
+    const p=cl((t-.5)/(D2-1),0,1),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;draw(ctx,e*span,v,false)});
 }
 $('doExp').onclick=async()=>{
   if(busy)return;

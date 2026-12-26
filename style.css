@@ -49,6 +49,8 @@ input[type=text],input[type=number],select{font:inherit;width:100%;padding:8px 1
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+[data-s=export] div h3{margin-top:16px}
+#xq{display:grid;grid-template-columns:repeat(4,1fr)}#xq button{padding:7px 0;border-radius:12px;line-height:1.25}#xq small{display:block;font-size:11px;opacity:.75}
 .sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sw button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);cursor:pointer;padding:0}
 .sw input[type=color]{width:36px;height:30px;border:none;background:none;padding:0}
@@ -66,7 +68,7 @@ body{overscroll-behavior:none}
 input[type=text],input[type=number],select{font-size:16px}
 #side{display:contents}
 @media (min-width:700px){
- #app{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:52px minmax(0,1fr) 62px;grid-template-areas:"top side" "stage side" "ctx side"}
+ #app{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 304px;grid-template-rows:52px minmax(0,1fr) 62px;grid-template-areas:"top side" "stage side" "ctx side"}
  .top{grid-area:top}#stage{grid-area:stage}#ctx{grid-area:ctx}
  #side{grid-area:side;display:flex;flex-direction:column-reverse;min-height:0;border-left:1px solid var(--line);background:var(--surf)}
  #sheet{flex:1;height:auto;padding-top:14px}
@@ -221,6 +223,14 @@ html.full{height:100vh}
 .sub{padding-left:14px;border-left:2px solid var(--line);margin:0 0 6px 2px}
 .sub[hidden]{display:none}
 .sub .ls{grid-template-columns:84px 1fr 48px}
+/* iPad: the panel is as narrow as Lightroom's, so the photo is bigger. A slider gets the full width, with its name and number above it */
+@media (min-width:700px){
+ .ls,.sub .ls,.f:has(>input[type=range]){grid-template:"n v" auto "t t" 32px/1fr auto;gap:0 8px;min-height:0;margin:4px 0}
+ .ls>.tk,.f>input[type=range]{grid-area:t}.ls>.tk{height:32px}.f>input[type=range]{width:100%;margin:0}.ls>.v,.f>.v{grid-area:v}
+ .ls>.ln{padding:3px 0 0}
+ .ls>.tk .ln0,.ls>.tk .fl{top:12px}.ls>.tk .kn{top:3px}
+ .tb{grid-template:"n n v" auto "a t b" 40px/40px 1fr 40px;gap:2px 8px}.tb>.v{grid-area:v}.tb>.tk{grid-area:t}.tb>:first-child{grid-area:n}
+}
 #lPre::-webkit-scrollbar,#lookBtns::-webkit-scrollbar{display:none}
 #lPre{flex-wrap:wrap;overflow:visible}
 #lCurve{display:block;width:100%;max-width:300px;aspect-ratio:1;margin:8px auto;border-radius:8px;touch-action:none;cursor:crosshair}

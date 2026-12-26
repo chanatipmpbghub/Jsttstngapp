@@ -40,8 +40,6 @@ vec3 enc(vec3 c){return mix(c*12.92,1.055*pow(max(c,1e-6),vec3(1./2.4))-.055,ste
 float up(float y){return pow(max(y,0.),1./2.2);}
 float dn(float v){return pow(max(v,0.),2.2);}
 float luma(vec3 c){return dot(c,W);}
-// brighten with a soft shoulder: middle tones move by full stops, white stays white instead of clipping
-float shoulder(float y,float g,float n){return g<=1.?y*g:g*y/pow(1.+(pow(g,n)-1.)*pow(max(y,0.),n),1./n);}
 vec4 row(float v,float y){return texture(lut,vec2(clamp(v,0.,1.)*(1023./1024.)+.5/1024.,y));}
 // Exposure: a film curve from table(), on the engine's tone scale (gamma 2.2)
 float ec(float v){return row(v,.5).r;}
@@ -66,12 +64,12 @@ vec3 blur(float r){float l=max(0.,log2(r*.7));vec3 s=at(vec2(0),l)*1.2;float w=1
 const vec3 PW=vec3(.288,.712,0.);const mat3 PRO=mat3(.5293,.0983,.0169,.3301,.8735,.1177,.1406,.0283,.8654),RGB=mat3(2.03417,-0.22864,-0.00863,-0.72740,1.23164,-0.15331,-0.30670,-0.00313,1.16195);
 float hueOf(vec3 c,float M,float m){float e=max(M-m,1e-9);return M==c.r?mod((c.g-c.b)/e,6.):M==c.g?(c.b-c.r)/e+2.:(c.r-c.g)/e+4.;}
 vec3 satTo(vec3 c,float M,float S,float n){return M-(M-c)*n/max(S,1e-6);}   // new saturation (0..1), strongest channel kept
-vec3 light(vec3 c){c=PRO*c;float M=top(c),m=low(c);return max(spread(c,M,m,scene(M),scene(m)),1e-9);}   // to scene light
+vec3 light(vec3 c){float M=top(c),m=low(c);return max(spread(c,M,m,scene(M),scene(m)),1e-9);}   // from ProPhoto to scene light
 // after a change of saturation: the brightness Y it had before. Blue hardly counts for the brightness, so without a limit a pure blue would be lifted without end
 vec3 keep(vec3 q,float Y){float k=Y/max(dot(q,PW),1e-9);return q*(k>1.?1.+(k-1.)/(1.+(k-1.)/.5):k);}
 // color of a pixel in scene light; z: how much haze lies over it
 vec3 develop(vec3 c,float z){
-  vec3 q=light(c);float M,m,v=up(luma(c));
+  vec3 q=light(c);float M,m,v=up(dot(c,PW));
   if(dh>0.)q=max(air+(q-air)/(1.-dh*(.955-.085*dh)*z),.22*q);   // away from the color of the haze, the more haze the stronger
   else if(dh<0.)q=air+(q-air)*pow(1.-.87*z,4.5*pow(-dh,1.75))*(1.-.013*pow(-dh,1.75));   // or deeper into it
   if(wbOn)q*=wb;
@@ -91,7 +89,9 @@ vec3 develop(vec3 c,float z){
     else if(vi<0.){float n=S*max(0.,1.-pow(-vi,.936)*(1.-.472*(1.-exp(-7.25*max(S-.377,0.)))));q=satTo(q,M,S,n);q=keep(q,Y*exp2(1.042*(n-S)));S=n;M=top(q);Y=dot(q,PW);}
     if(sa!=0.){float n=S*(1.+sa);if(sa>0.){float r=S*sa/max(1.1-S,1e-3);n=S+S*sa/sqrt(1.+r*r);}q=satTo(q,M,S,min(n,1.));q=keep(q,Y);}
   }
-  M=top(q);m=low(q);return clamp(RGB*spread(q,M,m,paper(M),paper(m)),0.,1.);}
+  M=top(q);m=low(q);return max(spread(q,M,m,paper(M),paper(m)),0.);}
+// g times the light in front of the camera (so a film curve keeps white from tearing off), then r times as bright
+vec3 lit(vec3 c,float g,float r){float M=top(c),m=low(c);return spread(c,M,m,paper(scene(M)*g)*r,paper(scene(m)*g)*r);}
 vec3 calm(vec3 c){   // noise reduction: averages neighbours of similar brightness
   float y=luma(c),st=max(1.,rel*1.1),s1=.012+.09*nr,sy=y,wy=1.,wc=1.;vec3 cc=c-y;float rc=st*(1.5+2.5*nc),lc=max(0.,log2(rc)-.5);vec3 sc=cc;
   for(int i=0;i<20;i++){float k=float(i)+.5,r=sqrt(k/20.),a=k*2.399963;vec2 d=vec2(cos(a),sin(a))*r;
@@ -115,7 +115,7 @@ void main(){
   if(sceneOn){vec3 w=blur(9.*rel),e=abs(g-w);g=mix(w,g,smoothstep(.8,2.6,255.*top(e)));}   // a photo knows only 256 steps per channel. Strong color tools would show them as rings in a sky, so where nothing else happens the steps are smoothed first
   float v0=up(luma(lin(g))),b=clamp(k.x*v0+k.y,0.,1.),d=0.,q;
   float bs=b,vs=v0;if(ex!=0.||wbOn){bs=ec(b);vs=ec(v0);}
-  float wS=(1.-smoothstep(-.2,.68,bs))*(1.-smoothstep(.1,1.3,vs)),wH=smoothstep(.375,.94,bs),wA=vs/(vs+.126);   // how much this area belongs to the shadows and to the highlights; a bright spot in a dark area follows less
+  float wS=(1.-smoothstep(-.088,.638,bs))*(1.-smoothstep(.3,1.2,vs));   // how much this area belongs to the shadows; a bright spot in a dark area follows less
   // Sharpening, Texture and Clarity: small, medium and large structure. All work on the brightness, d: how much it changes
   float y0=luma(s.rgb),add=0.;
   if(sp>0.){   // like Lightroom: lifts the finest structure of the photo's own pixels, hardly in dark tones, without wide halos. per: how large one pixel of the photo is here
@@ -130,16 +130,17 @@ void main(){
   if(cl>0.){vec2 e=texture(cf,t).xy;q=cl*(e.x*v0+e.y+lift(v0));d+=q;add+=q*.62;}
   else if(cl<0.){q=v0-up(luma(lin(blur(26.*rel))));d-=pow(-cl,.8)*q*min(1.,q>0.?.63*pow(v0+.01,.23):3.07*pow(v0+.01,1.93));}
   vec3 c=lin(g);if(d!=0.){float r=clamp((v0+d-add)/max(v0,.012),.05,8.);c=pow(max(pow(c,vec3(1./2.2))*r+add,0.),vec3(2.2));}
-  // Exposure, then Shadows and Highlights decided by the area
-  float M=top(c),m=low(c),f=hi*(1.+.2*hi*hi);
-  if(hi<0.){float w=1.056*f*wH,r=.183*hi*wA;c=spread(c,M,m,M*exp2(w*(1.-.734*smoothstep(.75,1.,up(M)))+r),m*exp2(w*(1.-.734*smoothstep(.75,1.,up(m)))+r));M=top(c);m=low(c);}   // calmed before brightening, so a bright sky keeps its colour
-  if(sceneOn){float z=0.;if(dh!=0.)z=clamp(k.z*sqrt(min(1.,low(light(lin(g)))/low(air)))+k.w,0.,1.);c=develop(c,z);M=top(c);m=low(c);}   // color and haze; with Exposure in the same step when both change the light (wb)
-  if(ex!=0.&&!wbOn)c=spread(c,M,m,expo(M),expo(m));
-  if(sh!=0.)c*=exp2(sh>0.?sh*(5.2-1.35*sh)*wS*vs/(vs+.018):sh*(4.8+1.05*sh)*wS);
-  if(hi>0.){float g=exp2(.948*f*smoothstep(.462,.922,bs)+.209*hi*wA);M=top(c);m=low(c);c=spread(c,M,m,shoulder(M,g,4.8),shoulder(m,g,4.8));}
+  /* The Light tools work in ProPhoto primaries. Highlights and Shadows are more or less exposure for the bright and the dark areas: Highlights -100 takes one stop, whichever photo */
+  c=PRO*c;float M,m,hg=exp2(1.071*hi*smoothstep(.487,.907,bs)),hr=exp2(.283*hi*vs/(vs+.273));
+  if(hi<0.)c=lit(c,hg,hr);   // calmed before brightening, so a bright sky keeps its colour
+  if(sceneOn){float z=0.;if(dh!=0.)z=clamp(k.z*sqrt(min(1.,low(light(PRO*lin(g)))/low(air)))+k.w,0.,1.);c=develop(c,z);}   // color and haze; with Exposure in the same step when both change the light (wb)
+  if(ex!=0.&&!wbOn){M=top(c);m=low(c);c=spread(c,M,m,expo(M),expo(m));}
+  if(sh!=0.)c=lit(c,exp2(2.48*sh*wS),1.);
+  if(hi>0.)c=lit(c,hg,hr);
   vec3 v=pow(max(c,0.),vec3(1./2.2));
   // Contrast, Whites, Blacks and the curves: one table
-  M=min(top(v),1.);m=min(low(v),1.);v=spread(min(v,1.),M,m,lk(M).r,lk(m).r);v=vec3(lk(v.r).g,lk(v.g).b,lk(v.b).a);
+  M=min(top(v),1.);m=min(low(v),1.);v=spread(min(v,1.),M,m,lk(M).r,lk(m).r);
+  v=pow(clamp(RGB*pow(max(v,0.),vec3(2.2)),0.,1.),vec3(1./2.2));v=vec3(lk(v.r).g,lk(v.g).b,lk(v.b).a);
   c=pow(max(v,0.),vec3(2.2));
   if(gradeOn){vec3 l=lab(c),w=row(up(luma(c)),.5).gba;float x=clamp(l.x,0.,1.);l.yz+=(g1.xy*w.x+g2.xy*w.y+g3.xy*w.z)*smoothstep(0.,.18,x)*(1.-.75*smoothstep(.9,1.,x));c=unlab(l);c=fitc(c,luma(c));}
   c=enc(clamp(c,0.,1.));
@@ -228,12 +229,15 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
   }
   // Whites and Blacks adapt to the picture: they reach for its own brightest and darkest tones. s: {lo,mid,hi} of the picture
   function table(k,s,ex){
-    const co=far((k.co||0)/100),w=(k.wh||0)/100,wh=w>0?w*(1+w*w):far(w),bl=far((k.bl||0)/100),lim=(v,a,b)=>Math.min(b,Math.max(a,v)),hi=lim(expo(s.hi,ex),.6,1),lo=lim(expo(s.lo,ex)-.06,0,.25),f=LOOK_CURVES.map(n=>curveFn(k[n])),o=new Float32Array(12288),G=graded(k);let last=0;
+    const co=far((k.co||0)/100),w=(k.wh||0)/100,wh=w>0?w*(1+w*w):far(w),bl=far(Math.max(0,k.bl||0)/100),lim=(v,a,b)=>Math.min(b,Math.max(a,v)),hi=lim(expo(s.hi,ex),.6,1),lo=lim(expo(s.lo,ex)-.06,0,.25),f=LOOK_CURVES.map(n=>curveFn(k[n])),o=new Float32Array(12288),G=graded(k);let last=0;
+    // Blacks below 0 takes the same amount of scene light from every tone, with a soft end at black: .015 at -35 and .125 at -100 in two photos
+    const bm=Math.max(0,-(k.bl||0)/100),B=bm*(.0324+.0926*bm*bm+(lo&&Math.pow(2,film(lo)))),toe=.637+1.098*(1-bm);
     for(let i=0;i<1024;i++){
       const x=i/1023;let v=x;
-      if(co)v+=co>0?2.71*co*(v-.51)*Math.pow(v,1.206)*Math.pow(1-v,1.183):2.03*co*(v-.511)*Math.pow(v,1.084)*Math.pow(1-v,1.061);v=one(v);   // S-curve; black stays black and white stays white
+      if(co)v+=co>0?2.301*co*(v-.49)*Math.pow(v,1.203)*Math.pow(1-v,1.163):1.838*co*(v-.481)*Math.pow(v,1.071)*Math.pow(1-v,1.088);v=one(v);   // S-curve; black stays black and white stays white
       if(wh){const q=one(v/hi);v=one(v+(wh>0?.0773*wh*(2.5-1.5*hi)*Math.pow(q,1.543):hi*wh*(1.064*Math.pow(q,3.353)*Math.pow(1-q,1.131)+.0396*q*q*q*q)))}
-      if(bl)v=one(v+bl*(bl>0?1.39*Math.pow(v,1.575)*Math.pow(1-v,2.519):.1*Math.pow(one((1-v)/(1-lo)),1.261)+.808*Math.pow(1-v,32.5)));
+      if(bl>0)v=one(v+bl*1.39*Math.pow(v,1.575)*Math.pow(1-v,2.519));
+      if(B&&v>0){const q=Math.pow(2,film(v));v=unfilm(Math.log2(Math.max(1e-9,q-B*(1-Math.exp(-Math.pow(q/(toe*B),1.164))))))}
       v=last=Math.max(last,v);   // a brighter tone never ends up darker than a darker one
       o[4*i]=f[0](v);for(let j=1;j<4;j++)o[4*i+j]=G.tone(f[j](x));
       o[4096+4*i]=expo(x,ex);const z=G.zones(x);for(let j=0;j<3;j++)o[4097+4*i+j]=z[j];

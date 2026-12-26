@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.24.0
+- Dehaze is fitted again to Lightroom, at both ends. Below 0 the haze now also lies over dark parts of the photo and spills a little over leaves in front of it, as in Lightroom, where dark land stayed too dark before. Above 0 the photo is a little clearer. Photos with Dehaze look different now.
+- Noise reduction leaves smooth areas cleaner: the faint clouds that stayed in dark and even parts are nearly gone, and edges are less ragged. Only the very finest grain stays, as in Lightroom.
+- The handles in the middle of a photo's sides are thick round bars along the edge instead of dots, and can be grabbed anywhere on the bar. The corners stay round.
+
 ## 7.23.0
 - Noise reduction keeps much more detail. The app now measures how much noise a photo has, so fine leaves in a clean photo are no longer taken for noise, and at 100 the finest part of the grain stays, about as in Lightroom. Photos with Noise reduction or Color noise look different now.
 - Dehaze above 0 is fitted again to Lightroom: in a sunset the sky around the sun stays bright and soft instead of turning too strong and too dark.

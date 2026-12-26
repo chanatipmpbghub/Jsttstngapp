@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='7.23.0';
+const APP_VERSION='7.24.0';
 
 /* ---------- icons ---------- */
 const IC={grip:'M9 6v12M15 6v12',dots:'M5 12h.01M12 12h.01M19 12h.01',addL:'M20 4v16M4 6h11v12H4zM9.5 9.5v5M7 12h5',addR:'M4 4v16M9 6h11v12H9zM14.5 9.5v5M12 12h5',dup:'M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM14.5 11.5v6M11.5 14.5h6M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2',turn:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',mvL:'M20 4v16M4 6h11v12H4zM12 12H7M9 10l-2 2 2 2',mvR:'M4 4v16M9 6h11v12H9zM12 12h5M15 10l2 2-2 2',save:'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',open:'M12 15V3M7 8l5-5 5 5M4 17v3h16v-3',look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',tune:'M3 7h9M18 7h3M15 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 17h3M12 17h9M9 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',check:'M5 13l4 4L19 7',
@@ -238,7 +238,7 @@ function handles(L){
   const out=(x0,y0,x1,y1)=>Math.min(si>1e-6?(L.X-x0)/si:si<-1e-6?(L.X-x1)/si:1e9,co>1e-6?(y1-L.Y)/co:co<-1e-6?(y0-L.Y)/co:1e9);   // how far down from the middle of the photo to the edge of a rectangle
   const m=TURN+2,seen=Math.max(0,Math.min(L.h/2,out(0,0,N*U,H()))),end=out(view.x+m*k,view.y+m*k,view.x+(cv.clientWidth-m)*k,view.y+(cv.clientHeight-m)*k),at=Math.min(seen+34*k,end),turning=drag&&drag.h&&drag.h.n==='rot'&&drag.L===L;
   // sx,sy: which side or corner it pulls. Side handles are left out when the photo is too small on screen to tell them apart.
-  const hs=at>=seen+(TURN+6)*k||turning?[{n:'rot',...w(0,at)}]:[],add=(sx,sy)=>hs.push({n:'size',sx,sy,...w(sx*L.w/2,sy*L.h/2)});
+  const hs=at>=seen+(TURN+6)*k||turning?[{n:'rot',...w(0,at)}]:[],add=(sx,sy)=>{const x=sx*L.w/2,y=sy*L.h/2,b=sx&&sy?0:Math.min(26*k,.36*(sx?L.h:L.w))/2;hs.push({n:'size',sx,sy,...w(x,y),a:w(x-(sy?b:0),y-(sx?b:0)),b:w(x+(sy?b:0),y+(sx?b:0))})};   // a,b: the two ends of the bar on a side
   for(const sx of[-1,1])for(const sy of[-1,1])add(sx,sy);
   if(L.t==='p'){if(L.h*view.z>76){add(-1,0);add(1,0)}if(L.w*view.z>76){add(0,-1);add(0,1)}}
   return hs;
@@ -246,7 +246,7 @@ function handles(L){
 // nearest handle under the finger; on small photos they reach less far inward, so the middle can still be dragged
 function hitH(L,x,y){
   const k=K(),inside=hit(L,x,y),far=(inside?cl(Math.min(L.w,L.h)*view.z*.28,9,24):24)*k;let best=null,bd=far;
-  for(const h of handles(L)){const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h}}return best;
+  for(const h of handles(L)){const a=h.a||h,b=h.b||h,vx=b.x-a.x,vy=b.y-a.y,q=vx*vx+vy*vy,t=q?cl(((x-a.x)*vx+(y-a.y)*vy)/q,0,1):0,d=Math.hypot(a.x+vx*t-x,a.y+vy*t-y);if(d<bd){bd=d;best=h}}return best;
 }
 // Pull one side or corner: the opposite side or corner stays exactly where it is.
 function resizeFrom(g,l){
@@ -311,7 +311,8 @@ function drawR(c,x0,y0,s,ui){
   }
   if(sel&&!lift&&layers.includes(sel)){
     c.save();c.translate(sel.X,sel.Y);c.rotate(sel.rot);c.lineWidth=3*k;c.strokeStyle=ACC;c.strokeRect(-sel.w/2,-sel.h/2,sel.w,sel.h);c.restore();
-    handles(sel).forEach(h=>{if(h.n==='rot'){turnBtn(c,h,k);return}c.beginPath();c.arc(h.x,h.y,(h.sx&&h.sy?10:7)*k,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=3*k;c.strokeStyle=ACC;c.stroke()});
+    handles(sel).forEach(h=>{if(h.n==='rot'){turnBtn(c,h,k);return}if(!h.sx||!h.sy){c.save();c.lineCap='round';c.beginPath();c.moveTo(h.a.x,h.a.y);c.lineTo(h.b.x,h.b.y);c.lineWidth=15*k;c.strokeStyle=ACC;c.stroke();c.lineWidth=9*k;c.strokeStyle='#fff';c.stroke();c.restore();return}
+      c.beginPath();c.arc(h.x,h.y,10*k,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=3*k;c.strokeStyle=ACC;c.stroke()});
   }
   if(lift){
     const T=lift.tgt;

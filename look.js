@@ -70,8 +70,8 @@ vec3 keep(vec3 q,float Y){float k=Y/max(dot(q,PW),1e-9);return q*(k>1.?1.+(k-1.)
 // color of a pixel in scene light; z: how much haze lies over it
 vec3 develop(vec3 c,float z){
   vec3 q=light(c);float M,m,v=up(dot(c,PW));
-  if(dh>0.){vec3 a=air-q;q=air-a/max(1.-dh*(.965-.085*dh)*pow(z,1.055),top(a/max(air-(.17+.28*min(1.,top(q)/top(air)))*q,1e-6)));}   // away from the color of the haze, the more haze the stronger. No channel falls below 17 % (bright sky: 45 %) of what it was: then the whole pixel gets less, so it keeps its hue
-  else if(dh<0.)q=air+(q-air)*pow(1.-.87*z,4.5*pow(-dh,1.75))*(1.-.013*pow(-dh,1.75));   // or deeper into it
+  if(dh>0.){vec3 a=air-q;q=air-a/max(1.-dh*(1.158-.227*dh)*pow(z,1.084),top(a/max(air-(.17+.273*min(1.,top(q)/top(air)))*q,1e-6)));}   // away from the color of the haze, the more haze the stronger. No channel falls below 17 % (bright sky: 45 %) of what it was: then the whole pixel gets less, so it keeps its hue
+  else if(dh<0.)q=air+(q-air)*pow((1.-.019)*pow(1.-.904*z,4.27),pow(-dh,1.8));   // or deeper into it
   if(wbOn)q*=wb;
   if(mixOn||vi!=0.||sa!=0.){
     M=top(q);m=low(q);float S=1.-m/M,h=hueOf(q,M,m),Y=dot(q,PW);
@@ -139,7 +139,7 @@ void main(){
   /* The Light tools work in ProPhoto primaries. Highlights and Shadows are more or less exposure for the bright and the dark areas: Highlights -100 takes one stop, whichever photo */
   c=PRO*max(c,0.);float M,m,hg=exp2(1.071*hi*smoothstep(.487,.907,bs)),hr=exp2(.283*hi*vs/(vs+.273));
   if(hi<0.)c=lit(c,hg,hr);   // calmed before brightening, so a bright sky keeps its colour
-  if(sceneOn){float z=0.;if(dh!=0.)z=clamp(k.z*sqrt(min(1.,low(light(PRO*lin(g)))/low(air)))+k.w,0.,1.);c=develop(c,z);}   // color and haze; with Exposure in the same step when both change the light (wb)
+  if(sceneOn){float z=0.;if(dh!=0.)z=clamp(k.z*pow(min(1.,low(light(PRO*lin(g)))/low(air)),.72)+k.w,0.,1.);c=develop(c,z);}   // color and haze; with Exposure in the same step when both change the light (wb)
   if(ex!=0.&&!wbOn){M=top(c);m=low(c);c=spread(c,M,m,expo(M),expo(m));}
   if(sh!=0.)c=lit(c,exp2(2.48*sh*wS),1.);
   if(hi>0.)c=lit(c,hg,hr);
@@ -208,7 +208,7 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
       for(let i=0;i<n;i++){const r=LIN[d[4*i]],g=LIN[d[4*i+1]],b=LIN[d[4*i+2]],p=[.5293*r+.3301*g+.1406*b,.0983*r+.8735*g+.0283*b,.0169*r+.1177*g+.8654*b],M=Math.max(...p),m=Math.min(...p),A=scene(M),B=scene(m),q=(A-B)/Math.max(M-m,1e-6);D[i]=B;for(let j=0;j<3;j++)S[3*i+j]=B+(p[j]-m)*q}   // light() of the shader
       const E=least(D),cut=rank(Float32Array.from(E).sort(),.999),s=[0,0,0];let q=0;for(let i=0;i<n;i++)if(E[i]>=cut){q++;for(let j=0;j<3;j++)s[j]+=S[3*i+j]}
       const top=Math.max(...s)/q;for(let j=0;j<3;j++)air[j]=Math.max(.05,.1*top,s[j]/q);const lo=Math.min(...air);
-      l.push(...guided(D.map(v=>Math.sqrt(Math.min(1,v/lo))),least(D.map((v,i)=>Math.min(1,S[3*i]/air[0],S[3*i+1]/air[1],S[3*i+2]/air[2]))),Math.max(3,Math.round(L*.065)),.008))}
+      l.push(...guided(D.map(v=>Math.pow(Math.min(1,v/lo),.72)),least(D.map((v,i)=>Math.min(1,S[3*i]/air[0],S[3*i+1]/air[1],S[3*i+2]/air[2]))),Math.max(3,Math.round(L*.081)),.013))}
     const o=new Float32Array(n*4);l.forEach((a,j)=>{for(let i=0;i<n;i++)o[4*i+j]=a[i]});return{o,W,H,air,st,I};
   }
   const SCENE=Float32Array.from({length:4097},(_,i)=>{const v=Math.pow(Math.max(1e-7,i*i/4096/4096),1/2.2);return Math.pow(2,1.585*Math.log2(v)-.795*Math.log2(1.229-Math.pow(v,4.243)))}),scene=y=>SCENE[Math.round(Math.sqrt(Math.min(1,Math.max(0,y)))*4096)];   // scene() of the shader

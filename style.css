@@ -1,7 +1,7 @@
-:root{--bg:#e4e7ec;--surf:#f6f7f9;--ink:#141922;--mute:#5b6577;--line:#c9cfd9;--acc:#2446d6;--accink:#fff;
+:root{--bg:#e4e7ec;--surf:#f6f7f9;--ink:#141922;--mute:#5b6577;--line:#c9cfd9;--acc:#2446d6;--accink:#fff;--lg1:#3a3631;--lg2:#38342f;--lg3:#35312d;--lgw:#38342f;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141b;--surf:#1a202a;--ink:#e8ebf2;--mute:#97a1b3;--line:#2c3544;--acc:#8aa0ff;--accink:#0d1220;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#10141b;--surf:#1a202a;--ink:#e8ebf2;--mute:#97a1b3;--line:#2c3544;--acc:#8aa0ff;--accink:#0d1220;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141b;--surf:#1a202a;--ink:#e8ebf2;--mute:#97a1b3;--line:#2c3544;--acc:#8aa0ff;--accink:#0d1220;--lg1:#f0d7bc;--lg2:#ddc2a0;--lg3:#c09a6a;--lgw:#ecdcc8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141b;--surf:#1a202a;--ink:#e8ebf2;--mute:#97a1b3;--line:#2c3544;--acc:#8aa0ff;--accink:#0d1220;--lg1:#f0d7bc;--lg2:#ddc2a0;--lg3:#c09a6a;--lgw:#ecdcc8;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -11,14 +11,12 @@ button{font:inherit;color:inherit}
 svg{display:block}
 .top{flex:none;height:52px;display:flex;align-items:center;gap:2px;padding:0 10px}
 .top .t{flex:1;text-align:center;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg{height:23px;max-width:calc(100% - 16px);margin:auto}.lg #lgM stop{stop-color:var(--lg1)}.lg #lgM stop+stop{stop-color:var(--lg2)}.lg #lgM stop+stop+stop{stop-color:var(--lg3)}.lg-w{stroke:var(--lgw)}   /* the logo: dark on light, golden on dark */
 .ib{border:none;background:none;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer}
 .ib:disabled{opacity:.3}
 .save{background:var(--acc);color:var(--accink);border-radius:999px;height:38px;padding:0 18px;border:none;font-weight:700;cursor:pointer}
 #stage{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--surf);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 #cv{position:absolute;left:0;top:0;touch-action:none}
-.nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surf);cursor:pointer;opacity:.92;display:flex;align-items:center;justify-content:center}
-.nav:disabled{display:none}
-#prev{left:6px}#next{right:6px}
 #empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:var(--mute);text-align:center;padding:0 40px}
 #msg{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 12px;border-radius:999px;font-size:13px;max-width:80%;text-align:center;pointer-events:none;z-index:3}
 #ctx{flex:none;height:62px;display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
@@ -28,14 +26,11 @@ svg{display:block}
 .cb{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:none;background:none;height:52px;width:58px;border-radius:10px;cursor:pointer;font-size:11px;font-weight:600}
 .cb[aria-pressed="true"]{background:var(--acc);color:var(--accink)}
 .cb.danger{color:#d23b3b}
-.strip{flex:none;height:74px;display:flex;gap:8px;overflow-x:auto;padding:5px 10px;align-items:center}
-.th{flex:0 0 auto;padding:0;border:2px solid transparent;border-radius:6px;background:none;cursor:pointer;line-height:0}
-.th canvas{height:54px;width:auto;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
-.th[aria-current="true"]{border-color:var(--acc)}
-.addS{flex:0 0 auto;height:58px;width:42px;border-radius:6px;border:1.5px dashed var(--mute);background:none;cursor:pointer;color:var(--mute);display:flex;align-items:center;justify-content:center}
-#sheet{flex:none;height:38%;background:var(--surf);border-top:1px solid var(--line);border-radius:16px 16px 0 0;overflow-y:auto;padding:6px 16px 14px;box-shadow:0 -6px 20px rgba(0,0,0,.08)}
-#sheet::before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:var(--line);margin:2px auto 8px}
-.bar{flex:none;height:60px;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);background:var(--surf)}
+#sheet{flex:none;height:38%;background:var(--surf);overflow-y:auto;padding:0 16px 14px}
+/* phone: the handle above the panel. Drag it to make the panel lower or higher, tap it to close the panel. */
+#grip{flex:none;height:26px;padding:0;border:none;border-top:1px solid var(--line);border-radius:16px 16px 0 0;background:var(--surf);box-shadow:0 -6px 20px rgba(0,0,0,.08);touch-action:none;cursor:ns-resize}
+#grip::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--mute);opacity:.6;margin:0 auto}
+.bar{flex:none;height:60px;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--surf)}
 .bar button{border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--mute);cursor:pointer;padding:0}
 .bar button[aria-pressed="true"]{color:var(--acc)}
 button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:2px solid var(--acc);outline-offset:2px}
@@ -57,18 +52,13 @@ input[type=text],input[type=number],select{font:inherit;width:100%;padding:8px 1
 .sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sw button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);cursor:pointer;padding:0}
 .sw input[type=color]{width:36px;height:30px;border:none;background:none;padding:0}
-.tray{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px 0}
-.tray button{padding:0;aspect-ratio:1;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:none;cursor:pointer;line-height:0}
-.tray img,.tray canvas{height:100%;width:100%;object-fit:cover;pointer-events:none}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
 .chip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:12px;font-weight:600}
 .chip small{color:var(--mute);font-weight:400}
 .chip[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .chip .ar{border:2px solid var(--mute);border-radius:3px}
-.mini{width:30px;height:38px;display:flex;flex-direction:column;gap:2px}.mr{flex:1;display:flex;gap:2px}.mr i{flex:1;background:var(--mute);border-radius:2px}
+.mini{width:var(--lw,30px);height:var(--lh,38px);margin:calc((38px - var(--lh,38px))/2) 0;display:flex;flex-direction:column;gap:2px}.mr{flex:1;display:flex;gap:2px}.mr i{flex:1;background:var(--mute);border-radius:2px}
 .ratio input{width:70px;text-align:center}
-#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
-#grid canvas{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
 .note{color:var(--mute);margin:4px 0 8px;font-size:14px}
 [hidden]{display:none!important}
 html{touch-action:manipulation}
@@ -76,15 +66,46 @@ body{overscroll-behavior:none}
 input[type=text],input[type=number],select{font-size:16px}
 #side{display:contents}
 @media (min-width:700px){
- #app{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:52px minmax(0,1fr) 62px 74px;grid-template-areas:"top side" "stage side" "ctx side" "strip side"}
- .top{grid-area:top}#stage{grid-area:stage}#ctx{grid-area:ctx}.strip{grid-area:strip}
+ #app{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:52px minmax(0,1fr) 62px;grid-template-areas:"top side" "stage side" "ctx side"}
+ .top{grid-area:top}#stage{grid-area:stage}#ctx{grid-area:ctx}
  #side{grid-area:side;display:flex;flex-direction:column-reverse;min-height:0;border-left:1px solid var(--line);background:var(--surf)}
- #sheet{flex:1;height:auto;border-radius:0;border-top:none;box-shadow:none;padding-top:14px}
- #sheet::before{display:none}
+ #sheet{flex:1;height:auto;padding-top:14px}
+ #grip{display:none}
  .bar{border-top:none;border-bottom:1px solid var(--line)}
 }
-#zoomCtl{position:absolute;left:8px;bottom:8px;display:flex;gap:6px}
+/* iPad on its side: the height decides how big a slide is, so everything around it is lower. The home line needs less room than iPadOS reserves. */
+@media (min-width:700px) and (orientation:landscape){
+ :root{padding-bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 8px))}
+ #app{grid-template-rows:48px minmax(0,1fr) 56px}
+ .top{height:48px}#ctx{height:56px}
+}
+#zoomCtl{position:absolute;left:8px;bottom:4px;display:flex;gap:6px}
 .zc{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surf);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.95}
+/* the + in an empty frame: the canvas draws it, this is what you tap */
+#fBtns{position:absolute;left:0;top:0;width:0;height:0}
+.fB{position:absolute;left:0;top:0;padding:0;border:none;border-radius:50%;background:none;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.fB:active{background:rgba(120,130,150,.3)}
+/* every slide has two buttons below it: a handle to move it, and a menu */
+#sBtns{position:absolute;left:0;top:0;width:0;height:0}
+.sB{position:absolute;left:0;top:0;display:flex;gap:8px}
+.sB .zc{flex:none;width:36px;height:36px;padding:0;touch-action:none;position:relative;background:var(--line);border-color:transparent}
+.sB .zc::after{content:"";position:absolute;inset:-4px}   /* a little easier to hit */
+.sB .sG{cursor:grab}
+.sM svg{stroke-width:3.6}
+.solo .sG,.one .sM{display:none}
+/* beside the last slide */
+#addS{position:absolute;left:0;top:0;width:54px;height:54px;padding:0;touch-action:none;background:var(--line);border-color:transparent}
+#sort{position:absolute;inset:0;overflow:hidden;background:var(--surf);z-index:2}
+#sort canvas{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:4px;box-shadow:0 2px 12px rgba(0,0,0,.35);transition:transform .22s ease-out}
+#sort .up{z-index:1;box-shadow:0 0 0 3px var(--acc),0 12px 34px rgba(0,0,0,.5)}
+#sort .up.free{transition:none}
+#slBack{position:fixed;inset:0;z-index:40}
+#slMenu{position:fixed;z-index:41;width:216px;padding:6px 0;border-radius:18px;border:1px solid var(--line);background:var(--surf);box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#slMenu button{display:flex;align-items:center;gap:14px;width:100%;height:44px;padding:0 18px;border:none;background:none;font-size:16px;font-weight:500;text-align:left;cursor:pointer}
+#slMenu button:active{background:var(--bg)}
+#slMenu button:disabled{opacity:.35}
+#slMenu .danger{color:#e0484d}
+#slMenu hr{border:none;border-top:1px solid var(--line);margin:5px 16px}
 #cropBar{gap:6px;align-items:center}
 .rc{flex:none;height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surf);font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
 .rc[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -102,11 +123,18 @@ input[type=text],input[type=number],select{font-size:16px}
 .pjOpen[aria-current="true"]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .pjDel{position:absolute;right:8px;bottom:8px;min-width:40px;height:40px;padding:0 10px;border:none;border-radius:20px;background:rgba(20,25,34,.62);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .pjDel.arm{background:#d23b3b}
-/* the photo picker gets most of the phone screen */
 @media (max-width:699.98px){
- .adding #sheet{height:62%}
- .adding #ctx,.adding .strip,.tall .strip{display:none}
  .tall #sheet{height:52%}
+ #app.sized #sheet{height:var(--sh)}
+}
+/* Opened from the Home Screen, 100% leaves out the height of the status bar on iPhone and iPad, which left an empty band at the bottom. 100vh is the whole screen there.
+   iPhone: always. iPad: only after wholeScreen() in app.js has measured that exactly the status bar is missing (it can also be in split view or in a window). */
+html.full{height:100vh}
+.full #projects,.full #bkBox,.full #dropIn{bottom:auto;height:100vh}
+#vh{position:fixed;left:0;top:0;width:env(safe-area-inset-top,0px);height:100vh;visibility:hidden;pointer-events:none;z-index:-1}
+@media (display-mode:standalone) and (max-width:699.98px) and (max-device-width:699.98px){
+ html{height:100vh}
+ #projects,#bkBox,#dropIn{bottom:auto;height:100vh}
 }
 #vids{position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1}
 #vids video{position:absolute;width:2px;height:2px}
@@ -116,7 +144,7 @@ input[type=text],input[type=number],select{font-size:16px}
 #dropIn{position:fixed;inset:0;width:100%;height:100%;opacity:0;z-index:20;pointer-events:none;margin:0}
 #dropIn.on{pointer-events:auto}
 /* these would cover the corner and side handles of a selected photo */
-#stage.picked .nav,#stage.picked #zoomCtl{display:none}
+#stage.picked #zoomCtl{display:none}
 #ctx .hint{flex:0 1 auto;min-width:0}
 #multiBar .cb{width:62px;white-space:nowrap}
 .cb:disabled{opacity:.35}
@@ -135,21 +163,83 @@ input[type=text],input[type=number],select{font-size:16px}
 .tb{display:grid;grid-template-columns:52px 40px 1fr 40px 56px;gap:8px;align-items:center;margin:9px 0}
 .tb .b{padding:0;height:36px;font-size:18px}
 .tb .v{color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
-#film{position:relative;height:56px;border-radius:8px;overflow:hidden;touch-action:none;cursor:grab;margin:10px 0 4px}
-#film canvas{width:100%;height:100%;display:block}
+.film{position:relative;height:56px;border-radius:8px;overflow:hidden;touch-action:none;cursor:ew-resize;margin:10px 0 4px}
+.film canvas{width:100%;height:100%;display:block}
 #filmWin{position:absolute;top:0;bottom:0;border:3px solid var(--acc);border-radius:8px;box-shadow:0 0 0 999px rgba(0,0,0,.55);min-width:10px}
-#filmHead{position:absolute;top:0;bottom:0;width:2px;background:#fff}
+.fHead{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.55);pointer-events:none}
+#lkVid{display:grid;grid-template-columns:44px 1fr 48px;gap:8px;align-items:center;margin:0 0 8px}
+#lkVid[hidden]{display:none}
+#lkVid .film{height:44px;margin:0;touch-action:pan-y}
+#lkPlay{padding:0;height:44px;display:grid;place-items:center}
+#lkWin{position:absolute;top:0;bottom:0;box-shadow:0 0 0 999px rgba(0,0,0,.55);pointer-events:none}
+#lkWin[hidden]{display:none}
 #lPre{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
 .lp{flex:none;width:72px;padding:0;border:none;background:none;cursor:pointer;font-size:11px;font-weight:600;color:var(--mute);text-align:center}
 .lp canvas{display:block;width:72px;height:72px;border-radius:10px;border:2px solid transparent;margin-bottom:3px}
 .lp[aria-pressed="true"]{color:var(--acc)}.lp[aria-pressed="true"] canvas{border-color:var(--acc)}
 #hist{display:block;width:100%;height:64px;border-radius:8px}
-.ls{display:grid;grid-template-columns:96px 1fr 52px;gap:8px;align-items:center;min-height:38px}
+.ls{display:grid;grid-template-columns:100px 1fr 48px;gap:8px;align-items:center;min-height:38px}
 .ls button{border:none;background:none;padding:6px 0;text-align:left;cursor:pointer;font-size:14px}
 .ls .v{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
-.ls .k-te,.ls .k-ti,.ls .k-sa{-webkit-appearance:none;appearance:none;height:6px;border-radius:3px}
-.ls .k-te{background:linear-gradient(90deg,#4a7bd8,#ddd,#e6a23a)}.ls .k-ti{background:linear-gradient(90deg,#55b06a,#ddd,#c763b8)}.ls .k-sa{background:linear-gradient(90deg,#999,#c88,#e33)}
-.ls .k-te::-webkit-slider-thumb,.ls .k-ti::-webkit-slider-thumb,.ls .k-sa::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid #8a93a3;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tk{position:relative;height:38px;touch-action:pan-y;cursor:ew-resize;margin:0 10px;-webkit-tap-highlight-color:transparent}
+.tk::before{content:"";position:absolute;inset:-2px -10px}
+.tk input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.tk .ln0,.tk .fl{position:absolute;top:17px;height:4px;border-radius:2px;pointer-events:none}
+.tk .ln0{left:-8px;right:-8px;background:var(--g,var(--line))}
+.tk .fl{background:var(--acc)}
+.tk.mid .ln0::after{content:"";position:absolute;left:50%;top:-4px;width:2px;height:12px;margin-left:-1px;border-radius:1px;background:var(--mute);opacity:.6}
+.tk .kn{position:absolute;top:8px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff;border:1px solid #8a93a3;box-shadow:0 1px 3px rgba(0,0,0,.3);pointer-events:none}
+.tk.act .kn{border:2px solid var(--acc);transform:scale(1.18)}
+.tk input:focus-visible~.kn{outline:3px solid var(--acc)}
+.tk input:disabled~.kn,.tk input:disabled~.fl{opacity:.4}
+.k-te{--g:linear-gradient(90deg,#4a7bd8,#ddd,#e6a23a)}.k-ti{--g:linear-gradient(90deg,#55b06a,#ddd,#c763b8)}.k-sa,.k-vi{--g:linear-gradient(90deg,#999,#c88,#e33)}
+.k-te .fl,.k-ti .fl,.k-sa .fl,.k-vi .fl,.k-h .fl,.k-s .fl,.k-l .fl{display:none}
+.ls,.tb{position:relative}
+.fine::after{content:attr(data-fine);position:absolute;right:0;top:-7px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;z-index:3;pointer-events:none}
+.fine .v{color:var(--acc);font-weight:700}
+#sndCtl.off .tk{opacity:.45}
+#filmWin::before,#filmWin::after{content:"";position:absolute;top:0;bottom:0;width:11px;background:linear-gradient(#fff,#fff) center/2px 40% no-repeat var(--acc)}
+#filmWin::before{left:-1px}#filmWin::after{right:-1px}
 #lookBtns{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;position:sticky;bottom:-14px;background:var(--surf);padding:8px 0;margin-bottom:0}
+#lookBtns[hidden]{display:none}
 #lookBtns .b{flex:none;padding:8px 10px}
 #lBefore{touch-action:none}
+/* Edit panel: four groups that stay at the top, drop-downs below them */
+#eTabs{display:flex;gap:4px;position:sticky;top:0;z-index:4;background:var(--surf);padding:8px 0 8px;margin:0 -4px}
+#eTabs[hidden]{display:none}
+#eTabs button{flex:1;border:none;background:none;height:40px;padding:0 6px;border-radius:999px;font-size:15px;font-weight:700;color:var(--mute);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#eTabs button[aria-selected="true"]{background:var(--acc);color:var(--accink)}
+#eTabs .used::after,.ddh.used span::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-left:6px;vertical-align:middle}
+.ddh.used span::after{background:var(--acc)}
+#hist{position:sticky;top:56px;z-index:2;margin-bottom:4px}
+[data-dd]{border-top:1px solid var(--line)}
+.ddh{display:flex;align-items:center;justify-content:space-between;width:100%;height:46px;border:none;background:none;padding:0 4px 0 0;font-size:15px;font-weight:700;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ddh i,.ln i{flex:none;width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-5px 4px 0 6px;transition:transform .15s}
+.ddh[aria-expanded="true"] i,.ln[aria-expanded="true"] i{transform:rotate(-135deg);margin-top:4px}
+.ddb{padding-bottom:12px}
+.ln[data-sub]{white-space:nowrap}.ln i{display:inline-block;width:6px;height:6px;margin:0 0 3px 7px}.ln[aria-expanded="true"] i{margin:0 0 -1px 7px}
+.sub{padding-left:14px;border-left:2px solid var(--line);margin:0 0 6px 2px}
+.sub[hidden]{display:none}
+.sub .ls{grid-template-columns:84px 1fr 48px}
+#lPre::-webkit-scrollbar,#lookBtns::-webkit-scrollbar{display:none}
+#lPre{flex-wrap:wrap;overflow:visible}
+#lCurve{display:block;width:100%;max-width:300px;aspect-ratio:1;margin:8px auto;border-radius:8px;touch-action:none;cursor:crosshair}
+#lDots{display:flex;justify-content:space-between;gap:4px;margin:6px 0 8px;max-width:360px}
+#lDots button{width:34px;height:34px;border-radius:50%;border:3px solid var(--surf);outline:2px solid transparent;cursor:pointer;padding:0}
+#lDots button[aria-pressed="true"]{outline-color:var(--ink)}
+#lWheels{display:flex;gap:10px;justify-content:space-around;margin:4px 0 8px}
+.wh{flex:1;max-width:130px;text-align:center;font-size:12px;font-weight:600;color:var(--mute)}
+.wh canvas{display:block;width:100%;aspect-ratio:1;touch-action:none;cursor:crosshair;margin-bottom:4px}
+#sRaw{touch-action:none}
+#projBk{flex:none;display:flex;gap:8px;justify-content:center;padding:10px 12px 0}
+#projBk .b{display:flex;align-items:center;gap:8px}
+#bkBox{position:fixed;inset:0;z-index:60;background:rgba(10,14,22,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+#bkBox[hidden]{display:none}
+#bkBox .card{background:var(--surf);border-radius:16px;padding:18px;width:100%;max-width:380px}
+#bkBox h3{margin:0 0 6px;font-size:18px;text-transform:none;letter-spacing:0;color:var(--ink)}
+#bkBox p{margin:0 0 12px;color:var(--mute)}
+#bkBox .b{width:100%;margin-top:8px;padding:12px}
+.bkBar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:12px}
+.bkBar i{display:block;height:100%;width:0;background:var(--acc)}
+#hist[hidden]{display:none}
+@media (max-width:699px){#lCurve{max-width:188px;margin:6px auto}#hist{height:46px;top:46px}#eTabs{padding:0 0 6px}}

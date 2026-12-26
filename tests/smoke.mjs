@@ -16,29 +16,44 @@ async function run(name,opt){
   const cdp=await ctx.newCDPSession(pg),T=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y],id)=>({x,y,id}))}),wait=ms=>pg.waitForTimeout(ms);
   const drag=async(a,b,{hold=0,n=8,dt=12,end=0}={})=>{await T('touchStart',[a]);await wait(hold);for(let i=1;i<=n;i++){await T('touchMove',[[a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]]);await wait(dt)}await wait(end);await T('touchEnd',[]);await wait(500)};
   const tap=async p=>{await T('touchStart',[p]);await T('touchEnd',[]);await wait(400)};
-  const S=()=>pg.evaluate(()=>({N,act,sel:layers.indexOf(sel),y:view.y,x:view.x,z:view.z,cw:cv.clientWidth,ch:cv.clientHeight,pool:pool.length,L:layers.map(L=>({X:L.X,Y:L.Y,w:L.w,h:L.h,m:L.m&&L.m.id,s:slideOf(L)}))}));
+  const S=()=>pg.evaluate(()=>({N,act,sel:layers.indexOf(sel),y:view.y,x:view.x,z:view.z,cw:cv.clientWidth,ch:cv.clientHeight-lowPad(),pool:pool.length,L:layers.map(L=>({X:L.X,Y:L.Y,w:L.w,h:L.h,m:L.m&&L.m.id,s:slideOf(L)}))}));
   const at=(x,y)=>pg.evaluate(([x,y])=>{const b=cv.getBoundingClientRect();return[b.left+(x-view.x)*view.z,b.top+(y-view.y)*view.z]},[x,y]);
   const pics=(n,seed=0)=>pg.evaluate(([n,seed])=>Promise.all([...Array(n).keys()].map(i=>new Promise(r=>{const c=document.createElement('canvas');[c.width,c.height]=[[600,800],[800,600],[700,700]][i%3];const x=c.getContext('2d');x.fillStyle='hsl('+((i*47+seed)%360)+' 65% 55%)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.font='bold 200px sans-serif';x.fillText(i+1,40,200);r(c.toDataURL('image/png').split(',')[1])}))),[n,seed]);
   const add=async(n,seed)=>{const l=await pics(n,seed);await pg.setInputFiles('#file',l.map((d,i)=>({name:i+'.png',mimeType:'image/png',buffer:Buffer.from(d,'base64')})));await wait(700)};
   const centred=s=>Math.abs(s.x+s.cw/2/s.z-(s.act*1080+540))<1&&Math.abs(s.y+s.ch/2/s.z-675)<1;
 
+  const nm=await pg.evaluate(async()=>{const t=$('title'),m=await(await fetch('manifest.webmanifest')).json(),o={bar:t.textContent.trim(),page:document.title,home:document.querySelector('[name=apple-mobile-web-app-title]').content,m:[m.name,m.short_name],ver:$('ver').textContent,old:/frameroll/i.test(document.body.innerText+document.title)};N=2;sync();o.two=[t.textContent,!!t.querySelector('svg')];N=1;sync();o.back=[t.textContent.trim(),!!t.querySelector('svg')];return o});
+  ok(nm.bar==='momento'&&nm.page==='momento'&&nm.home==='momento'&&nm.m.every(n=>n==='momento')&&/^momento \d/.test(nm.ver)&&!nm.old&&/^Slide/.test(nm.two[0])&&!nm.two[1]&&nm.back[0]==='momento'&&nm.back[1],'the app is called momento everywhere',nm);
+  const logo=async c=>{await pg.emulateMedia({colorScheme:c});await wait(60);return pg.evaluate(async()=>{const q=document.querySelector('#title svg');if(!q)return{};const b=q.getBoundingClientRect(),t=$('title').getBoundingClientRect(),st=getComputedStyle(q.querySelector('stop')).stopColor,h=document.querySelector('[rel=apple-touch-icon]').href,i=await createImageBitmap(await(await fetch(h)).blob()),x=mkc(180,180).getContext('2d');x.drawImage(i,0,0);const d=(u,v)=>x.getImageData(u,v,1,1).data.join();return{w:b.width,h:b.height,fits:b.left>=t.left-.5&&b.right<=t.right+.5&&b.height<=t.height+.5&&b.top>0,mark:st,word:getComputedStyle(q.querySelector('.lg-w')).stroke,size:[i.width,i.height],ground:d(3,3)}})};
+  const lt=await logo('light'),dk=await logo('dark');await pg.emulateMedia({colorScheme:null});const lum=c=>(c||'0').split(',').slice(0,3).reduce((s,v)=>s+ +v,0)/3;
+  ok([lt,dk].every(q=>q.fits&&q.w>90&&q.h>=14&&q.size[0]===180&&q.size[1]===180)&&lt.mark!==dk.mark&&lt.word!==dk.word&&lum(lt.ground)>235&&lum(dk.ground)<80,'logo and Home Screen icon: cream with a dark m on a light device, black with a golden m on a dark one',{lt,dk});
   await add(1);let s=await S();ok(s.N===1&&s.L.length===1&&s.sel===-1,'one photo lands on the slide, unselected',s);
-  await pg.click('.addS');await pg.click('.addS');await pg.click('.th >> nth=0');await wait(450);
+  // the round + beside the last slide. On the phone it comes into view when you swipe past the end.
+  const to=async i=>{await pg.evaluate(i=>{sel=null;cropMode=false;goSlide(i)},i);await wait(450)},plus=()=>pg.evaluate(()=>{const e=$('addS'),b=e.getBoundingClientRect(),c=cv.getBoundingClientRect(),k=[b.left+b.width/2,b.top+b.height/2];return{k,free:document.elementsFromPoint(...k)[0]?.closest('#addS')===e,gap:b.left-c.left-(N*U-view.x)*view.z,size:b.width,right:c.right-b.right,low:k[1]-c.top-(H()/2-view.y)*view.z,whole:b.right<=c.right&&b.left>=c.left}});
+  const m0=await at(540,675),end=async()=>{await drag([m0[0]+90,m0[1]],[m0[0]-90,m0[1]],{n:5});await wait(1300)};
+  await end();let p=await plus();ok(p.free&&p.whole&&Math.abs(p.gap-18)<1.5&&p.size===54&&p.right>=17&&Math.abs(p.low)<2,'a round + stands beside the only slide, in the middle of its height, with room around it',p);
+  await tap(p.k);await wait(300);s=await S();ok(s.N===2&&s.act===1&&s.L.length===1&&centred(s),'it adds a slide at the end and goes there',s);
+  await to(0);ok(!(await plus()).free,'it is not beside the first of two slides',await plus());
+  await to(1);await end();p=await plus();await drag(p.k,[p.k[0]+140,p.k[1]],{end:200});s=await S();ok(s.N===2&&s.x<(1080+540)-s.cw/2/s.z-40,'a swipe that starts on it swipes and adds nothing',s);await end();
+  p=await plus();await T('touchStart',[p.k]);await wait(420);await T('touchEnd',[]);await wait(600);s=await S();ok(s.N===3,'a slow tap works too',s);
+  await pg.evaluate(()=>{sel=layers[0];sync()});await wait(80);ok(await pg.evaluate(()=>$('addS').getClientRects().length===0),'and it makes room for the handles of a selected photo');
+  ok(await pg.evaluate(()=>!document.querySelector('.strip,.th')),'no row of small slides at the bottom');await to(0);s=await S();
   // 1 + 2: swiping
   const m=await at(540,675);
   const flat=s=>Math.abs(s.y+s.ch/2/s.z-675)<1,mid=s=>s.x+s.cw/2/s.z,ends=async()=>{await wait(1500);return S()};
   await drag([m[0]+100,m[1]],[m[0]-20,m[1]+60],{end:200});let t=await ends();
   ok(Math.abs(mid(t)-540-105/t.z)<12&&flat(t),'a slow swipe stays where it is let go, no vertical drift',{mid:mid(t),z:t.z});ok(t.L[0].X===s.L[0].X&&t.L[0].Y===s.L[0].Y,'swipe leaves the photo alone');
-  await pg.click('.th >> nth=0');await wait(450);await drag([m[0]+60,m[1]],[m[0]-60,m[1]]);t=await ends();ok(mid(t)-540>200/t.z&&flat(t),'a flick glides on',mid(t));
-  await drag([m[0]+120,m[1]],[m[0]-130,m[1]],{n:5});t=await ends();ok(Math.abs(mid(t)-2700)<2&&t.act===2,'and stops at the last slide',mid(t));
-  await pg.click('#prev');await wait(450);t=await S();ok(t.act===1&&centred(t),'arrows centre a slide');await pg.click('#prev');await wait(450);
+  await to(0);await drag([m[0]+60,m[1]],[m[0]-60,m[1]]);t=await ends();ok(mid(t)-540>200/t.z&&flat(t),'a flick glides on',mid(t));
+  // twice: when the computer is busy, one swipe is too slow to get there
+  for(let i=0;i<2;i++)await drag([m[0]+120,m[1]],[m[0]-130,m[1]],{n:5});t=await ends();ok(mid(t)>2698&&mid(t)<2700+90/t.z&&t.act===2&&(await plus()).whole,'and stops at the last slide, with the + beside it',mid(t));
+  await to(1);t=await S();ok(t.act===1&&centred(t),'going to a slide centres it');ok(await pg.evaluate(()=>{const b=cv.getBoundingClientRect(),y=b.top+(U*.625-view.y)*view.z;return[24,b.width-24].every(x=>document.elementFromPoint(b.left+x,y)===cv)}),'no buttons lie over the sides of the slides');await to(0);
   await drag([m[0],m[1]],[m[0],m[1]-120]);t=await S();ok(t.act===0&&centred(t),'vertical swipe is locked',t);
   await tap(m);t=await S();ok(t.sel===0,'tap selects',t);
   await drag(m,[m[0]+40,m[1]+50]);t=await S();ok(t.act===0&&t.L[0].X>s.L[0].X+60&&t.L[0].Y>s.L[0].Y+60,'selected photo moves',t);
   await tap(await at(t.L[0].X,t.L[0].Y));t=await S();ok(t.sel===-1,'tap again deselects');
   await pg.click('#undo');await wait(400);
   // 3: piles
-  await pg.click('.th >> nth=1');await wait(450);
+  await to(1);
   for(const n of[4,8,20]){
     await add(n,n*10);t=await S();ok(t.N===3&&t.L.slice(1).every(L=>L.s===1),n+' more stay on the current slide');
     const c=await pg.evaluate(()=>{const P=layers.filter(L=>slideOf(L)===1);return{n:P.length,free:P.filter(L=>topHit(L.X-L.w/2+5,L.Y-L.h/2+5)===L).length,line:P.every((L,i)=>!i||Math.abs((L.X-L.w/2-P[i-1].X+P[i-1].w/2)-(L.Y-L.h/2-P[i-1].Y+P[i-1].h/2))<1&&L.X-L.w/2>P[i-1].X-P[i-1].w/2),inside:P.every(L=>L.X-L.w/2>=1079&&L.X+L.w/2<=2161&&L.Y-L.h/2>=0&&L.Y+L.h/2<=1350)}});
@@ -73,9 +88,9 @@ async function run(name,opt){
   ok(await pg.evaluate(()=>{const S=layers.filter(L=>slideOf(L)===4);return S.length===3&&S.every(L=>L.m&&L.si!=null)}),'then works again after another layout');
   for(let u=0;u<3;u++)await pg.click('#undo');await wait(400);ok(await ph()===p0,'undo restores');
   if(name!=='ipad')await pg.click('#bar [data-t=layout]');await wait(300);
-  await pg.click('#bar [data-t=add]');await wait(300);if(name==='ipad'){await pg.click('#bar [data-t=add]');await wait(300)}
-  const tb=await pg.locator('.tray button').first().boundingBox();ok(tb.width>100,'big picker tiles',tb);await pg.screenshot({path:shots+'/'+name+'-add.png'});
-  if(name!=='ipad'){await pg.click('#bar [data-t=add]');await wait(300)}
+  // Add: one tap opens the device's own menu, there is no panel
+  const chooser=async f=>{const w=pg.waitForEvent('filechooser',{timeout:1500}).catch(()=>null);await f();return w},was=await pg.evaluate(()=>tool);
+  let fc=await chooser(()=>pg.tap('#bar [data-t=add]'));ok(fc&&fc.isMultiple()&&await pg.evaluate(w=>tool===w&&!document.querySelector('[data-s=add]'),was),'Add opens the photo menu at once, the panel stays as it is');
   // photos dragged in from another app
   // a real browser drag (CDP), not a made-up event
   const dropIn=async(n,p,file='.png')=>{const l=await pics(n,60),files=l.map((b,i)=>{const f=path.join(shots,name+'-drop'+i+file);fs.writeFileSync(f,Buffer.from(b,'base64'));return f});
@@ -119,23 +134,24 @@ async function run(name,opt){
   await two({X:700,Y:300,w:300,h:300},0);await pull(700,450,700,650+4*kk);z=await last();ok(Math.abs(z.bot-650-4*kk)<2,'no snapping when it is off',z);
   await two({X:700,Y:500,w:300,h:300});await pull(700,500,700+30,300+3*kk);z=await last();ok(Math.abs(z.top-150)<.01,'moving lines up with the neighbour’s top',z);
   // photo looks
-  await two({X:700,Y:500,w:400,h:400});await pg.click('#cLook');await wait(500);
-  const rgb=(q=1)=>pg.evaluate(q=>{fine=q>1;const c=mkc(U*q,H()*q),x=c.getContext('2d');draw(x,6*U,q,false);fine=false;const p=x.getImageData((sel.X-6*U+120)*q,(sel.Y+120)*q,1,1).data;return[...p].slice(0,3)},q),slide=(k,v)=>pg.evaluate(([k,v])=>{const i=document.querySelector('.ls .k-'+k);i.dispatchEvent(new PointerEvent('pointerdown'));i.value=v;i.oninput();i.onchange()},[k,v]);
+  await two({X:700,Y:500,w:400,h:400});await pg.click('#cTune');await pg.click('[data-dd=pre]>.ddh');await wait(500);
+  const rgb=(q=1)=>pg.evaluate(q=>{fine=q>1;const c=mkc(U*q,H()*q),x=c.getContext('2d');draw(x,6*U,q,false);fine=false;const p=x.getImageData((sel.X-6*U+120)*q,(sel.Y+120)*q,1,1).data;return[...p].slice(0,3)},q),slide=(k,v)=>pg.evaluate(([k,v])=>{const i=document.querySelector('.ls input.k-'+k);i.dispatchEvent(new PointerEvent('pointerdown'));i.value=v;i.oninput();i.onchange()},[k,v]);
   const c0_=await rgb();await slide('ex',1);const c1_=await rgb(),c2_=await rgb(2);ok(c1_[0]>c0_[0]+15&&c1_.every((v,i)=>Math.abs(v-c2_[i])<4),'exposure brightens, the same on screen and in the export',{c0_,c1_,c2_});
   await pg.click('#undo');ok((await rgb()).join()===c0_.join(),'undo takes a look back, the photo stays selected');
-  await pg.click('.lp >> nth=7');let bw=await rgb();ok(Math.max(...bw)-Math.min(...bw)<4,'ready-made look (black and white)',bw);await wait(100);await pg.screenshot({path:shots+'/'+name+'-look.png'});
+  await pg.click('.lp:has-text("B & W") >> nth=0');let bw=await rgb();ok(Math.max(...bw)-Math.min(...bw)<4,'ready-made look (black and white)',bw);await wait(100);await pg.screenshot({path:shots+'/'+name+'-look.png'});
   const hb=await pg.locator('#lBefore').boundingBox();await T('touchStart',[[hb.x+20,hb.y+15]]);const held=await pg.evaluate('before');await T('touchEnd',[]);ok(held&&!await pg.evaluate('before'),'hold shows the original');
-  await slide('ex',.5);await pg.click('#lSave');await wait(100);ok(await pg.locator('.lp').count()===9,'own look saved');await pg.evaluate(()=>{lookSet('sd',60);lookSet('tr',50)});bw=await rgb();ok(bw.every(v=>v>100),'transparency lets the background through',bw);
+  await slide('ex',.5);await pg.click('#lSave');await wait(100);ok(await pg.evaluate(()=>document.querySelectorAll('.lp').length===LP.length+1),'own look saved');await pg.evaluate(()=>{lookSet({sd:60,tr:50})});bw=await rgb();ok(bw.every(v=>v>100),'transparency lets the background through',bw);
   await pg.click('#lReset');ok((await rgb()).join()===c0_.join(),'reset gives the original back');
   await pg.evaluate(()=>{multi=layers.slice(-2).map(tagged);sync()});await slide('sa',-100);ok(await pg.evaluate(()=>layers.slice(-2).every(L=>L.look&&L.look.sa===-100)),'several photos at once');
-  await pg.evaluate(()=>{multi=null;sel=null;if(tool!=='add')openTool('add');if(!wide()&&tool)openTool(tool);sync()});await wait(300);
+  await pg.evaluate(()=>{multi=null;sel=null;if(wide())openTool('layout');else if(tool)openTool(tool);sync()});await wait(300);
   // pinch: a slight twist stays straight, the size catches the neighbour
   const pinchBy=async(X,Y,r,tw=0)=>{const c=await at(6480+X,Y),d=40,p=(q,a)=>[[c[0]-Math.cos(a)*d*q,c[1]-Math.sin(a)*d*q],[c[0]+Math.cos(a)*d*q,c[1]+Math.sin(a)*d*q]];await T('touchStart',p(1,.3));for(let i=1;i<=6;i++)await T('touchMove',p(1+(r-1)*i/6,.3+tw*i/6));await wait(40);const g=await pg.evaluate(()=>guides.length);await T('touchEnd',[]);await wait(500);return g};
   kk=await two({X:700,Y:760,w:320,h:320});let gn=await pinchBy(700,760,(500-6*kk)/320,.08);z=await last();let rot=await pg.evaluate(()=>layers.at(-1).rot);ok(Math.abs(z.h-500)<.01&&rot===0&&gn>0,'pinch catches the same height and stays straight',{z,rot,gn});
   await two({X:700,Y:760,w:320,h:320});await pinchBy(700,760,1.2,.6);rot=await pg.evaluate(()=>layers.at(-1).rot);ok(rot>.3&&rot<.6,'a real twist still turns it',rot);
   // the middle between two slides
-  await two({X:200,Y:900,w:300,h:300});await pull(200,900,3*kk,900);z=await last();ok(Math.abs(z.X)<.01,'dragging catches the middle between two slides',z);
-  await two({X:300,Y:900,w:300,h:300});await pg.evaluate(()=>{sel=null;sync()});await drag(await at(6480+300,900),await at(6480+3*kk,900),{hold:550});z=await last();ok(Math.abs(z.X)<.01,'also when it was picked up by holding',z);
+  const between=()=>pg.evaluate(()=>{view.x=6*U-cv.clientWidth/2/view.z;view.auto=false;dirty=true}).then(()=>wait(80));   // away from the edge of the screen, where carrying a photo scrolls on
+  await two({X:200,Y:900,w:300,h:300});await between();await pull(200,900,3*kk,900);z=await last();ok(Math.abs(z.X)<.01,'dragging catches the middle between two slides',z);
+  await two({X:300,Y:900,w:300,h:300});await between();await pg.evaluate(()=>{sel=null;sync()});await drag(await at(6480+300,900),await at(6480+3*kk,900),{hold:550});z=await last();ok(Math.abs(z.X)<.01,'also when it was picked up by holding',z);
   // several at once
   const fresh=()=>pg.evaluate(()=>{multi=null;sel=null;layers=layers.filter(L=>slideOf(L)!==6);for(const[x,y,w,h]of[[200,300,260,300],[560,360,200,240],[860,320,240,300]])layers.push(mkP({m:pool[1],X:6*U+x,Y:y,w,h}));act=6;fitSlide(6);sync()});
   const G=()=>pg.evaluate(()=>({n:multi&&multi.length,act,L:layers.filter(L=>L.t==='p').slice(-3).map(L=>({X:L.X-6*U,Y:L.Y,w:L.w,h:L.h}))})),P6=(x,y)=>at(6480+x,y);
@@ -163,7 +179,7 @@ async function run(name,opt){
   r=await pg.evaluate(async()=>{const k=(await idbOp('readonly',s=>s.getAllKeys())).filter(k=>String(k).startsWith('t:')).sort().pop(),T=await idbGet(k),n=i=>layers.filter(L=>L.t==='p'&&slideOf(L)===i).length;return{N:T.N,a:T.layers.filter(L=>L.t==='p'&&L.X<U).length===n(2),b:T.layers.filter(L=>L.t==='p'&&L.X>=U).length===n(3),c:document.querySelectorAll('.tplUse').length}});
   ok(r.N===2&&r.a&&r.b&&r.c===2,'chosen slides become a template',r);
   await pg.click('.tpl .pjDel >> nth=0');await pg.click('.tpl .pjDel >> nth=0');await wait(300);ok(await pg.locator('.tplUse').count()===1,'template deleted after two taps');
-  await pg.evaluate(()=>{if(tool)openTool(tool);if(tool)openTool('add')});await pg.evaluate(()=>{fitSlide(curSlide());sync()});await wait(300);
+  await pg.evaluate(()=>{if(wide())openTool('layout');else if(tool)openTool(tool)});await pg.evaluate(()=>{fitSlide(curSlide());sync()});await wait(300);
   // pinch zoom keeps working, then settles
   await pg.evaluate(()=>{sel=null;sync()});await T('touchStart',[[m[0]-40,m[1]],[m[0]+40,m[1]]]);for(let i=1;i<6;i++){await T('touchMove',[[m[0]-40-i*15,m[1]],[m[0]+40+i*15,m[1]]]);await wait(15)}await T('touchEnd',[]);await wait(600);
   t=await S();ok(t.z*1080>t.cw&&t.L.length>10,'pinch zooms the view',t.z);await pg.click('#zFit');await wait(400);
@@ -177,7 +193,7 @@ async function run(name,opt){
   ok((await pg.locator('#projGrid').innerText()).trim()==='','no text on the tiles');await pg.screenshot({path:shots+'/'+name+'-projects.png'});
   await pg.click('.pjOpen >> nth=1');await wait(700);t=await S();ok(t.L.length===before.L.length&&t.N===before.N&&t.pool===before.pool&&t.L.every((l,i)=>(l.m??null)===(before.L[i].m??null)&&Math.abs(l.X-before.L[i].X)<1),'first project comes back whole');
   await wait(900);await pg.reload();await pg.waitForFunction('ready');await wait(500);t=await S();ok(t.L.length===before.L.length&&await pg.evaluate(()=>layers.every(l=>!l.m||l.m.el.naturalWidth>0)),'reload reopens the last project with its photos',await pg.evaluate(n=>({have:layers.length,want:n,m:layers.filter(l=>l.m&&!l.m.el.naturalWidth).map(l=>[l.m.id,l.m.name,l.m.type,l.m.bad,l.m.blob.size])}),before.L.length));
-  await pg.click('#projBtn');await wait(300);await pg.click('.pjDel >> nth=0');ok(await pg.locator('.pj').count()===2,'one tap does not delete');await pg.click('.pjDel >> nth=0');await wait(500);
+  await pg.click('#projBtn');await wait(300);await pg.click('#projGrid .pjDel >> nth=0');ok(await pg.locator('.pj').count()===2,'one tap does not delete');await pg.click('#projGrid .pjDel >> nth=0');await wait(500);
   t=await S();const k=await pg.evaluate(()=>idbOp('readonly',s=>s.getAllKeys()));ok(await pg.locator('.pj').count()===1&&t.pool===3&&k.filter(x=>String(x).startsWith('media:')).length===3,'deleting the open project removes its photos and opens the other one',k);
   await pg.click('#projClose');await pg.click('#saveBtn');await pg.click('#doExp');await pg.waitForFunction('pending');ok(await pg.evaluate('pending.length')===1,'export works');
   // video, with a browser that like iOS loads nothing until play()
@@ -199,10 +215,10 @@ async function run(name,opt){
   await pg.evaluate(()=>{if(tool)openTool(tool);N=1;layers=[];act=0;sel=null;fitSlide(0);sync()});
   await pg.setInputFiles('#file',path.join(root0,'tests/clip.webm'));await wait(1500);await pg.evaluate(()=>{sel=layers[0];sync()});await wait(100);
   await pg.click('#cPlay');await wait(400);let v=await pg.evaluate(()=>({p:!sel.m.el.paused,mu:sel.m.el.muted}));ok(v.p&&!v.mu,'plays with sound',v);
-  await pg.click('#cSnd');v=await pg.evaluate(()=>[sel.m.el.muted,sel.m.mute]);ok(v[0]&&v[1],'sound button mutes',v);await pg.click('#cSnd');await pg.click('#cPlay');
-  await pg.click('#cTrim');await wait(1800);await pg.click('#tPre button >> nth=0');await wait(300);const V=()=>pg.evaluate(()=>{const r=range(sel.m);return{s:r.s,e:r.e,d:r.d,t:sel.m.el.currentTime}});
+  await pg.click('#cTune');await pg.click('[data-dd=sound]>.ddh');await pg.click('#sMute');v=await pg.evaluate(()=>[sel.m.el.muted,sel.m.mute]);ok(v[0]&&v[1],'mute button',v);await pg.click('#sMute');await pg.click('#cPlay');
+  await wait(1800);await pg.click('#tPre button >> nth=0');await wait(300);const V=()=>pg.evaluate(()=>{const r=range(sel.m);return{s:r.s,e:r.e,d:r.d,t:sel.m.el.currentTime}});
   v=await V();ok(Math.abs(v.e-v.s-3)<.01&&v.d>5.5,'length preset',v);
-  const fb=await pg.locator('#film').boundingBox();await drag([fb.x+20,fb.y+20],[fb.x+20+fb.width*2/6,fb.y+20]);v=await V();ok(Math.abs(v.s-2)<.15&&Math.abs(v.e-v.s-3)<.01,'dragging the film moves the start, length stays',v);
+  await pg.locator('#film').scrollIntoViewIfNeeded();const fb=await pg.locator('#film').boundingBox();await drag([fb.x+fb.width*.25,fb.y+20],[fb.x+fb.width*.7,fb.y+20]);await wait(300);v=await V();ok(v.s===0&&Math.abs(v.t-4.2)<.2&&Math.abs(v.e-v.s-3)<.01,'dragging along the film looks through the video, the cut stays',v);await pg.evaluate(()=>setTrim(sel.m,2,3));await wait(200);v=await V();
   await pg.evaluate(()=>{$('tStart').value=2;$('tStart').oninput({target:$('tStart')})});for(let i=0;i<12;i++)await pg.click('#tLenA');await wait(300);v=await V();ok(Math.abs(v.s-2)<.01&&Math.abs(v.e-v.s-1.8)<.01,'fine steps',v);
   await pg.screenshot({path:shots+'/'+name+'-trim.png'});
   await pg.click('#tSave');await pg.click('#tFull');ok(await pg.evaluate(()=>!sel.m.len&&lens.length===1),'own preset saved, full video again');await pg.click('#tPre button >> nth=0');await pg.evaluate(()=>{$('tStart').value=2;$('tStart').oninput({target:$('tStart')})});
@@ -214,10 +230,14 @@ async function run(name,opt){
   v=await pg.evaluate(async()=>{const a=new OfflineAudioContext(1,48000,48000),b=await a.decodeAudioData(await pending[0].blob.arrayBuffer()),d=b.getChannelData(0),R=b.sampleRate;
     const hz=t=>{let n=0,e=0;const i0=Math.floor(t*R),i1=Math.min(d.length,i0+R*.4|0);for(let i=i0+1;i<i1;i++){if(d[i-1]<0&&d[i]>=0)n++;e+=d[i]*d[i]}return[Math.round(n/((i1-i0)/R)),+Math.sqrt(e/(i1-i0)).toFixed(3)]};return{len:b.duration,a:hz(.35),b:hz(1.25)}});
   ok(Math.abs(v.len-1.8)<.35&&Math.abs(v.a[0]-700)<40&&Math.abs(v.b[0]-900)<40&&v.a[1]>.02,'export has the right length and the right sound',v);
-  await pg.evaluate(()=>{sel=layers[0];sel.m.mute=true;pending=null;sync()});await pg.click('#doExp');await pg.waitForFunction('pending',null,{timeout:15000});
+  const loud=(f=.5,t=1)=>pg.evaluate(async([f,t])=>{const b=await new OfflineAudioContext(1,48000,48000).decodeAudioData(await pending[0].blob.arrayBuffer()),d=b.getChannelData(0);let e=0;const a=b.sampleRate*f|0,z=b.sampleRate*t|0;for(let i=a;i<z;i++)e+=d[i]*d[i];return Math.sqrt(e/(z-a))},[f,t]),l1=await loud();
+  await pg.evaluate(()=>{sel=layers[0];sel.m.vol=.3;pending=null;sync()});await pg.click('#doExp');await pg.waitForFunction('pending',null,{timeout:15000});v=await loud();ok(Math.abs(v/l1-.3)<.06,'the export has the chosen sound level',v/l1);
+  await pg.evaluate(()=>{sel=layers[0];sel.m.vol=1;newRate(sel.m,2);pending=null;sync()});const want=await pg.evaluate(()=>slideLen([sel.m]));await pg.click('#doExp');await pg.waitForFunction('pending',null,{timeout:15000});
+  v=await pg.evaluate(async()=>(await new OfflineAudioContext(1,48000,48000).decodeAudioData(await pending[0].blob.arrayBuffer())).duration);ok(Math.abs(v-want)<.35&&await loud(.2,.6)>l1*.6,'an export at double speed is half as long and has sound',{v,want});
+  await pg.evaluate(()=>{sel=layers[0];newRate(sel.m,1);sel.m.mute=true;pending=null;sync()});await pg.click('#doExp');await pg.waitForFunction('pending',null,{timeout:15000});
   ok(await pg.evaluate(()=>new OfflineAudioContext(1,48000,48000).decodeAudioData?pending[0].blob.arrayBuffer().then(a=>new OfflineAudioContext(1,48000,48000).decodeAudioData(a)).then(()=>false,()=>true):false),'a muted video exports without sound');
   // data from version 6
-  await pg.evaluate(async()=>{ready=false;const b=pool[0].blob;await idbOp('readwrite',s=>{s.clear();s.put({id:7,name:'a',type:'image',blob:b},'media:7');s.put({N:2,act:1,st:{...ST0,bg:'#ff0000'},D:{...D0},ex:{...ex},layers:[mkP({m:7,X:540,Y:600})].map(l=>({...l,m:7})),mutes:{}},'proj')})});
+  await pg.evaluate(async()=>{ready=false;const c=mkc(300,400);c.getContext('2d').fillRect(0,0,300,400);const b=await new Promise(r=>c.toBlob(r,'image/png'));await idbOp('readwrite',s=>{s.clear();s.put({id:7,name:'a',type:'image',blob:b},'media:7');s.put({N:2,act:1,st:{...ST0,bg:'#ff0000'},D:{...D0},ex:{...ex},layers:[mkP({m:7,X:540,Y:600})].map(l=>({...l,m:7})),mutes:{}},'proj')})});
   await pg.reload();await pg.waitForFunction('ready');await wait(1200);t=await S();ok(t.N===2&&t.L[0].m===7&&t.pool===1,'version 6 project is carried over',t);
   await pg.click('#projBtn');await wait(300);ok(await pg.locator('.pjOpen img').count()===1,'and gets a cover');
   ok(!errs.length,'no script errors',errs);await ctx.close();

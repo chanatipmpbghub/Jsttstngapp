@@ -1,5 +1,94 @@
 # Changelog
 
+## 7.20.0
+- The app is called momento and has a new logo: golden on black when the device is dark, dark on cream when it is light. Projects, templates, presets and backups from Frameroll stay and still open.
+- Noise reduction and Color noise keep the details. A small network that has learned to tell grain from fine structure runs on the graphics chip of the device; no picture leaves it. The first time on a photo takes a moment. Videos keep the simple noise reduction.
+- Photos with a look are as sharp in the editor as without one, also zoomed out. Before, every edited photo was shown from a smaller version.
+- Sharpening works on the cleaned picture, so it no longer brings the noise back, and has the strength and the narrow edges of Lightroom.
+- Grain, Texture, Clarity and Dehaze are fitted again to Lightroom, now with several photos in different light. Grain has its size, softness and strength at every setting. Dehaze measures the color and the amount of the haze in the photo itself. Clarity brings out hills and clouds without glowing edges. Texture acts on fine structure and leaves hard edges alone. Photos with these settings look a little different now.
+- The small pictures on the Layout buttons have the shape of the canvas.
+
+## 7.19.0
+- Look and Edit are one button, Edit, with Play directly left of it. Inside are Video (only for a video), Light, Color and Effects, and each has drop-downs: Light has Curve, Light and Presets; Color has Color, Mix and Grade; Effects has Effects and Detail; Video has Length, Speed, Sound and Steady. The app remembers which ones are open.
+- Color, Mix, Grade, Effects and Detail are fitted to Lightroom, from the same photo edited in both apps with about 100 settings. Temperature and Tint reach about three times as far and also brighten the picture, Saturation, Vibrance and the color mixer work on the light instead of the finished picture, the brightness sliders of Grade reach the same tones, Dehaze, Clarity and Texture act on the same areas, grain is finer, sharpening is much gentler, and the vignette reaches black corners.
+- New: Size and Roughness below Grain, and Radius, Detail and Masking below Sharpening. Tap the name of the slider to open them.
+- Strong color settings no longer show rings in a sky.
+- Photos edited before keep their Temperature, Tint, Sharpening and Grain: the values are converted once. Other color and effect settings can look a little different now.
+
+## 7.18.1
+- The round + after the last slide is larger and stands further from the slide, with the same space on both sides.
+
+## 7.18.0
+- The row of small slides at the bottom is gone, so the slide has more room.
+- A round + stands beside the last slide and adds a new one after it. On the phone, swipe past the last slide to see it.
+- The tools of a photo or video (Crop, Look, Edit and so on) stand in the middle below the slide.
+
+## 7.17.0
+- A tap on the + of an empty frame opens the photo menu on iPhone and iPad too. Safari dropped the tap, because the toolbar appeared between touching and letting go.
+- A selected video has one Edit button instead of Trim, Speed and Sound. Its panel has the length, then the speed, then the sound, then steadying. "Keep this video's sound" in Style is gone, as Mute is in Edit.
+- While a slide is moved, the small slides stand in the middle of the screen instead of down at the finger.
+- The round arrows at the sides of the slide are gone. Swipe, or tap a small picture below.
+
+## 7.16.0
+- Photos and videos you remove from the slides are deleted from Frameroll's storage by themselves, once Undo can't bring them back any more: after 50 more steps, when you open another project, or when the app was closed. What older versions left behind goes when you open that project. The originals in the Photos app are never touched.
+- Backups no longer contain photos and videos that are on no slide.
+
+## 7.15.0
+- Add opens the device's photo menu with one tap. The Add panel and its list of photos that were already added are gone. A tap on an empty frame and Replace open the menu at once too.
+- Every slide has two round buttons below it. Drag the left one to move the slide: all slides shrink into a row and make room, and the row scrolls near the edges.
+- The right one opens a menu for that slide: add a slide left or right, duplicate, move left or right, delete.
+- The Grid tab is gone, as the new buttons replace it.
+- iPad: the side panel starts with Layout.
+
+## 7.14.0
+- The Light sliders (Exposure, Contrast, Highlights, Shadows, Whites, Blacks) are fitted to Lightroom, from the same photo edited in both apps. Lower Exposure and Whites keep the sun white instead of grey, Whites no longer burns out the sky, Blacks lifts dark tones without haze, Contrast turns around the same brightness, and Shadows and Highlights reach the same areas with the same strength. Photos that already have Light settings look a little different now. Auto was adapted.
+- iPad: the app uses the whole screen when opened from the Home Screen. It stopped 32 points above the bottom.
+- iPad on its side: slides and tools share one row (screens from 1100 points wide), and the top bar is lower. The slide is about 15% bigger on a 12.9-inch iPad.
+
+## 7.13.0
+- iPhone: the handle above the panel works. Pull it down to make the panel lower and the slide bigger, pull it up for more room. A tap, a quick pull down, or pulling it to the bottom closes the panel. The height is remembered.
+- iPhone: the Add panel is only as high as its photos need, so the slide is much bigger.
+- Fixed on iPhone: opened from the Home Screen, the app stopped above the bottom of the screen and left an empty band there.
+- The full-screen iPad layout is unchanged.
+
+## 7.12.0
+- Fixed: with several videos, Play started all of them. iPhone and iPad allow one video with sound at a time, so the chosen one stopped, another one played, and the button did not change. Play now starts only the selected video and stops the one before.
+- Fixed: videos that showed "Can't be opened" after opening a backup. Versions up to 7.10 stored videos over 150 MB damaged when a backup was opened, and a new backup of such a project was broken too. The original video is still inside: projects and backup files are repaired automatically.
+- Every backup is checked before it is called ready, and every file is compared after a backup is opened.
+- Videos load one after the other, a failed one is tried again, and only a few stay loaded at once. A video that still can't be opened is tried again with a tap.
+- Look has a strip to go through the video, to check light and color at any moment. In Trim, dragging along the pictures now does the same; Start moves the whole part.
+
+## 7.11.1
+- Fixed: after a few swaps a photo could no longer be swapped, and a photo of the layout moved to where the finger let go. A hold now always takes the photo you see under the finger; on a slide with a layout it swaps with whichever photo it is dropped on, framed or loose.
+- A layout photo that is held and let go over its own frame, or in the gap beside it, keeps its place. To move it freely, tap it, then drag.
+- After a swap nothing stays selected.
+
+## 7.11.0
+- Fixed: videos over 150 MB from an opened backup became unreadable on iPhone and iPad. Safari stores the whole backup file when a part of it is saved. Everything from a backup is now rewritten as its own file. Backups made before are fine; projects opened from them need to be opened from the backup again.
+- Fixed: when a project fails to open, the project that was open stays as it was, and the message says why.
+- Opening the wrong file (an exported picture, an unpacked backup, an unfinished download) is explained. Back up this project is also under Export, and a backup can be dropped onto the app.
+- Hold a photo or video, tapped before or not, and drop it on a photo of the layout: they change places, also when a loose photo lies over the layout. Tap and drag still moves freely.
+- Margin and gap start at 0. Save as default for margin and gap, and for the style of photos.
+- Fixed: Export did not mark which settings were chosen.
+- Grid: hold a slide and drag it to another place, tap to select, delete the selected slide.
+
+## 7.10.0
+- Contrast, Highlights, Shadows, Whites and Blacks reach much further towards the ends of their sliders; small changes stay as gentle as before.
+- Speed per video, 0.25 to 4 times, also in exports and backups. Voices keep their pitch.
+
+## 7.9.0
+- Exposure, Contrast, Highlights, Shadows, Whites and Blacks reworked: each acts on its own part of the light and adapts to the picture. Darkening no longer turns whites grey so quickly, less contrast keeps black and white, Whites and Blacks also work on dull pictures. Temperature and Tint reach further.
+- New sliders: they never jump to the finger, move finer near zero, and get finer still the further the finger is from the slider. Double-tap resets, a tap beside the knob is one small step. Exposure moves in steps of 0.01.
+- Sound level per video, 0 to 200%, also in exports and backups.
+- Trim: drag the ends of the film to cut. Steady: choose the largest zoom.
+- Fixed: Play did nothing on the first tap when a video had not loaded its picture yet, for example after opening a backup.
+
+## 7.8.0
+- Looks rebuilt, now with Lightroom's set of tools in tabs: Auto, Light, tone Curve (all, red, green, blue), Color, Mix (hue, saturation and luminance of eight colors), Grade (color wheels for shadows, midtones and highlights), Effects (Texture, Clarity, Dehaze, Vignette, Grain) and Detail (Sharpening, Noise reduction, Color noise). Tone changes keep hues the way Adobe's DNG software does. More ready-made looks.
+- All looks also work on videos, while playing and in exports.
+- Steady a shaky video (Trim button): slider for how steady, for the whole picture or one spot chosen by tapping it.
+- Backups: save one project or all of them as one file and open it again later, on any device. Opening a backup never replaces what is there.
+
 ## 7.7.0
 - Photo looks (Look button): Exposure, Contrast, Highlights, Shadows, Whites, Blacks, Temperature, Tint, Vibrance, Saturation, transparency and shadow. Histogram, ready-made looks shown on the photo itself, own presets, hold to see the original, works on several selected photos.
 - Video trimming (Trim button): start bar with small pictures, length bar, length presets, own presets, one length for all videos. On a slide with several videos, shorter ones repeat.

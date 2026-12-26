@@ -1,5 +1,5 @@
-FRAMEROLL: install on iPhone and iPad
-======================================
+momento: install on iPhone and iPad
+===================================
 
 1. Put this folder online (free):
    - Easiest on a computer: unzip it, then drag the whole folder onto
@@ -10,7 +10,7 @@ FRAMEROLL: install on iPhone and iPad
 2. On your iPhone or iPad, open that address in SAFARI (not inside another app).
 
 3. Tap the Share button, then "Add to Home Screen", then Add.
-   Frameroll now opens full screen from its own icon, and works offline.
+   momento now opens full screen from its own icon, and works offline.
 
 Using it
 --------

@@ -2,44 +2,46 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Frameroll</title>
+<title>momento</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2446d6">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Frameroll">
+<meta name="apple-mobile-web-app-title" content="momento">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png" media="(prefers-color-scheme:dark)"><link rel="icon" href="icon-light-192.png" media="not all and (prefers-color-scheme:dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="vh" aria-hidden="true"></div>
 <div id="app">
   <div class="top">
     <button class="ib" id="projBtn" aria-label="Projects"><span data-ic="home"></span></button>
     <button class="ib" id="undo" aria-label="Undo"><span data-ic="undo"></span></button>
     <button class="ib" id="redo" aria-label="Redo"><span data-ic="redo"></span></button>
-    <div class="t" id="title">Frameroll</div>
+    <div class="t" id="title"><svg class="lg" viewBox="0 0 1041 163" role="img"><title>momento</title>
+      <linearGradient id="lgM" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="26" y2="189"><stop offset=".15"/><stop offset=".56"/><stop offset="1"/></linearGradient><linearGradient id="lgP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6b68e"/><stop offset="1" stop-color="#c6a06f"/></linearGradient>
+      <g transform="scale(1.05)"><path class="lg-m" fill="url(#lgM)" d="M0 78.75A78.75 78.75 0 0 1 152.7 51.7L131.5 59.2A56.25 56.25 0 0 0 22.5 78.75V133A21.5 21.5 0 0 1 1 154.5H0ZM126 78.75A78.75 78.75 0 0 1 283.5 78.75V131.5A23 23 0 0 1 260.5 154.5H126ZM148.5 133.5H252A9 9 0 0 0 261 124.5V78.75A56.25 56.25 0 0 0 148.5 78.75Z"/><path class="lg-p" fill="url(#lgP)" d="M192 65.5A5.5 5.5 0 0 1 200.2 60.7L231.5 79.2A5.5 5.5 0 0 1 231.5 88.8L200.2 107.3A5.5 5.5 0 0 1 192 102.5Z"/></g>
+      <path class="lg-w" fill="none" stroke-width="12.3" d="M378 47V114M378 81A26 28 0 0 1 404 53A23.5 25 0 0 1 427.5 78V114M427.5 81A26 28 0 0 1 453.5 53A23.5 25 0 0 1 477 78V114M509.1 81.5a31.9 28.4 0 1 0 63.8 0a31.9 28.4 0 1 0-63.8 0M606 47V114M606 81A26 28 0 0 1 632 53A23.5 25 0 0 1 655.5 78V114M655.5 81A26 28 0 0 1 681.5 53A23.5 25 0 0 1 705 78V114M731 80.5H795M794.9 84A29.5 28.4 0 1 0 789 99.5M829 47V114M829 81A26 28 0 0 1 855 53A25 25 0 0 1 880 78V114M921 30V94Q921 109.5 936 109.5H949M903 53.5H949M969.1 81.5a31.9 28.4 0 1 0 63.8 0a31.9 28.4 0 1 0-63.8 0"/></svg></div>
     <button class="save" id="saveBtn">Export</button>
   </div>
   <div id="stage">
     <canvas id="cv"></canvas>
-    <button class="nav" id="prev" aria-label="Previous slide"><span data-ic="left"></span></button><button class="nav" id="next" aria-label="Next slide"><span data-ic="right"></span></button>
+    <div id="fBtns"></div><div id="sBtns"></div><button class="zc" id="addS" aria-label="Add slide" hidden><span data-ic="plus"></span></button>
     <div id="zoomCtl"><button class="zc" id="zOut" aria-label="Zoom out"><span data-ic="minus"></span></button><button class="zc" id="zIn" aria-label="Zoom in"><span data-ic="plus"></span></button><button class="zc" id="zFit" aria-label="Fit to screen"><span data-ic="frame"></span></button></div>
-    <div id="empty">Tap <b>&nbsp;Add&nbsp;</b> below to choose photos or videos</div>
+    <div id="empty"><div>Tap <b>Add</b> to choose photos or videos<span class="padTip">or drag them in from the Photos app</span></div></div>
     <div id="msg" role="status" aria-live="polite" hidden></div>
   </div>
   <div id="ctx">
     <div class="ctxIn" id="normBar">
-      <span class="hint" id="ctxHint">Swipe to change slides. Tap a photo first, then drag to move it. Or hold it to pick it up.</span>
+      <span class="hint" id="ctxHint">Swipe to change slides. Tap a photo, then drag to move it. Hold it to place it in a frame or swap it.</span>
       <button class="cb" id="cSel"><span data-ic="select"></span><span class="lb">Select</span></button>
       <button class="cb" id="cCrop"><span data-ic="crop"></span><span class="lb">Crop</span></button>
-      <button class="cb" id="cLook"><span data-ic="look"></span><span class="lb">Look</span></button>
       <button class="cb" id="cPlay"><span data-ic="play"></span><span class="lb">Play</span></button>
-      <button class="cb" id="cTrim"><span data-ic="trim"></span><span class="lb">Trim</span></button>
-      <button class="cb" id="cSnd"><span data-ic="sound"></span><span class="lb">Sound</span></button>
+      <button class="cb" id="cTune"><span data-ic="tune"></span><span class="lb">Edit</span></button>
       <button class="cb" id="cRep"><span data-ic="swap"></span><span class="lb">Replace</span></button>
       <button class="cb" id="cEdit"><span data-ic="edit"></span><span class="lb">Edit</span></button>
       <button class="cb" id="dup"><span data-ic="copy"></span><span class="lb">Copy</span></button>
@@ -50,7 +52,7 @@
       <button class="rc done" id="mDone"><span data-ic="check"></span>Done</button>
       <span id="mCount" role="status"></span>
       <button class="cb" id="mAll"><span data-ic="frame"></span><span class="lb">All</span></button>
-      <button class="cb" id="mLook"><span data-ic="look"></span><span class="lb">Look</span></button>
+      <button class="cb" id="mTune"><span data-ic="tune"></span><span class="lb">Edit</span></button>
       <button class="cb" id="mCopy"><span data-ic="copy"></span><span class="lb">Copy</span></button>
       <button class="cb" id="mSame"><span data-ic="same"></span><span class="lb">Same size</span></button>
       <button class="cb" id="mSpace"><span data-ic="space"></span><span class="lb">Even gaps</span></button>
@@ -58,15 +60,8 @@
     </div>
     <div class="ctxIn" id="cropBar" hidden></div>
   </div>
-  <div class="strip" id="strip" aria-label="Slides"></div>
 
-  <div id="side"><section id="sheet" hidden>
-    <div data-s="add">
-      <label class="big">Add photos or videos<input id="file" type="file" accept="image/*,video/*" multiple hidden></label>
-      <p class="note">Photos are stacked on the slide you are on. Drag them where you want. To fill a frame, tap it first, or hold a photo and drop it on the frame.</p>
-      <p class="note padTip">On iPad: open the Photos app next to Frameroll and drag photos or videos onto the slide.</p>
-      <div class="tray" id="tray"></div>
-    </div>
+  <div id="side"><button id="grip" aria-label="Close the panel, or drag to change its height" hidden></button><section id="sheet" hidden>
     <div data-s="layout">
       <h3 id="layTitle">Layout for this slide</h3>
       <p class="note">Adds empty frames. Your photos stay where they are until you tap Arrange my photos.</p>
@@ -74,6 +69,7 @@
       <button class="b" id="arrange" style="width:100%;margin-top:10px;padding:12px">Arrange my photos</button>
       <div class="f"><label for="margin">Margin</label><input id="margin" type="range" min="0" max="120" value="40"><span class="v" id="marginV"></span></div>
       <div class="f"><label for="gap">Gap</label><input id="gap" type="range" min="0" max="80" value="16"><span class="v" id="gapV"></span></div>
+      <div class="row"><button class="b" id="layDef">Save as default</button></div>
       <h3>My templates</h3>
       <p class="note" id="tplNote">Save a design to use it again. It keeps the frames, text and background, not the photos.</p>
       <div id="tpls"></div>
@@ -106,9 +102,8 @@
       <div class="f"><span>Border color</span><div class="sw w" id="bsw"></div></div>
       <div id="selOnly">
         <div class="f"><label for="zoom">Zoom in</label><input id="zoom" type="range" min="1" max="6" step="0.01" value="1"><span class="v" id="zoomV"></span></div>
-        <label id="soundL"><input type="checkbox" id="sound" checked> Keep this video’s sound</label>
       </div>
-      <div class="row"><button class="b" id="useDef">Use for new photos</button><button class="b" id="allStyle">Apply to all photos</button></div>
+      <div class="row"><button class="b" id="useDef">Save as default</button><button class="b" id="allStyle">Apply to all photos</button></div>
       <div class="row" id="selBtns"><button class="b" id="resetCrop">Reset zoom</button><button class="b" id="clear">Empty this frame</button></div>
     </div>
     <div data-s="canvas">
@@ -125,12 +120,9 @@
       <div class="seg" id="snap"></div>
       <h3>Project</h3>
       <p class="note">Your work saves automatically on this device.</p>
-      <div class="row"><button class="b" id="newProj">All projects</button></div>
+      <div class="row"><button class="b" id="newProj">All projects</button><button class="b" id="bkOne">Back up this project</button></div>
+      <p class="note" id="bkNote"></p>
       <p class="ver" id="ver"></p>
-    </div>
-    <div data-s="grid">
-      <p class="note">How your slides look on a profile grid (cropped to 3:4).</p>
-      <div id="grid"></div>
     </div>
     <div data-s="position">
       <p class="note" id="noPos">Select a photo or text first.</p>
@@ -141,33 +133,71 @@
         <h3>Flip</h3><div class="chips" id="pFlip"></div>
       </div>
     </div>
-    <div data-s="look">
-      <p class="note" id="noLook">Select a photo first.</p>
-      <div id="lookCtl">
-        <p class="note" id="lookN"></p>
-        <p class="note" id="lookVid">Light and color work on photos. Videos can use transparency and shadow.</p>
-        <div id="lookColor">
-          <div id="lPre"></div>
-          <canvas id="hist" width="512" height="110" role="img" aria-label="Histogram"></canvas>
-          <h3>Light</h3><div id="lLight"></div>
-          <h3>Color</h3><div id="lColor"></div>
-        </div>
-        <h3>Effects</h3><div id="lFx"></div>
-        <p class="note">Double-tap a name or number to reset it.</p>
-      </div>
-      <div class="row" id="lookBtns"><button class="b" id="lBefore">Hold for original</button><button class="b" id="lReset">Reset all</button><button class="b" id="lSave">Save as preset</button><button class="b" id="lAll">Use on all photos</button></div>
-    </div>
-    <div data-s="trim">
-      <p class="note" id="noTrim">Select a video first.</p>
+    <div data-s="edit">
+      <p class="note" id="noLook">Select a photo or video first.</p>
+      <div id="eTabs" role="tablist"><button role="tab" data-tab="video">Video</button><button role="tab" data-tab="light">Light</button><button role="tab" data-tab="color">Color</button><button role="tab" data-tab="fx">Effects</button></div>
       <div id="trimCtl">
         <div class="row"><button class="b pri" id="tPlay">Play this part</button><span class="note" id="trimSum" style="margin:0"></span></div>
-        <div id="film"><canvas width="640" height="80"></canvas><div id="filmWin"></div><div id="filmHead" hidden></div></div>
-        <p class="note">Drag the bright part to choose where the video starts.</p>
-        <div class="tb"><label for="tStart">Start</label><button class="b" id="tStA" aria-label="Start earlier">−</button><input id="tStart" type="range" min="0" max="10" step="0.1"><button class="b" id="tStB" aria-label="Start later">+</button><span class="v" id="tStartV"></span></div>
-        <div class="tb"><label for="tLen">Length</label><button class="b" id="tLenA" aria-label="Shorter">−</button><input id="tLen" type="range" min="0" max="1000" step="1"><button class="b" id="tLenB" aria-label="Longer">+</button><span class="v" id="tLenV"></span></div>
-        <h3>Length presets</h3><div class="seg" id="tPre"></div>
-        <div class="row"><button class="b" id="tSave"></button><button class="b" id="tAll">Use this length for all videos</button><button class="b" id="tFull">Full video</button></div>
+        <div id="film" class="film"><canvas width="640" height="80"></canvas><div id="filmWin"></div><div id="filmHead" class="fHead"></div></div>
+        <div data-dd="len" data-n="Length">
+          <p class="note">Drag along the pictures above to look through the video. Drag their ends to cut. Start moves the whole part.</p>
+          <div class="tb"><label for="tStart">Start</label><button class="b" id="tStA" aria-label="Start earlier">−</button><input id="tStart" type="range" min="0" max="10" step="0.1"><button class="b" id="tStB" aria-label="Start later">+</button><span class="v" id="tStartV"></span></div>
+          <div class="tb"><label for="tLen">Length</label><button class="b" id="tLenA" aria-label="Shorter">−</button><input id="tLen" type="range" min="0" max="1000" step="1"><button class="b" id="tLenB" aria-label="Longer">+</button><span class="v" id="tLenV"></span></div>
+          <div class="seg" id="tPre" role="group" aria-label="Length presets"></div>
+          <div class="row"><button class="b" id="tSave"></button><button class="b" id="tAll">Use this length for all videos</button><button class="b" id="tFull">Full video</button></div>
+        </div>
+        <div data-dd="speed" data-n="Speed">
+          <div class="seg" id="spPre"></div>
+          <div class="ls"><span>Speed</span><input id="spd" type="range" min="-2" max="2" step="any" value="0" aria-label="Playback speed"><span class="v" id="spdV"></span></div>
+          <p class="note" id="spNote"></p>
+          <div class="row"><button class="b" id="spEvery">Use this speed for all videos</button></div>
+        </div>
+        <div data-dd="sound" data-n="Sound">
+          <div id="sndCtl">
+            <div class="ls"><span>Level</span><input id="vol" type="range" min="0" max="200" step="1" value="100" aria-label="Sound level"><span class="v" id="volV"></span></div>
+            <p class="note" id="sNoteV"></p>
+            <div class="row"><button class="b" id="sMute">Mute</button><button class="b" id="sEvery">Use this sound for all videos</button></div>
+          </div>
+        </div>
+        <div data-dd="steady" data-n="Steady">
+          <p class="note" id="sNote"></p>
+          <div class="row"><button class="b pri" id="sGo">Make it steady</button></div>
+          <div id="sCtl" hidden>
+            <div class="ls"><span>Steadiness</span><input id="sAmt" type="range" min="0" max="100" step="1" aria-label="Steadiness"><span class="v" id="sAmtV"></span></div>
+            <div class="ls"><span>Max zoom</span><input id="sCap" type="range" min="4" max="50" step="1" aria-label="Largest zoom"><span class="v" id="sCapV"></span></div>
+            <p class="note">Less zoom shows more of the picture, more zoom allows a steadier one.</p>
+            <h3>Keep steady</h3>
+            <div class="seg" id="sWhat"><button id="sAll">Whole picture</button><button id="sSpot">One spot</button></div>
+            <div class="row"><button class="b" id="sRaw">Hold for original</button><button class="b" id="sOff">Remove</button></div>
+          </div>
+        </div>
       </div>
+      <div id="lookCtl">
+        <p class="note" id="lookN"></p>
+        <p class="note" id="lookVid" hidden>Light and color need WebGL 2, which this browser does not offer.</p>
+        <div id="lkVid" hidden><button class="b" id="lkPlay" aria-label="Play"></button><div id="lkFilm" class="film"><canvas width="640" height="80"></canvas><div id="lkWin" hidden></div><div id="lkHead" class="fHead"></div></div><span class="v" id="lkT"></span></div>
+        <canvas id="hist" width="512" height="110" role="img" aria-label="Histogram"></canvas>
+        <div data-g="light">
+          <div data-dd="curve" data-n="Curve">
+            <div class="seg" id="lCh"></div>
+            <canvas id="lCurve" width="600" height="600" role="img" aria-label="Tone curve"></canvas>
+            <p class="note">Tap to add a point and drag it. Double-tap a point to remove it, or a channel name to start over. Left is dark, right is bright.</p>
+          </div>
+          <div data-dd="light" data-n="Light"><div id="lLight"></div></div>
+          <div data-dd="pre" data-n="Presets"><div id="lPre"></div></div>
+        </div>
+        <div data-g="color">
+          <div data-dd="color" data-n="Color"><div id="lColor"></div></div>
+          <div data-dd="mix" data-n="Mix"><div id="lDots"></div><div id="lMix"></div><p class="note">Pick a color, then change only that color in the picture.</p></div>
+          <div data-dd="grade" data-n="Grade"><div id="lWheels"></div><h3>Brightness</h3><div id="lGrade"></div><p class="note">Drag inside a wheel to add a color. Double-tap a wheel to clear it.</p></div>
+        </div>
+        <div data-g="fx">
+          <div data-dd="fx" data-n="Effects"><div id="lFx"></div></div>
+          <div data-dd="det" data-n="Detail"><div id="lDet"></div></div>
+        </div>
+        <p class="note" id="lTip">Double-tap a slider to reset it. Move your finger up or down while dragging for very small changes. Tap beside the knob for one step.</p>
+      </div>
+      <div class="row" id="lookBtns"><button class="b pri" id="lAuto">Auto</button><button class="b" id="lBefore">Hold for original</button><button class="b" id="lReset">Reset all</button><button class="b" id="lSave">Save as preset</button><button class="b" id="lAll">Use on all</button></div>
     </div>
     <div data-s="export">
       <h3>Export as</h3><div class="seg" id="xf"></div>
@@ -182,6 +212,9 @@
         <button class="big" id="doShare">Save to Photos or Share</button>
         <button class="b" id="doDl" style="width:100%;margin-top:8px;padding:12px">Download files instead</button>
       </div>
+      <h3>Project</h3>
+      <p class="note">Exported pictures and videos can’t be edited again. To keep the project itself, back it up and open it later with Projects, Open a backup.</p>
+      <button class="b" id="bkExp" style="width:100%;padding:12px">Back up this project</button>
     </div>
   </section>
 
@@ -191,14 +224,19 @@
     <button data-t="text"><span data-ic="text"></span>Text</button>
     <button data-t="style"><span data-ic="style"></span>Style</button>
     <button data-t="canvas"><span data-ic="frame"></span>Canvas</button>
-    <button data-t="grid"><span data-ic="grid"></span>Grid</button>
   </nav>
 </div></div>
 <div id="projects" role="dialog" aria-modal="true" aria-label="Projects" hidden>
   <div class="top"><span class="ib"></span><div class="t">Projects</div><button class="ib" id="projClose" aria-label="Close"><span data-ic="close"></span></button></div>
+  <div id="projBk"><button class="b" id="bkAll"><span data-ic="save"></span>Back up all</button><button class="b" id="bkOpen"><span data-ic="open"></span>Open a backup</button><input type="file" id="bkFile" hidden></div>
   <div id="projGrid"></div>
 </div>
+<div id="bkBox" role="dialog" aria-modal="true" aria-label="Backup" hidden><div class="card"><h3 id="bkTitle"></h3><p id="bkTxt"></p><div class="bkBar"><i id="bkBar"></i></div><button class="big" id="bkSave" hidden>Save backup file</button><button class="b" id="bkClose">Cancel</button></div></div>
+<input id="file" type="file" accept="image/*,video/*" multiple hidden>
+<div id="slBack" hidden></div><div id="slMenu" role="menu" aria-label="Slide" hidden></div>
 <script src="look.js"></script>
+<script src="denoise.js"></script>
+<script src="steady.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

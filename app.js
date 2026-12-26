@@ -1,8 +1,8 @@
 'use strict';
-const APP_VERSION='7.7.0';
+const APP_VERSION='7.20.0';
 
 /* ---------- icons ---------- */
-const IC={look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',trim:'M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12',sound:'M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',mute:'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',left:'M15 18l-6-6 6-6',right:'M9 18l6-6-6-6',check:'M5 13l4 4L19 7',
+const IC={grip:'M9 6v12M15 6v12',dots:'M5 12h.01M12 12h.01M19 12h.01',addL:'M20 4v16M4 6h11v12H4zM9.5 9.5v5M7 12h5',addR:'M4 4v16M9 6h11v12H9zM14.5 9.5v5M12 12h5',dupS:'M8 8h12v12H8zM14 11.5v5M11.5 14h5M4 15V4h11',mvL:'M20 4v16M4 6h11v12H4zM12 12H7M9 10l-2 2 2 2',mvR:'M4 4v16M9 6h11v12H9zM12 12h5M15 10l2 2-2 2',save:'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',open:'M12 15V3M7 8l5-5 5 5M4 17v3h16v-3',look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',tune:'M3 7h9M18 7h3M15 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 17h3M12 17h9M9 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',check:'M5 13l4 4L19 7',
 move:'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20',tofront:'M12 20V8M6 14l6-6 6 6M5 4h14',toback:'M12 4v12M6 10l6 6 6-6M5 20h14',
 aL:'M4 3v18M8 7h12M8 14h8',aC:'M12 3v18M5 7h14M8 14h8',aR:'M20 3v18M4 7h12M8 14h8',aT:'M3 4h18M7 8v12M14 8v8',aM:'M3 12h18M7 5v14M14 8v8',aB:'M3 20h18M7 4v12M14 8v8',
 flipH:'M12 3v18M7 8l-5 4 5 4zM17 8l5 4-5 4z',flipV:'M3 12h18M8 7l4-5 4 5zM8 17l4 5 4-5z',fillS:'M3 3h18v18H3zM7 7h10v10H7z',fitS:'M3 3h18v18H3zM8 9h8v6H8z',fillW:'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4',fillH:'M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4'};
@@ -13,7 +13,7 @@ document.querySelectorAll('[data-ic]').forEach(e=>{e.innerHTML=ico(e.dataset.ic)
 const RATIOS=[['Post',4,5],['Square',1,1],['Portrait',3,4],['Story',9,16],['Tall',2,3],['Tall',1,2],['Classic',5,4],['Photo',4,3],['Photo',3,2],['Wide',16,9],['Landscape',1.91,1],['Card',5,7]];
 const CROPR=[['1:1',1,1],['4:5',4,5],['3:4',3,4],['2:3',2,3],['9:16',9,16],['16:9',16,9],['4:3',4,3],['3:2',3,2],['5:7',5,7],['1.91:1',1.91,1]];
 const ACC='#3b6bff',U=1080,ZMAX=2.5;
-const ST0={h:1350,ra:4,rb:5,bg:'#ffffff',bg2:'#f3ead8',grad:false,margin:40,gap:16,snap:1},D0={bw:0,bc:'#ffffff',r:0};
+const ST0={h:1350,ra:4,rb:5,bg:'#ffffff',bg2:'#f3ead8',grad:false,margin:0,gap:0,snap:1},D0={bw:0,bc:'#ffffff',r:0};
 const st={...ST0};   // project-wide settings
 const ex={fmt:'car',scope:'all',type:'png',q:1,dur:8,snd:true};                                // export settings
 const D={...D0};                                                               // style preset for NEW photos
@@ -24,9 +24,38 @@ let N=1,act=0,layers=[],pool=[],sel=null,cropMode=false,lift=null,guides=[],hist
 const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d');
 const H=()=>st.h,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function say(t,sticky){const m=$('msg');clearTimeout(toastT);if(!t){m.hidden=true;return}m.textContent=t;m.hidden=false;if(!sticky)toastT=setTimeout(()=>m.hidden=true,3200)}
-const sz=el=>el.tagName==='VIDEO'?[el.videoWidth,el.videoHeight]:[el.naturalWidth,el.naturalHeight];
+const sz=el=>el.tagName==='VIDEO'?[el.videoWidth||el._w||0,el.videoHeight||el._h||0]:[el.naturalWidth,el.naturalHeight];
 const curSlide=()=>cl(act,0,N-1),slideOf=L=>cl(Math.floor(L.X/U),0,N-1);
-$('ver').textContent='Frameroll v'+APP_VERSION;
+const LOGO=$('title').innerHTML;
+// The icon the Home Screen takes when the app is added: black on a dark device, cream on a light one
+{const d=matchMedia('(prefers-color-scheme:dark)'),f=()=>document.querySelector('[rel=apple-touch-icon]').href='apple-touch-icon'+(d.matches?'-dark':'')+'.png';f();d.addEventListener('change',f)}
+$('ver').textContent='momento '+APP_VERSION;
+
+const mkc=(w,h)=>{const c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);return c};
+
+/* ---------- precise sliders ----------
+   Turns a range input into a slider for fingers. Dragging moves the value from where it is, it never jumps to the finger. The further the finger is above or below
+   the slider, the finer it gets. A tap left or right of the knob is one small step, a double-tap resets. The input keeps the value, so code and screen readers use that.
+   o: {def: value for the double-tap, start(): before a change, pow: how much finer it is near the middle, nudge: size of one tap} */
+function slide(i,o={}){
+  const t=document.createElement('div');t.className='tk '+(i.dataset.tk||'');i.replaceWith(t);t.innerHTML='<i class="ln0"></i><i class="fl"></i><i class="kn"></i>';t.prepend(i);const fl=t.children[2],kn=t.children[3];
+  const lim=()=>[+i.min,+i.max],two=()=>+i.min<0,pow=o.pow||1,toP=v=>{const[a,b]=lim();return two()?.5+.5*Math.sign(v)*Math.pow(Math.min(1,Math.abs(v)/b),1/pow):b>a?Math.pow((v-a)/(b-a),1/pow):0},toV=p=>{const[a,b]=lim();return two()?Math.sign(p-.5)*Math.pow(Math.abs(p-.5)*2,pow)*b:a+(b-a)*Math.pow(p,pow)};
+  const paint=()=>{const p=cl(toP(+i.value),0,1),z=two()?.5:0;kn.style.left=p*100+'%';fl.style.left=Math.min(p,z)*100+'%';fl.style.width=Math.abs(p-z)*100+'%'};
+  const set=v=>{i.value=v;if(i.oninput)i.oninput({target:i});paint()},end=()=>{if(i.onchange)i.onchange({target:i})};
+  let g=null,last=0;t.classList.toggle('mid',two());
+  const row=t.parentNode,fineTag=f=>{row.classList.toggle('fine',f<.99);row.dataset.fine=f<.2?'very fine':'fine'};
+  t.onpointerdown=e=>{if(i.disabled||e.button)return;try{t.setPointerCapture(e.pointerId)}catch(_){}g={x:e.clientX,y:e.clientY,lx:e.clientX,p:toP(+i.value),on:false,w:t.clientWidth};const q=g;setTimeout(()=>{if(g===q&&!q.on){q.held=true;t.classList.add('act')}},220)};   // a short hold takes the slider, then the finger may also move away first
+  t.addEventListener('touchmove',e=>{if(g&&(g.on||g.held)&&e.cancelable)e.preventDefault()},{passive:false});   // or the panel would scroll
+  t.onpointermove=e=>{
+    if(!g)return;if(!g.on){if(Math.abs(e.clientX-g.x)<4&&!(g.held&&Math.abs(e.clientY-g.y)>4))return;g.on=true;if(o.start)o.start();g.lx=e.clientX;t.classList.add('act');return}
+    const away=Math.max(0,Math.abs(e.clientY-g.y)-28),f=Math.max(.06,1/(1+away/30));fineTag(f);
+    g.p=cl(g.p+(e.clientX-g.lx)/g.w*f,0,1);g.lx=e.clientX;let v=toV(g.p);if(two()&&Math.abs(g.p-.5)<.008*f)v=0;set(v)};
+  const up=e=>{if(!g)return;const q=g;g=null;t.classList.remove('act');row.classList.remove('fine');
+    if(q.on){last=0;end();return}if(e.type!=='pointerup')return;
+    if(e.timeStamp-last<380&&o.def!=null){last=0;set(o.def);end();return}
+    last=e.timeStamp;const d=e.clientX-t.getBoundingClientRect().left-toP(+i.value)*q.w;if(o.start)o.start();if(Math.abs(d)>16){const n=o.nudge||+i.step||1;set(cl(Math.round((+i.value+Math.sign(d)*n)/n)*n,...lim()));end()}};
+  t.onpointerup=up;t.onpointercancel=up;i._paint=paint;paint();return t;
+}
 
 /* ---------- history ---------- */
 const snap=()=>({N,layers:layers.map(l=>({...l}))});
@@ -45,24 +74,89 @@ function mrect(L){
   const k=Math.max(iw/mw,ih/mh)*L.cz,dw=mw*k,dh=mh*k;return{iw,ih,dw,dh,mx:(dw-iw)/2,my:(dh-ih)/2,k};
 }
 // What to paint for a photo or video. iOS often paints nothing for a paused video, so a paused one is drawn from its saved still (m.still).
-const pic=m=>m.type==='video'&&m.still&&m.el.paused&&!m.rec?m.still:m.el;
-// The photo with its look (see look.js). On screen a reduced version is worked out once and kept; exports use the size they need.
-const looks=new Map();let fine=false,before=false;
-const lookKey=k=>LOOK_KEYS.map(n=>k[n]||0).join();
+const pic=m=>m.type==='video'&&m.still&&(m.el.paused||m.cold||m.el.readyState<2)&&!m.rec?m.still:m.el;
+/* Noise reduction: a cleaned copy (denoise.js) is worked out once per photo, the sliders only mix it in. c: undefined while it is being made, null if this device can't. */
+const cleans=new Map(),noisy=L=>!!(L.m&&L.m.type!=='video'&&(lookVal(L.look,'nr')||lookVal(L.look,'nc'))),cleaning=()=>[...cleans.values()].some(e=>e.c===undefined);
+function clean(m){
+  let e=cleans.get(m);if(e){cleans.delete(m);cleans.set(m,e);return e}   // the one used last stands at the end
+  const[w,h]=sz(m.el),k=Math.min(1,Math.sqrt(12.3e6/(w*h)),4300/Math.max(w,h)),t=setTimeout(()=>{if(e.c===undefined&&!busy){e.said=true;say('Removing the noise…',true)}},600);
+  e={};cleans.set(m,e);
+  e.p=Denoise.run(m.el,w*k,h*k,()=>cleans.get(m)===e).then(c=>{
+    clearTimeout(t);if(e.said&&!busy)say('');if(cleans.get(m)!==e){if(c)c.width=0;return}
+    e.c=c;dirty=true;const l=[...cleans].filter(([,q])=>q.c);for(let i=0;i<l.length-2;i++)forget(l[i][0]);
+  });
+  return e;
+}
+function forget(m){const e=cleans.get(m);cleans.delete(m);if(e){if(e.c)e.c.width=0;if(e.s)e.s.forEach(c=>{c.width=0})}}
+// small copies of the photo and of its cleaned version, so that the sliders move smoothly
+function smallOf(m,e,w,h){
+  if(!e.s||e.s[0].width!==w||e.s[0].height!==h)e.s=[m.el,e.c].map(q=>{const c=mkc(w,h),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(q,0,0,w,h);c.big=Math.max(...sz(m.el));return c});return e.s;
+}
+/* The photo with its look (see look.js), worked out once and kept. On screen: a small version while something changes, and as soon as it rests one that is as sharp as the photo itself. Exports use the size they need. */
+const looks=new Map(),rest=new WeakMap(),SMALL=1400,ROOM=4e7;let fine=false,before=false,restT=0,drawn=0;   // ROOM: about 160 MB
 function dropLooks(){looks.forEach(c=>{c.width=0});looks.clear()}
+const kept=id=>{const o=looks.get(id);if(o){looks.delete(id);looks.set(id,o);o.n=drawn}return o};
+const fingers=new Map();   // on the glass now
+addEventListener('pointerdown',e=>fingers.set(e.pointerId,performance.now()),true);['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>fingers.delete(e.pointerId),true));
+function rested(L,k){
+  let r=rest.get(L);const now=performance.now();if(!r||r.k!==k||[...fingers.values()].some(t=>now-t<15000))rest.set(L,r={k,t:now});if(now-r.t>=250)return true;
+  clearTimeout(restT);restT=setTimeout(()=>{dirty=true},260);return false;
+}
 function picL(c,L,dw,dh){
-  const m=L.m;if(m.type==='video'||!lookOn(L.look)||before)return pic(m);
-  const[w,h]=sz(m.el),T=c.getTransform(),big=Math.max(w,h),size=Math.min(big,fine?Math.ceil(Math.max(dw,dh)*Math.hypot(T.a,T.b)):1400),key=m.id+'|'+size+'|'+lookKey(L.look);
-  let o=looks.get(key);if(o){looks.delete(key);looks.set(key,o);return o}
-  o=Look.run(m.el,m,w*size/big,h*size/big,L.look);if(!o)return pic(m);
-  looks.set(key,o);let sum=0;looks.forEach(q=>sum+=q.width*q.height);
-  for(const[k,q]of looks){if(sum<4e7||q===o)break;sum-=q.width*q.height;q.width=0;looks.delete(k)}   // about 160 MB at most
+  const m=L.m,p=pic(m);if(!lookOn(L.look)||before)return p;
+  const live=p.tagName==='VIDEO',[w,h]=p.tagName==='CANVAS'?[p.width,p.height]:sz(p),T=c.getTransform(),big=Math.max(w,h),need=Math.ceil(Math.max(dw,dh)*Math.hypot(T.a,T.b));if(!w||live&&m.el.readyState<2)return p;
+  if(live){   // a playing video: worked out again only when a new frame has arrived
+    const size=Math.min(big,fine?need:1000),key=size+'|'+lookKey(L.look),f=m.hasF?m.fr:m.el.currentTime,lv=m.lv||(m.lv=new Map());let e=lv.get(key);if(e&&e.f===f)return e.c;
+    const o=Look.run(p,null,w*size/big,h*size/big,L.look,m.lst||(m.lst={}));if(!o)return p;
+    if(!e){if(lv.size>2)lv.delete(lv.keys().next().value);lv.set(key,e={c:mkc(o.width,o.height)})}
+    e.f=f;const x=e.c.getContext('2d');x.globalCompositeOperation='copy';x.drawImage(o,0,0);return e.c;
+  }
+  const small=Math.min(big,SMALL),of=m.id+(m.type==='video'?'v'+m.sv:'')+'|',id=of+lookKey(L.look)+'|';let size=fine?Math.min(big,need):small,o;
+  if(!fine&&c===cx&&need>small){   // the editor itself: full sharpness once nothing moves, as long as there is room for it
+    size=Math.floor(Math.min(big,[2000,2900,4300].find(s=>s>need*.93)||4300,big*Math.sqrt(12.3e6/(w*h))));o=kept(id+size);if(o)return o;
+    let used=w*h*(size/big)**2;looks.forEach(q=>{if(q.n>=drawn-1)used+=q.width*q.height});if(!rested(L,id+size)||used>ROOM)size=small;
+  }
+  o=kept(id+size);if(o)return o;
+  let look=L.look,den=null,src=p,k=size/big,name=id+size;
+  if(noisy(L)){
+    const e=clean(m);den=e.c;
+    if(den===undefined){for(const q of looks.keys())if(q.startsWith(id))return kept(q);look={...look,nr:0,nc:0};if(!lookOn(look))return p;name=of+lookKey(look)+'|'+small;o=kept(name);if(o)return o;k=small/big}   // not ready yet: the look without it
+    else if(den&&size===small)[src,den]=smallOf(m,e,Math.round(w*k),Math.round(h*k));
+  }
+  o=Look.run(src,m.type==='video'?p:m,w*k,h*k,look,null,den);if(!o)return p;
+  if(!fine&&c===cx&&size>small){clearTimeout(restT);restT=setTimeout(()=>{dirty=true},30)}   // its small version is no longer needed: there may be room now for the next photo
+  o.n=drawn;o.fix=fine&&!!den;looks.set(name,o);let sum=0;looks.forEach(q=>sum+=q.width*q.height);
+  for(const[k,q]of looks){if(sum<ROOM)break;if(q===o||q.fix)continue;sum-=q.width*q.height;q.width=0;looks.delete(k)}
   return o;
+}
+// before an export: every photo with noise reduction in this part is worked out, one after the other
+async function readyFor(x0,w,s){
+  const c=mkc(1,1).getContext('2d');c.setTransform(s,0,0,s,0,0);
+  for(const L of layers)if(L.t==='p'&&noisy(L)&&shown(L.m)&&Math.abs(L.X-(x0+w/2))<w/2+Math.hypot(L.w,L.h)/2){await clean(L.m).p;drawL(c,L,false)}
+}
+// Steady video (see steady.js): the correction for the frame that is on screen now
+let rawV=false;   // true while the user compares with the shaky original
+function steadyOf(m){
+  if(m.type!=='video'||!m.sb||!m.path)return null;const r=range(m),k=m.sb.amt+'|'+!!m.sb.f+'|'+r.s+'|'+r.e+'|'+m.path.id+'|'+m.sb.cap;
+  if(m.solK!==k){m.solK=k;m.sol=Steady.solve(m.path,m.sb.amt,m.sb.f,r.s,r.e,1+(m.sb.cap||35)/100)}return m.sol;
+}
+function steadyAt(m){const o=rawV?null:steadyOf(m);if(!o)return null;return pic(m)===m.still?Steady.at(o,m.stT||0,false):Steady.at(o,m.hasF?m.mt:m.el.currentTime,!!m.hasF)}
+// paints the photo or video frame of L into the box x,y,dw,dh
+function put(c,L,x,y,dw,dh){
+  const k=steadyAt(L.m),p=picL(c,L,dw*(k?k.z:1),dh*(k?k.z:1));if(!k){c.drawImage(p,x,y,dw,dh);return}
+  c.save();c.beginPath();c.rect(x,y,dw,dh);c.clip();c.translate(x+dw/2,y+dh/2);c.scale(k.z,k.z);c.translate(k.x*dw,k.y*dh);c.rotate(k.r);c.scale(k.s,k.s);c.drawImage(p,-dw/2,-dh/2,dw,dh);c.restore();
+}
+// Vignette follows the frame, not the photo, like Lightroom's
+function vignette(c,L,iw,ih){
+  const v=before?0:lookVal(L.look,'vg')/100,A=Math.abs(v);if(!v)return;const g=c.createRadialGradient(0,0,0,0,0,1);   // 1 = the corner. Fitted to Lightroom's: at -100 the corners are black
+  for(let i=0;i<=20;i++){const r=i/20,q=cl((r-.25)/.7,0,1);g.addColorStop(r,(v<0?'rgba(0,0,0,':'rgba(255,255,255,')+(A*(1.16-.19*A)*Math.pow(q*q*(3-2*q),1.5)).toFixed(3)+')')}
+  c.save();c.scale(iw/2*Math.SQRT2,ih/2*Math.SQRT2);c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
 }
 const shown=m=>m.type==='video'?!!m.still||m.el.readyState>=2&&!m.el.paused:m.el.complete&&m.el.naturalWidth>0;
 function waiting(c,m,iw,ih,u){
   c.fillStyle='#5b6577';c.fillRect(-iw/2,-ih/2,iw,ih);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
-  c.font='600 '+Math.min(60,u*.1)+'px sans-serif';c.fillText(m.bad?'Can’t be opened':needTap.has(m)?'Tap to load':'Loading…',0,0);
+  c.font='600 '+Math.min(60,u*.1)+'px sans-serif';c.fillText(m.bad?'Can’t be opened':m.hurt?'Repairing…':needTap.has(m)?'Tap to load':'Loading…',0,0);
+  if(m.bad){c.font='500 '+Math.min(40,u*.065)+'px sans-serif';c.fillText('Tap to try again',0,Math.min(70,u*.12))}
 }
 function drawL(c,L,ui,al){
   c.save();c.globalAlpha=al==null?1:al;c.translate(L.X,L.Y);c.rotate(L.rot);c.scale(L.fx?-1:1,L.fy?-1:1);
@@ -82,7 +176,7 @@ function drawL(c,L,ui,al){
       c.fillStyle=L.bc;c.fill();if(L.tr&&iw>0&&ih>0)c.restore()}
     if(iw>0&&ih>0){
       c.save();rrect(c,-iw/2,-ih/2,iw,ih,L.r-b);c.clip();
-      if(L.m){const r=mrect(L);if(!r||!shown(L.m)){if(ui)waiting(c,L.m,iw,ih,u)}else{L.cx=cl(L.cx,-1,1);L.cy=cl(L.cy,-1,1);c.drawImage(picL(c,L,r.dw,r.dh),-r.dw/2+L.cx*r.mx,-r.dh/2+L.cy*r.my,r.dw,r.dh)}}
+      if(L.m){const r=mrect(L);if(!r||!shown(L.m)){if(ui)waiting(c,L.m,iw,ih,u)}else{L.cx=cl(L.cx,-1,1);L.cy=cl(L.cy,-1,1);put(c,L,-r.dw/2+L.cx*r.mx,-r.dh/2+L.cy*r.my,r.dw,r.dh);vignette(c,L,iw,ih)}}
       else if(ui||ghost){c.fillStyle='rgba(120,130,150,.22)';c.fillRect(-iw/2,-ih/2,iw,ih);
         c.setLineDash([16,12]);c.lineWidth=5;c.strokeStyle='rgba(120,130,150,.9)';c.strokeRect(-iw/2+3,-ih/2+3,iw-6,ih-6);
         c.fillStyle='rgba(120,130,150,.95)';c.font='700 '+Math.min(110,u*.4)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('+',0,0)}
@@ -156,14 +250,15 @@ function drawR(c,x0,y0,s,ui){
     if(r){
       c.save();c.translate(L.X,L.Y);c.rotate(L.rot);c.scale(L.fx?-1:1,L.fy?-1:1);
       const ox=-r.dw/2+L.cx*r.mx,oy=-r.dh/2+L.cy*r.my;
-      c.globalAlpha=.4;c.drawImage(picL(c,L,r.dw,r.dh),ox,oy,r.dw,r.dh);c.globalAlpha=1;
-      c.save();rrect(c,-r.iw/2,-r.ih/2,r.iw,r.ih,L.r-L.bw);c.clip();c.drawImage(picL(c,L,r.dw,r.dh),ox,oy,r.dw,r.dh);c.restore();
+      c.globalAlpha=.4;put(c,L,ox,oy,r.dw,r.dh);c.globalAlpha=1;
+      c.save();rrect(c,-r.iw/2,-r.ih/2,r.iw,r.ih,L.r-L.bw);c.clip();put(c,L,ox,oy,r.dw,r.dh);c.restore();
       c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.5*k;
       for(let i=1;i<3;i++){c.beginPath();c.moveTo(-L.w/2+L.w*i/3,-L.h/2);c.lineTo(-L.w/2+L.w*i/3,L.h/2);c.moveTo(-L.w/2,-L.h/2+L.h*i/3);c.lineTo(L.w/2,-L.h/2+L.h*i/3);c.stroke()}
       c.lineWidth=2.5*k;c.strokeStyle='#fff';c.strokeRect(-L.w/2,-L.h/2,L.w,L.h);
       c.restore();
     }
   }
+  if(sel&&videoTab())spotMark(c,sel,k);
   if(multi&&multi.length){
     c.lineWidth=3*k;c.strokeStyle=ACC;
     multi.forEach(L=>{c.save();c.translate(L.X,L.Y);c.rotate(L.rot);c.fillStyle='rgba(59,107,255,.14)';c.fillRect(-L.w/2,-L.h/2,L.w,L.h);c.strokeRect(-L.w/2,-L.h/2,L.w,L.h);c.restore()});
@@ -176,24 +271,29 @@ function drawR(c,x0,y0,s,ui){
   }
   if(lift){
     const T=lift.tgt;
-    if(T){c.save();c.translate(T.X,T.Y);c.rotate(T.rot);c.lineWidth=8*k;c.strokeStyle=ACC;c.strokeRect(-T.w/2,-T.h/2,T.w,T.h);c.restore()}
     const L=lift.L,f=.55;drawL(c,{...L,X:lift.x,Y:lift.y,w:L.w*f,h:L.h*f,rot:0,bw:L.bw*f,r:L.r*f},false,.85);
+    if(T){   // the frame that will take it, and what happens there
+      c.save();c.translate(T.X,T.Y);c.rotate(T.rot);c.lineWidth=8*k;c.strokeStyle=ACC;c.fillStyle='rgba(59,107,255,.22)';c.fillRect(-T.w/2,-T.h/2,T.w,T.h);c.strokeRect(-T.w/2+4*k,-T.h/2+4*k,T.w-8*k,T.h-8*k);
+      const s=T.m?'Swap':'Place here';c.font='700 '+16*k+'px sans-serif';c.textAlign='center';c.textBaseline='middle';const w=c.measureText(s).width+24*k,y=-T.h/2+28*k;c.fillStyle='#2446d6';c.beginPath();c.roundRect?c.roundRect(-w/2,y-15*k,w,30*k,15*k):c.rect(-w/2,y-15*k,w,30*k);c.fill();c.fillStyle='#fff';c.fillText(s,0,y);c.restore()}
   }
 }
 const draw=(c,x0,s,ui)=>drawR(c,x0,0,s,ui);
 const vidsIn=(x0,w)=>[...new Set(layers.filter(L=>L.t==='p'&&L.m&&L.m.type==='video'&&Math.abs(L.X-(x0+w/2))<w/2+Math.hypot(L.w,L.h)/2).map(L=>L.m))];
-function render(){const dpr=cv.width/(cv.clientWidth||1);drawR(cx,view.x,view.y,view.z*dpr,true)}
-function tick(now){stepFly(now);stepEdge(now);let pl=false;layers.forEach(L=>{if(L.m&&L.m.type==='video'&&!L.m.el.paused){pl=true;if(L.m.user&&!L.m.rec)looped(L.m)}});if(pl&&tool==='trim')trimHead();if(dirty||pl){render();dirty=false}requestAnimationFrame(tick)}
+function render(){drawn++;const dpr=cv.width/(cv.clientWidth||1);drawR(cx,view.x,view.y,view.z*dpr,true);slideBtns();addBtn();frameBtns()}
+function tick(now){stepFly(now);stepEdge(now);let pl=false;layers.forEach(L=>{if(L.m&&L.m.type==='video'&&!L.m.el.paused){pl=true;if(L.m.user&&!L.m.rec){looped(L.m);stepMix(L.m)}}});if(pl)trimHead();if(dirty||pl){render();dirty=false}requestAnimationFrame(tick)}
 
 /* ---------- free zoom and pan ---------- */
-const fz=(w,h)=>Math.min((cv.clientWidth-24)/w,(cv.clientHeight-24)/h);
+// A slide has 12 px around it, or 8 above and 42 below, where its buttons are. On a low stage (a panel is open on the phone) the slide gets that room instead.
+const roomK=()=>cl((cv.clientHeight-340)/44,0,1),lowPad=()=>34*roomK();   // lowPad: how much more there is below than above
+const fz=(w,h)=>Math.min((cv.clientWidth-24)/w,(cv.clientHeight-24-26*roomK())/h);
 const zMin=()=>Math.max(.02,Math.min(fz(N*U,H()),fz(U,H()))*.5);
 // Where the view may rest at zoom z. Whatever fits the screen is locked to the centre, so swiping only goes left and right.
 function bounds(z){
-  const vw=cv.clientWidth/z,vh=cv.clientHeight/z,p=12/z,e=.5/z,W=N*U,b={};
+  const vw=cv.clientWidth/z,vh=(cv.clientHeight-lowPad())/z,p=12/z,e=.5/z,W=N*U,b={};
   if(W+2*p<=vw+e)b.x0=b.x1=W/2-vw/2;
   else if(U<=vw){b.x0=U/2-vw/2;b.x1=b.x0+(N-1)*U}
   else{b.x0=-p;b.x1=W-vw+p}
+  b.x1+=Math.max(0,90/z-(b.x1+vw-W));   // room for the + after the last slide, also on the phone
   if(H()<=vh+e)b.y0=b.y1=H()/2-vh/2;else{b.y0=-p;b.y1=H()-vh+p}
   return b;
 }
@@ -234,8 +334,8 @@ function settle(vx=0,vy=0){
 }
 function fitRect(x0,y0,w,h){
   const sw=cv.clientWidth,sh=cv.clientHeight;if(!sw||!sh)return;
-  const z=Math.max(.02,Math.min((sw-24)/w,(sh-24)/h));
-  fly=null;view.z=z;view.x=x0+w/2-sw/2/z;view.y=y0+h/2-sh/2/z;view.auto=true;view.fit={x:x0,y:y0,w,h};dirty=true;
+  const z=Math.max(.02,fz(w,h));
+  fly=null;view.z=z;view.x=x0+w/2-sw/2/z;view.y=y0+h/2-(sh-lowPad())/2/z;view.auto=true;view.fit={x:x0,y:y0,w,h};dirty=true;
 }
 const fitSlide=i=>fitRect(i*U,0,U,H()),fitAll=()=>fitRect(0,0,N*U,H());
 function zoomAt(f,px,py){
@@ -244,85 +344,157 @@ function zoomAt(f,px,py){
   view.z=cl(view.z*f,zMin(),ZMAX);view.x=lx-px/view.z;view.y=ly-py/view.z;view.auto=false;clampView();dirty=true;
 }
 function actFromView(){act=cl(Math.floor((view.x+cv.clientWidth/2/view.z)/U),0,N-1)}
-function goSlide(i,light){act=cl(i,0,N-1);flySlide(act);sync(light)}   // light: nothing on the slides changed
+function goSlide(i){act=cl(i,0,N-1);flySlide(act);sync()}
 let lw=0,lh=0;
 function resizeCv(){
-  const r=$('stage').getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height);if(w<20||h<20)return;
+  const r=$('stage').getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height);if(w<20||h<20)return;closeMenu();sortGone();
   const dpr=Math.min(2,window.devicePixelRatio||1);
   if(fly){Object.assign(view,fly.b);fly=null}
   cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
   if(view.auto&&view.fit)fitRect(view.fit.x,view.fit.y,view.fit.w,view.fit.h);
   else if(lw){view.x+=(lw-w)/2/view.z;view.y+=(lh-h)/2/view.z;clampView()}
-  lw=w;lh=h;dirty=true;
+  lw=w;lh=h;dirty=true;if(ready){render();dirty=false}   // at once: a new size empties the canvas, and it would flash while the panel moves
 }
 new ResizeObserver(resizeCv).observe($('stage'));
-$('zIn').onclick=()=>{zoomAt(1.3);actFromView();sync(true)};
-$('zOut').onclick=()=>{zoomAt(1/1.3);actFromView();sync(true)};
-$('zFit').onclick=()=>{if(view.auto&&view.fit&&view.fit.w===U&&Math.abs(view.fit.x-curSlide()*U)<2&&N>1)fitAll();else fitSlide(curSlide());sync(true)};
-$('prev').onclick=()=>{sel=null;goSlide(curSlide()-1,true)};$('next').onclick=()=>{sel=null;goSlide(curSlide()+1,true)};
+$('zIn').onclick=()=>{zoomAt(1.3);actFromView();sync()};
+$('zOut').onclick=()=>{zoomAt(1/1.3);actFromView();sync()};
+$('zFit').onclick=()=>{if(view.auto&&view.fit&&view.fit.w===U&&Math.abs(view.fit.x-curSlide()*U)<2&&N>1)fitAll();else fitSlide(curSlide());sync()};
 
-/* ---------- strip, tray ---------- */
-function strip(){
-  const s=$('strip');s.innerHTML='';
-  for(let i=0;i<N;i++){
-    const b=document.createElement('button');b.className='th';b.setAttribute('aria-label','Slide '+(i+1));
-    if(i===curSlide())b.setAttribute('aria-current','true');
-    const c=document.createElement('canvas'),sc=Math.min(1,54*2/H());c.width=Math.round(U*sc);c.height=Math.round(H()*sc);draw(c.getContext('2d'),i*U,sc,false);
-    b.appendChild(c);b.onclick=()=>{sel=null;cropMode=false;goSlide(i,true)};s.appendChild(b);
-  }
-  const a=document.createElement('button');a.className='addS';a.setAttribute('aria-label','Add slide');a.innerHTML=ico('plus');
-  a.onclick=()=>{save();N++;sel=null;goSlide(N-1)};s.appendChild(a);
-  const cur=s.querySelector('[aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
-  if(tool==='grid'){const g=$('grid');g.innerHTML='';
-    for(let i=0;i<N;i++){const c=document.createElement('canvas'),sc=300/U;c.width=300;c.height=Math.round(H()*sc);draw(c.getContext('2d'),i*U,sc,false);g.appendChild(c)}}
+/* ---------- the buttons below each slide, and the + after the last one ---------- */
+/* Below every slide: a handle (drag it to move the slide, tap it for the menu) and the menu button. They lie over the canvas and follow it. Hidden while something is selected,
+   as the photo's own handles are there, and when the slide is zoomed in past the bottom. */
+const sB=[];
+function slideBtns(){
+  const box=$('sBtns'),z=view.z,w=U*z,y=Math.round((H()-view.y)*z)+4,on=ready&&!sel&&!multi&&!lift&&w>=44&&y>0&&y<=cv.clientHeight-36;
+  if(box.hidden===on)box.hidden=!on;if(!on||sortD)return;
+  box.className=(N<2?'solo ':'')+(w<88&&N>1?'one':'');
+  while(sB.length>N)sB.pop().remove();
+  while(sB.length<N){
+    const i=sB.length,d=document.createElement('div'),b=(c,ic,t)=>{const k=document.createElement('button');k.className='zc '+c;k.innerHTML=ico(ic,20);k.setAttribute('aria-label',t+' slide '+(i+1));d.appendChild(k);return k};
+    d.className='sB';const g=b('sG','grip','Move'),m=b('sM','dots','Menu of');g.setAttribute('aria-haspopup','menu');m.setAttribute('aria-haspopup','menu');
+    m.onclick=()=>slideMenu(i,m);g.onclick=()=>{if(performance.now()-sortT>400)slideMenu(i,g)};sortable(g,i);box.appendChild(d);sB.push(d)}
+  sB.forEach((d,i)=>{const x=(i*U+U/2-view.x)*z,off=x<-60||x>cv.clientWidth+60,t='translate('+x.toFixed(1)+'px,'+y+'px) translateX(-50%)';if(d.hidden!==off)d.hidden=off;if(!off&&d._t!==t)d.style.transform=d._t=t});
 }
-function stripCur(){
-  let cur=null;[...$('strip').children].forEach((b,i)=>{if(!b.classList.contains('th'))return;if(i===curSlide()){b.setAttribute('aria-current','true');cur=b}else b.removeAttribute('aria-current')});
-  if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
+// The round + beside the last slide, in the middle of the part that is visible: 54 wide with 18 on both sides, like SCRL. bounds() keeps these 90 free.
+function addBtn(){
+  const a=$('addS'),z=view.z,x=Math.round((N*U-view.x)*z)+18,t=Math.max(0,-view.y*z),b=Math.min(cv.clientHeight,(H()-view.y)*z),off=!ready||!!(sel||multi||lift)||U*z<44||b-t<54||x<0||x>cv.clientWidth-12,p='translate('+x+'px,'+Math.round((t+b)/2-27)+'px)';
+  if(a.hidden!==off)a.hidden=off;if(!off&&a._t!==p)a.style.transform=a._t=p;
 }
-let stripT=0;
-const stripSoon=()=>{clearTimeout(stripT);stripT=setTimeout(()=>{strip();schedSave()},120)};   // many photos can finish loading at once
-function trayR(){
-  const t=$('tray');t.innerHTML='';
-  pool.forEach(m=>{const b=document.createElement('button');b.setAttribute('aria-label','Use '+m.name);
-    let e;
-    if(m.type==='video'){   // the saved still, cropped square, with a play mark
-      e=mkc(240,240);const x=e.getContext('2d'),v=m.still;x.fillStyle='#5b6577';x.fillRect(0,0,240,240);
-      if(v){const q=Math.max(240/v.width,240/v.height);x.drawImage(v,120-v.width*q/2,120-v.height*q/2,v.width*q,v.height*q)}
-      x.fillStyle='rgba(0,0,0,.5)';x.beginPath();x.arc(120,120,38,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(108,99);x.lineTo(108,141);x.lineTo(143,120);x.fill();
-    }else{e=new Image();e.alt='';e.src=m.url}
-    b.appendChild(e);b.onclick=()=>addMedia([m]);t.appendChild(b)});
+/* Moving a slide: all slides shrink into a row in the middle, the held one follows the finger to the left and right (#sort, pictures of the slides over the canvas), the others make room, and near an edge the row scrolls. */
+let sortD=null,sortT=-1e9;
+function sortable(g,i){
+  let from=null,tm=0;
+  const go=()=>{clearTimeout(tm);if(from&&!sortD)sortStart(i,from.x,from.x0)},end=ok=>{clearTimeout(tm);from=null;if(sortD)sortEnd(ok)};
+  g.onpointerdown=e=>{if(e.button||from||sortD||N<2)return;try{g.setPointerCapture(e.pointerId)}catch(_){}from={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,id:e.pointerId};tm=setTimeout(go,220)};
+  g.onpointermove=e=>{if(!from||e.pointerId!==from.id)return;from.x=e.clientX;from.y=e.clientY;if(sortD)sortMove(e.clientX);else if(Math.hypot(from.x-from.x0,from.y-from.y0)>6)go()};
+  g.onpointerup=e=>{if(from&&e.pointerId===from.id)end(true)};g.onpointercancel=()=>end(false);g.addEventListener('contextmenu',e=>e.preventDefault());
 }
+function sortStart(i,px,x0){
+  fly=null;closeMenu();sortGone();const r=$('stage').getBoundingClientRect(),W=cv.clientWidth,Hs=cv.clientHeight,z=view.z,w0=U*z,h0=H()*z,w=Math.min(w0,W/3.4,Hs*.6*U/H()),h=w*H()/U,box=document.createElement('div');box.id='sort';
+  const el=[...Array(N).keys()].map(k=>{
+    const x=(k*U-view.x)*z,near=x<W&&x+w0>0,c=mkc(near?Math.min(1100,w0*1.5):w*2,1),s=c.width/U;c.height=Math.round(H()*s);draw(c.getContext('2d'),k*U,s,false);
+    c.style.width=w+'px';c.style.height=h+'px';c.style.transform=sortAt(x+w0/2,h0/2-view.y*z,w,h,w0/w);box.appendChild(c);return c});
+  const x=px-r.left;sortD={i,to:i,box,el,w,h,p:w+12,W,x,s:x0-r.left-i*(w+12),l:r.left,yc:cl(h0/2-view.y*z,h/2+8,Hs-h/2-8)};
+  $('stage').appendChild(box);el[i].classList.add('up');box.offsetWidth;navigator.vibrate&&navigator.vibrate(25);sortPlace();
+  const d=sortD;setTimeout(()=>el[i].classList.add('free'),200);
+  d.tm=setInterval(()=>{const last=d.s+(N-1)*d.p,v=d.x>W-60&&last>W-w/2-16?-9:d.x<60&&d.s<w/2+16?9:0;if(v){d.s+=v;sortPlace()}},16);
+}
+const sortAt=(x,y,w,h,s=1)=>'translate('+(x-w*s/2).toFixed(1)+'px,'+(y-h*s/2).toFixed(1)+'px) scale('+s.toFixed(4)+')';
+function sortPlace(){
+  const d=sortD;d.to=cl(Math.round((d.x-d.s)/d.p),0,N-1);
+  slideOrder(d.i,d.to).forEach((k,n)=>{d.el[k].style.transform=k===d.i?sortAt(d.x,d.yc-6,d.w,d.h,1.08):sortAt(d.s+n*d.p,d.yc,d.w,d.h)});
+}
+function sortMove(px){sortD.x=px-sortD.l;sortPlace()}
+function sortEnd(ok){
+  const d=sortD;sortD=null;sortT=performance.now();clearInterval(d.tm);const to=ok?d.to:d.i,o=slideOrder(d.i,to);
+  if(to!==d.i)moveSlides(o,to);else goSlide(to);
+  if(fly){Object.assign(view,fly.b);fly=null}render();   // the real slides are already in place below the pictures, which now grow back to full size
+  const z=view.z,w0=U*z;d.el[d.i].classList.remove('free');d.box.offsetWidth;o.forEach((k,n)=>d.el[k].style.transform=sortAt((n*U+U/2-view.x)*z,(H()/2-view.y)*z,d.w,d.h,w0/d.w));
+  setTimeout(()=>d.box.remove(),230);
+}
+function sortGone(){if(sortD){clearInterval(sortD.tm);sortD=null;sortT=performance.now()}const b=$('sort');if(b)b.remove()}
+/* ---------- the menu of a slide ---------- */
+function closeMenu(){$('slMenu').hidden=$('slBack').hidden=true}
+$('slBack').onclick=closeMenu;   // on click: any earlier, and the tap would also press what is behind it
+function slideMenu(i,b){
+  act=i;sync();const m=$('slMenu'),put=(ic,t,fn,o={})=>{const k=document.createElement('button');k.setAttribute('role','menuitem');k.innerHTML=ico(ic);k.append(t);k.disabled=!!o.off;if(o.red)k.className='danger';k.onclick=()=>{closeMenu();fn()};m.appendChild(k)},line=()=>m.appendChild(document.createElement('hr'));
+  m.innerHTML='';put('addL','Add left',()=>addSlide(i));put('addR','Add right',()=>addSlide(i+1));line();put('dupS','Duplicate',()=>dupSlide(i));line();
+  put('mvL','Move left',()=>stepSlide(i,-1),{off:i<1});put('mvR','Move right',()=>stepSlide(i,1),{off:i>=N-1});line();put('trash',N>1?'Delete':'Clear slide',()=>delSlide(i),{red:1});
+  $('slBack').hidden=m.hidden=false;const r=b.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
+  m.style.left=cl(r.left+r.width/2-w/2,8,innerWidth-w-8)+'px';m.style.top=Math.max($('vh').getBoundingClientRect().width+8,r.top-h-8)+'px';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('slMenu').hidden){e.stopImmediatePropagation();closeMenu()}});
+const CUT=' A photo that ran across two slides is cut now. Undo puts it back.';
+// does a photo or text run over the line in front of slide j?
+const across=j=>layers.some(L=>{if(L.t==='b')return false;const q=bb(L);return L.X-q.w/2<j*U-20&&L.X+q.w/2>j*U+20});
+function roomAt(j){const S=layers.map(slideOf);layers.forEach((L,n)=>{if(S[n]>=j)L.X+=U});N++}   // makes room for a new slide j
+function addSlide(j){const cut=j>0&&j<N&&across(j);save();roomAt(j);sel=null;cropMode=false;goSlide(j);say('Slide added.'+(cut?CUT:''))}
+function dupSlide(i){
+  const cut=i<N-1&&across(i+1);save();const c=layers.filter(L=>slideOf(L)===i).map(L=>({...L,uid:0,X:L.X+U,pile:L.pile?{...L.pile}:L.pile}));
+  roomAt(i+1);layers.push(...c);sel=null;cropMode=false;goSlide(i+1);say('Slide duplicated.'+(cut?CUT:''));
+}
+function stepSlide(i,d){const j=i+d;if(j>=0&&j<N)moveSlides(slideOrder(i,j),j)}
+function delSlide(i){
+  const n=N;save();const S=layers.map(slideOf);layers=layers.filter((L,k)=>S[k]!==i);layers.forEach(L=>{if(L.X>=(i+1)*U)L.X-=U});
+  N=Math.max(1,N-1);sel=null;cropMode=false;goSlide(cl(i,0,N-1));say(n>1?'Slide '+(i+1)+' deleted. Undo brings it back.':'Slide cleared. Undo brings it back.');
+}
+// the old slide numbers in their new order, when slide i goes to place j
+function slideOrder(i,j){const o=[...Array(N).keys()].filter(k=>k!==i);o.splice(j,0,i);return o}
+function moveSlides(order,to){
+  save();const at=[];order.forEach((s,n)=>at[s]=n);let cut=false;
+  layers.forEach(L=>{const s=slideOf(L);if(L.t!=='b'){const q=bb(L),a=cl(Math.floor((L.X-q.w/2+20)/U),0,N-1),b=cl(Math.floor((L.X+q.w/2-20)/U),0,N-1);for(let k=a;k<=b;k++)if(at[k]-k!==at[s]-s)cut=true}L.X+=(at[s]-s)*U});
+  sel=null;cropMode=false;goSlide(to);say(cut?'Moved. A photo that ran across two slides is cut now. Undo puts it back.':'Slide moved');
+}
+// scrolls only the row itself. scrollIntoView can also push the whole page up
+function showIn(row,el){const q=row.getBoundingClientRect(),r=el.getBoundingClientRect();row.scrollLeft+=Math.min(0,r.left-q.left-10)+Math.max(0,r.right-q.right+10)}
 
 /* ---------- sheets and toolbar ---------- */
 const wide=()=>matchMedia('(min-width:700px)').matches;
 function openTool(n){
-  if(n!=='add')repL=null;
+  pickF=false;
   chosen=null;pickSlides();if(n==='layout')drawTemplates();
   tool=(tool===n&&!wide())?null:n;
-  $('sheet').hidden=!tool;$('app').classList.toggle('adding',tool==='add');$('app').classList.toggle('tall',tool==='trim'||tool==='look');
+  $('sheet').hidden=!tool;$('app').classList.toggle('tall',tool==='edit');
   document.querySelectorAll('[data-s]').forEach(d=>d.hidden=d.dataset.s!==tool);
   document.querySelectorAll('#bar button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===tool)));
-  sync();
+  sheetSize();sync();
 }
-document.querySelectorAll('#bar button').forEach(b=>b.onclick=()=>openTool(b.dataset.t));
+// Phone: how high the panel is. The person sets it with the handle, once for Edit, once for all others (share of the app's height, kept in 'ui'). ui.dd: which drop-downs in Edit are open.
+let ui={};
+const sheetK=()=>tool==='edit'?'tall':'rest';
+function sheetSize(){const h=tool&&ui[sheetK()],a=$('app');$('grip').hidden=!tool;a.classList.toggle('sized',h>0);if(h>0)a.style.setProperty('--sh',h*100+'%')}
+{ const p=$('grip'),a=$('app');let g=null,moved=false;
+  p.onpointerdown=e=>{if(g||e.button)return;const h=$('sheet').offsetHeight;moved=false;g={id:e.pointerId,y:e.clientY,h,now:h,max:h+$('stage').offsetHeight-110,v:0,ly:e.clientY,t:e.timeStamp};p.setPointerCapture(e.pointerId)};
+  p.onpointermove=e=>{if(!g||e.pointerId!==g.id)return;const d=e.clientY-g.y,dt=e.timeStamp-g.t;if(!moved&&Math.abs(d)<6)return;moved=true;
+    if(dt>0){g.v=g.v*.4+(e.clientY-g.ly)/dt*.6;g.ly=e.clientY;g.t=e.timeStamp}
+    g.now=cl(g.h-d,0,g.max);a.classList.add('sized');a.style.setProperty('--sh',g.now+'px')};
+  p.onpointerup=e=>{if(!g||e.pointerId!==g.id)return;const q=g;g=null;if(!moved)return;
+    if(q.now<70||(q.v>.75&&e.timeStamp-q.t<80)){openTool(tool);return}   // pulled to the bottom, or a quick pull down: close it, and keep the height for next time
+    ui[sheetK()]=q.now/a.clientHeight;idbSet('ui',ui);sheetSize()};
+  p.onpointercancel=()=>{g=null;sheetSize()};
+  p.onclick=e=>{if(!(e.detail&&moved)&&tool)openTool(tool)};
+}
+document.querySelectorAll('#bar button').forEach(b=>b.onclick=()=>b.dataset.t==='add'?pickMedia():openTool(b.dataset.t));
+// Add has no panel: it opens the device's own menu (library, camera, files) at once. L: the photo to replace. Must be called straight from a tap.
+function pickMedia(L){repL=L||null;const f=$('file');f.value='';f.click()}
 $('saveBtn').onclick=()=>openTool('export');
 function paint(id){const b=$(id);if(!b._get)return;[...b.children].forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===String(b._get()))))}
 const stT=()=>sel&&sel.t==='p'?sel:D;   // style target: the selected photo, or the preset for new photos
-function sync(light){
+function sync(){
   if(multi){sel=null;cropMode=false;multi=multi.filter(L=>layers.includes(L));multiUI()}
   if(sel!==repL)repL=null;
   if(!sel||sel.t!=='p'||!sel.m)cropMode=false;
   const p=sel&&sel.t==='p',t=sel&&sel.t==='t';
   $('empty').hidden=layers.length>0;
+  const lw=Math.min(46,38*U/H());$('lay').style.setProperty('--lw',lw+'px');$('lay').style.setProperty('--lh',lw*H()/U+'px');   // the pictures on the Layout buttons have the shape of the canvas
   $('multiBar').hidden=!multi;
   $('normBar').hidden=cropMode||!!multi;$('cropBar').hidden=!cropMode;
   $('ctxHint').hidden=!!sel;$('stage').classList.toggle('picked',!!sel||!!(multi&&multi.length));
   $('cCrop').hidden=!(p&&sel.m);
-  const isV=!!(p&&sel.m&&sel.m.type==='video');['cPlay','cTrim','cSnd'].forEach(id=>$(id).hidden=!isV);
-  if(isV){const on=sel.m.user;$('cPlay').firstChild.innerHTML=ico(on?'pause':'play');$('cPlay').querySelector('.lb').textContent=on?'Pause':'Play';$('cSnd').firstChild.innerHTML=ico(sel.m.mute?'mute':'sound');$('cSnd').querySelector('.lb').textContent=sel.m.mute?'Muted':'Sound'}
-  $('cLook').hidden=!(p&&sel.m);if(tool==='trim')trimUI();if(tool==='look')lookUI();
-  $('cRep').hidden=!p;$('cEdit').hidden=!t;
+  const isV=!!(p&&sel.m&&sel.m.type==='video');$('cPlay').hidden=!isV;
+  if(isV){need(sel.m);const on=sel.m.user;$('cPlay').firstChild.innerHTML=ico(on?'pause':'play');$('cPlay').querySelector('.lb').textContent=on?'Pause':'Play'}
+  $('cTune').hidden=!(p&&sel.m);if(tool==='edit')editUI();
+  $('cRep').hidden=!p;if(p)$('cRep').querySelector('.lb').textContent=sel.m?'Replace':'Add photo';$('cEdit').hidden=!t;
   ['dup','cPos','del'].forEach(id=>$(id).hidden=!sel);
   if(cropMode&&p){
     const q=sel.w/sel.h;let any=false;
@@ -334,9 +506,9 @@ function sync(light){
   }
   const T=stT();
   $('styTarget').textContent=p?'Editing the selected photo.':'No photo selected: this sets the style for new photos. Select a photo to change just that one.';
-  $('selOnly').hidden=!p;$('selBtns').hidden=!p;$('useDef').hidden=!p;
+  $('selOnly').hidden=!p;$('selBtns').hidden=!p;defUI();
   $('bw').value=T.bw;$('bwV').textContent=Math.round(T.bw);$('rad').value=T.r;$('radV').textContent=Math.round(T.r);
-  if(p){$('zoom').value=sel.cz;$('zoomV').textContent=sel.cz.toFixed(1)+'×';$('soundL').hidden=!(sel.m&&sel.m.type==='video');if(sel.m)$('sound').checked=!sel.m.mute}
+  if(p){$('zoom').value=sel.cz;$('zoomV').textContent=sel.cz.toFixed(1)+'×';}
   if(t){$('tin').value=sel.s;$('tsize').value=sel.size;$('tsizeV').textContent=Math.round(sel.size);$('tcol').value=sel.color;$('tfont').value=sel.f||'sans'}
   $('textCtl').hidden=!t;$('noText').hidden=!!t;
   $('noPos').hidden=!!sel;$('posCtl').hidden=!sel;
@@ -348,15 +520,14 @@ function sync(light){
   ['pano','snap'].forEach(paint);
   $('grad').checked=st.grad;
   const i=curSlide();$('mvL').disabled=i<=0;$('mvR').disabled=i>=N-1;
-  $('prev').hidden=i<=0;$('next').hidden=i>=N-1;
   $('undo').disabled=!hist.length;$('redo').disabled=!redo.length;
-  $('title').textContent=N>1?'Slide '+(i+1)+' of '+N:'Frameroll';
-  if(tool==='export')expUI();
-  dirty=true;if(light)stripCur();else strip();schedSave();
+  if(N>1)$('title').textContent='Slide '+(i+1)+' of '+N;else if(!$('title').firstElementChild)$('title').innerHTML=LOGO;
+  if(tool==='export')expUI();if(tool==='canvas')backUI();
+  dirty=true;schedSave();
 }
 
 /* ---------- adding media ---------- */
-function refit(m){layers.forEach(L=>{if(L.m===m&&L.auto){if(L.drop)atDrop(L);else if(inPile(L))toSlot(L,L.pile);else fitFrame(L,m);delete L.auto}});dirty=true;stripSoon()}
+function refit(m){layers.forEach(L=>{if(L.m===m&&L.auto){if(L.drop)atDrop(L);else if(inPile(L))toSlot(L,L.pile);else fitFrame(L,m);delete L.auto}});dirty=true;schedSave()}
 function fitFrame(L,m){
   const[mw,mh]=sz(m.el),a=mw&&mh?mw/mh:.8,bw=U-2*st.margin,bh=H()-2*st.margin;
   let w=bw,h=w/a;if(h>bh){h=bh;w=h*a}L.w=w;L.h=h;
@@ -401,34 +572,71 @@ function addMedia(list,at){
    If iOS refuses (Low Power Mode), it is tried again on the next tap. */
 const bin=document.createElement('div');bin.id='vids';bin.setAttribute('aria-hidden','true');document.body.appendChild(bin);
 const needTap=new Set();let primeQ=Promise.resolve();
+/* Every loaded video costs the iPad a decoder and memory; with too many of them, healthy videos fail to load. So they are loaded one after the other, a failed one is tried again,
+   and only KEEP stay loaded: the others are parked (m.cold), shown from their still, and loaded again when they are selected, played or exported. */
+const KEEP=4;let useN=0;
+const inEl=m=>!!m.el.getAttribute('src');
+function openV(m){m.used=++useN;if(!inEl(m)){m.el.src=m.url;m.el.load()}}
+function park(m){if(m.gone||!m.still||m.cold||m.user||m.rec||m.hold||!m.el.paused||!inEl(m)||sel&&sel.m===m)return;m.cold=true;m.el.removeAttribute('src');m.el.load()}
+function spare(n=KEEP){const l=pool.filter(m=>m.type==='video'&&inEl(m)).sort((a,b)=>a.used-b.used);for(let i=0;i<l.length-n;i++)park(l[i])}
+const need=m=>m.wp||(!m.gone&&!m.bad&&!m.hurt&&(!m.still||m.cold)?m.wp=prime(m).catch(()=>{}).finally(()=>{m.wp=null}):Promise.resolve());
+// After an error: at the end of the queue, when the other videos are done and can be parked. True when there will be another try.
+function again(m){
+  m.tries=(m.tries||0)+1;m.again=m.tries<6;if(m.type==='video'){stopMix(m);m.el.removeAttribute('src');m.el.load();if(m.still)m.cold=true}
+  const go=()=>sleep(150*m.tries).then(()=>reopen(m)).catch(()=>{});if(m.again){if(m.user||m.type!=='video')go();else primeQ=primeQ.then(go)}return m.again;
+}
+// Loads a photo or video again after an error, with a fresh copy from the database
+async function reopen(m){
+  if(m.wp)await m.wp;if(m.gone)return;if(m.tries>1)spare(0);
+  const r=await idbGet('media:'+m.id).catch(()=>null);if(m.gone)return;
+  if(r&&r.blob){URL.revokeObjectURL(m.url);m.blob=r.blob;m.url=URL.createObjectURL(r.blob)}
+  m.again=false;if(m.type!=='video'){m.el.src=m.url;return}
+  if(!m.hurt&&await isZip(m.blob)){m.hurt=true;await mend(m)}
+  if(m.user){m.user=false;playVid(m)}else return need(m);
+}
+function retry(m){if(m.bad&&!m.gone){m.bad=false;m.tries=0;m.again=true;dirty=true;reopen(m)}}
+cv.addEventListener('click',()=>{if(sel&&sel.m&&sel.m.bad)retry(sel.m)});
 function grab(m){
-  const v=m.el,w=v.videoWidth,h=v.videoHeight;if(!w||v.readyState<2)return false;
+  if(m.cold)return false;const v=m.el,w=v.videoWidth,h=v.videoHeight;if(!w||v.readyState<2)return false;
   const k=Math.min(1,1600/Math.max(w,h)),c=mkc(w*k,h*k),x=c.getContext('2d');x.drawImage(v,0,0,c.width,c.height);
   if(!x.getImageData(c.width>>1,c.height>>1,1,1).data[3])return false;   // nothing was painted yet
-  const first=!m.still;m.still=c;m.bad=false;needTap.delete(m);refit(m);if(first)trayR();return true;
+  m.still=c;m.sv=(m.sv||0)+1;m.stT=m.gT=v.currentTime;m.bad=false;needTap.delete(m);refit(m);return true;
 }
 async function prime(m){
-  if(m.gone||m.still)return;const v=m.el;
-  try{await Promise.race([v.play(),sleep(5000).then(()=>{throw new Error('slow')})])}catch(e){if(!m.gone&&!m.still&&!m.bad){needTap.add(m);dirty=true}return}
-  for(let i=0;i<40&&!m.gone&&!grab(m);i++)await sleep(50);
-  if(m.gone)return;
-  if(!m.still)needTap.add(m);
-  if(!m.user){v.pause();v.currentTime=range(m).s+.05}
+  if(m.gone||m.bad||m.hurt||m.still&&!m.cold)return;const v=m.el;openV(m);if(!m.user)v.muted=true;
+  try{await Promise.race([v.play(),sleep(5000).then(()=>{throw new Error('slow')})])}catch(e){
+    await sleep(80);if(m.gone||m.again||m.bad)return;
+    if(!m.user)v.pause();   // or it would start by itself later
+    if(e.message==='slow'&&!m.still&&(m.tries||0)<3){again(m);return}
+    m.cold=false;if(!m.still){needTap.add(m);dirty=true}return}
+  if(m.cold){if(!m.user&&!m.gone){v.pause();await seekTo(v,m.stT||0)}if(m.again)return;m.cold=false;if(!m.user&&Math.abs((m.gT||0)-(m.stT||0))>.02)grab(m)}   // back to the picture that is shown
+  else{
+    for(let i=0;i<40&&!m.gone&&!m.again&&!grab(m);i++)await sleep(50);
+    if(m.gone||m.again)return;
+    if(!m.still)needTap.add(m);
+    if(!m.user){v.pause();v.currentTime=range(m).s+.05}
+  }
+  if(m.gone)return;m.tries=0;if(scrub!=null&&trimM()===m)showAt(m,scrub);spare();
 }
-const wake=()=>{if(needTap.size){const l=[...needTap];needTap.clear();l.forEach(prime)}};
+const wake=()=>{if(needTap.size){const l=[...needTap];needTap.clear();l.forEach(need)}};
 document.addEventListener('pointerup',wake);document.addEventListener('click',wake);
 function mkEl(m){
-  const fail=()=>{if(m.gone)return;m.bad=true;needTap.delete(m);dirty=true;say('“'+m.name+'” can’t be opened on this device')};
+  const fail=()=>{
+    if(m.gone||m.again||m.type==='video'&&!inEl(m))return;
+    if(again(m))return;
+    m.user=false;m.bad=true;needTap.delete(m);dirty=true;say('“'+m.name+'” can’t be opened on this device');sync()};
   if(m.type==='video'){
     const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;
-    ['muted','playsinline','webkit-playsinline'].forEach(a=>v.setAttribute(a,''));v.preload='auto';m.el=v;
-    v.addEventListener('loadedmetadata',()=>{refit(m);if(!isFinite(v.duration))v.currentTime=1e7});   // some recordings only know their length after a look at the end
-    v.addEventListener('durationchange',()=>{if(tool==='trim'&&sel&&sel.m===m)trimUI()});
+    ['muted','playsinline','webkit-playsinline'].forEach(a=>v.setAttribute(a,''));v.preload='auto';m.el=v;setRate(m);
+    v.addEventListener('loadedmetadata',()=>{v._w=v.videoWidth;v._h=v.videoHeight;refit(m);if(!isFinite(v.duration))v.currentTime=1e7});   // some recordings only know their length after a look at the end
+    v.addEventListener('durationchange',()=>{if(isFinite(v.duration)&&v.duration<1e6)m.dur=v.duration;if(sel&&sel.m===m&&videoTab())trimUI()});
     v.addEventListener('loadeddata',()=>grab(m));
-    v.addEventListener('seeked',()=>{if(v.paused&&!m.rec)grab(m)});
-    v.addEventListener('pause',()=>{if(!m.rec&&!m.gone)grab(m)});
+    v.addEventListener('seeked',()=>{if(v.paused&&!m.rec)grab(m);trimHead()});
+    v.addEventListener('pause',()=>{if(m.rec||m.gone)return;grab(m);const early=performance.now()-m.since<250;setTimeout(()=>{   // stopped by the iPad itself: right at the start it gets a second try, otherwise the button must say Play again
+      if(!m.user||!v.paused||m.gone||m.rec||!inEl(m))return;const end=()=>{pauseVid(m);sync()};if(early&&!m.redo){m.redo=true;v.play().catch(end)}else end()},250)});
     v.addEventListener('error',fail);
-    v.src=m.url;bin.appendChild(v);v.load();primeQ=primeQ.then(()=>prime(m));
+    if(v.requestVideoFrameCallback){m.fr=0;const f=(_,d)=>{if(m.gone)return;m.fr++;m.mt=d.mediaTime;m.hasF=true;if(v.paused&&!m.rec&&m.still)grab(m);v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}   // which frame is on screen
+    bin.appendChild(v);primeQ=primeQ.then(()=>m.hurt?mend(m):0).then(()=>need(m)).catch(()=>{});
   }else{const im=new Image();im.onload=()=>refit(m);im.onerror=fail;im.src=m.url;m.el=im}
 }
 $('file').onchange=e=>{const files=[...e.target.files];e.target.value='';addFiles(files)};
@@ -440,15 +648,14 @@ const ownCopy=async f=>isVid(f)?f:new Blob([await f.arrayBuffer()],{type:f.type}
 async function addFiles(files,at){
   files=files.filter(f=>isVid(f)||isImg(f));if(!files.length)return;
   const wr=[],ms=files.map(f=>{
-    const m={id:++mid,blob:f,url:URL.createObjectURL(f),name:f.name,type:isVid(f)?'video':'image'};
-    mkEl(m);wr.push(ownCopy(f).then(blob=>idbSet('media:'+m.id,{id:m.id,name:m.name,type:m.type,blob}),()=>false));pool.push(m);return m;
+    const m={id:++mid,blob:f,url:URL.createObjectURL(f),name:f.name,type:isVid(f)?'video':'image',wr:true};
+    mkEl(m);wr.push(ownCopy(f).then(blob=>idbSet('media:'+m.id,{id:m.id,name:m.name,type:m.type,blob}),()=>false).then(v=>{m.wr=false;return v}));pool.push(m);return m;
   });
-  addMedia(ms,at);trayR();say(files.length+(files.length>1?' items added to this slide':' item added'));
-  if(!wide()&&tool==='add')openTool('add');
+  addMedia(ms,at);say(files.length+(files.length>1?' items added to this slide':' item added'));
   const ok=(await Promise.all([...wr,saveNow()])).every(Boolean);
   if(!ok)say('This device is out of storage for the app. Some items were not saved. Delete an old project to make room.');
 }
-/* Dragging photos in from another app (iPad: Photos next to Frameroll). One photo lands under the finger, several are piled on that slide. */
+/* Dragging photos in from another app (iPad: Photos next to momento). One photo lands under the finger, several are piled on that slide. */
 function atDrop(L){
   const[mw,mh]=sz(L.m.el),a=mw&&mh?mw/mh:.8,s=Math.min(U,H()/1.2)*.5;let w=s,h=w/a;if(h>s*1.2){h=s*1.2;w=h*a}
   Object.assign(L,{w,h,X:L.drop.x,Y:L.drop.y});if(mw)L.drop=null;
@@ -462,6 +669,7 @@ const dropMark=on=>{clearTimeout(leaveT);zone.classList.toggle('on',on);$('stage
 const onSlide=e=>{const r=cv.getBoundingClientRect(),l=toL(e);return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom&&l.x>=0&&l.x<N*U&&l.y>=0&&l.y<=H()?l:null};
 function takeDrop(files,at){
   clearTimeout(emptyT);dropMark(false);if(!files.length)return false;
+  const z=files.find(f=>/\.zip$/i.test(f.name)||f.type==='application/zip');if(z){openBackup(z);return true}   // a backup
   if(!files.some(f=>isVid(f)||isImg(f)))say('Only photos and videos can be dropped here'+(files[0].type?' (this was '+files[0].type+')':''));else addFiles(files,at);
   return true;
 }
@@ -484,12 +692,13 @@ document.addEventListener('pointerdown',()=>{if(zone.classList.contains('on'))dr
 
 /* ---------- storage (auto-save) ----------
    IndexedDB store 'kv':  p:<pid> project data   m:<pid> {id,updated,thumb}   media:<id> photo or video (ids are unique across projects)   cur last open pid */
+// The app was called Frameroll until version 7.19. The storage, the lock and the file inside a backup keep that name, so projects and backups from before still open.
 const idb=new Promise((res,rej)=>{const r=indexedDB.open('frameroll',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const idbOp=(mode,fn)=>idb.then(db=>new Promise((res,rej)=>{const tx=db.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=tx.onabort=()=>rej(tx.error)}));
 const idbSet=(k,v)=>idbOp('readwrite',s=>s.put(v,k)).then(()=>true,()=>false);
 const idbGet=k=>idbOp('readonly',s=>s.get(k));
 let saveT=0,pid=0,stored=false,switching=false,lastThumb=null;   // stored: this project already exists in the database
-const projData=()=>({N,act,st:{...st},D:{...D},ex:{...ex},pool:pool.map(m=>m.id),layers:layers.map(L=>({...L,m:L.m?L.m.id:null})),mutes:Object.fromEntries(pool.map(m=>[m.id,!!m.mute])),trims:Object.fromEntries(pool.filter(m=>m.t0||m.len).map(m=>[m.id,[m.t0||0,m.len||0]]))});
+const projData=()=>({N,act,st:{...st},D:{...D},ex:{...ex},pool:pool.map(m=>m.id),layers:layers.map(L=>({...L,m:L.m?L.m.id:null})),mutes:Object.fromEntries(pool.map(m=>[m.id,!!m.mute])),trims:Object.fromEntries(pool.filter(m=>m.t0||m.len).map(m=>[m.id,[m.t0||0,m.len||0]])),vols:Object.fromEntries(pool.filter(m=>volOf(m)!==1).map(m=>[m.id,m.vol])),rates:Object.fromEntries(pool.filter(m=>rateOf(m)!==1).map(m=>[m.id,m.rate])),steady:Object.fromEntries(pool.filter(m=>m.sb).map(m=>[m.id,{...m.sb}]))});
 // cover picture = the first slide. While its photos are still loading, the previous cover is kept.
 function cover(){
   if(layers.some(L=>L.t==='p'&&L.m&&Math.abs(L.X-U/2)<(U+Math.hypot(L.w,L.h))/2&&!shown(L.m)&&!L.m.bad))return lastThumb;
@@ -500,7 +709,19 @@ function saveNow(){
   clearTimeout(saveT);if(!ready)return Promise.resolve(true);
   if(!stored&&!layers.length&&!pool.length&&N===1)return Promise.resolve(true);   // an untouched new project is not worth keeping
   const id=pid,p=projData(),m={id,updated:Date.now(),thumb:cover()};stored=true;
-  return idbOp('readwrite',s=>{s.put(p,'p:'+id);s.put(m,'m:'+id);s.put(id,'cur')}).then(()=>true,()=>false);
+  return idbOp('readwrite',s=>{s.put(p,'p:'+id);s.put(m,'m:'+id);s.put(id,'cur')}).then(()=>{if(!document.hidden)tidy();return true},()=>false);
+}
+/* Photos and videos that are on no slide any more are deleted, as soon as Undo and Redo can't bring them back either: after 50 more steps, when another project is opened (leave),
+   or when the app was closed, because the steps are not stored. Not while a second window is open, as the photo may still be on a slide there: every window holds the lock 'frameroll'. */
+if(navigator.locks)navigator.locks.request('frameroll',{mode:'shared'},()=>new Promise(()=>{})).catch(()=>{});
+const alone=async()=>{try{return(await navigator.locks.query()).held.filter(l=>l.name==='frameroll').length===1}catch(e){return false}};
+function unused(leave){const k=new Set();(leave?[{layers}]:[{layers},...hist,...redo]).forEach(s=>s.layers.forEach(L=>L.m&&k.add(L.m)));return pool.filter(m=>!k.has(m)&&!m.wr&&!m.hurt)}   // wr, hurt: its file is just being written
+async function tidy(leave){
+  if(!unused(leave).length||!await alone()||!ready||busy)return;
+  const id=pid,l=unused(leave);pool=pool.filter(m=>!l.includes(m));const p=projData();
+  try{await idbOp('readwrite',s=>{s.put(p,'p:'+id);l.forEach(m=>{s.delete('media:'+m.id);s.delete('stab:'+m.id)})})}
+  catch(e){if(pid===id)pool.push(...l);return}   // nothing was deleted; the next save tries again
+  l.forEach(dropM);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 window.addEventListener('pagehide',()=>saveNow());
@@ -510,45 +731,62 @@ async function migrate(){
   const ids=(await idbOp('readonly',s=>s.getAllKeys())).map(String).filter(k=>k.startsWith('media:')).map(k=>+k.slice(6));
   await idbOp('readwrite',s=>{s.put({...old,pool:ids},'p:1');s.put({id:1,updated:Date.now(),thumb:null},'m:1');s.put(1,'cur');s.delete('proj')});
 }
+/* The user's own defaults for new projects: record 'defs' {margin,gap,bw,bc,r}. Projects that exist keep their own values. */
+let defs={};const some=(o,k)=>Object.fromEntries(k.filter(n=>o[n]!=null).map(n=>[n,o[n]]));
+const freshSet=()=>{Object.assign(st,ST0,some(defs,['margin','gap']));Object.assign(D,D0,some(defs,['bw','bc','r']))};
+async function saveDefs(o,txt){defs={...defs,...o};say(await idbSet('defs',defs)?txt:'Couldn’t save. The device may be out of storage.');sync()}
+function defUI(){
+  const same=o=>Object.entries(o).every(([k,v])=>v===(defs[k]!=null?defs[k]:k in D0?D0[k]:ST0[k])),T=stT();
+  [['layDef',same({margin:st.margin,gap:st.gap})],['useDef',same({bw:T.bw,bc:T.bc,r:T.r})&&D.bw===T.bw&&D.bc===T.bc&&D.r===T.r]].forEach(([id,on])=>{$(id).disabled=on;$(id).textContent=on?'This is the default':'Save as default'});
+}
+$('layDef').onclick=()=>saveDefs({margin:st.margin,gap:st.gap},'Saved. New projects start with this margin and gap.');
+$('useDef').onclick=()=>{const{bw,bc,r}=stT();Object.assign(D,{bw,bc,r});schedSave();saveDefs({bw,bc,r},'Saved. New photos and new projects start with this style.')};
+['margin','gap','bw','rad'].forEach(i=>$(i).addEventListener('input',defUI));
+function dropM(m){stopMix(m);forget(m);m.gone=true;m.buf=m.fit=null;needTap.delete(m);m.el.onload=null;if(m.type==='video'){m.el.pause();m.el.removeAttribute('src');m.el.load();m.el.remove()}URL.revokeObjectURL(m.url)}
 function blank(){
-  pool.forEach(m=>{m.gone=true;needTap.delete(m);m.el.onload=null;if(m.type==='video'){m.el.pause();m.el.remove()}URL.revokeObjectURL(m.url)});
-  pool=[];layers=[];N=1;act=0;sel=null;multi=null;repL=null;cropMode=false;lift=null;drag=null;dropLooks();pinch=null;hist=[];redo=[];pending=null;guides=[];lastThumb=null;
-  Object.assign(st,ST0);Object.assign(D,D0);
+  pool.forEach(dropM);
+  pool=[];layers=[];N=1;act=0;sel=null;multi=null;repL=null;cropMode=false;lift=null;drag=null;dropLooks();lookSrc=null;lookThumbs='';film0=null;pickF=false;pinch=null;hist=[];redo=[];pending=null;guides=[];lastThumb=null;
+  freshSet();
 }
 // Everything is read before the open project is touched, so a failed read leaves things as they are.
 async function loadProject(id){
   const p=await idbGet('p:'+id);if(!p||!p.layers)throw new Error('missing');
   const recs=await Promise.all((p.pool||[]).map(k=>idbGet('media:'+k)));
-  const meta=await idbGet('m:'+id);
+  const hurt=await Promise.all(recs.map(r=>r&&r.blob&&r.type==='video'?isZip(r.blob):false));
+  const paths=await Promise.all((p.pool||[]).map(k=>p.steady&&p.steady[k]?idbGet('stab:'+k):null)),meta=await idbGet('m:'+id);
   blank();
-  recs.forEach(r=>{if(r&&r.blob){const m={...r,url:URL.createObjectURL(r.blob),mute:!!(p.mutes&&p.mutes[r.id])};if(p.trims&&p.trims[r.id])[m.t0,m.len]=p.trims[r.id];mkEl(m);pool.push(m)}});
+  recs.forEach((r,ri)=>{if(r&&r.blob){const m={...r,hurt:hurt[ri],url:URL.createObjectURL(r.blob),mute:!!(p.mutes&&p.mutes[r.id])};if(p.vols&&p.vols[r.id]!=null)m.vol=p.vols[r.id];if(p.rates&&p.rates[r.id])m.rate=p.rates[r.id];if(p.trims&&p.trims[r.id])[m.t0,m.len]=p.trims[r.id];const sp=paths[(p.pool||[]).indexOf(r.id)];if(sp){m.sb=p.steady[r.id];m.path=sp}mkEl(m);pool.push(m)}});
   N=p.N;act=p.act;Object.assign(st,p.st);Object.assign(D,p.D);Object.assign(ex,p.ex);
-  layers=p.layers.map(L=>({fx:0,fy:0,...L,m:L.m?(pool.find(m=>m.id===L.m)||null):null}));
+  layers=p.layers.map(L=>({fx:0,fy:0,...L,look:newLook(L.look),m:L.m?(pool.find(m=>m.id===L.m)||null):null}));
   pid=id;stored=true;lastThumb=meta&&meta.thumb||null;
 }
 const newPid=()=>Date.now();
-function shownProject(){trayR();fitSlide(curSlide());sync()}
+function shownProject(){fitSlide(curSlide());sync()}
 // id=null starts a new project
 async function openProject(id){
   if(switching||busy)return;
   if(id===pid){closeProjects();return}
-  switching=true;
+  switching=true;const was=pid;
   try{
     if(!await saveNow()){say('Couldn’t save this project, so it stays open. The device may be out of storage.');closeProjects();return}
-    ready=false;clearTimeout(saveT);
+    await tidy(true);ready=false;clearTimeout(saveT);
     if(id==null){blank();pid=newPid();stored=false}else await loadProject(id);
     ready=true;shownProject();closeProjects();
-    if(id==null)openAdd();else saveNow();
-  }catch(e){ready=true;closeProjects();say('Couldn’t open that project')}
+    if(id!=null)saveNow();return true;
+  }catch(e){
+    console.error(e);
+    if(!ready){   // the project that was open may be half gone from memory: bring it back, or go on under a new number, so that saving can never overwrite it
+      let ok=false;try{await loadProject(was);ok=true}catch(_){}
+      if(!ok){blank();pid=newPid();stored=false}ready=true;shownProject()}
+    closeProjects();say('Couldn’t open that project ('+(e&&e.message||'unknown')+')')}
   finally{switching=false}
 }
-function openAdd(){if(tool!=='add')openTool('add')}
 async function deleteProject(id){
   if(switching||busy)return;switching=true;
   if(id===pid){ready=false;clearTimeout(saveT)}   // no autosave may bring it back
   try{
     const p=await idbGet('p:'+id);
-    await idbOp('readwrite',s=>{((p&&p.pool)||[]).forEach(k=>s.delete('media:'+k));s.delete('p:'+id);s.delete('m:'+id)});
+    await idbOp('readwrite',s=>{((p&&p.pool)||[]).forEach(k=>{s.delete('media:'+k);s.delete('stab:'+k)});s.delete('p:'+id);s.delete('m:'+id)});
     if(id===pid){
       const next=(await projList())[0];
       let ok=false;if(next)try{await loadProject(next.id);ok=true}catch(e){}
@@ -582,7 +820,7 @@ async function drawProjects(){
 }
 async function showProjects(){
   if(switching)return;if(busy){say('Wait until the export is finished');return}
-  layers.forEach(L=>{if(L.m&&L.m.type==='video')L.m.el.pause()});
+  pool.forEach(m=>{if(m.type==='video')pauseVid(m)});
   await saveNow();await drawProjects();$('projects').hidden=false;$('app').inert=true;$('projClose').focus({preventScroll:true});
 }
 function closeProjects(){$('projects').hidden=true;$('app').inert=false}
@@ -590,16 +828,186 @@ $('projBtn').onclick=$('newProj').onclick=showProjects;$('projClose').onclick=cl
 async function startUp(){
   pid=newPid();
   try{
-    await migrate();
+    await Promise.race([tmpGone(),sleep(800)]);   // left over when the app was closed while copying
+    defs=await idbGet('defs')||{};ui=await idbGet('ui')||{};freshSet();await migrate();
     const keys=(await idbOp('readonly',s=>s.getAllKeys())).map(String);
     mid=Math.max(0,...keys.filter(k=>k.startsWith('media:')).map(k=>+k.slice(6)));
     const cur=await idbGet('cur');let ids=(await projList()).map(m=>m.id);if(ids.includes(cur))ids=[cur,...ids.filter(i=>i!==cur)];
     if(ids.length)await loadProject(ids[0]);
-    trayR();
   }catch(e){say('Couldn’t open your last project. It is still under Projects.')}
 }
 
+/* ---------- backup files ----------
+   A backup is an ordinary zip (nothing is compressed): frameroll.json plus every photo and video under media/. Blobs are put together without reading them into memory at once. */
+const CRC=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^c>>>1:c>>>1;CRC[i]=c>>>0}
+async function crcOf(blob,tick){let c=~0;for(let o=0;o<blob.size;o+=4e6){const a=new Uint8Array(await blob.slice(o,o+4e6).arrayBuffer());for(let i=0;i<a.length;i++)c=CRC[(c^a[i])&255]^c>>>8;if(tick)tick(a.length)}return~c>>>0}
+const le=(...f)=>{const a=new Uint8Array(f.reduce((t,x)=>t+x[1],0)),d=new DataView(a.buffer);let o=0;f.forEach(([v,n])=>{n===4?d.setUint32(o,v,true):d.setUint16(o,v,true);o+=n});return a};
+async function makeZip(files,tick){   // [{name,blob}]
+  const enc=new TextEncoder(),out=[],dir=[],d=new Date(),tm=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,dt=(d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate();let at=0,ds=0;
+  for(const f of files){
+    const n=enc.encode(f.name),c=await crcOf(f.blob,tick),s=f.blob.size,mid2=[[20,2],[2048,2],[0,2],[tm,2],[dt,2],[c,4],[s,4],[s,4],[n.length,2],[0,2]];
+    out.push(le([0x04034b50,4],...mid2),n,f.blob);const h=le([0x02014b50,4],[20,2],...mid2,[0,2],[0,2],[0,2],[0,4],[at,4]);dir.push(h,n);ds+=h.length+n.length;at+=30+n.length+s;
+  }
+  if(at+ds>4.2e9)throw new Error('big');
+  const z=new Blob([...out,...dir,le([0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[ds,4],[at,4],[0,2])],{type:'application/zip'});if(z.size!==at+ds+22)throw new Error('size');return z;
+}
+/* A Blob of its own with the content of a zip entry. Never put a slice of a file into IndexedDB: Safari then stores the WHOLE file, and after a restart the video reads as garbage.
+   Big ones go through a temporary file in the browser's private folder, so they don't have to fit into memory. */
+let tmpN=0;const TMP='restore',tmpOf=new WeakMap();
+async function tmpGone(b){try{const d=await navigator.storage.getDirectory(),l=[];if(b)l.push(tmpOf.get(b));else for await(const k of d.keys())if(k.startsWith(TMP))l.push(k);for(const n of l)if(n)await d.removeEntry(n)}catch(e){}}
+async function solid(z,type,big=6e7){
+  const whole=n=>{if(n!==z.size)throw new Error('cut')};
+  const tmp=TMP+Date.now()+'-'+(++tmpN);
+  if(z.size>big&&navigator.storage&&navigator.storage.getDirectory&&window.Worker){
+    const u=URL.createObjectURL(new Blob([`let h,at=0;onmessage=async e=>{const d=e.data;try{
+      if(d.n){const f=await(await navigator.storage.getDirectory()).getFileHandle(d.n,{create:true});h=await f.createSyncAccessHandle();await h.truncate(0);at=0}
+      else if(d.b){if(h.write(d.b,{at})!==d.b.byteLength)throw new Error('full');at+=d.b.byteLength}else{await h.flush();await h.close()}postMessage('')}catch(x){postMessage(x.name+' '+x.message)}}`],{type:'text/javascript'})),w=new Worker(u);
+    const ask=(m,t)=>new Promise((y,n)=>{w.onmessage=e=>e.data?n(new Error(e.data)):y();w.onerror=()=>n(new Error('worker'));w.postMessage(m,t||[])});
+    try{
+      await ask({n:tmp});let n=0;for await(const b of z.parts()){const k=b.byteLength;await ask({b},[b.buffer]);n+=k}await ask({});whole(n);
+      const b=new Blob([await(await(await navigator.storage.getDirectory()).getFileHandle(tmp)).getFile()],{type});tmpOf.set(b,tmp);return b;
+    }catch(e){if(/quota|full/i.test(e.message))throw new Error('full');if(e.message==='cut')throw e}   // otherwise try it in memory
+    finally{w.terminate();URL.revokeObjectURL(u)}
+  }
+  const l=[];let n=0;for await(const b of z.parts()){l.push(new Blob([b]));n+=b.byteLength}whole(n);return new Blob(l,{type});
+}
+const isZip=async b=>{try{return new DataView(await b.slice(0,4).arrayBuffer()).getUint32(0,true)===0x04034b50}catch(e){return false}};
+/* Reads a backup from entry to entry instead of by its table of contents. Up to 7.10, videos over 150 MB were stored as a slice, and Safari kept the whole backup file in their place.
+   Such a record (r.blob.size is right, but the content is the backup from its first byte) still holds the video, and a backup made from it has whole backups where its videos should be. */
+async function walkZip(f,p=0){
+  const o=new Map(),at=async(a,n)=>new DataView(await f.slice(a,a+n).arrayBuffer()),sig=async a=>{const d=await at(a,4);return d.byteLength<4?0:d.getUint32(0,true)};
+  for(;;){
+    const h=await at(p,30);if(h.byteLength<30||h.getUint32(0,true)!==0x04034b50)break;
+    const cs=h.getUint32(18,true),size=h.getUint32(22,true),nl=h.getUint16(26,true),s=p+30+nl+h.getUint16(28,true),name=new TextDecoder().decode(await f.slice(p+30,p+30+nl).arrayBuffer());
+    if(h.getUint16(8,true))break;   // packed by another program
+    let e={size,parts:async function*(){for(let i=0;i<cs;i+=8e6)yield new Uint8Array(await f.slice(s+i,s+Math.min(cs,i+8e6)).arrayBuffer())}},next=s+cs;
+    if(!name.endsWith('.json')&&await sig(s)===0x04034b50){const q=await walkZip(f,s);e=[...q.o.values()].find(x=>x.size===size);next=q.end}
+    if(e)o.set(name,e);p=next}
+  while(await sig(p)===0x02014b50){const d=await at(p,46);p+=46+d.getUint16(28,true)+d.getUint16(30,true)+d.getUint16(32,true)}
+  return{o,end:await sig(p)===0x06054b50?p+22:p};
+}
+async function healthy(r){   // a record from the database -> the video itself, or null when it can't be saved
+  if(r.type!=='video'||!await isZip(r.blob))return r.blob;
+  try{const e=[...(await walkZip(r.blob)).o.values()].find(x=>x.size===r.blob.size);if(!e)return null;
+    const b=await solid(e,r.blob.type);if(await isZip(b))return null;
+    if(!await idbSet('media:'+r.id,{...r,blob:b}))return b;   // no room to keep it: good for now, tried again next time
+    tmpGone(b);return(await idbGet('media:'+r.id)).blob}catch(e){console.error(e);return null}
+}
+async function mend(m){
+  const r=await idbGet('media:'+m.id).catch(()=>null),b=r&&r.blob&&await healthy(r);m.hurt=false;if(m.gone)return;
+  if(b){URL.revokeObjectURL(m.url);m.blob=b;m.url=URL.createObjectURL(b);say('A video that an older version had damaged is repaired')}
+  else{m.bad=true;say('“'+m.name+'” is damaged and can’t be repaired. Select it and tap Replace.')}dirty=true;
+}
+const twin=async(a,b)=>{const t=async x=>new Uint8Array(await new Blob([await x.slice(0,32).arrayBuffer(),await x.slice(-32).arrayBuffer()]).arrayBuffer()).join();return a.size===b.size&&await t(a)===await t(b)};
+async function readZip(f){   // name -> {size, parts()}
+  const tail=new DataView(await f.slice(Math.max(0,f.size-66000)).arrayBuffer());let e=tail.byteLength-22;while(e>=0&&tail.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('nozip');
+  const size=tail.getUint32(e+12,true),off=tail.getUint32(e+16,true),d=new DataView(await f.slice(off,off+size).arrayBuffer()),dec=new TextDecoder(),o=new Map();
+  if(size&&(d.byteLength<4||d.getUint32(0,true)!==0x02014b50)){const w=(await walkZip(f)).o;if(w.size)return w}
+  for(let p=0;p+46<=d.byteLength&&d.getUint32(p,true)===0x02014b50;){
+    const how=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),at=d.getUint32(p+42,true),name=dec.decode(new Uint8Array(d.buffer,p+46,nl));
+    o.set(name,{size:d.getUint32(p+24,true),parts:async function*(){   // the content, piece by piece
+      const h=new DataView(await f.slice(at,at+30).arrayBuffer()),s=at+30+h.getUint16(26,true)+h.getUint16(28,true);
+      if(!how){for(let i=0;i<cs;i+=8e6)yield new Uint8Array(await f.slice(s+i,s+Math.min(cs,i+8e6)).arrayBuffer());return}
+      if(how!==8||typeof DecompressionStream==='undefined')throw new Error('packed');
+      const r=f.slice(s,s+cs).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();for(;;){const q=await r.read();if(q.done)return;yield q.value}}});
+    p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true)}
+  return o;
+}
+let bkFileOut=null,bkStop=false,bkIds=[];
+const mb=n=>n<1e6?Math.max(1,Math.round(n/1e3))+' KB':n<1e9?(n/1e6).toFixed(n<1e7?1:0)+' MB':(n/1e9).toFixed(1)+' GB';
+function bkShow(t,txt,p,done){$('bkTitle').textContent=t;$('bkTxt').textContent=txt;$('bkBar').parentElement.hidden=p==null;$('bkBar').style.width=(p||0)*100+'%';$('bkSave').hidden=done!=='save';$('bkClose').hidden=done==='wait';$('bkClose').textContent=done==='ok'?'OK':done==='save'?'Close':'Cancel';$('bkBox').hidden=false}
+$('bkClose').onclick=()=>{bkStop=true;bkFileOut=null;$('bkBox').hidden=true};
+async function backUp(ids){
+  if(busy||switching)return;bkStop=false;bkFileOut=null;bkIds=ids;bkShow('Making the backup','Collecting your photos and videos…',0);
+  try{
+    if(!await saveNow())throw new Error('save');
+    const J={app:'frameroll',v:1,made:Date.now(),projects:[],templates:[],looks:myLooks,lens,defs},files=[],ext=b=>({'image/jpeg':'jpg','image/png':'png','image/heic':'heic','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm'})[b.type]||'bin';
+    const keys=(await idbOp('readonly',s=>s.getAllKeys())).map(String);if(ids===null){bkIds=ids=keys.filter(k=>k.startsWith('p:')).map(k=>+k.slice(2));J.templates=(await Promise.all(keys.filter(k=>k.startsWith('t:')).map(idbGet))).filter(Boolean)}
+    let lost=0;
+    for(const id of ids){
+      const data=await idbGet('p:'+id),meta=await idbGet('m:'+id);if(!data)continue;const q={id,updated:meta&&meta.updated||0,thumb:meta&&meta.thumb||null,data,media:[],stab:{}};
+      const on=new Set(data.layers.map(L=>L.m));data.pool=(data.pool||[]).filter(k=>on.has(k));   // not what was taken off the slides
+      for(const k of data.pool){const r=await idbGet('media:'+k);if(r&&r.blob)r.blob=await healthy(r);if(!r||!r.blob){lost++;continue}const name='media/'+k+'.'+ext(r.blob);q.media.push({id:k,name:r.name,type:r.type,mime:r.blob.type,file:name});files.push({name,blob:r.blob});const sp=data.steady&&data.steady[k]&&await idbGet('stab:'+k);if(sp)q.stab[k]=sp}
+      J.projects.push(q);if(bkStop)return;
+    }
+    if(!J.projects.length){bkShow('Nothing to back up yet','Add some photos to a project first.',null,'ok');return}
+    files.unshift({name:'frameroll.json',blob:new Blob([JSON.stringify(J)],{type:'application/json'})});
+    const all=files.reduce((t,f)=>t+f.blob.size,0);let n=0;
+    const z=await makeZip(files,k=>{if(bkStop)throw new Error('stop');n+=k;bkShow('Making the backup',mb(n)+' of '+mb(all),n/all)});if(bkStop)return;
+    const d=new Date(),p2=v=>String(v).padStart(2,'0');bkFileOut=new File([z],'momento backup '+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+'.'+p2(d.getMinutes())+'.zip',{type:'application/zip'});
+    bkShow(lost?'Your backup is ready, but not complete':'Your backup is ready',J.projects.length+(J.projects.length>1?' projects, ':' project, ')+mb(z.size)+'. Tap below, then choose Save to Files. iCloud Drive keeps it safe even if this iPad or iPhone is lost.'+' If you tap the file in the Files app it gets unpacked; that is not needed.'+(lost?' '+lost+(lost>1?' photos or videos':' photo or video')+' could not be read and are missing in it.':''),null,'save');
+  }catch(e){if(!bkStop&&e.message!=='stop')bkShow('The backup didn’t work',e.message==='big'?'It would be larger than 4 GB. Please back up your projects one at a time.':'Something could not be read or saved. Nothing in the app was changed.',null,'ok')}
+}
+$('bkSave').onclick=async()=>{
+  const f=bkFileOut;if(!f)return;
+  const done=()=>{const t={};bkIds.forEach(i=>t[i]=Date.now());idbGet('backed').then(o=>idbSet('backed',{...o,...t})).then(backUI)};
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});done();$('bkBox').hidden=true;say('Backup saved');return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);done();$('bkBox').hidden=true;say('Backup downloaded');
+};
+$('bkOne').onclick=$('bkExp').onclick=()=>backUp([pid]);$('bkAll').onclick=()=>backUp(null);$('bkOpen').onclick=()=>$('bkFile').click();
+$('bkFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openBackup(f)};
+// Always adds; projects that are already here are never replaced.
+async function openBackup(f){
+  if(busy||switching)return;bkStop=false;bkShow('Opening the backup','Reading the file…',0,'wait');const wrote=[];let made=[];switching=true;
+  try{
+    if(/^(image|video)\//.test(f.type)||/\.(png|jpe?g|heic|mov|mp4|webm)$/i.test(f.name))throw new Error('pic');if(/\.json$/i.test(f.name))throw new Error('unpacked');
+    const z=await readZip(f),name=[...z.keys()].find(k=>/(^|\/)frameroll\.json$/.test(k)&&!k.startsWith('__MACOSX'));if(!name)throw new Error('nozip');
+    const root=name.slice(0,-14),J=JSON.parse(await(await solid(z.get(name),'',Infinity)).text());if(J.app!=='frameroll'||!Array.isArray(J.projects))throw new Error('nozip');if(J.v>1)throw new Error('new');
+    const keys=new Set((await idbOp('readonly',s=>s.getAllKeys())).map(String)),total=J.projects.reduce((t,p)=>t+p.media.length,0);let n=0,lost=0;
+    for(const p of J.projects){
+      let id=p.id;while(!id||keys.has('p:'+id)||id===pid)id=Date.now()+Math.floor(Math.random()*1e6);keys.add('p:'+id);const map={};
+      for(const q of p.media){
+        const g=z.get(root+q.file);if(!g){lost++;continue}const b=await solid(g,q.mime);if(q.type==='video'&&await isZip(b)){lost++;await tmpGone(b);continue}const nid=++mid;
+        const l=[['media:'+nid,{id:nid,name:q.name,type:q.type,blob:b}]];if(p.stab&&p.stab[q.id])l.push(['stab:'+nid,p.stab[q.id]]);
+        for(const[k,v]of l){if(!await idbSet(k,v))throw new Error('full');wrote.push(k)}map[q.id]=nid;if(!await twin((await idbGet('media:'+nid)).blob,b))throw new Error('copy');if(tmpOf.has(b))await tmpGone(b);bkShow('Opening the backup','Copying photo or video '+(++n)+' of '+total,n/Math.max(1,total),'wait')}
+      const re=o=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>map[k]).map(([k,v])=>[map[k],v])),d=p.data;
+      const data={...d,pool:(d.pool||[]).map(k=>map[k]).filter(Boolean),layers:d.layers.map(L=>({...L,m:L.m?map[L.m]||null:null})),mutes:re(d.mutes),trims:re(d.trims),vols:re(d.vols),rates:re(d.rates),steady:re(d.steady)};
+      for(const[k,v]of[['p:'+id,data],['m:'+id,{id,updated:p.updated||Date.now(),thumb:p.thumb}]]){if(!await idbSet(k,v))throw new Error('full');wrote.push(k)}made.push(id);
+    }
+    for(const t of J.templates||[])if(!keys.has('t:'+t.id))await idbSet('t:'+t.id,t);
+    const lk=new Set(myLooks.map(lookKey));(J.looks||[]).map(newLook).forEach(k=>{if(!lk.has(lookKey(k)))myLooks=[...myLooks,k]});idbSet('looks',myLooks);lens=[...new Set([...lens,...(J.lens||[])])];idbSet('lens',lens);if(J.defs&&!Object.keys(defs).length&&J.projects.length>1){defs=J.defs;idbSet('defs',defs)}
+    switching=false;bkShow(made.length>1?made.length+' projects are back':'Your project is back',(made.length>1?'You find them under Projects.':'It opens now.')+' Your other projects were not changed.'+(lost?' '+lost+(lost>1?' photos or videos are':' photo or video is')+' missing or damaged in this backup.':''),null,'ok');
+    if(made.length>1)await drawProjects();else if(made.length&&!await openProject(made[0]))bkShow('Your project is saved, but didn’t open','You find it under Projects. If it doesn’t open there either, please send me a picture of this message.',null,'ok');
+  }catch(e){
+    console.error(e);if(wrote.length)await idbOp('readwrite',s=>wrote.forEach(k=>s.delete(k))).catch(()=>{});   // all or nothing
+    tmpGone();const zip='Choose the zip file that “Back up this project” made. ';
+    bkShow('This backup can’t be opened',e.message==='full'?'There is not enough free space on this device. Nothing was changed.':e.message==='new'?'It was made with a newer version. Close and reopen the app to update it, then try again.':e.message==='pic'?'This is a finished picture or video from Export. It can’t be turned back into a project. '+zip:e.message==='unpacked'?'This backup was unpacked. '+zip+'If you only have the folder, hold it in the Files app and choose Compress, then open that zip.':e.message==='cut'?'The file is not complete. If it is in iCloud Drive, wait until it has finished downloading, then try again.':e.message==='nozip'?'This file is not a momento backup, or it is not complete. '+zip:'Something went wrong while reading it. Nothing was changed. (Details: '+(e.name||'')+' '+(e.message||e)+')',null,'ok');
+  }finally{switching=false}
+}
+async function backUI(){let t=0;try{t=(await idbGet('backed')||{})[pid]||0}catch(e){}$('bkNote').textContent=t?'Last backup of this project: '+new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+'.':'No backup of this project yet. Clearing Safari’s data would erase it.'}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});   // asks the browser not to clear the projects by itself
+
 /* ---------- pointer interaction ---------- */
+/* The + of every empty frame is a real button over the canvas (like the Add button), because the photo menu opens only from a click. Any other touch on it belongs to the canvas: tapOnly().
+   Safari on iPhone and iPad drops a click when something new to tap (a toolbar) appears between touching and the click. So nothing is shown before it: see waitFill(). */
+const fB=[];let fP=null;   // fP: the finger on a + (of a frame, or the one after the last slide)
+function frameBtns(){
+  const z=view.z;let n=0;
+  if(ready&&!multi&&!lift&&!cropMode)for(const L of layers){
+    if(L.t!=='p'||L.m)continue;const w=Math.min(64,Math.min(L.w,L.h)*z*.44),x=(L.X-view.x)*z,y=(L.Y-view.y)*z;
+    if(w<28||x<-w||y<-w||x>cv.clientWidth+w||y>cv.clientHeight+w||topHit(L.X,L.Y)!==L||sel&&sel!==L&&hitH(sel,L.X,L.Y))continue;
+    const b=fB[n]||(fB[n]=frameBtn()),t='translate('+(x-w/2).toFixed(1)+'px,'+(y-w/2).toFixed(1)+'px)',s=w.toFixed(1)+'px';n++;b._L=L;if(b._t!==t)b.style.transform=b._t=t;if(b._s!==s)b.style.width=b.style.height=b._s=s;if(b.hidden)b.hidden=false}
+  for(;n<fB.length;n++)if(!fB[n].hidden)fB[n].hidden=true;
+}
+// For a button over the canvas that only wants the tap: a finger that moves, is one of two, or (with hold) stays longer than that goes on to the canvas.
+function tapOnly(b,down,gone,hold=0){
+  b.onpointerdown=e=>{if(e.button)return;down();const p={pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY,timeStamp:e.timeStamp};
+    if(fP||P.size){gone();cv.onpointerdown(p);return}   // a second finger
+    try{b.setPointerCapture(e.pointerId)}catch(_){}fP={...p,held:hold,give:gone,tm:hold?setTimeout(giveF,hold):0}};
+  b.onpointermove=e=>{if(fP&&e.pointerId===fP.pointerId&&Math.hypot(e.clientX-fP.clientX,e.clientY-fP.clientY)>6){fP.held=0;giveF();cv.onpointermove(e)}};
+  b.onpointerup=b.onpointercancel=e=>{if(fP&&e.pointerId===fP.pointerId){clearTimeout(fP.tm);fP=null}};
+}
+{ let ok=true;tapOnly($('addS'),()=>{ok=true},()=>{ok=false});$('addS').onclick=()=>{if(ok)addSlide(N);ok=true} }
+function frameBtn(){
+  const b=document.createElement('button');b.className='fB';b.setAttribute('aria-label','Add a photo to this frame');let L=null;
+  tapOnly(b,()=>{L=b._L},()=>{L=null},250);
+  b.onclick=()=>{const q=L||fillL;L=fillL=null;if(q)fillFrame(q)};
+  $('fBtns').appendChild(b);return b;
+}
+function giveF(){const q=fP;fP=null;if(q){clearTimeout(q.tm);q.give();cv.onpointerdown(q)}}
+let fillL=null,fillT=0;
+function fillFrame(L){clearTimeout(fillT);if(!layers.includes(L)||L.m)return;sel=L;act=slideOf(L);pickMedia();sync()}
+function waitFill(L){sel=fillL=L;dirty=true;clearTimeout(fillT);fillT=setTimeout(()=>{fillL=null;sync()},500)}   // an empty frame was tapped: the click comes next
 const P=new Map();let drag=null,pinch=null,lp=0,didPinch=false;
 const toXY=(px,py)=>{const b=cv.getBoundingClientRect();return{x:view.x+(px-b.left)/view.z,y:view.y+(py-b.top)/view.z,k:1/view.z}};
 const toL=e=>toXY(e.clientX,e.clientY);
@@ -622,12 +1030,14 @@ function startPinch(){
   else pinch={k:'view',d,z:view.z,px:mid2.x,py:mid2.y};
 }
 cv.onpointerdown=e=>{
+  if(fP&&fP.pointerId!==e.pointerId){fP.held=0;giveF()}const hold=450-(e.held||0);
   try{cv.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  clearTimeout(lp);
+  clearTimeout(lp);clearTimeout(fillT);fillL=null;
   if(P.size===2){startPinch();return}
   if(P.size>2)return;
   didPinch=false;const wasFly=!!fly;fly=null;   // touching a gliding view stops it
   const l=toL(e);
+  if(pickF&&sel&&hit(sel,l.x,l.y)){pickF=false;setSpot(l.x,l.y);P.delete(e.pointerId);return}
   if(multi){
     const b=multi.length?gbox():null,m={L:multi[0],sx:l.x,sy:l.y,cx:e.clientX,cy:e.clientY,px:e.clientX,py:e.clientY,moved:false,sv:false,grp:multi.map(L=>({L,X:L.X,Y:L.Y,w:L.w,h:L.h,s:L.size})),box:b};
     const c=b&&gCorners(b).map(h=>({...h,d:Math.hypot(h.x-l.x,h.y-l.y)*view.z})).sort((p,q)=>p.d-q.d)[0];
@@ -640,14 +1050,45 @@ cv.onpointerdown=e=>{
   if(cropMode&&sel&&sel.t==='p'&&sel.m){
     drag={crop:1,L:sel,sx:l.x,sy:l.y,cx:e.clientX,cy:e.clientY,c0x:sel.cx,c0y:sel.cy,moved:false,sv:false};return}
   // Only a photo that is already selected moves under the finger. Anything else: swipe = change slides, tap = select, hold = pick up.
-  if(sel&&hit(sel,l.x,l.y)){drag={mv:1,L:sel,sx:l.x,sy:l.y,X0:sel.X,Y0:sel.Y,cx:e.clientX,cy:e.clientY,px:e.clientX,py:e.clientY,moved:false,sv:false};return}
+  // On the selected photo: dragging moves it freely, holding still first picks it up, to be placed in a frame or swapped.
+  if(sel&&hit(sel,l.x,l.y)){if(sel.t==='p')lp=setTimeout(()=>{const T=topHit(l.x,l.y);pickUp(T&&T.t==='p'?T:sel,l)},hold);   // the photo you see there, also when the selected one lies under it
+    drag={mv:1,L:sel,sx:l.x,sy:l.y,X0:sel.X,Y0:sel.Y,cx:e.clientX,cy:e.clientY,px:e.clientX,py:e.clientY,moved:false,sv:false};return}
   const L=topHit(l.x,l.y);
   drag={pan:1,L,wasFly,sx:l.x,sy:l.y,vx:view.x,vy:view.y,cx:e.clientX,cy:e.clientY,tr:[{t:e.timeStamp,x:e.clientX,y:e.clientY}],moved:false};
-  if(L&&L.t==='p')lp=setTimeout(()=>{
-    if(!drag||drag.moved||P.size!==1)return;
-    const d=drag;drag=null;cropMode=false;sel=L;act=slideOf(L);lift={L,x:l.x,y:l.y,cx:d.cx,cy:d.cy,px:d.cx,py:d.cy,tgt:null,moved:false};
-    navigator.vibrate&&navigator.vibrate(25);say(L.m&&layers.some(f=>f!==L&&f.t==='p'&&!f.m)?'Drop it where you want it, or on an empty frame to fill it':L.pile?'Drop it where you want it':'Drop it where you want it, or on another photo to swap');sync(true)},450);
+  if(L&&L.t==='p')lp=setTimeout(()=>pickUp(L,l),hold);
 };
+function pickUp(L,l){
+  if(!drag||drag.moved||P.size!==1||!layers.includes(L))return;
+  const d=drag,lay=layers.some(f=>f!==L&&f.t==='p'&&(f.si!=null||!f.m));drag=null;cropMode=false;sel=L;act=slideOf(L);lift={L,x:l.x,y:l.y,cx:d.cx,cy:d.cy,px:d.cx,py:d.cy,tgt:null,moved:false};
+  navigator.vibrate&&navigator.vibrate(25);say(lay?'Drop it on another photo to swap them, or on an empty frame':L.pile?'Drop it where you want it':'Drop it where you want it, or on another photo to swap');sync();
+}
+/* What a held photo would be dropped on. On a slide with a layout that is the photo you see under the finger, framed or loose, whatever overlaps; a tiny nudge doesn't count.
+   Photos of an untouched pile are looked through: for an empty frame under them always, for any frame when the held photo belongs to the pile too.
+   Without a layout, loose photos only swap when they lie apart: overlapping ones are being arranged by hand.
+   g.stay: a layout photo let go over its own frame, or in the gap or margin beside it, keeps its place. */
+function dropOn(g,l){
+  const far=Math.hypot(g.px-g.cx,g.py-g.cy)>36,laid=i=>layers.some(f=>f.t==='p'&&f.si!=null&&slideOf(f)===i);
+  const find=()=>{
+    let pile=null,top=true;
+    for(let i=layers.length-1;i>=0;i--){
+      const T=layers[i];if(T===g.L||T.t!=='p'||!hit(T,l.x,l.y))continue;
+      if(!T.m)return g.L.m&&(top||far)?T:pile;
+      if(T.si!=null)return pile||(far?T:null);
+      if(!laid(slideOf(T))){if(!T.pile&&!g.L.pile&&!overlap(T,g.L))return T}
+      else if(!inPile(T))return pile||(far?T:null);
+      else if(!inPile(g.L)&&far)pile=pile||T;
+      top=false}
+    return pile};
+  const T=find();g.stay=!T&&g.L.si!=null&&hit(g.L,l.x,l.y,Math.max(st.gap,st.margin)+1);return T;
+}
+/* Two photos change places. Frames keep their size, border and angle. A loose photo takes the shape of the picture it gets, unless it was cropped. */
+function swapPics(A,B){
+  const own=L=>{const[w,h]=L.m?sz(L.m.el):[0,0];return L.si==null&&w>0&&L.cz<1.01&&Math.abs(L.w/L.h/(w/h)-1)<.03},mixed=(A.si==null)!==(B.si==null),free=mixed?[A,B].filter(own):[];
+  for(const k of['m','cz','cx','cy','look','fx','fy']){const t=A[k];A[k]=B[k];B[k]=t}
+  if(mixed)[A,B].forEach(L=>{L.cz=1;L.cx=L.cy=0});
+  free.forEach(L=>{const[w,h]=L.m?sz(L.m.el):[0,0];if(!w)return;const a=L.w*L.h;L.w=Math.sqrt(a*w/h);L.h=a/L.w});
+  A.auto=B.auto=false;A.pile=B.pile=null;
+}
 function panMove(e){
   const d=drag,b=bounds(view.z);
   if(!d.ax){   // decide the direction once: sideways swipes never drift up or down
@@ -673,10 +1114,7 @@ function stepEdge(now){
 function carry(g){
   const l=toXY(g.px,g.py);
   if(g===lift){
-    [g.x,g.y]=snapMove(g.L,l.x,l.y,l.k);const T=topHit(l.x,l.y,g.L);if(T&&T.t==='p'&&!T.m)guides=[];
-    // photos that came in as a pile are being arranged by hand: dropping them on each other moves, it never swaps (a layout clears L.pile)
-    if(T&&T.t==='p'&&!T.m){g.tgt=g.L.m?T:null;return}   // an empty frame takes the photo
-    g.tgt=T&&T.t==='p'&&!T.pile&&!g.L.pile&&!overlap(T,g.L)?T:null;return}
+    g.tgt=dropOn(g,l);if(g.tgt){g.x=l.x;g.y=l.y;guides=[]}else[g.x,g.y]=snapMove(g.L,l.x,l.y,l.k);return}
   if(g.grp){
     const[x,y]=snapMove(g.box,g.X0+l.x-g.sx,g.Y0+l.y-g.sy,l.k,multi);g.grp.forEach(o=>{o.L.X=o.X+x-g.X0;o.L.Y=o.Y+y-g.Y0});return}
   const[nx,ny]=snapMove(g.L,g.X0+l.x-g.sx,g.Y0+l.y-g.sy,l.k);g.L.X=nx;g.L.Y=ny;
@@ -772,13 +1210,13 @@ function endPtr(e){
   if(lift){
     const g=lift,{L,tgt}=g,inside=g.x>=0&&g.x<=N*U&&g.y>=0&&g.y<=H();lift=null;P.delete(e.pointerId);say('');
     if(g.moved&&inside&&!cancel){
-      save();
+      if(tgt||!g.stay)save();
       if(tgt&&!tgt.m){
-        Object.assign(tgt,{m:L.m,cz:1,cx:0,cy:0,look:L.look});act=slideOf(tgt);sel=tgt;
+        Object.assign(tgt,{m:L.m,cz:1,cx:0,cy:0,look:L.look,fx:L.fx,fy:L.fy});act=slideOf(tgt);sel=null;   // nothing stays selected after placing: the next touch belongs to the photo you see there
         if(L.auto)L.auto=false;
         if(L.si!=null)L.m=null;else layers=layers.filter(q=>q!==L);   // a layout frame stays behind, empty
-      }else if(tgt){for(const k of['m','cz','cx','cy','look']){const t=L[k];L[k]=tgt[k];tgt[k]=t}say('Swapped')}
-      else{L.X=g.x;L.Y=g.y;act=slideOf(L)}
+      }else if(tgt){swapPics(L,tgt);sel=null;act=slideOf(tgt);say('Swapped')}
+      else if(!g.stay){L.X=g.x;L.Y=g.y;act=slideOf(L)}
     }
     if(g.edged)settle();
     sync();return;
@@ -790,11 +1228,11 @@ function endPtr(e){
   if(didPinch){didPinch=false;actFromView();settle();sync();return}
   if(!d){sync();return}
   if(d.pan){
-    if(d.moved){panEnd(d,e.timeStamp);sync(true);return}
-    if(d.wasFly||cancel){settle();sync(true);return}
+    if(d.moved){panEnd(d,e.timeStamp);sync();return}
+    if(d.wasFly||cancel){settle();sync();return}
     if(multi){pick(d.L);return}
     cropMode=false;sel=d.L;if(sel)act=slideOf(sel);else if(d.sx>=0&&d.sx<N*U)act=cl(Math.floor(d.sx/U),0,N-1);
-    if(sel&&sel.t==='p'&&!sel.m&&tool!=='add')openTool('add');else sync(true);return;
+    if(!cancel&&sel&&sel.t==='p'&&!sel.m)waitFill(sel);else sync();return;
   }
   if(d.crop&&!d.moved&&!inImage(d.L,d.sx,d.sy))cropMode=false;   // tap outside the photo leaves crop mode
   if(d.grp){
@@ -806,23 +1244,24 @@ function endPtr(e){
     else if(!cancel){   // tap: another photo on top gets selected, the same one is let go
       const T=topHit(d.sx,d.sy);
       if(T&&T!==d.L){sel=T;act=slideOf(T)}
-      else if(d.L.t==='p'&&!d.L.m){if(tool!=='add')openTool('add')}
+      else if(d.L.t==='p'&&!d.L.m){waitFill(d.L);return}
       else sel=null;
     }
   }
   sync();
 }
 cv.onpointerup=endPtr;cv.onpointercancel=endPtr;
+cv.onclick=()=>{const L=fillL;fillL=null;if(L)fillFrame(L)};   // beside the + of an empty frame
 let wT=0;
-cv.addEventListener('wheel',e=>{
+$('stage').addEventListener('wheel',e=>{
   e.preventDefault();
   if(cropMode&&sel&&sel.t==='p'){sel.cz=cl(sel.cz*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),1,6);dirty=true;clearTimeout(wT);wT=setTimeout(sync,200);return}
   if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&!e.ctrlKey){
     fly=null;const b=bounds(view.z);view.x=cl(view.x+e.deltaX/view.z,b.x0,b.x1);dirty=true;
-    clearTimeout(wT);wT=setTimeout(()=>{settle();sync(true)},140);return}
+    clearTimeout(wT);wT=setTimeout(()=>{settle();sync()},140);return}
   const rc=cv.getBoundingClientRect();
   zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX-rc.left,e.clientY-rc.top);
-  clearTimeout(wT);wT=setTimeout(()=>{settle();sync(true)},200);
+  clearTimeout(wT);wT=setTimeout(()=>{settle();sync()},200);
 },{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{
@@ -856,7 +1295,7 @@ function frameRatio(r){
   let iw=Math.sqrt(r0.iw*r0.ih*q),ih=iw/q;const f=Math.min(1,r0.dw/iw,r0.dh/ih);iw*=f;ih*=f;
   L.w=iw+2*L.bw;L.h=ih+2*L.bw;applyAnchor(L,anc);sync();
 }
-$('cRep').onclick=()=>{openAdd();repL=sel;say('Tap a photo below to replace this one')};
+$('cRep').onclick=()=>{if(sel)pickMedia(sel)};
 $('cEdit').onclick=()=>{if(tool!=='text')openTool('text');setTimeout(()=>$('tin').focus(),60)};
 $('cPos').onclick=()=>{if(tool!=='position')openTool('position')};
 $('dup').onclick=()=>{if(!sel)return;save();const c={...sel,uid:0,X:sel.X+50,Y:sel.Y+50};layers.push(c);sel=c;sync()};
@@ -866,8 +1305,8 @@ $('del').onclick=()=>{if(!sel)return;save();layers=layers.filter(L=>L!==sel);sel
 const gbox=()=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;multi.forEach(L=>{const q=bb(L);a=Math.min(a,L.X-q.w/2);c=Math.max(c,L.X+q.w/2);b=Math.min(b,L.Y-q.h/2);d=Math.max(d,L.Y+q.h/2)});return{X:(a+c)/2,Y:(b+d)/2,w:c-a,h:d-b,rot:0}};
 const gCorners=b=>[[-1,-1],[1,-1],[-1,1],[1,1]].map(([sx,sy])=>({sx,sy,x:b.X+sx*b.w/2,y:b.Y+sy*b.h/2}));
 const tagged=L=>{L.uid=L.uid||Math.random();return L};   // lets undo find the picked layers again
-function pick(L){if(L){if(multi.includes(L))multi=multi.filter(q=>q!==L);else multi=[...multi,tagged(L)]}sync(true)}
-function endMulti(){multi=null;sync(true)}
+function pick(L){if(L){if(multi.includes(L))multi=multi.filter(q=>q!==L);else multi=[...multi,tagged(L)]}sync()}
+function endMulti(){multi=null;sync()}
 function groupSize(g,l){
   const{sx,sy}=g.gz,b=g.box,w=b.w+sx*(l.x-g.sx),h=b.h+sy*(l.y-g.sy);let r=(w*b.w+h*b.h)/(b.w*b.w+b.h*b.h),lo=.02,hi=50;
   g.grp.forEach(o=>{if(o.L.t==='t'){lo=Math.max(lo,20/o.s);hi=Math.min(hi,400/o.s)}else lo=Math.max(lo,60/Math.min(o.w,o.h))});
@@ -877,14 +1316,14 @@ function groupSize(g,l){
 }
 function multiUI(){
   const n=multi.length;$('mCount').textContent=n?n+' selected':'Tap photos';
-  $('mCopy').disabled=$('mDel').disabled=!n;$('mLook').disabled=!multi.some(L=>L.t==='p'&&L.m);$('mSame').disabled=multi.filter(L=>L.t==='p').length<2;$('mSpace').disabled=n<3;
+  $('mCopy').disabled=$('mDel').disabled=!n;$('mTune').disabled=!multi.some(L=>L.t==='p'&&L.m);$('mSame').disabled=multi.filter(L=>L.t==='p').length<2;$('mSpace').disabled=n<3;
 }
-$('cSel').onclick=()=>{multi=sel?[tagged(sel)]:[];sync(true)};
+$('cSel').onclick=()=>{multi=sel?[tagged(sel)]:[];sync()};
 $('mDone').onclick=endMulti;
 $('mAll').onclick=()=>{
   const i=curSlide(),on=layers.filter(L=>slideOf(L)===i&&(L.t==='t'||L.t==='p'&&L.m)),all=on.length&&on.every(L=>multi.includes(L));
   multi=all?multi.filter(L=>!on.includes(L)):[...multi,...on.filter(L=>!multi.includes(L)).map(tagged)];
-  if(!on.length)say('There is nothing on this slide yet');sync(true)};
+  if(!on.length)say('There is nothing on this slide yet');sync()};
 $('mCopy').onclick=()=>{if(!multi.length)return;save();const c=layers.filter(L=>multi.includes(L)).map(L=>tagged({...L,uid:0,X:L.X+50,Y:L.Y+50}));layers.push(...c);multi=c;sync()};
 $('mDel').onclick=()=>{if(!multi.length)return;save();const n=multi.length;layers=layers.filter(L=>!multi.includes(L));multi=[];sync();say(n+' deleted. Undo brings them back.')};
 $('mSame').onclick=()=>{const p=multi.filter(L=>L.t==='p');if(p.length<2)return;save();p.slice(1).forEach(L=>{L.w=p[0].w;L.h=p[0].h});sync();say('Same size as the first one you picked')};
@@ -896,104 +1335,208 @@ $('mSpace').onclick=()=>{
 };
 // Called straight from a tap, as iOS only allows sound then.
 function playVid(m){
-  const v=m.el,r=range(m);m.user=true;v.removeAttribute('muted');v.muted=!!m.mute;v.volume=1;v.loop=true;
-  if(v.currentTime<r.s-.1||v.currentTime>=r.e-.05)v.currentTime=r.s;
-  const p=v.play();if(p)p.catch(()=>{if(m.gone||!m.user)return;v.muted=true;v.play().then(()=>say('Playing without sound. Tap Pause, then Play again.'),()=>{m.user=false;sync(true)})});
+  if(m.hurt){say('This video is being repaired. Please wait a moment.');return}
+  pool.forEach(o=>{if(o!==m&&o.user)pauseVid(o)});   // iPhone and iPad play one video with sound at a time: starting a second one stops the first
+  const v=m.el,r=range(m),t=m.cold||!inEl(m)?m.stT||0:v.currentTime;m.user=true;m.since=performance.now();m.redo=false;if(m.bad){retry(m);return}if(m.again)return;
+  const go=t<r.s-.1||t>=r.e-.05?r.s:t;   // where to start
+  if(m.cold||!inEl(m)||!v.readyState){openV(m);m.cold=false;if(go>.2)v.addEventListener('loadeddata',()=>{if(m.user)v.currentTime=go},{once:true})}   // a place chosen before it is loaded can leave Safari's player stuck
+  else if(go!==t)v.currentTime=go;m.used=++useN;scrub=null;v.removeAttribute('muted');v.loop=true;setRate(m);applySound(m);
+  const p=v.play();if(p)p.then(()=>{if(!m.user&&!m.rec)v.pause()},e=>{if(m.gone||!m.user||m.again||m.bad||e&&e.name==='AbortError')return;v.muted=true;v.play().then(()=>say('Playing without sound. Tap Pause, then Play again.'),()=>{m.user=false;sync()})});
 }
-function pauseVid(m){m.user=false;m.el.pause()}
+function pauseVid(m){m.user=false;stopMix(m);m.el.pause()}
 function togglePlay(){
-  const v=vidsIn(view.x,cv.clientWidth/view.z);if(!v.length)return;
-  const play=v.every(m=>m.el.paused);
-  v.forEach(m=>play?playVid(m):pauseVid(m));sync(true);
+  // Only the selected video. Goes by what the user started (m.user), not by el.paused: a video that is only loading its first picture is not paused either.
+  const m=trimM();if(!m)return;if(m.user)pauseVid(m);else playVid(m);sync();
 }
-$('cPlay').onclick=togglePlay;
+$('cPlay').onclick=$('lkPlay').onclick=togglePlay;
 
-/* ---------- look sheet ---------- */
-const lookT=()=>(multi||(sel?[sel]:[])).filter(L=>L.t==='p'&&L.m),lookP=()=>lookT().filter(L=>L.m.type!=='video');   // all targets; those that take colour
-const LSL={lLight:[['ex','Exposure',5,.05],['co','Contrast'],['hi','Highlights'],['sh','Shadows'],['wh','Whites'],['bl','Blacks']],lColor:[['te','Temperature'],['ti','Tint'],['vi','Vibrance'],['sa','Saturation']],lFx:[['tr','Transparency'],['sd','Shadow']]};
-const LP=[['Original',{}],['Bright',{ex:.35,sh:28,hi:-25,vi:14}],['Vivid',{co:18,vi:45,hi:-28,sh:15}],['Warm',{te:24,ti:4,co:8,hi:-22,vi:12}],['Cool',{te:-20,co:8,hi:-10}],['Film',{co:-14,bl:38,hi:-32,wh:-12,sa:-12,te:8}],['Moody',{ex:-.3,co:20,hi:-42,sh:-8,sa:-20,te:-6}],['B & W',{sa:-100,co:24,hi:-15,bl:-10}]];
-let myLooks=[],lookSrc=null,lookThumbs='',histT=0;idbGet('looks').then(l=>{if(Array.isArray(l))myLooks=l;if(tool==='look')lookUI()},()=>{});
-const isFx=k=>k==='tr'||k==='sd',lookGet=(L,k)=>(isFx(k)?L[k]:L.look&&L.look[k])||0;
-function lookSet(k,v){(isFx(k)?lookT():lookP()).forEach(L=>{if(isFx(k))L[k]=v;else L.look={...L.look,[k]:v}});dirty=true;lookNums()}
-Object.entries(LSL).forEach(([box,l])=>l.forEach(([k,name,max=100,step=1])=>{
-  const fx=isFx(k),d=document.createElement('div');d.className='ls';d.innerHTML='<button class="ln">'+name+'</button><input type="range" aria-label="'+name+'" min="'+(fx?0:-max)+'" max="'+(k==='tr'?90:max)+'" step="'+step+'" value="0" class="k-'+k+'"><button class="v" aria-label="Reset '+name+'"></button>';
-  const inp=d.querySelector('input'),reset=()=>{let last=0;return()=>{const t=Date.now();if(t-last<400){save();lookSet(k,0);stripSoon();last=0}else last=t}};
-  inp.dataset.k=k;inp.addEventListener('pointerdown',()=>save());inp.oninput=()=>lookSet(k,Math.abs(+inp.value)<step*1.5?0:+inp.value);inp.onchange=()=>stripSoon();
-  const tap=reset();d.querySelector('.ln').onclick=tap;d.querySelector('.v').onclick=tap;$(box).appendChild(d)}));
+/* ---------- edit sheet: four groups (Video, Light, Color, Effects) of drop-downs ---------- */
+let eTab='light',lastTab='light';   // the group that was chosen last, and the last one that photos have too
+const tabNow=()=>eTab==='video'&&!trimM()?lastTab:eTab,videoTab=()=>tool==='edit'&&tabNow()==='video';
+const DD0=['len','light','color','fx'],isOpen=id=>ui.dd&&id in ui.dd?ui.dd[id]:DD0.includes(id);
+function toggle(id){ui.dd={...ui.dd,[id]:!isOpen(id)};idbSet('ui',ui);editUI()}
+document.querySelectorAll('[data-dd]').forEach(d=>{
+  const b=document.createElement('div'),h=document.createElement('button'),id=d.dataset.dd;b.className='ddb';b.append(...d.childNodes);h.className='ddh';h.innerHTML='<span>'+d.dataset.n+'</span><i></i>';d.append(h,b);
+  h.onclick=()=>{toggle(id);if(!isOpen(id))return;   // what opened below the edge moves into view, but its name never moves out
+    const s=$('sheet'),q=s.getBoundingClientRect(),r=d.getBoundingClientRect(),H1=$('hist'),up=q.top+$('eTabs').offsetHeight+(videoTab()||H1.hidden?0:H1.offsetHeight+4),low=q.bottom-($('lookBtns').hidden?0:$('lookBtns').offsetHeight);s.scrollTop+=Math.max(0,Math.min(r.bottom-low,r.top-up))}});
+document.querySelectorAll('#eTabs button').forEach(b=>b.onclick=()=>{eTab=b.dataset.tab;if(eTab==='video')audioOn();else lastTab=eTab;editUI();$('sheet').scrollTop=0});   // audioOn: the level slider may need it, and iPhone allows it only from a tap
+$('cTune').onclick=$('mTune').onclick=()=>{const v=trimM();if(v)audioOn();if(tool==='edit')return;eTab=v?'video':lastTab;openTool('edit')};
+function editUI(){
+  const T=lookT(),v=trimM(),t=tabNow(),L=T[0],on=T.length>0;
+  $('noLook').hidden=on;$('eTabs').hidden=!on;$('trimCtl').hidden=t!=='video';$('lookCtl').hidden=!on||t==='video';$('lookBtns').hidden=!on||t==='video';if(!on)return;
+  document.querySelectorAll('[data-g]').forEach(d=>d.hidden=d.dataset.g!==t);
+  document.querySelectorAll('.ddh').forEach(h=>{const o=isOpen(h.parentNode.dataset.dd);h.setAttribute('aria-expanded',String(o));h.nextSibling.hidden=!o});
+  document.querySelectorAll('.ln[data-sub]').forEach(b=>{const o=isOpen(b.dataset.sub);b.setAttribute('aria-expanded',String(o));b.closest('.ls').nextSibling.hidden=!o});
+  document.querySelectorAll('#eTabs button').forEach(b=>{b.hidden=b.dataset.tab==='video'&&!v;b.setAttribute('aria-selected',String(b.dataset.tab===t))});
+  if(t==='video')trimUI();else lookUI();dots();
+}
+// a dot on every drop-down and group in which something was changed
+function dots(){
+  const L=lookT()[0],m=trimM();if(!L)return;const lk=L.look||{},any=id=>id==='len'?!!m&&!!m.len:id==='speed'?!!m&&rateOf(m)!==1:id==='sound'?!!m&&(m.mute||volOf(m)!==1):id==='steady'?!!m&&!!m.sb:!!ddKeys[id]&&ddKeys[id].some(k=>LOOK_CURVES.includes(k)?curveOn(lk[k]):lookGet(L,k)),all={};
+  document.querySelectorAll('[data-dd]').forEach(d=>{const u=!!any(d.dataset.dd),g=d.parentNode.dataset.g||'video';all[g]=all[g]||u;d.firstChild.classList.toggle('used',u)});
+  document.querySelectorAll('#eTabs button').forEach(b=>b.classList.toggle('used',!!all[b.dataset.tab]));
+}
+/* Until version 7.18 Temperature, Tint, Sharpening and Grain worked on scales of their own. Looks saved then get the values that look the same now, once: lv marks the new ones. */
+const LV=2,newLook=k=>{if(!k||k.lv)return k;const q={...k,lv:LV},f=(n,g)=>{if(q[n])q[n]=Math.round(g(q[n],Math.abs(q[n])/100))};f('te',(v,a)=>v*(v>0?.23+.17*a:.21+.07*a));f('ti',(v,a)=>v*(.34+.09*a));f('sp',v=>Math.min(150,v*4));f('gr',v=>Math.min(100,v*1.55));return q};
+/* light, color, effects */
+const lookT=()=>(multi||(sel?[sel]:[])).filter(L=>L.t==='p'&&L.m);
+const HUES=[['Red','#e04545'],['Orange','#ea8a34'],['Yellow','#e3cf3c'],['Green','#4cb354'],['Aqua','#45bdbd'],['Blue','#3f6fe0'],['Purple','#8a4fd8'],['Magenta','#d64bb0']];
+// [key, name, lowest, highest, step, the slider it belongs to: it is then folded away below that one]
+const LSL={lLight:[['ex','Exposure',-5,5,.01],['co','Contrast'],['hi','Highlights'],['sh','Shadows'],['wh','Whites'],['bl','Blacks']],lColor:[['te','Temperature'],['ti','Tint'],['vi','Vibrance'],['sa','Saturation']],
+  lMix:[['h','Hue'],['s','Saturation'],['l','Luminance']],lGrade:[['g1l','Shadows'],['g2l','Midtones'],['g3l','Highlights'],['gb','Blending',0],['gB','Balance']],
+  lFx:[['tx','Texture'],['cl','Clarity'],['dh','Dehaze'],['vg','Vignette'],['gr','Grain',0],['gz','Size',0,100,1,'gr'],['go','Roughness',0,100,1,'gr'],['tr','Transparency',0,90],['sd','Shadow',0]],lDet:[['sp','Sharpening',0,150],['sR','Radius',.5,3,.1,'sp'],['sD','Detail',0,100,1,'sp'],['sM','Masking',0,100,1,'sp'],['nr','Noise reduction',0],['nc','Color noise',0]]};
+const ddKeys={light:LSL.lLight.map(l=>l[0]),curve:LOOK_CURVES,color:LSL.lColor.map(l=>l[0]),mix:LOOK_FX.filter(k=>/^[hsl]\d$/.test(k)),grade:LOOK_FX.filter(k=>/^g\d[sl]$/.test(k)),fx:['tx','cl','dh','vg','gr','tr','sd'],det:['sp','nr','nc']};
+const LP=[['Original',{}],['Bright',{ex:.35,sh:28,hi:-25,vi:14}],['Vivid',{co:16,vi:38,hi:-28,sh:18,cl:12,dh:6}],['Warm',{te:9,ti:2,co:8,hi:-22,vi:12}],['Cool',{te:-6,co:8,hi:-10,s1:-10}],
+  ['Golden',{te:7,hi:-30,sh:20,g3h:42,g3s:26,g1h:28,g1s:12,l1:12,h2:-22}],['Film',{co:-8,hi:-30,sa:-10,te:2,gr:34,gz:30,cu:[[0,.075],[.28,.25],[.72,.76],[1,.955]],g1h:205,g1s:14,g3h:45,g3s:12}],['Matte',{sa:-14,hi:-20,cl:-8,cu:[[0,.12],[.25,.27],[.75,.76],[1,.94]]}],
+  ['Teal & orange',{co:10,g1h:200,g1s:34,g3h:36,g3s:26,h5:-28,s1:12,s3:-30}],['Moody',{ex:-.25,co:14,hi:-42,sh:-6,sa:-14,s3:-40,h3:18,l3:-20,te:-2,vg:-24,g1h:215,g1s:16}],['Crisp',{cl:24,tx:30,dh:10,sp:80,vi:10}],['Soft',{cl:-34,hi:-12,sh:16,te:2,ex:.12}],
+  ['B & W',{sa:-100,co:20,hi:-15,bl:-10,cl:12}],['B & W film',{sa:-100,gr:52,gz:35,go:60,cl:10,cu:[[0,.07],[.25,.2],[.75,.82],[1,.96]]}]].map(([n,k])=>[n,{...k,lv:LV}]);
+let myLooks=[],lookSrc=null,lookThumbs='',histT=0,hueI=1,chan='cu';idbGet('looks').then(l=>{if(Array.isArray(l))myLooks=l.map(newLook);if(tool==='edit')editUI()},()=>{});
+const isFx=k=>k==='tr'||k==='sd',lookGet=(L,k)=>isFx(k)?L[k]||0:lookVal(L.look,k);
+function lookSet(o){lookT().forEach(L=>{const q={};let any=false;for(const k in o)if(isFx(k))L[k]=o[k];else{q[k]=o[k];any=true}if(any)L.look={...L.look,...q,lv:LV}});dirty=true;lookNums()}
+const dbl=(el,fn)=>{let last=0;el.addEventListener('click',()=>{const t=Date.now();if(t-last<400){fn();last=0}else last=t})};
+Object.entries(LSL).forEach(([box,l])=>l.forEach(([k,name,min=-100,max=100,step=1,of])=>{
+  const d=document.createElement('div'),mixK=box==='lMix',key=()=>mixK?k+hueI:k;d.className='ls';d.innerHTML='<button class="ln">'+name+'</button><input type="range" aria-label="'+name+'" min="'+min+'" max="'+max+'" step="'+step+'" value="0" class="k-'+k+'"><button class="v" aria-label="Reset '+name+'"></button>';
+  const i=d.querySelector('input'),reset=()=>{save();lookSet({[key()]:LOOK_DEF[k]||0});schedSave()};i._k=key;i.dataset.tk='k-'+k;
+  i.addEventListener('pointerdown',()=>save());i.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow'))save()});i.oninput=()=>lookSet({[key()]:+i.value});i.onchange=()=>schedSave();
+  dbl(d.querySelector('.ln'),reset);dbl(d.querySelector('.v'),reset);let to=$(box);
+  if(of){to=to.querySelector('[data-of='+of+']');if(!to){to=document.createElement('div');to.className='sub';to.dataset.of=of;$(box).appendChild(to);const b=to.previousSibling.querySelector('.ln');b.dataset.sub=of;b.appendChild(document.createElement('i'));b.addEventListener('click',()=>toggle(of))}}to.appendChild(d);slide(i,{def:LOOK_DEF[k]||0,start:save,pow:k==='ex'?1.7:min<0?1.25:1.15,nudge:k==='ex'?.05:step})}));
+HUES.forEach(([n,c],i)=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label',n);b.onclick=()=>{hueI=i;lookNums()};$('lDots').appendChild(b)});
+[['cu','All','#8a93a3'],['cr','Red','#e04545'],['cg','Green','#4cb354'],['cb','Blue','#3f6fe0']].forEach(([k,n,c])=>{const b=document.createElement('button');b.textContent=n;b.dataset.v=k;b.onclick=()=>{chan=k;lookNums()};dbl(b,()=>{save();lookSet({[k]:null});schedSave()});$('lCh').appendChild(b)});
 function lookNums(){
-  const T=lookT(),P1=lookP();document.querySelectorAll('.ls input').forEach(i=>{const k=i.dataset.k,L=(isFx(k)?T:P1)[0],v=L?lookGet(L,k):0;if(document.activeElement!==i||+i.value!==v)i.value=v;i.nextSibling.textContent=k==='ex'?(v>0?'+':'')+v.toFixed(2):(v>0&&!isFx(k)?'+':'')+Math.round(v)});
-  const now=P1[0]?lookKey(P1[0].look||{}):'';document.querySelectorAll('.lp').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===now)));
-  const mine=myLooks.some(k=>lookKey(k)===now);$('lSave').textContent=mine?'Remove preset':'Save as preset';$('lSave').disabled=!P1.length||!mine&&!lookOn(P1[0].look);
+  const T=lookT(),L=T[0],lk=L&&L.look||{};
+  document.querySelectorAll('#lookCtl .ls input').forEach(i=>{const k=i._k(),v=L?lookGet(L,k):0;if(+i.value!==v)i.value=v;i._paint();i.closest('.ls').querySelector('.v').textContent=k==='ex'?(v>0?'+':'')+v.toFixed(2):k==='sR'?v.toFixed(1):(v>0&&+i.min<0?'+':'')+Math.round(v)});
+  const now=lookKey(lk);document.querySelectorAll('.lp').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===now)));
+  dots();
+  [...$('lDots').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===hueI)));[...$('lCh').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===chan)));
+  const m=$('lMix').querySelectorAll('input'),c=HUES[hueI][1];const G=(i,g)=>i.parentNode.style.setProperty('--g',g);G(m[0],'linear-gradient(90deg,'+HUES[(hueI+7)%8][1]+','+c+','+HUES[(hueI+1)%8][1]+')');G(m[1],'linear-gradient(90deg,#999,'+c+')');G(m[2],'linear-gradient(90deg,#222,'+c+',#fff)');
+  const mine=myLooks.some(k=>lookKey(k)===now);$('lSave').textContent=mine?'Remove preset':'Save as preset';$('lSave').disabled=!L||!mine&&!lookOn(lk);
+  if(isOpen('curve'))drawCurve();if(isOpen('grade'))wheels.forEach(w=>w());
   cancelAnimationFrame(histT);histT=requestAnimationFrame(histo);
 }
 function lookUI(){
-  const T=lookT(),P1=lookP(),on=P1.length>0;$('noLook').hidden=T.length>0;$('lookCtl').hidden=!T.length;$('lookColor').hidden=!on;$('lookVid').hidden=on;if(!T.length)return;
+  const T=lookT(),t=tabNow();if(!T.length)return;lookFilm();
   $('lookN').hidden=T.length<2;$('lookN').textContent='Changes apply to all '+T.length+' selected.';
-  if(on&&!Look.ok()){$('lookColor').hidden=true;$('lookVid').hidden=false;$('lookVid').textContent='Light and color need WebGL 2, which this browser does not offer.'}
-  else if(on&&shown(P1[0].m)){
-    const m=P1[0].m;if(!lookSrc||lookSrc.m!==m){const[w,h]=sz(m.el),k=200/Math.max(w,h),c=mkc(Math.max(1,w*k),Math.max(1,h*k)),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(m.el,0,0,c.width,c.height);lookSrc={m,c}}
+  $('hist').hidden=t==='light'&&isOpen('curve');   // the curve has it behind it
+  $('lookVid').hidden=Look.ok();
+  if(Look.ok()&&shown(T[0].m)){
+    const m=T[0].m,p=m.type==='video'?m.still||m.el:m.el,v=m.type==='video'?m.sv||0:0;
+    if(!lookSrc||lookSrc.m!==m||lookSrc.v!==v){const[w,h]=sz(m.el),k=200/Math.max(w,h),c=mkc(Math.max(1,w*k),Math.max(1,h*k)),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(p,0,0,c.width,c.height);c.big=Math.max(w,h);lookSrc={m,c,v}}
     const sig=m.id+'/'+pid+'/'+myLooks.map(lookKey).join('/');
-    if(sig!==lookThumbs){lookThumbs=sig;const g=$('lPre');g.innerHTML='';
-      [...LP,...myLooks.map((k,i)=>['Mine '+(i+1),k])].forEach(([n,k])=>{const b=document.createElement('button'),q=lookSrc.c,o=lookOn(k)?Look.run(q,m,q.width,q.height,k):q,c=mkc(120,120),z=Math.max(120/q.width,120/q.height);
-        c.getContext('2d').drawImage(o||q,60-q.width*z/2,60-q.height*z/2,q.width*z,q.height*z);b.className='lp';b.dataset.k=lookKey(k);b.append(c,n);
-        b.onclick=()=>{save();lookP().forEach(L=>{L.look={...k}});sync()};g.appendChild(b)})}
+    if(sig!==lookThumbs&&t==='light'&&isOpen('pre')){lookThumbs=sig;const g=$('lPre'),q=lookSrc.c;g.innerHTML='';
+      [...LP,...myLooks.map((k,i)=>['Mine '+(i+1),k])].forEach(([n,k])=>{const b=document.createElement('button'),o=lookOn(k)?Look.run(q,q,q.width,q.height,{...k,nr:0,nc:0}):q,c=mkc(120,120),z=Math.max(120/q.width,120/q.height),x=c.getContext('2d');
+        x.drawImage(o||q,60-q.width*z/2,60-q.height*z/2,q.width*z,q.height*z);x.translate(60,60);if(k.vg)vignette(x,{look:k},120,120);b.className='lp';b.dataset.k=lookKey(k);b.append(c,n);
+        b.onclick=()=>{save();lookT().forEach(L=>{L.look={...k}});sync()};g.appendChild(b)})}
   }
   lookNums();
 }
+let bars=null;   // histogram of the picture as it looks now, also behind the curve
 function histo(){
-  const L=lookP()[0],c=$('hist'),x=c.getContext('2d');if(tool!=='look'||!L||!lookSrc||lookSrc.m!==L.m)return;const q=lookSrc.c,o=lookOn(L.look)&&Look.run(q,L.m,q.width,q.height,L.look)||q;
+  const L=lookT()[0],c=$('hist'),x=c.getContext('2d');if(tool!=='edit'||videoTab()||!L||!lookSrc||lookSrc.m!==L.m)return;const q=lookSrc.c,o=lookOn(L.look)&&Look.run(q,q,q.width,q.height,{...L.look,nr:0,nc:0})||q;
   const t=mkc(q.width,q.height),y=t.getContext('2d',{willReadFrequently:true});y.drawImage(o,0,0);const d=y.getImageData(0,0,t.width,t.height).data,B=64,H3=[0,1,2].map(()=>new Float32Array(B));
   for(let i=0;i<d.length;i+=4)for(let k=0;k<3;k++)H3[k][d[i+k]>>2]++;
-  const all=H3.flatMap(h=>[...h.subarray(1,B-1)]).sort((a,b)=>a-b),top=Math.max(1,all[Math.floor(all.length*.985)]);x.clearRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over';x.fillStyle='#14181f';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='lighter';
-  ['#c83c3c','#3ca050','#3c64dc'].forEach((col,k)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,c.height);for(let i=0;i<B;i++)x.lineTo(i/(B-1)*c.width,c.height-Math.min(1,H3[k][i]/top)*(c.height-6));x.lineTo(c.width,c.height);x.fill()});x.globalCompositeOperation='source-over';
+  const all=H3.flatMap(h=>[...h.subarray(1,B-1)]).sort((a,b)=>a-b),top=Math.max(1,all[Math.floor(all.length*.985)]);
+  bars=(x,w,h)=>{x.globalCompositeOperation='lighter';['#c83c3c','#3ca050','#3c64dc'].forEach((col,k)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,h);for(let i=0;i<B;i++)x.lineTo(i/(B-1)*w,h-Math.min(1,H3[k][i]/top)*(h-6));x.lineTo(w,h);x.fill()});x.globalCompositeOperation='source-over'};
+  x.fillStyle='#14181f';x.fillRect(0,0,c.width,c.height);bars(x,c.width,c.height);if(isOpen('curve'))drawCurve();
 }
-$('cLook').onclick=$('mLook').onclick=()=>{if(tool!=='look')openTool('look')};
-{const b=$('lBefore'),off=()=>{if(before){before=false;dirty=true}};b.onpointerdown=e=>{e.preventDefault();before=true;dirty=true;try{b.setPointerCapture(e.pointerId)}catch(_){}};b.onpointerup=b.onpointercancel=b.onlostpointercapture=off;b.oncontextmenu=e=>e.preventDefault()}
+/* tone curve */
+const PAD=24,curveOf=()=>{const L=lookT()[0],p=L&&L.look&&L.look[chan];return p?p.map(q=>[...q]):[[0,0],[1,1]]};
+function drawCurve(){
+  const c=$('lCurve'),x=c.getContext('2d'),S=c.width,w=S-2*PAD,X=v=>PAD+v*w,Y=v=>S-PAD-v*w,p=curveOf(),f=curveFn(p);x.fillStyle='#14181f';x.fillRect(0,0,S,S);
+  if(bars){x.save();x.globalAlpha=.3;x.translate(PAD,PAD);bars(x,w,w);x.restore()}
+  x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=2;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(X(i/4),PAD);x.lineTo(X(i/4),S-PAD);x.moveTo(PAD,Y(i/4));x.lineTo(S-PAD,Y(i/4));x.stroke()}
+  x.beginPath();x.moveTo(X(0),Y(0));x.lineTo(X(1),Y(1));x.stroke();
+  x.strokeStyle={cu:'#fff',cr:'#ff6b6b',cg:'#6bd47a',cb:'#7da2ff'}[chan];x.lineWidth=5;x.beginPath();for(let i=0;i<=100;i++)x[i?'lineTo':'moveTo'](X(i/100),Y(f(i/100)));x.stroke();
+  p.forEach(q=>{x.beginPath();x.arc(X(q[0]),Y(q[1]),12,0,7);x.fillStyle='#fff';x.fill()});
+}
+{
+  const c=$('lCurve');let g=null,last={t:0,i:-1};const pos=e=>{const b=c.getBoundingClientRect(),k=c.width/b.width,w=c.width-2*PAD;return[cl(((e.clientX-b.left)*k-PAD)/w,0,1),cl(1-((e.clientY-b.top)*k-PAD)/w,0,1)]};
+  c.onpointerdown=e=>{if(!lookT().length)return;e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}
+    const q=pos(e),p=curveOf(),near=p.map((a,i)=>[Math.hypot(a[0]-q[0],a[1]-q[1]),i]).sort((a,b)=>a[0]-b[0])[0];let i=near[1];save();
+    if(near[0]<.09){if(e.timeStamp-last.t<400&&last.i===i&&i>0&&i<p.length-1){p.splice(i,1);lookSet({[chan]:p});last.t=0;schedSave();return}last={t:e.timeStamp,i}}
+    else{if(p.length>9)return;i=p.findIndex(a=>a[0]>q[0]);if(i<=0)i=q[0]<=p[0][0]?0:p.length-1;else p.splice(i,0,q);last={t:e.timeStamp,i:-1}}
+    g={p,i,dx:p[i][0]-q[0],dy:p[i][1]-q[1]};lookSet({[chan]:p})};
+  c.onpointermove=e=>{if(!g)return;const q=pos(e),p=g.p,i=g.i,lo=i?p[i-1][0]+.03:0,hi=i<p.length-1?p[i+1][0]-.03:1;p[i]=[cl(q[0]+g.dx,lo,hi),cl(q[1]+g.dy,0,1)];lookSet({[chan]:p.map(a=>[...a])})};
+  c.onpointerup=c.onpointercancel=()=>{if(g){g=null;schedSave()}};
+}
+/* color grading wheels */
+const wheels=[['g1','Shadows'],['g2','Midtones'],['g3','Highlights']].map(([k,n])=>{
+  const d=document.createElement('div'),c=mkc(240,240),x=c.getContext('2d'),R=108;d.className='wh';c.setAttribute('role','img');c.setAttribute('aria-label',n+' color');d.append(c,n);$('lWheels').appendChild(d);
+  const disc=mkc(240,240),y=disc.getContext('2d'),im=y.createImageData(240,240);
+  for(let j=0;j<240;j++)for(let i=0;i<240;i++){const a=i-120,b=j-120,r=Math.hypot(a,b)/R;if(r>1.02)continue;const h=(Math.atan2(-b,a)/Math.PI*180+360)%360,o=4*(j*240+i),f=n=>{const q=(n+h/60)%6;return 1-Math.min(1,r)*.85*Math.max(0,Math.min(q,4-q,1))};im.data[o]=255*f(5)*.9;im.data[o+1]=255*f(3)*.9;im.data[o+2]=255*f(1)*.9;im.data[o+3]=255*cl((1.01-r)*R,0,1)}
+  y.putImageData(im,0,0);let g=false,last=0;
+  const show=()=>{const L=lookT()[0],h=L?lookGet(L,k+'h')*Math.PI/180:0,s=L?lookGet(L,k+'s')/100:0;x.clearRect(0,0,240,240);x.drawImage(disc,0,0);x.lineWidth=6;x.strokeStyle='#fff';x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.arc(120+Math.cos(h)*s*R,120-Math.sin(h)*s*R,13,0,7);x.fill();x.stroke()};
+  const go=e=>{const b=c.getBoundingClientRect(),a=((e.clientX-b.left)/b.width*240-120)/R,q=(120-(e.clientY-b.top)/b.height*240)/R,r=Math.hypot(a,q);lookSet({[k+'h']:Math.round((Math.atan2(q,a)/Math.PI*180+360)%360),[k+'s']:r<.07?0:Math.round(Math.min(1,r)*100)})};
+  c.onpointerdown=e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}save();if(e.timeStamp-last<350){last=0;lookSet({[k+'h']:0,[k+'s']:0,[k+'l']:0});schedSave();return}last=e.timeStamp;g=true;go(e)};
+  c.onpointermove=e=>{if(g)go(e)};c.onpointerup=c.onpointercancel=()=>{if(g){g=false;schedSave()}};return show;
+});
+function holdBtn(b,set){const off=()=>{set(false);dirty=true};b.addEventListener('pointerdown',e=>{e.preventDefault();set(true);dirty=true;try{b.setPointerCapture(e.pointerId)}catch(_){}});['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,off));b.oncontextmenu=e=>e.preventDefault()}
+holdBtn($('lBefore'),v=>{before=v});
+$('lAuto').onclick=()=>{   // every picture gets its own values
+  const T=lookT().filter(L=>shown(L.m));if(!T.length)return;save();
+  T.forEach(L=>{const m=L.m,[w,h]=sz(m.el),k=200/Math.max(w,h),c=mkc(Math.max(1,w*k),Math.max(1,h*k));c.getContext('2d').drawImage(m.type==='video'?m.still||m.el:m.el,0,0,c.width,c.height);L.look={...L.look,...Look.auto(c),lv:LV}});
+  sync();say('Light and color set automatically. Change anything you like.')};
 $('lReset').onclick=()=>{save();lookT().forEach(L=>{L.look=null;L.tr=0;L.sd=0});sync()};
-$('lSave').onclick=()=>{const L=lookP()[0];if(!L)return;const k=lookKey(L.look||{}),had=myLooks.some(q=>lookKey(q)===k);myLooks=had?myLooks.filter(q=>lookKey(q)!==k):[...myLooks,{...L.look}];idbSet('looks',myLooks);lookUI();say(had?'Preset removed':'Look saved as a preset')};
-$('lAll').onclick=()=>{const L=lookT()[0];if(!L)return;save();let n=0;layers.forEach(q=>{if(q.t==='p'&&q.m){q.tr=L.tr;q.sd=L.sd;if(L.m.type!=='video'&&q.m.type!=='video')q.look=L.look?{...L.look}:null;n++}});sync();say('Used on '+n+(n>1?' items':' item')+'. Undo takes it back.')};
+$('lSave').onclick=()=>{const L=lookT()[0];if(!L)return;const k=lookKey(L.look||{}),had=myLooks.some(q=>lookKey(q)===k);myLooks=had?myLooks.filter(q=>lookKey(q)!==k):[...myLooks,{...L.look}];idbSet('looks',myLooks);lookUI();say(had?'Preset removed':'Saved. You find it at the end of Presets.')};
+$('lAll').onclick=()=>{const L=lookT()[0];if(!L)return;save();let n=0;layers.forEach(q=>{if(q.t==='p'&&q.m){q.tr=L.tr;q.sd=L.sd;q.look=L.look?{...L.look}:null;n++}});sync();say('Used on '+n+(n>1?' items':' item')+'. Undo takes it back.')};
 
-/* ---------- trim sheet ---------- */
+/* ---------- edit sheet: the Video group ---------- */
 const trimM=()=>sel&&sel.t==='p'&&sel.m&&sel.m.type==='video'?sel.m:null,sec=t=>t<60?t.toFixed(1)+' s':Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
-let lens=[];idbGet('lens').then(l=>{if(Array.isArray(l))lens=l;if(tool==='trim')trimUI()},()=>{});   // the user's own lengths, shared by all projects
-$('cTrim').onclick=()=>{if(tool!=='trim')openTool('trim')};
+let lens=[];idbGet('lens').then(l=>{if(Array.isArray(l))lens=l;if(videoTab())trimUI()},()=>{});   // the user's own lengths, shared by all projects
 // the length bar is finer for short lengths, so a long recording can still be cut to exactly 3.5 s
 const lenTo=(v,d)=>.3+(d-.3)*Math.pow(v/1000,2),lenFrom=(l,d)=>d>.3?1000*Math.sqrt(cl((l-.3)/(d-.3),0,1)):0;
 let scrub=null;
-function showAt(m,t){if(m.user)return;scrub=t;const go=()=>{if(scrub==null||m.gone||m.user)return;const x=scrub;scrub=null;m.el.currentTime=x};if(!m.el.seeking)go();else m.el.addEventListener('seeked',go,{once:true})}
+function showAt(m,t){if(m.user)return;scrub=t;if(m.cold||!inEl(m)){m.stT=t;need(m);return}const go=()=>{if(scrub==null||m.gone||m.user)return;const x=scrub;scrub=null;m.el.currentTime=x};if(!m.el.seeking)go();else m.el.addEventListener('seeked',go,{once:true})}
 function setTrim(m,s,l){
   const d=range(m).d;if(!d)return;l=cl(Math.round(l*10)/10,.3,d);s=cl(Math.round(s*10)/10,0,Math.max(0,d-l));
   m.len=l>=d-.05?0:l;m.t0=m.len?s:0;
   if(m.user)looped(m);else showAt(m,m.t0+.05);trimUI();schedSave();
 }
 function trimUI(){
-  const m=trimM();$('noTrim').hidden=!!m;$('trimCtl').hidden=!m;if(!m)return;
+  const m=trimM();if(!m)return;speedUI();soundUI();
   const r=range(m),l=r.e-r.s;if(!r.d){$('trimSum').textContent='Loading the video…';return}
-  $('tLen').value=lenFrom(l,r.d);$('tLenV').textContent=sec(l);$('tStart').max=Math.max(.1,r.d-l);$('tStart').value=r.s;$('tStart').disabled=l>=r.d-.05;$('tStartV').textContent=sec(r.s);
-  $('trimSum').textContent='Plays '+sec(r.s)+' to '+sec(r.e)+' of '+sec(r.d);
+  $('tLen').value=lenFrom(l,r.d);$('tLenV').textContent=sec(l);$('tStart').max=Math.max(.1,r.d-l);$('tStart').value=r.s;$('tStart').disabled=l>=r.d-.05;$('tLen')._paint();$('tStart')._paint();$('tStartV').textContent=sec(r.s);
+  $('filmWin').dataset.l=sec(l);$('trimSum').textContent='Plays '+sec(r.s)+' to '+sec(r.e)+' of '+sec(r.d)+(rateOf(m)!==1?', '+sec(l/rateOf(m))+' at '+rateTxt(m):'');
   const w=$('filmWin');w.style.left=r.s/r.d*100+'%';w.style.width=l/r.d*100+'%';
   $('tPlay').textContent=m.user?'Pause':'Play this part';
   const box=$('tPre');box.innerHTML='';
   [...new Set([3,5,10,15,...lens])].sort((a,b)=>a-b).forEach(v=>{const b=document.createElement('button');b.textContent=sec(v).replace('.0 s',' s');b.setAttribute('aria-pressed',String(Math.abs(v-l)<.05));
     b.onclick=()=>{setTrim(m,m.t0||0,v);if(v>r.d+.05)say('This video is only '+sec(r.d)+', so all of it is used')};box.appendChild(b)});
   const mine=lens.some(v=>Math.abs(v-l)<.05);$('tSave').textContent=mine?'Remove preset '+sec(l):'Save '+sec(l)+' as preset';$('tSave').disabled=!mine&&[3,5,10,15].some(v=>Math.abs(v-l)<.05);
-  film(m);trimHead();
+  film(m);trimHead();steadyUI();dots();
 }
-function trimHead(){const m=trimM();if(!m)return;const d=range(m).d;$('filmHead').hidden=!m.user;if(d)$('filmHead').style.left=cl(m.el.currentTime/d,0,1)*100+'%'}
-$('tLen').oninput=e=>{const m=trimM();if(m)setTrim(m,m.t0||0,lenTo(+e.target.value,range(m).d))};
+// the white line: where the video is now, in the group Video and above the looks
+const nowOf=m=>m.user?m.el.currentTime:scrub!=null?scrub:m.cold||!inEl(m)?m.stT||0:m.el.currentTime;
+function trimHead(){
+  const m=trimM();if(!m||tool!=='edit')return;const d=range(m).d,t=nowOf(m),x=d?cl(t/d,0,1)*100+'%':'0';
+  if(videoTab()){$('filmHead').style.left=x;$('filmHead').dataset.t=sec(t)}else{$('lkHead').style.left=x;$('lkT').textContent=sec(t)}
+}
+// moving it: the slide shows the picture at that place, with the look and everything else
+function scrubTo(m,box,e){const b=box.getBoundingClientRect(),d=range(m).d;if(!d||!b.width)return;if(m.user){pauseVid(m);sync()}showAt(m,cl((e.clientX-b.left)/b.width*d,0,Math.max(0,d-.05)));trimHead()}
+const scrubEnd=()=>{const m=trimM(),go=()=>{lookThumbs='';sync();schedSave()};if(m&&(m.el.seeking||m.wp))m.el.addEventListener('seeked',()=>setTimeout(go,30),{once:true});else go()};   // the presets then show this moment too
+{ const f=$('lkFilm');let g=null;
+  f.onpointerdown=e=>{const m=trimM();if(!m)return;try{f.setPointerCapture(e.pointerId)}catch(_){}g=m;scrubTo(m,f,e)};
+  f.onpointermove=e=>{if(g&&trimM()===g)scrubTo(g,f,e)};f.onpointerup=f.onpointercancel=()=>{if(g){g=null;scrubEnd()}};
+}
+function lookFilm(){
+  const m=trimM();$('lkVid').hidden=!m;if(!m)return;const r=range(m),w=$('lkWin');film(m,'lkFilm');trimHead();
+  w.hidden=!r.d||r.e-r.s>=r.d-.05;if(r.d){w.style.left=r.s/r.d*100+'%';w.style.width=(r.e-r.s)/r.d*100+'%'}
+  $('lkPlay').innerHTML=ico(m.user?'pause':'play');$('lkPlay').setAttribute('aria-label',m.user?'Pause':'Play');
+}
+$('tLen').oninput=e=>{const m=trimM();if(m&&range(m).d)setTrim(m,m.t0||0,lenTo(+e.target.value,range(m).d))};
 $('tStart').oninput=e=>{const m=trimM();if(m){const r=range(m);setTrim(m,+e.target.value,r.e-r.s)}};
 [['tLenA',0,-.1],['tLenB',0,.1],['tStA',-.1,0],['tStB',.1,0]].forEach(([id,a,b])=>$(id).onclick=()=>{const m=trimM();if(m){const r=range(m);setTrim(m,r.s+a,r.e-r.s+b)}});
-$('tPlay').onclick=()=>{const m=trimM();if(m){if(m.user)pauseVid(m);else{m.el.currentTime=range(m).s;playVid(m)}sync(true)}};
+slide($('tLen'),{nudge:0});slide($('tStart'),{nudge:.1});
+$('tPlay').onclick=()=>{const m=trimM();if(m){if(m.user)pauseVid(m);else{if(m.cold||!inEl(m))m.stT=range(m).s;else m.el.currentTime=range(m).s;playVid(m)}sync()}};
 $('tFull').onclick=()=>{const m=trimM();if(m)setTrim(m,0,1e9)};
 $('tSave').onclick=()=>{const m=trimM();if(!m)return;const r=range(m),l=Math.round((r.e-r.s)*10)/10,had=lens.some(v=>Math.abs(v-l)<.05);lens=had?lens.filter(v=>Math.abs(v-l)>=.05):[...lens,l];idbSet('lens',lens);trimUI();say(had?'Preset removed':'Saved. Tap it to give any video this length.')};
 $('tAll').onclick=()=>{
   const m=trimM();if(!m)return;const r=range(m),l=r.e-r.s,vs=[...new Set(layers.filter(L=>L.t==='p'&&L.m&&L.m.type==='video').map(L=>L.m))];let short=0;
-  vs.forEach(v=>{if(v===m)return;const q=range(v);if(!q.d)return;if(q.d<l-.05)short++;v.len=l>=q.d-.05?0:l;v.t0=v.len?Math.min(v.t0||0,q.d-l):0;if(!v.user)v.el.currentTime=v.t0+.05});
+  vs.forEach(v=>{if(v===m)return;const q=range(v);if(!q.d)return;if(q.d<l-.05)short++;v.len=l>=q.d-.05?0:l;v.t0=v.len?Math.min(v.t0||0,q.d-l):0;if(v.user)return;if(v.cold){v.stT=v.t0+.05;primeQ=primeQ.then(()=>need(v))}else v.el.currentTime=v.t0+.05});
   schedSave();say(vs.length<2?'This is the only video in the project':'All '+vs.length+' videos now play '+sec(l)+(short?'. '+short+' shorter than that '+(short>1?'play':'plays')+' in full':''));
 };
 // small pictures behind the start bar, taken from a separate copy so the slide itself does not flicker
-async function film(m){
-  const box=$('film').querySelector('canvas');if(box._m===m)return;box._m=m;const x=box.getContext('2d'),n=8,w=box.width/n,h=box.height;x.fillStyle='#5b6577';x.fillRect(0,0,box.width,h);
+async function film(m,id='film'){
+  const box=$(id).querySelector('canvas');if(box._m===m)return;box._m=m;const x=box.getContext('2d'),n=8,w=box.width/n,h=box.height;x.fillStyle='#5b6577';x.fillRect(0,0,box.width,h);
   if(m.film){x.drawImage(m.film,0,0);return}
   const cover=(s,sw,sh,i)=>{const k=Math.max(w/sw,h/sh);x.save();x.beginPath();x.rect(i*w,0,w,h);x.clip();x.drawImage(s,i*w+w/2-sw*k/2,h/2-sh*k/2,sw*k,sh*k);x.restore()};
   if(m.still)for(let i=0;i<n;i++)cover(m.still,m.still.width,m.still.height,i);
@@ -1004,11 +1547,91 @@ async function film(m){
     m.film=mkc(box.width,h);m.film.getContext('2d').drawImage(box,0,0);
   }catch(e){}finally{v.pause();v.removeAttribute('src');v.load();v.remove();if(!m.film&&box._m===m)box._m=null}
 }
-{ // drag the bright window along the film
+{ // the ends cut, everywhere else moves the white line
   const f=$('film');let g=null;
-  f.onpointerdown=e=>{const m=trimM();if(!m)return;try{f.setPointerCapture(e.pointerId)}catch(_){}const r=range(m),b=f.getBoundingClientRect(),t=(e.clientX-b.left)/b.width*r.d;let s=r.s;
-    if(t<r.s||t>r.e){s=t-(r.e-r.s)/2;setTrim(m,s,r.e-r.s);s=range(m).s}g={m,x:e.clientX,s,l:r.e-r.s,k:r.d/b.width}};
-  f.onpointermove=e=>{if(g&&trimM()===g.m)setTrim(g.m,g.s+(e.clientX-g.x)*g.k,g.l)};f.onpointerup=f.onpointercancel=()=>{g=null};
+  f.onpointerdown=e=>{const m=trimM();if(!m)return;try{f.setPointerCapture(e.pointerId)}catch(_){}const r=range(m),b=f.getBoundingClientRect(),s=r.s;if(!r.d)return;
+    const xa=e.clientX-b.left-r.s/r.d*b.width,xb=e.clientX-b.left-r.e/r.d*b.width,w=xa-xb,inn=Math.min(18,w/3),end=xa<inn&&xa>-22?-1:xb>-inn&&xb<22?1:0;
+    if(end){g={m,x:e.clientX,s,l:r.e-r.s,k:r.d/b.width,end};return}
+    g={m};scrubTo(m,f,e)};
+  f.onpointermove=e=>{
+    if(!g||trimM()!==g.m)return;const d=g.end?(e.clientX-g.x)*g.k:0,D=range(g.m).d;
+    if(g.end<0){const s=cl(g.s+d,0,g.s+g.l-.3);setTrim(g.m,s,g.s+g.l-s)}   // left handle: the end stays
+    else if(g.end>0){const l=cl(g.l+d,.3,D-g.s);setTrim(g.m,g.s,l);showAt(g.m,Math.max(g.s,g.s+l-.08))}   // right handle: the start stays, the slide shows the last picture
+    else scrubTo(g.m,f,e)};
+  f.onpointerup=f.onpointercancel=()=>{if(!g)return;if(g.end>0)showAt(g.m,range(g.m).s+.05);g=null;scrubEnd()};
+}
+
+/* ---------- steady a shaky video (engine: steady.js) ----------
+   m.sb {amt,f} = how steady, and whether one spot is held. m.path = the measured camera movement, stored under stab:<id>. The video file itself never changes. */
+const SMAX=60;let film0=null,pickF=false,scan=null;   // film0: small grey frames of the last video that was measured, to follow a spot without playing it again
+const covered=(p,r)=>!!p&&p.a<=r.s+.3&&p.b>=r.e-.3;
+function steadyUI(){
+  const m=trimM();if(!m)return;const r=range(m),on=!!(m.sb&&m.path),old=on&&!covered(m.path,r),busyM=!!scan,o=on?steadyOf(m):null,long=r.e-r.s>SMAX;
+  $('sCtl').hidden=!on||busyM;$('sGo').hidden=on&&!old&&!busyM;$('sGo').textContent=busyM?'Stop':old?'Measure the new part':'Make it steady';$('sGo').disabled=!busyM&&long;
+  $('sNote').textContent=busyM?scan.txt:long?'This works on parts of up to '+SMAX+' seconds. Choose a shorter length above first.':old?'You changed the part of the video. Tap below to measure it again.':
+    pickF?'Now tap the thing in the video that should stay steady.':on?(o&&o.z>1.004?'The picture is enlarged by '+Math.round((o.z-1)*100)+'% to hide the moving edges.':'')+(m.sb.f&&m.path.f&&m.path.f.lost>.25?' The spot is hard to follow. Try one with clear edges.':''):'Plays the video once to measure how the camera shakes, then takes the shake out. Your original stays as it is.';
+  if(on){if(document.activeElement!==$('sAmt'))$('sAmt').value=m.sb.amt;$('sAmt')._paint();$('sAmtV').textContent=m.sb.amt;$('sCap').value=m.sb.cap||35;$('sCap')._paint();$('sCapV').textContent=(m.sb.cap||35)+'%';$('sAll').setAttribute('aria-pressed',String(!m.sb.f&&!pickF));$('sSpot').setAttribute('aria-pressed',String(!!m.sb.f||pickF))}
+  dirty=true;
+}
+const scanSay=t=>{if(scan){scan.txt=t;$('sNote').textContent=t}};
+// Plays the chosen part once in a hidden copy and keeps small grey pictures of it; then measures the movement between them.
+async function measure(m){
+  const r=range(m),[mw,mh]=sz(m.el),k=256/Math.max(mw,mh),W=Math.round(mw*k),H1=Math.round(mh*k),c=mkc(W,H1),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
+  const job=scan={m,txt:'Measuring the movement… 0%'},v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;['muted','playsinline'].forEach(a=>v.setAttribute(a,''));v.preload='auto';v.src=m.url;bin.appendChild(v);
+  const F=[],T=[],steps=[];let P0=null,mt=null,err='';busy=true;steadyUI();
+  const work=ms=>{const t=performance.now();while(steps.length<F.length-1&&performance.now()-t<ms){const i=steps.length;if(!P0)P0=Steady.pyramid(F[i],W,H1);const Q=Steady.pyramid(F[i+1],W,H1);steps.push(Steady.between(P0,Q));P0=Q}};
+  try{
+    const p=v.play();await Promise.race([p,sleep(6000).then(()=>{throw new Error('slow')})]);v.pause();await seekTo(v,r.s);
+    if(v.requestVideoFrameCallback){const f=(_,d)=>{mt=d.mediaTime;v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}
+    await v.play();let idle=performance.now(),lastT=-1;
+    await new Promise(res=>{const f=()=>{
+      if(scan!==job||m.gone){res();return}
+      const t=mt!=null?mt:v.currentTime;
+      if(t>=r.s-.05&&t<=r.e+.05&&v.readyState>=2&&(lastT<0||t-lastT>.029)){lastT=t;idle=performance.now();x.drawImage(v,0,0,W,H1);const d=x.getImageData(0,0,W,H1).data,g=new Uint8Array(W*H1);for(let i=0;i<g.length;i++)g[i]=(d[4*i]*54+d[4*i+1]*183+d[4*i+2]*19)>>8;F.push(g);T.push(t);scanSay('Measuring the movement… '+Math.round(cl((t-r.s)/(r.e-r.s),0,1)*90)+'%')}
+      if(v.ended||v.currentTime>=r.e||lastT>0&&t<lastT-.2){res();return}
+      if(performance.now()-idle>5000){err='The video stopped playing. Please try again.';res();return}
+      work(5);requestAnimationFrame(f)};f()});
+    v.pause();while(scan===job&&!m.gone&&steps.length<F.length-1){work(25);scanSay('Measuring the movement… '+Math.round(90+10*steps.length/F.length)+'%');await sleep(0)}
+    if(scan!==job||m.gone)return false;
+    if(!err&&F.length<8)err='There is not enough video to measure.';if(err){say(err);return false}
+    film0={m,F,W,H:H1,T,steps};m.path={id:Date.now(),a:r.s,b:r.e,W,H:H1,T,...Steady.path(steps)};idbSet('stab:'+m.id,m.path);return true;
+  }catch(e){if(scan===job)say('This video could not be measured. Please try again.');return false}
+  finally{if(scan===job)scan=null;busy=false;v.pause();v.removeAttribute('src');v.load();v.remove()}
+}
+$('sGo').onclick=async()=>{
+  if(scan){scan=null;steadyUI();return}const m=trimM();if(!m||busy)return;pauseVid(m);
+  const spot=m.sb&&m.sb.f&&m.path&&m.path.f;if(await measure(m)){m.sb={amt:60,...m.sb,f:0};say(spot?'Measured. Please choose your spot again.':'Done. Use the slider to choose how steady.');schedSave();sync()}
+  steadyUI();
+};
+$('sAmt').oninput=e=>{const m=trimM();if(m&&m.sb){m.sb.amt=Math.round(+e.target.value);steadyUI()}};$('sAmt').onchange=()=>schedSave();
+$('sCap').oninput=e=>{const m=trimM();if(m&&m.sb){m.sb.cap=Math.round(+e.target.value);steadyUI()}};$('sCap').onchange=()=>schedSave();
+slide($('sAmt'),{def:60});slide($('sCap'),{def:35});
+$('sOff').onclick=()=>{const m=trimM();if(!m)return;m.sb=null;m.path=null;m.sol=null;m.solK='';pickF=false;idbOp('readwrite',s=>s.delete('stab:'+m.id)).catch(()=>{});sync();say('The video is back to normal')};
+$('sAll').onclick=()=>{const m=trimM();if(m&&m.sb){m.sb.f=0;pickF=false;steadyUI();schedSave()}};
+$('sSpot').onclick=()=>{const m=trimM();if(!m||!m.sb)return;pauseVid(m);pickF=true;sync();if(wide())say('Tap the thing in the video that should stay steady')};
+holdBtn($('sRaw'),v=>{rawV=v});
+// where a tap on the slide falls in the original picture (pixels of the small frames), and back
+function picPos(L,x,y){
+  const r=mrect(L),p=loc(L,x,y),W=L.m.path.W,H1=L.m.path.H,u=((L.fx?-p.x:p.x)-L.cx*r.mx)/r.dw*W,v=((L.fy?-p.y:p.y)-L.cy*r.my)/r.dh*H1,k=steadyAt(L.m);if(!k)return[u+W/2,v+H1/2];
+  const a=u/k.z-k.x*W,b=v/k.z-k.y*H1,c=Math.cos(k.r)/k.s,s=Math.sin(k.r)/k.s;return[c*a+s*b+W/2,-s*a+c*b+H1/2];
+}
+async function setSpot(x,y){
+  const L=sel,m=trimM();if(!m||!m.path||busy)return;const[px,py]=picPos(L,x,y),t=m.stT||0;
+  if(!film0||film0.m!==m||film0.T[0]!==m.path.T[0]){const q=m.sb;if(!await measure(m)){steadyUI();return}m.sb=q}
+  const{F,W,H:H1,T,steps}=film0;let i=0;while(i<T.length-1&&T[i+1]<=t+.004)i++;
+  const job=scan={m,txt:'Following the spot… 0%'};busy=true;steadyUI();let n=0,r=null;
+  try{const g=Steady.follow(F,W,H1,steps,i,cl(px,4,W-4),cl(py,4,H1-4));for(;;){const t0=performance.now();do r=g.next();while(!r.done&&++n&&performance.now()-t0<25);if(r.done||scan!==job||m.gone)break;scanSay('Following the spot… '+Math.round(n/F.length*100)+'%');await sleep(0)}}
+  finally{busy=false}
+  const ok=scan===job&&r&&r.done&&!m.gone;if(scan===job)scan=null;
+  if(ok){m.path={...m.path,id:Date.now(),f:r.value};m.sb={...m.sb,f:1};idbSet('stab:'+m.id,m.path);say(r.value.lost>.25?'This spot is hard to follow. Try one with clear edges.':'The spot stays steady now. Tap Play this part to see it.');schedSave()}
+  steadyUI();
+}
+// ring around the spot that is held
+function spotMark(c,L,k){
+  const m=L.m;if(!m||!m.sb||!m.sb.f||!m.path||!m.path.f||scan)return;const r=mrect(L),s=steadyAt(m),o=steadyOf(m);if(!r||!s||!o)return;
+  const W=m.path.W,H1=m.path.H,i=cl(m.path.T.indexOf(o.T[s.i]),0,m.path.T.length-1),u=m.path.f.x[i]-W/2,v=m.path.f.y[i]-H1/2,co=Math.cos(s.r)*s.s,si=Math.sin(s.r)*s.s;
+  const X=s.z*(co*u-si*v+s.x*W)/W*r.dw+L.cx*r.mx,Y=s.z*(si*u+co*v+s.y*H1)/H1*r.dh+L.cy*r.my;if(Math.abs(X)>r.iw/2||Math.abs(Y)>r.ih/2)return;
+  c.save();c.translate(L.X,L.Y);c.rotate(L.rot);c.scale(L.fx?-1:1,L.fy?-1:1);c.lineWidth=5*k;c.strokeStyle='rgba(0,0,0,.45)';c.beginPath();c.arc(X,Y,16*k,0,7);c.stroke();c.lineWidth=2.5*k;c.strokeStyle='#fff';c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(X,Y,2.5*k,0,7);c.fill();c.restore();
 }
 
 /* ---------- position sheet ---------- */
@@ -1036,14 +1659,80 @@ Object.keys(POS).forEach(box=>POS[box].forEach(([label,ic,fn])=>{
 $('zoom').oninput=e=>{if(sel&&sel.t==='p'){sel.cz=+e.target.value;$('zoomV').textContent=sel.cz.toFixed(1)+'×';dirty=true}};
 $('bw').oninput=e=>{stT().bw=+e.target.value;$('bwV').textContent=e.target.value;dirty=true};
 $('rad').oninput=e=>{stT().r=+e.target.value;$('radV').textContent=e.target.value;dirty=true};
-['zoom','bw','rad'].forEach(id=>{$(id).onchange=()=>{strip();schedSave()};$(id).addEventListener('pointerdown',()=>save())});
-$('useDef').onclick=()=>{if(!sel||sel.t!=='p')return;D.bw=sel.bw;D.bc=sel.bc;D.r=sel.r;say('New photos will use this style');schedSave()};
+['zoom','bw','rad'].forEach(id=>{$(id).onchange=()=>{schedSave()};$(id).addEventListener('pointerdown',()=>save())});
 $('allStyle').onclick=()=>{const T=stT();save();layers.forEach(L=>{if(L.t==='p'){L.bw=T.bw;L.bc=T.bc;L.r=T.r}});sync();say('Applied to all photos')};
 $('resetCrop').onclick=()=>{if(sel&&sel.t==='p'){save();sel.cz=1;sel.cx=0;sel.cy=0;sync()}};
 $('clear').onclick=()=>{if(sel&&sel.t==='p'){save();sel.m=null;sync()}};
-$('sound').onchange=e=>{if(sel&&sel.m)setMute(sel.m,!e.target.checked)};
-function setMute(m,q){m.mute=q;if(m.user)m.el.muted=q;sync(true)}
-$('cSnd').onclick=()=>{if(sel&&sel.m){setMute(sel.m,!sel.m.mute);say(sel.m.mute?'Sound off for this video':'Sound on for this video')}};
+function setMute(m,q){m.mute=q;applySound(m);sync()}
+/* Sound level, 0 to 200%. iPhone and iPad don't let a web app change a video's volume, and no browser goes above 100%. In those cases the video plays silently and
+   its sound, decoded from the file, plays next to it through a volume control (m.mix). At 100% the video simply plays its own sound. */
+let volLocked=(()=>{const a=document.createElement('video');a.volume=.5;return a.volume!==.5})();
+const volOf=m=>m.vol==null?1:m.vol;
+function stopMix(m){if(m.mix){try{m.mix.n.stop()}catch(e){}m.mix.g.disconnect();m.mix=null}}
+function applySound(m){
+  const k=volOf(m),v=m.el;if(!m.user||m.rec){stopMix(m);return}
+  if(m.mute||!k){stopMix(m);v.muted=true;return}
+  if(k>1||volLocked&&k!==1){audioOn();if(ac&&m.buf!==null){v.muted=true;if(m.mix)m.mix.g.gain.value=k;else startMix(m);return}}
+  stopMix(m);v.muted=false;if(!volLocked)v.volume=Math.min(1,k);
+}
+async function startMix(m){
+  if(m.mixing)return;m.mixing=true;if(m.buf===undefined)m.buf=await decodeSound(m);const F=m.buf&&!m.gone?await fitSound(m,m.buf):null;m.mixing=false;
+  if(m.gone||!m.user||m.rec||m.mute||m.mix)return;if(!m.buf){m.buf=null;applySound(m);say('This video has no sound that can be made louder or softer.');return}
+  if(volOf(m)===1||!volOf(m)||volOf(m)<1&&!volLocked){applySound(m);return}
+  const n=playFit(F),g=ac.createGain(),at=cl(F.s+(m.el.currentTime-F.r0)*F.u,F.s,F.e-.01);g.gain.value=volOf(m);n.connect(g);g.connect(ac.destination);n.start(0,at);
+  m.mix={...F,n,g,at,t:ac.currentTime,made:performance.now()};
+}
+// keeps the separate sound in step with the picture
+function stepMix(m){
+  const x=m.mix;if(!x)return;const len=x.e-x.s,v=m.el;if(performance.now()-x.made<600||v.seeking)return;
+  let d=Math.abs(((x.at-x.s+(ac.currentTime-x.t)*x.k)%len+len)%len-(v.currentTime-x.r0)*x.u);d=Math.min(d,Math.abs(len-d));if(d>.12||x.key!==fitKey(m)){stopMix(m);startMix(m)}
+}
+/* Speed: m.rate, 0.25 to 4. The video element keeps the pitch by itself. Sound that plays apart from the picture (own level, exports) is stretched here first. */
+const rateOf=m=>m.rate||1,rateTxt=m=>+rateOf(m).toFixed(2)+'×';
+function setRate(m){const v=m.el,k=rateOf(m);v.preservesPitch=v.webkitPreservesPitch=true;if(v.defaultPlaybackRate!==k)v.defaultPlaybackRate=k;if(v.playbackRate!==k)v.playbackRate=k}
+const fitKey=m=>{const r=range(m);return rateOf(m)+'|'+r.s+'|'+r.e};
+/* What to play for the used part of a video at its speed: b buffer, s..e its loop, k speed of the buffer, r0 start in the video, u buffer seconds per video second */
+async function fitSound(m,b){
+  const r=range(m),q=rateOf(m),key=fitKey(m),end=r.d?r.e:b.duration;if(q===1)return{b,s:r.s,e:Math.min(r.e,b.duration),k:1,r0:r.s,u:1,key};
+  if((end-r.s)/q>240)return{b,s:r.s,e:Math.min(r.e,b.duration),k:q,r0:r.s,u:1,key};   // very long: would need too much memory, so the pitch changes
+  if(!m.fit||m.fit.key!==key){const o=await stretch(b,r.s,end,q);m.fit={b:o,s:0,e:o.duration,k:1,r0:r.s,u:1/q,key}}return m.fit;
+}
+function playFit(F){const n=ac.createBufferSource();n.buffer=F.b;n.playbackRate.value=F.k;n.loop=true;n.loopStart=F.s;n.loopEnd=F.e;return n}
+// Longer or shorter at the same pitch (WSOLA): overlapping pieces, each taken from where it fits best onto the piece before
+async function stretch(b,from,to,q){
+  const R=b.sampleRate,a=Math.round(from*R),L=Math.max(1,Math.round((to-from)*R)),n=Math.max(1,Math.round(L/q)),C=Math.min(2,b.numberOfChannels),W=2*Math.round(R*.021),h=W/2,S=Math.round(R*.011),o=ac.createBuffer(C,n,R);
+  const I=[...Array(C)].map((_,c)=>{const x=new Float32Array(L+2*W+2*S);x.set(b.getChannelData(c).subarray(a,a+L));return x}),O=I.map(()=>new Float32Array(n+2*W)),M=C>1?I[0].map((v,i)=>v+I[1][i]):I[0],win=new Float32Array(W),Z=Math.max(0,L-W);   // Z: last place a whole piece can come from
+  for(let i=0;i<W;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/W);
+  const like=(p,t,st)=>{let s=0,e=1e-6;for(let i=0;i<h;i+=st){const v=M[p+i];s+=v*M[t+i];e+=v*v}return s/Math.sqrt(e)};
+  let prev=0;
+  for(let j=0,k=0;j<n+h;j+=h,k++){
+    let p=Math.min(Z,Math.round(j*q));
+    if(k){const t=prev+h,lo=Math.max(0,p-S),hi=Math.min(Z,p+S);let best=-1e9,at=p;for(let i=lo;i<=hi;i+=6){const v=like(i,t,6);if(v>best){best=v;at=i}}const m0=at;for(let i=Math.max(lo,m0-5);i<=Math.min(hi,m0+5);i++){const v=like(i,t,2);if(i===Math.max(lo,m0-5)||v>best){best=v;at=i}}p=at}
+    for(let c=0;c<C;c++){const x=I[c],y=O[c];for(let i=0;i<W&&j+i<y.length;i++)y[j+i]+=x[p+i]*(k||i>=h?win[i]:1)}
+    prev=p;if(k%400===399)await sleep(0);
+  }
+  O.forEach((y,c)=>o.copyToChannel(y.subarray(0,n),c));return o;
+}
+const RATES=[.25,.5,.75,1,1.5,2,3,4];
+RATES.forEach(k=>{const b=document.createElement('button');b.textContent=k+'×';b.onclick=()=>{const m=trimM();if(m){newRate(m,k);sync()}};$('spPre').appendChild(b)});
+function newRate(m,k,moving){m.rate=cl(Math.round(k*100)/100,.25,4);setRate(m);if(m.mix)stopMix(m);if(!moving)applySound(m)}
+function speedUI(){
+  const m=trimM();if(!m)return;const k=rateOf(m),r=range(m),l=(r.e-r.s)/k;
+  $('spd').value=Math.log2(k);$('spd')._paint();$('spdV').textContent=rateTxt(m);[...$('spPre').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(RATES[i]===k)));
+  $('spNote').textContent=r.d?(k===1?'Normal speed. Lasts '+sec(l)+'.':'Lasts '+sec(l)+' instead of '+sec(r.e-r.s)+'.')+(l>180?' Exports stop after 3 minutes.':''):'Loading the video…';
+}
+$('spd').oninput=()=>{const m=trimM();if(m){newRate(m,Math.pow(2,+$('spd').value),true);speedUI()}};$('spd').onchange=()=>{const m=trimM();if(m)applySound(m);sync()};
+slide($('spd'),{def:0,nudge:.05});
+$('spEvery').onclick=()=>{const m=trimM();if(!m)return;const l=pool.filter(q=>q.type==='video');l.forEach(q=>newRate(q,rateOf(m)));sync();say(l.length>1?'All '+l.length+' videos play at '+rateTxt(m)+' now':'This is the only video in the project')};
+const sndM=()=>trimM();
+function soundUI(){
+  const m=sndM();if(!m)return;const k=Math.round(volOf(m)*100);$('vol').value=k;$('vol')._paint();$('volV').textContent=k+'%';$('sndCtl').classList.toggle('off',!!m.mute);
+  $('sMute').textContent=m.mute?'Turn sound on':'Mute';$('sNoteV').textContent=m.mute?'This video is muted.':k>100?'Above 100% loud parts can sound rough.':'';
+}
+$('vol').oninput=()=>{const m=sndM();if(!m)return;m.vol=Math.round(+$('vol').value)/100;m.mute=false;applySound(m);soundUI()};$('vol').onchange=()=>sync();
+slide($('vol'),{def:100,nudge:5});
+$('sMute').onclick=()=>{const m=sndM();if(m)setMute(m,!m.mute)};
+$('sEvery').onclick=()=>{const m=sndM();if(!m)return;let n=0;pool.forEach(q=>{if(q.type==='video'){q.vol=m.vol;q.mute=m.mute;applySound(q);n++}});sync();say(n>1?'All '+n+' videos use this level now':'This is the only video in the project')};
 const COLORS=['#ffffff','#f3ead8','#111111','#e8c4c4','#c9d8f0'];
 const allBack=()=>{layers=layers.filter(L=>L.t!=='b')};   // choosing a background applies to every slide, also those from a template
 function swatches(id,label,get,set){
@@ -1145,8 +1834,7 @@ function useTemplate(t){
   if(fresh){layers=[];N=0;st.h=t.h;st.ra=t.ra;st.rb=t.rb}
   else{
     j=curSlide()+1;
-    const across=x=>layers.some(L=>{if(L.t==='b')return false;const q=bb(L);return L.X-q.w/2<x-20&&L.X+q.w/2>x+20});
-    while(j<N&&across(j*U))j++;   // never cut through a photo that runs over two slides
+    while(j<N&&across(j))j++;   // never cut through a photo that runs over two slides
     layers.forEach(L=>{if(L.X>=j*U)L.X+=t.N*U})}
   const fy=H()/t.h,s=Math.min(1,fy);
   layers.push(...t.layers.map(o=>{
@@ -1165,24 +1853,16 @@ seg('pano',[['2','2 slides'],['3','3 slides'],['4','4 slides']],()=>'',v=>{
   save();const k=+v,i=curSlide();while(N<i+k)N++;
   Object.assign(sel,{w:k*U-2*st.margin,h:H()-2*st.margin,X:i*U+k*U/2,Y:H()/2,rot:0,cx:0,cy:0});
   fitRect(i*U,0,k*U,H())});
-$('delS').onclick=()=>{
-  save();const i=curSlide();
-  layers=layers.filter(L=>slideOf(L)!==i);
-  layers.forEach(L=>{if(L.X>=(i+1)*U)L.X-=U});
-  N=Math.max(1,N-1);sel=null;goSlide(cl(i,0,N-1));
-};
-function moveS(d){const i=curSlide(),j=i+d;if(j<0||j>=N)return;save();
-  layers.forEach(L=>{const s=slideOf(L);if(s===i)L.X+=d*U;else if(s===j)L.X-=d*U});sel=null;goSlide(j)}
-$('mvL').onclick=()=>moveS(-1);$('mvR').onclick=()=>moveS(1);
+$('delS').onclick=()=>delSlide(curSlide());$('mvL').onclick=()=>stepSlide(curSlide(),-1);$('mvR').onclick=()=>stepSlide(curSlide(),1);
 
 /* ---------- text sheet ---------- */
 const onSel=f=>{if(sel){f(sel);dirty=true}};
 $('addT').onclick=()=>{save();const i=curSlide(),L={t:'t',s:'Your text',f:'sans',X:i*U+U/2,Y:H()/2,w:300,h:150,rot:0,fx:0,fy:0,size:Math.round(U/9),color:'#111111'};layers.push(L);sel=L;sync();$('tin').focus();$('tin').select()};
 $('tin').oninput=e=>onSel(L=>{L.s=e.target.value});
-$('tin').onchange=()=>strip();
+$('tin').onchange=schedSave;
 $('tsize').oninput=e=>onSel(L=>{L.size=+e.target.value;$('tsizeV').textContent=L.size});
 $('tcol').oninput=e=>onSel(L=>{L.color=e.target.value});
-['tsize','tcol'].forEach(id=>{$(id).onchange=()=>{strip();schedSave()};$(id).addEventListener('pointerdown',()=>save())});
+['tsize','tcol'].forEach(id=>{$(id).onchange=()=>{schedSave()};$(id).addEventListener('pointerdown',()=>save())});
 $('tfont').onchange=e=>onSel(L=>{save();L.f=e.target.value});
 
 /* ---------- canvas sheet ---------- */
@@ -1209,7 +1889,7 @@ seg('snap',[['0','Off'],['1','Light'],['2','Normal']],()=>st.snap,v=>{st.snap=+v
 
 /* ---------- video and sound ---------- */
 /* The part of a video that is used: m.t0 = start, m.len = length in seconds (none = to the end) */
-function range(m){const d=isFinite(m.el.duration)?m.el.duration||0:0;if(!d)return{s:0,e:1e9,d:0};const s=cl(m.t0||0,0,Math.max(0,d-.3)),e=Math.min(d,s+Math.max(.3,m.len||d));return{s,e,d}}
+function range(m){const d=isFinite(m.el.duration)&&m.el.duration||m.dur||0;if(!d)return{s:0,e:1e9,d:0};const s=cl(m.t0||0,0,Math.max(0,d-.3)),e=Math.min(d,s+Math.max(.3,m.len||d));return{s,e,d}}
 const looped=m=>{const r=range(m),v=m.el;if(r.d&&!v.seeking&&(v.currentTime>=r.e-.02&&r.e<r.d-.05||v.currentTime<r.s-.15))v.currentTime=r.s};
 
 /* ---------- export ---------- */
@@ -1224,6 +1904,7 @@ const vmime=()=>typeof MediaRecorder==='undefined'?null:['video/mp4','video/webm
 const exList=()=>ex.scope==='all'?[...Array(N).keys()]:[curSlide()];
 function qScale(w,h){return Math.min(ex.q,16000/w,100e6/(w*h))}
 function expUI(){
+  ['xf','xs','xt','xq','xd'].forEach(paint);
   const car=ex.fmt==='car',lg=ex.fmt==='long',vd=ex.fmt==='vid';
   $('xScope').hidden=!car;$('xImg').hidden=vd;$('xVid').hidden=!vd;
   $('xs').children[1].textContent='All slides ('+N+')';
@@ -1237,7 +1918,6 @@ function expUI(){
   $('xReady').hidden=!pending;if(pending)$('xReadyTxt').textContent='Ready: '+pending.length+(pending.length>1?' files':' file')+'. Tap below to save '+(pending.length>1?'them':'it')+'.';
   $('xsnd').parentElement.hidden=!(layers.some(L=>L.m&&L.m.type==='video')&&!lg);
 }
-const mkc=(w,h)=>{const c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);return c};
 const seekTo=(v,t)=>new Promise(r=>{if(Math.abs(v.currentTime-t)<.001)return r();const ok=()=>{clearTimeout(z);r()},z=setTimeout(ok,4000);v.addEventListener('seeked',ok,{once:true});v.currentTime=t});
 const toBlob=(c,type)=>new Promise(r=>type==='jpg'?c.toBlob(r,'image/jpeg',.95):c.toBlob(r,'image/png'));
 // Sound for exports is decoded from the file and played straight into the recording, so it does not depend on the silent switch or on the video element.
@@ -1247,9 +1927,12 @@ function audioOn(){
 }
 let decoded=new Map();   // only filled while exporting
 async function soundOf(m){
-  if(m.mute)return null;if(decoded.has(m))return decoded.get(m);let b=null;
+  if(m.mute||!volOf(m))return null;if(m.buf)return m.buf;if(decoded.has(m))return decoded.get(m);const b=await decodeSound(m);decoded.set(m,b);return b;
+}
+async function decodeSound(m){
+  let b=null;
   if(m.blob.size<15e7)try{const a=await m.blob.arrayBuffer();b=await new Promise((y,n)=>{const p=ac.decodeAudioData(a,y,n);if(p&&p.catch)p.catch(n)})}catch(e){b=null}   // no sound track, or a format that can't be decoded this way
-  decoded.set(m,b);return b;
+  return b;
 }
 async function recVideo(W,Hh,vids,total,frame){
   const mime=vmime();if(!mime)throw new Error('Video export isn’t supported in this browser.');
@@ -1257,35 +1940,38 @@ async function recVideo(W,Hh,vids,total,frame){
   if(ex.snd&&ac&&vids.some(m=>!m.mute)){
     dest=ac.createMediaStreamDestination();
     for(const m of vids){
-      const b=await soundOf(m),r=range(m);if(b)src.push([b,r]);
-      else if(!m.mute){const v=document.createElement('video');v.playsInline=true;v.preload='auto';v.src=m.url;bin.appendChild(v);try{ac.createMediaElementSource(v).connect(dest);extra.push([v,r])}catch(e){v.remove()}}   // plan B: a second copy that only gives the sound
+      const b=await soundOf(m),r=range(m),g=ac.createGain();g.gain.value=volOf(m);g.connect(dest);if(b)src.push([await fitSound(m,b),g]);
+      else if(!m.mute&&volOf(m)){const v=document.createElement('video');v.playsInline=true;v.preload='auto';v.src=m.url;bin.appendChild(v);setRate({el:v,rate:m.rate});try{ac.createMediaElementSource(v).connect(g);extra.push([v,r])}catch(e){v.remove()}}   // plan B: a second copy that only gives the sound
     }}
   const stream=c.captureStream(30);if(dest)dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
   const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8e6}),chunks=[],nodes=[];
   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};const stopped=new Promise(r=>rec.onstop=r);
-  vids.forEach(m=>{m.user=false;m.rec=true;m.el.pause();m.el.muted=true;m.el.loop=true});
+  pool.forEach(m=>{if(m.user)pauseVid(m)});vids.forEach(m=>m.hold=true);await Promise.all(vids.map(need));
+  vids.forEach(m=>{m.hold=false;m.user=false;stopMix(m);m.rec=true;m.el.pause();m.el.muted=true;m.el.loop=true;setRate(m)});
   try{
     await Promise.all([...vids.map(m=>seekTo(m.el,range(m).s)),...extra.map(([v,r])=>seekTo(v,r.s))]);frame(ctx,0);rec.start();
     await Promise.all([...vids.map(m=>m.el.play()),...extra.map(([v])=>v.play().catch(()=>{}))]);
-    src.forEach(([b,r])=>{const n=ac.createBufferSource();n.buffer=b;n.loop=true;n.loopStart=r.s;n.loopEnd=Math.min(r.e,b.duration);n.connect(dest);n.start(0,r.s);nodes.push(n)});
+    src.forEach(([F,g])=>{const n=playFit(F);n.connect(g);n.start(0,F.s);nodes.push(n)});
     const t0=performance.now();
     await new Promise(res=>{const f=()=>{const t=(performance.now()-t0)/1000;if(t>=total){res();return}vids.forEach(looped);extra.forEach(([v,r])=>{if(v.currentTime>=r.e||v.ended){v.currentTime=r.s;v.play().catch(()=>{})}});frame(ctx,t);requestAnimationFrame(f)};f()});
     rec.stop();await stopped;
-  }finally{nodes.forEach(n=>{try{n.stop()}catch(e){}});extra.forEach(([v])=>{v.pause();v.remove()});vids.forEach(m=>{m.rec=false;m.el.pause();m.el.currentTime=range(m).s+.05})}
+  }finally{nodes.forEach(n=>{try{n.stop()}catch(e){}});extra.forEach(([v])=>{v.pause();v.remove()});vids.forEach(m=>{m.rec=false;m.el.pause();m.el.currentTime=range(m).s+.05});spare()}
   return{blob:new Blob(chunks,{type:mime.split(';')[0]}),ext:mime.includes('mp4')?'mp4':'webm'};
 }
 // a slide lasts as long as its longest video; shorter ones repeat
-const slideLen=vids=>Math.min(180,Math.max(...vids.map(m=>{const r=range(m);return r.d?r.e-r.s:10})));
+const slideLen=vids=>Math.min(180,Math.max(...vids.map(m=>{const r=range(m);return r.d?(r.e-r.s)/rateOf(m):10})));
 async function renderSlide(i){
+  dropLooks();await readyFor(i*U,U,vidsIn(i*U,U).length?1:ex.q);
   const vids=vidsIn(i*U,U);
   if(!vids.length){const q=ex.q,c=mkc(U*q,H()*q);draw(c.getContext('2d'),i*U,q,false);return{blob:await toBlob(c,ex.type),ext:ex.type}}
   return recVideo(U,H(),vids,slideLen(vids),ctx=>draw(ctx,i*U,1,false));
 }
 async function renderLong(){
-  const q=qScale(N*U,H()),c=mkc(N*U*q,H()*q);draw(c.getContext('2d'),0,q,false);
+  const q=qScale(N*U,H()),c=mkc(N*U*q,H()*q);await readyFor(0,N*U,q);draw(c.getContext('2d'),0,q,false);
   return{blob:await toBlob(c,ex.type),ext:ex.type};
 }
 async function renderScroll(){
+  await readyFor(0,N*U,1);
   const D2=ex.dur,vids=vidsIn(0,N*U),span=(N-1)*U;
   return recVideo(U,H(),vids,D2,(ctx,t)=>{
     const p=cl((t-.5)/(D2-1),0,1),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;draw(ctx,e*span,1,false)});
@@ -1321,6 +2007,13 @@ function dlFiles(){
 $('doShare').onclick=shareFiles;$('doDl').onclick=dlFiles;
 
 /* ---------- start ---------- */
-matchMedia('(min-width:700px)').addEventListener('change',()=>{if(wide()&&!tool)openTool('add');else sync()});
+// The page of an installed app can be too short by the status bar (see html.full in style.css). #vh is as high as 100vh and as wide as the status bar is high.
+function wholeScreen(){
+  if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&document.activeElement.type!=='range')return;   // the keyboard is open
+  const r=$('vh').getBoundingClientRect(),gap=Math.round(r.height)-document.documentElement.clientHeight;if(Math.abs(gap)<2)return;   // no difference (any more): nothing to change
+  document.documentElement.classList.toggle('full',!!(navigator.standalone||matchMedia('(display-mode:standalone)').matches)&&r.width>0&&Math.abs(gap-r.width)<2);
+}
+wholeScreen();addEventListener('resize',()=>{wholeScreen();setTimeout(wholeScreen,400)});
+matchMedia('(min-width:700px)').addEventListener('change',()=>{if(wide()&&!tool)openTool('layout');else{sheetSize();sync()}});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-startUp().then(()=>{ready=true;resizeCv();if(wide()||!layers.length)openTool('add');else sync();fitSlide(act);tick()});
+startUp().then(()=>{ready=true;resizeCv();if(wide())openTool('layout');else sync();fitSlide(act);tick()});

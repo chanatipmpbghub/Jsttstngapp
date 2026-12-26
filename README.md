@@ -1,4 +1,4 @@
-# Frameroll
+# momento
 
 A personal carousel and collage maker for Instagram, in the spirit of SCRL, built to run as a Home Screen app on iPhone and iPad. Everything runs in the browser. Photos never leave the device.
 
@@ -9,7 +9,10 @@ A personal carousel and collage maker for Instagram, in the spirit of SCRL, buil
 | `index.html` | Page structure: top bar, canvas, tool bars, panels |
 | `style.css` | Look and layout (phone layout, iPad side panel) |
 | `app.js` | All behavior (see `PROJECT.md` for how it is organized) |
-| `look.js` | Photo looks: the light and color engine |
+| `look.js` | Looks: the light and color engine |
+| `denoise.js`, `denoise.bin` | Noise reduction that keeps the details, and its trained numbers |
+| `tests/` | Checks for the developer; the app doesn't use them |
+| `steady.js` | Steadies shaky videos |
 | `sw.js` | Service worker: offline use, and always fetches the newest files when online |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | Home Screen app info and icons |
 | `tests/smoke.mjs` | Developer-only browser test. Not needed on the website |

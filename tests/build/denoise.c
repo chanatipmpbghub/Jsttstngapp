@@ -95,7 +95,8 @@ static int node(int op,int l,int src,int add,int relu,int lev,int ring){
   Node*q=&N[nn];q->op=op;q->l=l;q->src=src;q->add=add;q->relu=relu;q->w=bw>>lev;q->h=bh>>lev;q->c=L[l].O;q->ring=ring;q->have=-1;q->line=(q->w+2*PAD+4)*q->c;q->d=take(4*ring*q->line);if(!q->d)err=2;return nn++;}
 
 /* ---- the end, at full size: the difference is put on the picture, then soft color blotches are evened out (see PROJECT.md).
-   Of the brightness that was taken away the finest part comes back, as in Lightroom: 50 % of structure below 0.8 points, 33 % up to 1.6, 14 % up to 3, nothing of what is larger. So it looks crisp, without blotches.
+   The brightness is evened out the same way, but only by differences that are small next to the noise: what the network leaves are faint clouds of 1 or 2 steps of 256, which show in dark parts.
+   Of the brightness that was taken away everything finer than a bell of 0.8 points comes back, and nothing larger: that is what Lightroom leaves (measured in two photos). So it looks crisp, without blotches.
    Planes per row: brightness, the color as difference to it (3), how much color noise was found, the brightness that was taken away */
 #define PL 6
 #define R1 32
@@ -119,10 +120,18 @@ static void even(float*S,int y,int st,float*o1,float*o2,float*o3,const float*n){
     w=wasm_f32x4_div(ALL(1),w);ST(o1+x,MUL(s1,w));ST(o2+x,MUL(s2,w));ST(o3+x,MUL(s3,w));}
 }
 static void bells(void);
+#define EVEN .5f   // differences above half of the noise level are never evened out
+static float EV[256];
+static void calm(float*S,int y,int st,float*o){   // the brightness of row y evened out, at a distance of st points
+  const float*q[5],*b=pl(S,y,0);for(int j=0;j<5;j++)q[j]=pl(S,y+st*(j-2),0);const u8*a=img+4*iw*imin(ih-1,y)+3;
+  for(int x=0;x<bw;x+=4){V B=LD(b+x),k=wasm_f32x4_make(EV[a[4*imin(iw-1,x)]],EV[a[4*imin(iw-1,x+1)]],EV[a[4*imin(iw-1,x+2)]],EV[a[4*imin(iw-1,x+3)]]),s=ALL(0),w=ALL(1e-6f);
+    for(int j=0;j<5;j++)for(int i=0;i<5;i++){V d=SUB(LD(q[j]+x+st*(i-2)),B),t=wasm_f32x4_max(SUB(ALL(1),MUL(MUL(d,d),k)),ALL(0));t=MUL(MUL(t,t),ALL(TAP[i]*TAP[j]));s=ADD(s,MUL(t,d));w=ADD(w,t);}
+    ST(o+x,ADD(B,wasm_f32x4_div(s,w)));}
+}
 static void soft(int y){
   while(have1<imin(bh-1,y+6)&&!err)join(have1+1);float*n=pl(P2,y,4),*q[5];for(int j=0;j<5;j++)q[j]=pl(P1,y+3*(j-2),4);
   for(int x=0;x<bw;x+=4){V s=ALL(0);for(int j=0;j<5;j++)for(int i=-2;i<3;i++)s=ADD(s,LD(q[j]+x+3*i));ST(n+x,MUL(wasm_f32x4_sqrt(MUL(s,ALL(1/25.f))),ALL(1/64.f)));}
-  even(P1,y,2,pl(P2,y,1),pl(P2,y,2),pl(P2,y,3),n);memcpy(pl(P2,y,0),pl(P1,y,0),4*bw);for(int k=0;k<5;k++)edge(pl(P2,y,k));have2=y;
+  even(P1,y,2,pl(P2,y,1),pl(P2,y,2),pl(P2,y,3),n);calm(P1,y,2,pl(P2,y,0));for(int k=0;k<5;k++)edge(pl(P2,y,k));have2=y;
 }
 /* How bright it is around every point, smoothed by a bell of 1.5 points. ch < 0: the mean of the three colors is taken, and map[that] goes into the fourth byte. The network reads there how much noise to expect.
    ch = 0, 1, 2: only this color is taken. Nothing is changed, and o gets 6 numbers per square of 16 x 16: brightness, how strong everything finer than the bell is (square of it), the same for the very finest, share of points at the ends of the scale, 0, 0 */
@@ -150,19 +159,21 @@ EX("begin")int begin(const u8*p,int w,int h,int n0,int n1,int n2,int n3,int n4,i
   a=node(UP,l++,a,B,0,2,16);BLOCKS(n3,2,16)a=node(UP,l++,a,A,0,1,16);BLOCKS(n4,1,16)node(CONV,l++,a,-1,0,1,16);
   pw=bw+32;P1=take(4*PL*R1*pw);P2=take(4*PL*R1*pw);bells();sc=take(4*imax((36+36+24+30)*1536*3,(bw+16)*160));if(!P1||!P2||!sc)err=2;have1=have2=-1;out=from;return err;
 }
-// what comes back of the brightness taken away in row y: r = .5 d - .17 d(0.8) - .19 d(1.6) - .14 d(3), d(s): d smoothed by a bell of width s
-static const float BS[3]={.8f,1.6f,3},BA[3]={.17f,.19f,.14f};static float BW[3][9];
-static void bells(void){for(int k=0;k<3;k++){float s=0;for(int i=0;i<9;i++){V v=ex(ALL(-.5f*i*i/(BS[k]*BS[k])));BW[k][i]=i>4*BS[k]+.5f?0:wasm_f32x4_extract_lane(v,0);s+=BW[k][i]*(i?2:1);}for(int i=0;i<9;i++)BW[k][i]/=s;}}
+// what comes back of the brightness taken away in row y: everything finer than a bell of 0.8 points
+static float BW[4];
+static void bells(void){
+  for(int i=0;i<4;i++)BW[i]=wasm_f32x4_extract_lane(ex(ALL(-.5f*i*i/.64f)),0);float s=BW[0]+2*(BW[1]+BW[2]+BW[3]);for(int i=0;i<4;i++)BW[i]/=s;
+  for(int i=0;i<256;i++){float n=(wasm_f32x4_extract_lane(ex(ALL(i*(4*.6931472f/255))),0)-1)*(EVEN/255.f)+.0004f;EV[i]=1/(n*n);}   // the fourth byte holds the noise level, see tones()
+}
 static void fine(int y,float*r,float*t){   // t: a spare row
-  const float*q[17];for(int j=0;j<17;j++)q[j]=pl(P1,y+j-8,5);t+=16;for(int x=0;x<bw;x+=4)ST(r+x,MUL(ALL(.5f),LD(q[8]+x)));
-  for(int k=0;k<3;k++){int n=k==0?3:k==1?6:8;const float*w=BW[k];
-    for(int x=-8;x<bw+8;x+=4){V s=MUL(ALL(w[0]),LD(q[8]+x));for(int j=1;j<=n;j++)s=ADD(s,MUL(ALL(w[j]),ADD(LD(q[8-j]+x),LD(q[8+j]+x))));ST(t+x,s);}
-    for(int x=0;x<bw;x+=4){V s=MUL(ALL(w[0]),LD(t+x));for(int j=1;j<=n;j++)s=ADD(s,MUL(ALL(w[j]),ADD(LD(t+x-j),LD(t+x+j))));ST(r+x,SUB(LD(r+x),MUL(ALL(BA[k]),s)));}}
+  const float*q[7];for(int j=0;j<7;j++)q[j]=pl(P1,y+j-3,5);t+=16;
+  for(int x=-4;x<bw+4;x+=4){V s=MUL(ALL(BW[0]),LD(q[3]+x));for(int j=1;j<4;j++)s=ADD(s,MUL(ALL(BW[j]),ADD(LD(q[3-j]+x),LD(q[3+j]+x))));ST(t+x,s);}
+  for(int x=0;x<bw;x+=4){V s=MUL(ALL(BW[0]),LD(t+x));for(int j=1;j<4;j++)s=ADD(s,MUL(ALL(BW[j]),ADD(LD(t+x-j),LD(t+x+j))));ST(r+x,SUB(LD(q[3]+x),s));}
 }
 // the next k rows as 4 bytes per point at d. sx, sy: where the band stands in the photo, for the trace of noise that hides the 256 steps (half a step wide, a whole one would hide the finest structure). Returns 0 when all went well
 EX("rows")int rows(u8*d,int k,int sx,int sy){
   for(int i=0;i<k&&!err;i++,out++){int y=out;while(have2<imin(bh-1,y+8)&&!err)soft(have2+1);
-    float*t=pl(P2,y,4),*b=pl(P2,y,0),*c=sc,*e=sc+pw,*f=sc+2*pw;even(P2,y,4,c,e,f,t);float*g=sc+3*pw;fine(y,g,sc+4*pw);
+    float*t=pl(P2,y,4),*b=sc+5*pw,*c=sc,*e=sc+pw,*f=sc+2*pw;even(P2,y,4,c,e,f,t);float*g=sc+3*pw;fine(y,g,sc+4*pw);calm(P2,y,4,b);
     for(int x=0;x<iw;x++,d+=4){unsigned q=(unsigned)(x+sx)*374761393u+(unsigned)(y+sy)*668265263u;q=(q^(q>>13))*1274126177u;float z=((q^(q>>16))&65535)/131072.f+.25f,B=b[x]+g[x],v[3]={B+c[x],B+e[x],B+f[x]};
       for(int j=0;j<3;j++){float u=v[j]*255+z;d[j]=u<0?0:u>255?255:(int)u;}d[3]=255;}}
   return err;

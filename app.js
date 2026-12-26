@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='7.18.1';
+const APP_VERSION='7.19.0';
 
 /* ---------- icons ---------- */
 const IC={grip:'M9 6v12M15 6v12',dots:'M5 12h.01M12 12h.01M19 12h.01',addL:'M20 4v16M4 6h11v12H4zM9.5 9.5v5M7 12h5',addR:'M4 4v16M9 6h11v12H9zM14.5 9.5v5M12 12h5',dupS:'M8 8h12v12H8zM14 11.5v5M11.5 14h5M4 15V4h11',mvL:'M20 4v16M4 6h11v12H4zM12 12H7M9 10l-2 2 2 2',mvR:'M4 4v16M9 6h11v12H9zM12 12h5M15 10l2 2-2 2',save:'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',open:'M12 15V3M7 8l5-5 5 5M4 17v3h16v-3',look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',tune:'M3 7h9M18 7h3M15 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 17h3M12 17h9M9 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',check:'M5 13l4 4L19 7',
@@ -105,9 +105,9 @@ function put(c,L,x,y,dw,dh){
 }
 // Vignette follows the frame, not the photo, like Lightroom's
 function vignette(c,L,iw,ih){
-  const v=before?0:lookVal(L.look,'vg')/100;if(!v)return;const g=c.createRadialGradient(0,0,0,0,0,1);
-  for(let i=0;i<=12;i++){const r=i/12,q=cl((r-.35)/.65,0,1);g.addColorStop(r,(v<0?'rgba(0,0,0,':'rgba(255,255,255,')+(Math.abs(v)*.88*q*q*(3-2*q)).toFixed(3)+')')}
-  c.save();c.scale(iw/2*1.3,ih/2*1.3);c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
+  const v=before?0:lookVal(L.look,'vg')/100,A=Math.abs(v);if(!v)return;const g=c.createRadialGradient(0,0,0,0,0,1);   // 1 = the corner. Fitted to Lightroom's: at -100 the corners are black
+  for(let i=0;i<=20;i++){const r=i/20,q=cl((r-.25)/.7,0,1);g.addColorStop(r,(v<0?'rgba(0,0,0,':'rgba(255,255,255,')+(A*(1.16-.19*A)*Math.pow(q*q*(3-2*q),1.5)).toFixed(3)+')')}
+  c.save();c.scale(iw/2*Math.SQRT2,ih/2*Math.SQRT2);c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
 }
 const shown=m=>m.type==='video'?!!m.still||m.el.readyState>=2&&!m.el.paused:m.el.complete&&m.el.naturalWidth>0;
 function waiting(c,m,iw,ih,u){
@@ -215,7 +215,7 @@ function drawR(c,x0,y0,s,ui){
       c.restore();
     }
   }
-  if(tool==='trim'&&sel)spotMark(c,sel,k);
+  if(sel&&videoTab())spotMark(c,sel,k);
   if(multi&&multi.length){
     c.lineWidth=3*k;c.strokeStyle=ACC;
     multi.forEach(L=>{c.save();c.translate(L.X,L.Y);c.rotate(L.rot);c.fillStyle='rgba(59,107,255,.14)';c.fillRect(-L.w/2,-L.h/2,L.w,L.h);c.strokeRect(-L.w/2,-L.h/2,L.w,L.h);c.restore()});
@@ -411,14 +411,14 @@ function openTool(n){
   pickF=false;
   chosen=null;pickSlides();if(n==='layout')drawTemplates();
   tool=(tool===n&&!wide())?null:n;
-  $('sheet').hidden=!tool;$('app').classList.toggle('tall',tool==='trim'||tool==='look');
+  $('sheet').hidden=!tool;$('app').classList.toggle('tall',tool==='edit');
   document.querySelectorAll('[data-s]').forEach(d=>d.hidden=d.dataset.s!==tool);
   document.querySelectorAll('#bar button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===tool)));
   sheetSize();sync();
 }
-// Phone: how high the panel is. The person sets it with the handle, once for Look and Edit (tool 'trim'), once for all others (share of the app's height, kept in 'ui').
+// Phone: how high the panel is. The person sets it with the handle, once for Edit, once for all others (share of the app's height, kept in 'ui'). ui.dd: which drop-downs in Edit are open.
 let ui={};
-const sheetK=()=>tool==='look'||tool==='trim'?'tall':'rest';
+const sheetK=()=>tool==='edit'?'tall':'rest';
 function sheetSize(){const h=tool&&ui[sheetK()],a=$('app');$('grip').hidden=!tool;a.classList.toggle('sized',h>0);if(h>0)a.style.setProperty('--sh',h*100+'%')}
 { const p=$('grip'),a=$('app');let g=null,moved=false;
   p.onpointerdown=e=>{if(g||e.button)return;const h=$('sheet').offsetHeight;moved=false;g={id:e.pointerId,y:e.clientY,h,now:h,max:h+$('stage').offsetHeight-110,v:0,ly:e.clientY,t:e.timeStamp};p.setPointerCapture(e.pointerId)};
@@ -447,9 +447,9 @@ function sync(){
   $('normBar').hidden=cropMode||!!multi;$('cropBar').hidden=!cropMode;
   $('ctxHint').hidden=!!sel;$('stage').classList.toggle('picked',!!sel||!!(multi&&multi.length));
   $('cCrop').hidden=!(p&&sel.m);
-  const isV=!!(p&&sel.m&&sel.m.type==='video');['cPlay','cTrim'].forEach(id=>$(id).hidden=!isV);
+  const isV=!!(p&&sel.m&&sel.m.type==='video');$('cPlay').hidden=!isV;
   if(isV){need(sel.m);const on=sel.m.user;$('cPlay').firstChild.innerHTML=ico(on?'pause':'play');$('cPlay').querySelector('.lb').textContent=on?'Pause':'Play'}
-  $('cLook').hidden=!(p&&sel.m);if(tool==='trim')trimUI();if(tool==='look')lookUI();
+  $('cTune').hidden=!(p&&sel.m);if(tool==='edit')editUI();
   $('cRep').hidden=!p;if(p)$('cRep').querySelector('.lb').textContent=sel.m?'Replace':'Add photo';$('cEdit').hidden=!t;
   ['dup','cPos','del'].forEach(id=>$(id).hidden=!sel);
   if(cropMode&&p){
@@ -585,7 +585,7 @@ function mkEl(m){
     const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;
     ['muted','playsinline','webkit-playsinline'].forEach(a=>v.setAttribute(a,''));v.preload='auto';m.el=v;setRate(m);
     v.addEventListener('loadedmetadata',()=>{v._w=v.videoWidth;v._h=v.videoHeight;refit(m);if(!isFinite(v.duration))v.currentTime=1e7});   // some recordings only know their length after a look at the end
-    v.addEventListener('durationchange',()=>{if(isFinite(v.duration)&&v.duration<1e6)m.dur=v.duration;if(sel&&sel.m===m&&tool==='trim')trimUI()});
+    v.addEventListener('durationchange',()=>{if(isFinite(v.duration)&&v.duration<1e6)m.dur=v.duration;if(sel&&sel.m===m&&videoTab())trimUI()});
     v.addEventListener('loadeddata',()=>grab(m));
     v.addEventListener('seeked',()=>{if(v.paused&&!m.rec)grab(m);trimHead()});
     v.addEventListener('pause',()=>{if(m.rec||m.gone)return;grab(m);const early=performance.now()-m.since<250;setTimeout(()=>{   // stopped by the iPad itself: right at the start it gets a second try, otherwise the button must say Play again
@@ -712,7 +712,7 @@ async function loadProject(id){
   blank();
   recs.forEach((r,ri)=>{if(r&&r.blob){const m={...r,hurt:hurt[ri],url:URL.createObjectURL(r.blob),mute:!!(p.mutes&&p.mutes[r.id])};if(p.vols&&p.vols[r.id]!=null)m.vol=p.vols[r.id];if(p.rates&&p.rates[r.id])m.rate=p.rates[r.id];if(p.trims&&p.trims[r.id])[m.t0,m.len]=p.trims[r.id];const sp=paths[(p.pool||[]).indexOf(r.id)];if(sp){m.sb=p.steady[r.id];m.path=sp}mkEl(m);pool.push(m)}});
   N=p.N;act=p.act;Object.assign(st,p.st);Object.assign(D,p.D);Object.assign(ex,p.ex);
-  layers=p.layers.map(L=>({fx:0,fy:0,...L,m:L.m?(pool.find(m=>m.id===L.m)||null):null}));
+  layers=p.layers.map(L=>({fx:0,fy:0,...L,look:newLook(L.look),m:L.m?(pool.find(m=>m.id===L.m)||null):null}));
   pid=id;stored=true;lastThumb=meta&&meta.thumb||null;
 }
 const newPid=()=>Date.now();
@@ -920,7 +920,7 @@ async function openBackup(f){
       for(const[k,v]of[['p:'+id,data],['m:'+id,{id,updated:p.updated||Date.now(),thumb:p.thumb}]]){if(!await idbSet(k,v))throw new Error('full');wrote.push(k)}made.push(id);
     }
     for(const t of J.templates||[])if(!keys.has('t:'+t.id))await idbSet('t:'+t.id,t);
-    const lk=new Set(myLooks.map(lookKey));(J.looks||[]).forEach(k=>{if(!lk.has(lookKey(k)))myLooks=[...myLooks,k]});idbSet('looks',myLooks);lens=[...new Set([...lens,...(J.lens||[])])];idbSet('lens',lens);if(J.defs&&!Object.keys(defs).length&&J.projects.length>1){defs=J.defs;idbSet('defs',defs)}
+    const lk=new Set(myLooks.map(lookKey));(J.looks||[]).map(newLook).forEach(k=>{if(!lk.has(lookKey(k)))myLooks=[...myLooks,k]});idbSet('looks',myLooks);lens=[...new Set([...lens,...(J.lens||[])])];idbSet('lens',lens);if(J.defs&&!Object.keys(defs).length&&J.projects.length>1){defs=J.defs;idbSet('defs',defs)}
     switching=false;bkShow(made.length>1?made.length+' projects are back':'Your project is back',(made.length>1?'You find them under Projects.':'It opens now.')+' Your other projects were not changed.'+(lost?' '+lost+(lost>1?' photos or videos are':' photo or video is')+' missing or damaged in this backup.':''),null,'ok');
     if(made.length>1)await drawProjects();else if(made.length&&!await openProject(made[0]))bkShow('Your project is saved, but didn’t open','You find it under Projects. If it doesn’t open there either, please send me a picture of this message.',null,'ok');
   }catch(e){
@@ -1271,7 +1271,7 @@ function groupSize(g,l){
 }
 function multiUI(){
   const n=multi.length;$('mCount').textContent=n?n+' selected':'Tap photos';
-  $('mCopy').disabled=$('mDel').disabled=!n;$('mLook').disabled=!multi.some(L=>L.t==='p'&&L.m);$('mSame').disabled=multi.filter(L=>L.t==='p').length<2;$('mSpace').disabled=n<3;
+  $('mCopy').disabled=$('mDel').disabled=!n;$('mTune').disabled=!multi.some(L=>L.t==='p'&&L.m);$('mSame').disabled=multi.filter(L=>L.t==='p').length<2;$('mSpace').disabled=n<3;
 }
 $('cSel').onclick=()=>{multi=sel?[tagged(sel)]:[];sync()};
 $('mDone').onclick=endMulti;
@@ -1305,52 +1305,79 @@ function togglePlay(){
 }
 $('cPlay').onclick=$('lkPlay').onclick=togglePlay;
 
-/* ---------- look sheet ---------- */
+/* ---------- edit sheet: four groups (Video, Light, Color, Effects) of drop-downs ---------- */
+let eTab='light',lastTab='light';   // the group that was chosen last, and the last one that photos have too
+const tabNow=()=>eTab==='video'&&!trimM()?lastTab:eTab,videoTab=()=>tool==='edit'&&tabNow()==='video';
+const DD0=['len','light','color','fx'],isOpen=id=>ui.dd&&id in ui.dd?ui.dd[id]:DD0.includes(id);
+function toggle(id){ui.dd={...ui.dd,[id]:!isOpen(id)};idbSet('ui',ui);editUI()}
+document.querySelectorAll('[data-dd]').forEach(d=>{
+  const b=document.createElement('div'),h=document.createElement('button'),id=d.dataset.dd;b.className='ddb';b.append(...d.childNodes);h.className='ddh';h.innerHTML='<span>'+d.dataset.n+'</span><i></i>';d.append(h,b);
+  h.onclick=()=>{toggle(id);if(!isOpen(id))return;   // what opened below the edge moves into view, but its name never moves out
+    const s=$('sheet'),q=s.getBoundingClientRect(),r=d.getBoundingClientRect(),H1=$('hist'),up=q.top+$('eTabs').offsetHeight+(videoTab()||H1.hidden?0:H1.offsetHeight+4),low=q.bottom-($('lookBtns').hidden?0:$('lookBtns').offsetHeight);s.scrollTop+=Math.max(0,Math.min(r.bottom-low,r.top-up))}});
+document.querySelectorAll('#eTabs button').forEach(b=>b.onclick=()=>{eTab=b.dataset.tab;if(eTab==='video')audioOn();else lastTab=eTab;editUI();$('sheet').scrollTop=0});   // audioOn: the level slider may need it, and iPhone allows it only from a tap
+$('cTune').onclick=$('mTune').onclick=()=>{const v=trimM();if(v)audioOn();if(tool==='edit')return;eTab=v?'video':lastTab;openTool('edit')};
+function editUI(){
+  const T=lookT(),v=trimM(),t=tabNow(),L=T[0],on=T.length>0;
+  $('noLook').hidden=on;$('eTabs').hidden=!on;$('trimCtl').hidden=t!=='video';$('lookCtl').hidden=!on||t==='video';$('lookBtns').hidden=!on||t==='video';if(!on)return;
+  document.querySelectorAll('[data-g]').forEach(d=>d.hidden=d.dataset.g!==t);
+  document.querySelectorAll('.ddh').forEach(h=>{const o=isOpen(h.parentNode.dataset.dd);h.setAttribute('aria-expanded',String(o));h.nextSibling.hidden=!o});
+  document.querySelectorAll('.ln[data-sub]').forEach(b=>{const o=isOpen(b.dataset.sub);b.setAttribute('aria-expanded',String(o));b.closest('.ls').nextSibling.hidden=!o});
+  document.querySelectorAll('#eTabs button').forEach(b=>{b.hidden=b.dataset.tab==='video'&&!v;b.setAttribute('aria-selected',String(b.dataset.tab===t))});
+  if(t==='video')trimUI();else lookUI();dots();
+}
+// a dot on every drop-down and group in which something was changed
+function dots(){
+  const L=lookT()[0],m=trimM();if(!L)return;const lk=L.look||{},any=id=>id==='len'?!!m&&!!m.len:id==='speed'?!!m&&rateOf(m)!==1:id==='sound'?!!m&&(m.mute||volOf(m)!==1):id==='steady'?!!m&&!!m.sb:!!ddKeys[id]&&ddKeys[id].some(k=>LOOK_CURVES.includes(k)?curveOn(lk[k]):lookGet(L,k)),all={};
+  document.querySelectorAll('[data-dd]').forEach(d=>{const u=!!any(d.dataset.dd),g=d.parentNode.dataset.g||'video';all[g]=all[g]||u;d.firstChild.classList.toggle('used',u)});
+  document.querySelectorAll('#eTabs button').forEach(b=>b.classList.toggle('used',!!all[b.dataset.tab]));
+}
+/* Until version 7.18 Temperature, Tint, Sharpening and Grain worked on scales of their own. Looks saved then get the values that look the same now, once: lv marks the new ones. */
+const LV=2,newLook=k=>{if(!k||k.lv)return k;const q={...k,lv:LV},f=(n,g)=>{if(q[n])q[n]=Math.round(g(q[n],Math.abs(q[n])/100))};f('te',(v,a)=>v*(v>0?.23+.17*a:.21+.07*a));f('ti',(v,a)=>v*(.34+.09*a));f('sp',v=>Math.min(150,v*4));f('gr',v=>Math.min(100,v*1.55));return q};
+/* light, color, effects */
 const lookT=()=>(multi||(sel?[sel]:[])).filter(L=>L.t==='p'&&L.m);
 const HUES=[['Red','#e04545'],['Orange','#ea8a34'],['Yellow','#e3cf3c'],['Green','#4cb354'],['Aqua','#45bdbd'],['Blue','#3f6fe0'],['Purple','#8a4fd8'],['Magenta','#d64bb0']];
-// [key, name, lowest, highest, step]
+// [key, name, lowest, highest, step, the slider it belongs to: it is then folded away below that one]
 const LSL={lLight:[['ex','Exposure',-5,5,.01],['co','Contrast'],['hi','Highlights'],['sh','Shadows'],['wh','Whites'],['bl','Blacks']],lColor:[['te','Temperature'],['ti','Tint'],['vi','Vibrance'],['sa','Saturation']],
   lMix:[['h','Hue'],['s','Saturation'],['l','Luminance']],lGrade:[['g1l','Shadows'],['g2l','Midtones'],['g3l','Highlights'],['gb','Blending',0],['gB','Balance']],
-  lFx:[['tx','Texture'],['cl','Clarity'],['dh','Dehaze'],['vg','Vignette'],['gr','Grain',0],['gz','Grain size',0],['tr','Transparency',0,90],['sd','Shadow',0]],lDet:[['sp','Sharpening',0],['nr','Noise reduction',0],['nc','Color noise',0]]};
-const LTABS=[['pre','Presets'],['light','Light'],['curve','Curve'],['color','Color'],['mix','Mix'],['grade','Grade'],['fx','Effects'],['det','Detail']];
-const tabKeys={light:LSL.lLight.map(l=>l[0]),curve:LOOK_CURVES,color:LSL.lColor.map(l=>l[0]),mix:LOOK_FX.filter(k=>/^[hsl]\d$/.test(k)),grade:LOOK_FX.filter(k=>/^g\d[sl]$/.test(k)),fx:['tx','cl','dh','vg','gr','tr','sd'],det:['sp','nr','nc']};
-const LP=[['Original',{}],['Bright',{ex:.35,sh:28,hi:-25,vi:14}],['Vivid',{co:16,vi:38,hi:-28,sh:18,cl:12,dh:6}],['Warm',{te:24,ti:4,co:8,hi:-22,vi:12}],['Cool',{te:-20,co:8,hi:-10,s1:-10}],
-  ['Golden',{te:18,hi:-30,sh:20,g3h:42,g3s:26,g1h:28,g1s:12,l1:12,h2:-22}],['Film',{co:-8,hi:-30,sa:-10,te:6,gr:22,gz:30,cu:[[0,.075],[.28,.25],[.72,.76],[1,.955]],g1h:205,g1s:14,g3h:45,g3s:12}],['Matte',{sa:-14,hi:-20,cl:-8,cu:[[0,.12],[.25,.27],[.75,.76],[1,.94]]}],
-  ['Teal & orange',{co:10,g1h:200,g1s:34,g3h:36,g3s:26,h5:-28,s1:12,s3:-30}],['Moody',{ex:-.25,co:14,hi:-42,sh:-6,sa:-14,s3:-40,h3:18,l3:-20,te:-5,vg:-24,g1h:215,g1s:16}],['Crisp',{cl:24,tx:18,dh:10,sp:30,vi:10}],['Soft',{cl:-26,hi:-12,sh:16,te:6,ex:.12}],
-  ['B & W',{sa:-100,co:20,hi:-15,bl:-10,cl:12}],['B & W film',{sa:-100,gr:34,gz:35,cl:10,cu:[[0,.07],[.25,.2],[.75,.82],[1,.96]]}]];
-let myLooks=[],lookSrc=null,lookThumbs='',histT=0,lTab='pre',hueI=1,chan='cu';idbGet('looks').then(l=>{if(Array.isArray(l))myLooks=l;if(tool==='look')lookUI()},()=>{});
+  lFx:[['tx','Texture'],['cl','Clarity'],['dh','Dehaze'],['vg','Vignette'],['gr','Grain',0],['gz','Size',0,100,1,'gr'],['go','Roughness',0,100,1,'gr'],['tr','Transparency',0,90],['sd','Shadow',0]],lDet:[['sp','Sharpening',0,150],['sR','Radius',.5,3,.1,'sp'],['sD','Detail',0,100,1,'sp'],['sM','Masking',0,100,1,'sp'],['nr','Noise reduction',0],['nc','Color noise',0]]};
+const ddKeys={light:LSL.lLight.map(l=>l[0]),curve:LOOK_CURVES,color:LSL.lColor.map(l=>l[0]),mix:LOOK_FX.filter(k=>/^[hsl]\d$/.test(k)),grade:LOOK_FX.filter(k=>/^g\d[sl]$/.test(k)),fx:['tx','cl','dh','vg','gr','tr','sd'],det:['sp','nr','nc']};
+const LP=[['Original',{}],['Bright',{ex:.35,sh:28,hi:-25,vi:14}],['Vivid',{co:16,vi:38,hi:-28,sh:18,cl:12,dh:6}],['Warm',{te:9,ti:2,co:8,hi:-22,vi:12}],['Cool',{te:-6,co:8,hi:-10,s1:-10}],
+  ['Golden',{te:7,hi:-30,sh:20,g3h:42,g3s:26,g1h:28,g1s:12,l1:12,h2:-22}],['Film',{co:-8,hi:-30,sa:-10,te:2,gr:34,gz:30,cu:[[0,.075],[.28,.25],[.72,.76],[1,.955]],g1h:205,g1s:14,g3h:45,g3s:12}],['Matte',{sa:-14,hi:-20,cl:-8,cu:[[0,.12],[.25,.27],[.75,.76],[1,.94]]}],
+  ['Teal & orange',{co:10,g1h:200,g1s:34,g3h:36,g3s:26,h5:-28,s1:12,s3:-30}],['Moody',{ex:-.25,co:14,hi:-42,sh:-6,sa:-14,s3:-40,h3:18,l3:-20,te:-2,vg:-24,g1h:215,g1s:16}],['Crisp',{cl:24,tx:30,dh:10,sp:80,vi:10}],['Soft',{cl:-34,hi:-12,sh:16,te:2,ex:.12}],
+  ['B & W',{sa:-100,co:20,hi:-15,bl:-10,cl:12}],['B & W film',{sa:-100,gr:52,gz:35,go:60,cl:10,cu:[[0,.07],[.25,.2],[.75,.82],[1,.96]]}]].map(([n,k])=>[n,{...k,lv:LV}]);
+let myLooks=[],lookSrc=null,lookThumbs='',histT=0,hueI=1,chan='cu';idbGet('looks').then(l=>{if(Array.isArray(l))myLooks=l.map(newLook);if(tool==='edit')editUI()},()=>{});
 const isFx=k=>k==='tr'||k==='sd',lookGet=(L,k)=>isFx(k)?L[k]||0:lookVal(L.look,k);
-function lookSet(o){lookT().forEach(L=>{const q={};let any=false;for(const k in o)if(isFx(k))L[k]=o[k];else{q[k]=o[k];any=true}if(any)L.look={...L.look,...q}});dirty=true;lookNums()}
+function lookSet(o){lookT().forEach(L=>{const q={};let any=false;for(const k in o)if(isFx(k))L[k]=o[k];else{q[k]=o[k];any=true}if(any)L.look={...L.look,...q,lv:LV}});dirty=true;lookNums()}
 const dbl=(el,fn)=>{let last=0;el.addEventListener('click',()=>{const t=Date.now();if(t-last<400){fn();last=0}else last=t})};
-Object.entries(LSL).forEach(([box,l])=>l.forEach(([k,name,min=-100,max=100,step=1])=>{
+Object.entries(LSL).forEach(([box,l])=>l.forEach(([k,name,min=-100,max=100,step=1,of])=>{
   const d=document.createElement('div'),mixK=box==='lMix',key=()=>mixK?k+hueI:k;d.className='ls';d.innerHTML='<button class="ln">'+name+'</button><input type="range" aria-label="'+name+'" min="'+min+'" max="'+max+'" step="'+step+'" value="0" class="k-'+k+'"><button class="v" aria-label="Reset '+name+'"></button>';
   const i=d.querySelector('input'),reset=()=>{save();lookSet({[key()]:LOOK_DEF[k]||0});schedSave()};i._k=key;i.dataset.tk='k-'+k;
   i.addEventListener('pointerdown',()=>save());i.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow'))save()});i.oninput=()=>lookSet({[key()]:+i.value});i.onchange=()=>schedSave();
-  dbl(d.querySelector('.ln'),reset);dbl(d.querySelector('.v'),reset);$(box).appendChild(d);slide(i,{def:LOOK_DEF[k]||0,start:save,pow:k==='ex'?1.7:min<0?1.25:1.15,nudge:k==='ex'?.05:1})}));
-LTABS.forEach(([id,n])=>{const b=document.createElement('button');b.textContent=n;b.dataset.tab=id;b.setAttribute('role','tab');b.onclick=()=>{lTab=id;lookUI();showIn($('lTabs'),b)};$('lTabs').appendChild(b)});
+  dbl(d.querySelector('.ln'),reset);dbl(d.querySelector('.v'),reset);let to=$(box);
+  if(of){to=to.querySelector('[data-of='+of+']');if(!to){to=document.createElement('div');to.className='sub';to.dataset.of=of;$(box).appendChild(to);const b=to.previousSibling.querySelector('.ln');b.dataset.sub=of;b.appendChild(document.createElement('i'));b.addEventListener('click',()=>toggle(of))}}to.appendChild(d);slide(i,{def:LOOK_DEF[k]||0,start:save,pow:k==='ex'?1.7:min<0?1.25:1.15,nudge:k==='ex'?.05:step})}));
 HUES.forEach(([n,c],i)=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label',n);b.onclick=()=>{hueI=i;lookNums()};$('lDots').appendChild(b)});
 [['cu','All','#8a93a3'],['cr','Red','#e04545'],['cg','Green','#4cb354'],['cb','Blue','#3f6fe0']].forEach(([k,n,c])=>{const b=document.createElement('button');b.textContent=n;b.dataset.v=k;b.onclick=()=>{chan=k;lookNums()};dbl(b,()=>{save();lookSet({[k]:null});schedSave()});$('lCh').appendChild(b)});
 function lookNums(){
   const T=lookT(),L=T[0],lk=L&&L.look||{};
-  document.querySelectorAll('#lookCtl .ls input').forEach(i=>{const k=i._k(),v=L?lookGet(L,k):0;if(+i.value!==v)i.value=v;i._paint();i.closest('.ls').querySelector('.v').textContent=k==='ex'?(v>0?'+':'')+v.toFixed(2):(v>0&&+i.min<0?'+':'')+Math.round(v)});
+  document.querySelectorAll('#lookCtl .ls input').forEach(i=>{const k=i._k(),v=L?lookGet(L,k):0;if(+i.value!==v)i.value=v;i._paint();i.closest('.ls').querySelector('.v').textContent=k==='ex'?(v>0?'+':'')+v.toFixed(2):k==='sR'?v.toFixed(1):(v>0&&+i.min<0?'+':'')+Math.round(v)});
   const now=lookKey(lk);document.querySelectorAll('.lp').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===now)));
-  document.querySelectorAll('#lTabs button').forEach(b=>{const t=b.dataset.tab;b.setAttribute('aria-selected',String(t===lTab));b.classList.toggle('used',!!L&&!!tabKeys[t]&&tabKeys[t].some(k=>LOOK_CURVES.includes(k)?curveOn(lk[k]):lookGet(L,k)))});
+  dots();
   [...$('lDots').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===hueI)));[...$('lCh').children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===chan)));
   const m=$('lMix').querySelectorAll('input'),c=HUES[hueI][1];const G=(i,g)=>i.parentNode.style.setProperty('--g',g);G(m[0],'linear-gradient(90deg,'+HUES[(hueI+7)%8][1]+','+c+','+HUES[(hueI+1)%8][1]+')');G(m[1],'linear-gradient(90deg,#999,'+c+')');G(m[2],'linear-gradient(90deg,#222,'+c+',#fff)');
   const mine=myLooks.some(k=>lookKey(k)===now);$('lSave').textContent=mine?'Remove preset':'Save as preset';$('lSave').disabled=!L||!mine&&!lookOn(lk);
-  if(lTab==='curve')drawCurve();if(lTab==='grade')wheels.forEach(w=>w());
+  if(isOpen('curve'))drawCurve();if(isOpen('grade'))wheels.forEach(w=>w());
   cancelAnimationFrame(histT);histT=requestAnimationFrame(histo);
 }
 function lookUI(){
-  const T=lookT();$('noLook').hidden=T.length>0;$('lookCtl').hidden=$('lookBtns').hidden=!T.length;if(!T.length)return;lookFilm();
+  const T=lookT(),t=tabNow();if(!T.length)return;lookFilm();
   $('lookN').hidden=T.length<2;$('lookN').textContent='Changes apply to all '+T.length+' selected.';
-  document.querySelectorAll('[data-l]').forEach(d=>d.hidden=d.dataset.l!==lTab);$('lTip').hidden=['pre','curve'].includes(lTab);$('hist').hidden=lTab==='curve';
+  $('hist').hidden=t==='light'&&isOpen('curve');   // the curve has it behind it
   $('lookVid').hidden=Look.ok();
   if(Look.ok()&&shown(T[0].m)){
     const m=T[0].m,p=m.type==='video'?m.still||m.el:m.el,v=m.type==='video'?m.sv||0:0;
     if(!lookSrc||lookSrc.m!==m||lookSrc.v!==v){const[w,h]=sz(m.el),k=200/Math.max(w,h),c=mkc(Math.max(1,w*k),Math.max(1,h*k)),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(p,0,0,c.width,c.height);lookSrc={m,c,v}}
     const sig=m.id+'/'+pid+'/'+myLooks.map(lookKey).join('/');
-    if(sig!==lookThumbs&&lTab==='pre'){lookThumbs=sig;const g=$('lPre'),q=lookSrc.c;g.innerHTML='';
+    if(sig!==lookThumbs&&t==='light'&&isOpen('pre')){lookThumbs=sig;const g=$('lPre'),q=lookSrc.c;g.innerHTML='';
       [...LP,...myLooks.map((k,i)=>['Mine '+(i+1),k])].forEach(([n,k])=>{const b=document.createElement('button'),o=lookOn(k)?Look.run(q,q,q.width,q.height,k):q,c=mkc(120,120),z=Math.max(120/q.width,120/q.height),x=c.getContext('2d');
         x.drawImage(o||q,60-q.width*z/2,60-q.height*z/2,q.width*z,q.height*z);x.translate(60,60);if(k.vg)vignette(x,{look:k},120,120);b.className='lp';b.dataset.k=lookKey(k);b.append(c,n);
         b.onclick=()=>{save();lookT().forEach(L=>{L.look={...k}});sync()};g.appendChild(b)})}
@@ -1359,12 +1386,12 @@ function lookUI(){
 }
 let bars=null;   // histogram of the picture as it looks now, also behind the curve
 function histo(){
-  const L=lookT()[0],c=$('hist'),x=c.getContext('2d');if(tool!=='look'||!L||!lookSrc||lookSrc.m!==L.m)return;const q=lookSrc.c,o=lookOn(L.look)&&Look.run(q,q,q.width,q.height,L.look)||q;
+  const L=lookT()[0],c=$('hist'),x=c.getContext('2d');if(tool!=='edit'||videoTab()||!L||!lookSrc||lookSrc.m!==L.m)return;const q=lookSrc.c,o=lookOn(L.look)&&Look.run(q,q,q.width,q.height,L.look)||q;
   const t=mkc(q.width,q.height),y=t.getContext('2d',{willReadFrequently:true});y.drawImage(o,0,0);const d=y.getImageData(0,0,t.width,t.height).data,B=64,H3=[0,1,2].map(()=>new Float32Array(B));
   for(let i=0;i<d.length;i+=4)for(let k=0;k<3;k++)H3[k][d[i+k]>>2]++;
   const all=H3.flatMap(h=>[...h.subarray(1,B-1)]).sort((a,b)=>a-b),top=Math.max(1,all[Math.floor(all.length*.985)]);
   bars=(x,w,h)=>{x.globalCompositeOperation='lighter';['#c83c3c','#3ca050','#3c64dc'].forEach((col,k)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,h);for(let i=0;i<B;i++)x.lineTo(i/(B-1)*w,h-Math.min(1,H3[k][i]/top)*(h-6));x.lineTo(w,h);x.fill()});x.globalCompositeOperation='source-over'};
-  x.fillStyle='#14181f';x.fillRect(0,0,c.width,c.height);bars(x,c.width,c.height);if(lTab==='curve')drawCurve();
+  x.fillStyle='#14181f';x.fillRect(0,0,c.width,c.height);bars(x,c.width,c.height);if(isOpen('curve'))drawCurve();
 }
 /* tone curve */
 const PAD=24,curveOf=()=>{const L=lookT()[0],p=L&&L.look&&L.look[chan];return p?p.map(q=>[...q]):[[0,0],[1,1]]};
@@ -1397,21 +1424,19 @@ const wheels=[['g1','Shadows'],['g2','Midtones'],['g3','Highlights']].map(([k,n]
   c.onpointerdown=e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}save();if(e.timeStamp-last<350){last=0;lookSet({[k+'h']:0,[k+'s']:0,[k+'l']:0});schedSave();return}last=e.timeStamp;g=true;go(e)};
   c.onpointermove=e=>{if(g)go(e)};c.onpointerup=c.onpointercancel=()=>{if(g){g=false;schedSave()}};return show;
 });
-$('cLook').onclick=$('mLook').onclick=()=>{if(tool!=='look')openTool('look')};
 function holdBtn(b,set){const off=()=>{set(false);dirty=true};b.addEventListener('pointerdown',e=>{e.preventDefault();set(true);dirty=true;try{b.setPointerCapture(e.pointerId)}catch(_){}});['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,off));b.oncontextmenu=e=>e.preventDefault()}
 holdBtn($('lBefore'),v=>{before=v});
 $('lAuto').onclick=()=>{   // every picture gets its own values
   const T=lookT().filter(L=>shown(L.m));if(!T.length)return;save();
-  T.forEach(L=>{const m=L.m,[w,h]=sz(m.el),k=200/Math.max(w,h),c=mkc(Math.max(1,w*k),Math.max(1,h*k));c.getContext('2d').drawImage(m.type==='video'?m.still||m.el:m.el,0,0,c.width,c.height);L.look={...L.look,...Look.auto(c)}});
+  T.forEach(L=>{const m=L.m,[w,h]=sz(m.el),k=200/Math.max(w,h),c=mkc(Math.max(1,w*k),Math.max(1,h*k));c.getContext('2d').drawImage(m.type==='video'?m.still||m.el:m.el,0,0,c.width,c.height);L.look={...L.look,...Look.auto(c),lv:LV}});
   sync();say('Light and color set automatically. Change anything you like.')};
 $('lReset').onclick=()=>{save();lookT().forEach(L=>{L.look=null;L.tr=0;L.sd=0});sync()};
 $('lSave').onclick=()=>{const L=lookT()[0];if(!L)return;const k=lookKey(L.look||{}),had=myLooks.some(q=>lookKey(q)===k);myLooks=had?myLooks.filter(q=>lookKey(q)!==k):[...myLooks,{...L.look}];idbSet('looks',myLooks);lookUI();say(had?'Preset removed':'Saved. You find it at the end of Presets.')};
 $('lAll').onclick=()=>{const L=lookT()[0];if(!L)return;save();let n=0;layers.forEach(q=>{if(q.t==='p'&&q.m){q.tr=L.tr;q.sd=L.sd;q.look=L.look?{...L.look}:null;n++}});sync();say('Used on '+n+(n>1?' items':' item')+'. Undo takes it back.')};
 
-/* ---------- trim sheet ---------- */
+/* ---------- edit sheet: the Video group ---------- */
 const trimM=()=>sel&&sel.t==='p'&&sel.m&&sel.m.type==='video'?sel.m:null,sec=t=>t<60?t.toFixed(1)+' s':Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
-let lens=[];idbGet('lens').then(l=>{if(Array.isArray(l))lens=l;if(tool==='trim')trimUI()},()=>{});   // the user's own lengths, shared by all projects
-$('cTrim').onclick=()=>{audioOn();if(tool!=='trim')openTool('trim')};   // audioOn: the level slider may need it, and iPhone allows it only from a tap
+let lens=[];idbGet('lens').then(l=>{if(Array.isArray(l))lens=l;if(videoTab())trimUI()},()=>{});   // the user's own lengths, shared by all projects
 // the length bar is finer for short lengths, so a long recording can still be cut to exactly 3.5 s
 const lenTo=(v,d)=>.3+(d-.3)*Math.pow(v/1000,2),lenFrom=(l,d)=>d>.3?1000*Math.sqrt(cl((l-.3)/(d-.3),0,1)):0;
 let scrub=null;
@@ -1422,7 +1447,7 @@ function setTrim(m,s,l){
   if(m.user)looped(m);else showAt(m,m.t0+.05);trimUI();schedSave();
 }
 function trimUI(){
-  const m=trimM();$('noTrim').hidden=!!m;$('trimCtl').hidden=!m;if(!m)return;speedUI();soundUI();
+  const m=trimM();if(!m)return;speedUI();soundUI();
   const r=range(m),l=r.e-r.s;if(!r.d){$('trimSum').textContent='Loading the video…';return}
   $('tLen').value=lenFrom(l,r.d);$('tLenV').textContent=sec(l);$('tStart').max=Math.max(.1,r.d-l);$('tStart').value=r.s;$('tStart').disabled=l>=r.d-.05;$('tLen')._paint();$('tStart')._paint();$('tStartV').textContent=sec(r.s);
   $('filmWin').dataset.l=sec(l);$('trimSum').textContent='Plays '+sec(r.s)+' to '+sec(r.e)+' of '+sec(r.d)+(rateOf(m)!==1?', '+sec(l/rateOf(m))+' at '+rateTxt(m):'');
@@ -1432,13 +1457,13 @@ function trimUI(){
   [...new Set([3,5,10,15,...lens])].sort((a,b)=>a-b).forEach(v=>{const b=document.createElement('button');b.textContent=sec(v).replace('.0 s',' s');b.setAttribute('aria-pressed',String(Math.abs(v-l)<.05));
     b.onclick=()=>{setTrim(m,m.t0||0,v);if(v>r.d+.05)say('This video is only '+sec(r.d)+', so all of it is used')};box.appendChild(b)});
   const mine=lens.some(v=>Math.abs(v-l)<.05);$('tSave').textContent=mine?'Remove preset '+sec(l):'Save '+sec(l)+' as preset';$('tSave').disabled=!mine&&[3,5,10,15].some(v=>Math.abs(v-l)<.05);
-  film(m);trimHead();steadyUI();
+  film(m);trimHead();steadyUI();dots();
 }
-// the white line: where the video is now, in the Edit and the Look panel
+// the white line: where the video is now, in the group Video and above the looks
 const nowOf=m=>m.user?m.el.currentTime:scrub!=null?scrub:m.cold||!inEl(m)?m.stT||0:m.el.currentTime;
 function trimHead(){
-  const m=trimM();if(!m||tool!=='trim'&&tool!=='look')return;const d=range(m).d,t=nowOf(m),x=d?cl(t/d,0,1)*100+'%':'0';
-  if(tool==='trim'){$('filmHead').style.left=x;$('filmHead').dataset.t=sec(t)}else{$('lkHead').style.left=x;$('lkT').textContent=sec(t)}
+  const m=trimM();if(!m||tool!=='edit')return;const d=range(m).d,t=nowOf(m),x=d?cl(t/d,0,1)*100+'%':'0';
+  if(videoTab()){$('filmHead').style.left=x;$('filmHead').dataset.t=sec(t)}else{$('lkHead').style.left=x;$('lkT').textContent=sec(t)}
 }
 // moving it: the slide shows the picture at that place, with the look and everything else
 function scrubTo(m,box,e){const b=box.getBoundingClientRect(),d=range(m).d;if(!d||!b.width)return;if(m.user){pauseVid(m);sync()}showAt(m,cl((e.clientX-b.left)/b.width*d,0,Math.max(0,d-.05)));trimHead()}

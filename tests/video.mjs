@@ -22,20 +22,20 @@ await pick(1);ok(await lbl()==='Play','another video selected: its button says P
 await pg.click('#cPlay');await wait(400);q=await on();ok(!q.length&&await lbl()==='Play','one tap stops it',q);
 q=await pg.evaluate(async()=>{const m=sel.m;playVid(m);await sleep(60);m.el.pause();await sleep(600);return[m.user,m.el.paused]});ok(q[0]&&!q[1],'stopped by the device right at the start: it starts again by itself',q);
 q=await pg.evaluate(async()=>{const m=sel.m;await sleep(500);m.el.pause();await sleep(500);return m.user});ok(q===false&&await lbl()==='Play','stopped later: the button says Play');
-// --- looking through a video, in Look and in Trim
-await pg.evaluate(()=>{sel.look={sa:-100};openTool('look')});await wait(900);const box=async s=>{await pg.locator(s).scrollIntoViewIfNeeded();return pg.locator(s).boundingBox()};
+// --- looking through a video, above the looks and in the group Video
+await pg.evaluate(()=>{sel.look={sa:-100};ui.dd={len:true};eTab='light';openTool('edit')});await wait(900);const box=async s=>{await pg.locator(s).scrollIntoViewIfNeeded();return pg.locator(s).boundingBox()};
 const drag=async(s,a,b)=>{const r=await box(s);await pg.mouse.move(r.x+r.width*a,r.y+r.height/2);await pg.mouse.down();await pg.mouse.move(r.x+r.width*(a+b)/2,r.y+r.height/2,{steps:4});await pg.mouse.move(r.x+r.width*b,r.y+r.height/2,{steps:4});await pg.mouse.up();await wait(450)};
-const D=await pg.evaluate(()=>range(sel.m).d),pos=()=>pg.evaluate(()=>[sel.m.stT,sel.m.sv,range(sel.m).s,range(sel.m).e,parseFloat($(tool==='look'?'lkHead':'filmHead').style.left)]);
-let p0=await pos();await drag('#lkFilm',.2,.7);let p1=await pos();ok(Math.abs(p1[0]-D*.7)<.15&&p1[1]>p0[1]&&Math.abs(p1[4]-70)<3,'Look: dragging along the pictures shows that moment on the slide',[D,p0,p1]);await shot('v-look');
+const D=await pg.evaluate(()=>range(sel.m).d),pos=()=>pg.evaluate(()=>[sel.m.stT,sel.m.sv,range(sel.m).s,range(sel.m).e,parseFloat($(videoTab()?'filmHead':'lkHead').style.left)]);
+let p0=await pos();await drag('#lkFilm',.2,.7);let p1=await pos();ok(Math.abs(p1[0]-D*.7)<.15&&p1[1]>p0[1]&&Math.abs(p1[4]-70)<3,'Light: dragging along the pictures shows that moment on the slide',[D,p0,p1]);await shot('v-look');
 q=await pg.evaluate(()=>{const b=cv.getBoundingClientRect(),L=sel,x=(L.X-L.w*.3-view.x)*view.z,y=(L.Y-L.h*.3-view.y)*view.z,k=cv.width/b.width;sel=null;render();const d=cv.getContext('2d').getImageData(x*k,y*k,1,1).data;sel=L;sync();return[...d]});ok(Math.max(...q.slice(0,3))-Math.min(...q.slice(0,3))<5,'with the look on it',q);
-await pg.click('#lkPlay');await wait(350);q=await pos();const left=q[4];await wait(250);q=await pos();ok((await on()).join()==='2'&&q[4]!==left,'Play in the Look panel, the line moves along',[left,q]);await drag('#lkFilm',.5,.3);q=await pos();ok(!(await on()).length&&Math.abs(q[0]-D*.3)<.15,'dragging stops the playing and goes there',q);
-await pg.evaluate(()=>openTool('trim'));await wait(500);await drag('#film',.3,.6);q=await pos();ok(Math.abs(q[0]-D*.6)<.15&&q[2]===0&&Math.abs(q[3]-D)<.01,'Trim: the same, without cutting anything',q);await shot('v-trim');
+await pg.click('#lkPlay');await wait(350);q=await pos();const left=q[4];await wait(250);q=await pos();ok((await on()).join()==='2'&&q[4]!==left,'Play above the looks, the line moves along',[left,q]);await drag('#lkFilm',.5,.3);q=await pos();ok(!(await on()).length&&Math.abs(q[0]-D*.3)<.15,'dragging stops the playing and goes there',q);
+await pg.click('#eTabs [data-tab=video]');await wait(500);await drag('#film',.3,.6);q=await pos();ok(Math.abs(q[0]-D*.6)<.15&&q[2]===0&&Math.abs(q[3]-D)<.01,'Video: the same, without cutting anything',q);await shot('v-trim');
 await drag('#film',.995,.6);q=await pos();ok(Math.abs(q[3]-D*.6)<.2&&q[2]===0,'the end still cuts',q);await pg.click('#tFull');
 // --- many videos: only a few stay loaded, all of them work
 await pg.setInputFiles('#file',Array(6).fill(clip));ok(await ready(),'nine videos load');await wait(300);
 q=await pg.evaluate(()=>({n:pool.length,src:pool.filter(m=>m.el.getAttribute('src')).length,cold:pool.filter(m=>m.cold).length,size:pool.every(m=>sz(m.el)[0]>0&&range(m).d>0)}));ok(q.n===9&&q.src<=5&&q.cold>=4&&q.size,'only a few stay loaded, size and length stay known',q);
 const c=await pg.evaluate(()=>layers.findIndex(L=>L.m&&L.m.cold));await pick(c);await pg.click('#cPlay');await wait(700);q=await pg.evaluate(()=>[sel.m.user,sel.m.el.paused,sel.m.el.readyState,sel.m.el.muted]);ok(q[0]&&!q[1]&&q[2]>=2&&!q[3],'a parked video plays on the first tap, with sound',q);await pg.click('#cPlay');
-const c2=await pg.evaluate(()=>layers.findIndex(L=>L.m&&L.m.cold));await pick(c2);await pg.evaluate(()=>openTool('look'));await drag('#lkFilm',.2,.8);await wait(500);q=await pos();ok(Math.abs(q[0]-D*.8)<.2,'and can be looked through',q);
+const c2=await pg.evaluate(()=>layers.findIndex(L=>L.m&&L.m.cold));await pick(c2);await pg.evaluate(()=>{eTab='light';if(tool!=='edit')openTool('edit');else editUI()});await drag('#lkFilm',.2,.8);await wait(500);q=await pos();ok(Math.abs(q[0]-D*.8)<.2,'and can be looked through',q);
 q=await pg.evaluate(async()=>{ex.fmt='car';audioOn();const v=pool.slice(),b=await recVideo(270,338,v,.5,(x,t)=>draw(x,0,.25,false));return{size:b.blob.size,left:pool.filter(m=>m.el.getAttribute('src')).length,rec:pool.some(m=>m.rec||m.hold)}});ok(q.size>1000&&q.left<=5&&!q.rec,'exporting loads the parked ones',q);
 // --- loads that fail
 await pg.evaluate(()=>saveNow());q=await pg.evaluate(()=>pid);

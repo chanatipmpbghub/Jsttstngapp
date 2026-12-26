@@ -27,11 +27,11 @@ async function phone(){
   await a.add(3);r=await a.R();ok(!r.tool&&r.slide>=400,'Add needs no panel, the slide stays big',r);
   await pg.evaluate(()=>{applyLayout([1,2]);$('arrange').onclick()});await wait(300);await pg.screenshot({path:shots+'/phone-panel-none.png'});
   await pg.evaluate(()=>{window.blank=0;window.sizes=0;new ResizeObserver(()=>{window.sizes++;const d=cx.getImageData(cv.width>>1,cv.height>>1,1,1).data;if(!d[3])window.blank++}).observe($('stage'))});await wait(100);
-  for(const t of['look','layout']){
-    if(t==='look')await pg.evaluate(()=>{sel=layers[0];sync()});
+  for(const t of['edit','layout']){
+    if(t==='edit')await pg.evaluate(()=>{sel=layers[0];sync()});
     const b=await a.tool(t),g=[215,(b.grip?b.grip[0]+b.grip[1]:b.sheet[0]*2+14)/2];
     await a.drag(g,[215,g[1]+150]);r=await a.R();ok(r.tool===t&&Math.abs(r.sheet[0]-b.sheet[0]-150)<=2&&r.slide>b.slide+70,t+': pulling the handle down lowers the panel and makes the slide bigger',{b,r});
-    if(t==='look')await pg.screenshot({path:shots+'/phone-panel-low.png'});
+    if(t==='edit')await pg.screenshot({path:shots+'/phone-panel-low.png'});
     await a.drag([215,r.grip?(r.grip[0]+r.grip[1])/2:g[1]],[215,g[1]-60]);const u=await a.R();ok(u.sheet[0]<b.sheet[0]-40&&u.bar[1]===898,t+': pulling it up makes the panel bigger',u);
   }
   ok(await pg.evaluate(()=>sizes>10&&!blank),'the slide stays visible while the panel moves',await pg.evaluate(()=>[sizes,blank]));
@@ -60,7 +60,7 @@ async function ipad(){
   for(const[w,h,top,row,bot]of[[1024,1366,52,62,20],[744,1133,52,62,20],[1024,768,48,56,12],[1194,834,48,56,12],[1366,1024,48,56,12]]){
     const a=await open({viewport:{width:w,height:h}},{top:24,bottom:20,left:0,right:0});await a.add(3);let r=await a.R();const low=h-bot;
     ok(r.stage[0]===24+top&&r.stage[1]===low-row&&r.ctx[1]===low&&r.ctx[2]===r.stage[2]&&r.bar[0]===24&&r.sheet[0]===84&&r.sheet[1]===low&&r.sheet[2]===379&&(!r.grip||r.grip[2]===0),'iPad '+w+'x'+h+': panel at the side, no handle, one row under the slide',r);
-    const q=await a.tool('look');ok(q.sheet.join()===r.sheet.join()&&q.stage.join()===r.stage.join(),'and the same in Look',q);
+    const q=await a.tool('edit');ok(q.sheet.join()===r.sheet.join()&&q.stage.join()===r.stage.join(),'and the same in Edit',q);
     const v=await a.pg.evaluate(()=>{const mid=()=>{const b=[...$('normBar').children].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect()),d=$('ctx').getBoundingClientRect();return{off:Math.round((b[0].left+b.at(-1).right)/2-(d.left+d.right)/2),fits:b[0].left>=d.left-1&&b.at(-1).right<=d.right+1}},o={};sel=null;sync();o.none=mid();sel=layers[0];sync();o.photo=mid();$('ctx').scrollLeft=9999;const e=$('del').getBoundingClientRect(),d=$('ctx').getBoundingClientRect();o.del=e.right<=d.right+1&&e.bottom<=innerHeight;return o});
     ok(v.none.fits&&Math.abs(v.none.off)<3&&(!v.photo.fits||Math.abs(v.photo.off)<3)&&v.del&&(w<800||v.photo.fits),'the tools stand in the middle under the slide, all can be reached',v);
     ok(!a.errs.length,'no script errors',a.errs);await a.ctx.close();

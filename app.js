@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='7.18.0';
+const APP_VERSION='7.18.1';
 
 /* ---------- icons ---------- */
 const IC={grip:'M9 6v12M15 6v12',dots:'M5 12h.01M12 12h.01M19 12h.01',addL:'M20 4v16M4 6h11v12H4zM9.5 9.5v5M7 12h5',addR:'M4 4v16M9 6h11v12H9zM14.5 9.5v5M12 12h5',dupS:'M8 8h12v12H8zM14 11.5v5M11.5 14h5M4 15V4h11',mvL:'M20 4v16M4 6h11v12H4zM12 12H7M9 10l-2 2 2 2',mvR:'M4 4v16M9 6h11v12H9zM12 12h5M15 10l2 2-2 2',save:'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',open:'M12 15V3M7 8l5-5 5 5M4 17v3h16v-3',look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',tune:'M3 7h9M18 7h3M15 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 17h3M12 17h9M9 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',check:'M5 13l4 4L19 7',
@@ -250,7 +250,7 @@ function bounds(z){
   if(W+2*p<=vw+e)b.x0=b.x1=W/2-vw/2;
   else if(U<=vw){b.x0=U/2-vw/2;b.x1=b.x0+(N-1)*U}
   else{b.x0=-p;b.x1=W-vw+p}
-  b.x1+=Math.max(0,66/z-(b.x1+vw-W));   // room for the + after the last slide, also on the phone
+  b.x1+=Math.max(0,90/z-(b.x1+vw-W));   // room for the + after the last slide, also on the phone
   if(H()<=vh+e)b.y0=b.y1=H()/2-vh/2;else{b.y0=-p;b.y1=H()-vh+p}
   return b;
 }
@@ -332,9 +332,9 @@ function slideBtns(){
     m.onclick=()=>slideMenu(i,m);g.onclick=()=>{if(performance.now()-sortT>400)slideMenu(i,g)};sortable(g,i);box.appendChild(d);sB.push(d)}
   sB.forEach((d,i)=>{const x=(i*U+U/2-view.x)*z,off=x<-60||x>cv.clientWidth+60,t='translate('+x.toFixed(1)+'px,'+y+'px) translateX(-50%)';if(d.hidden!==off)d.hidden=off;if(!off&&d._t!==t)d.style.transform=d._t=t});
 }
-// The round + beside the last slide, in the middle of the part that is visible
+// The round + beside the last slide, in the middle of the part that is visible: 54 wide with 18 on both sides, like SCRL. bounds() keeps these 90 free.
 function addBtn(){
-  const a=$('addS'),z=view.z,x=Math.round((N*U-view.x)*z)+10,t=Math.max(0,-view.y*z),b=Math.min(cv.clientHeight,(H()-view.y)*z),off=!ready||!!(sel||multi||lift)||U*z<44||b-t<48||x<0||x>cv.clientWidth-12,p='translate('+x+'px,'+Math.round((t+b)/2-24)+'px)';
+  const a=$('addS'),z=view.z,x=Math.round((N*U-view.x)*z)+18,t=Math.max(0,-view.y*z),b=Math.min(cv.clientHeight,(H()-view.y)*z),off=!ready||!!(sel||multi||lift)||U*z<44||b-t<54||x<0||x>cv.clientWidth-12,p='translate('+x+'px,'+Math.round((t+b)/2-27)+'px)';
   if(a.hidden!==off)a.hidden=off;if(!off&&a._t!==p)a.style.transform=a._t=p;
 }
 /* Moving a slide: all slides shrink into a row in the middle, the held one follows the finger to the left and right (#sort, pictures of the slides over the canvas), the others make room, and near an edge the row scrolls. */

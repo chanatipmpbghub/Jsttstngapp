@@ -72,7 +72,7 @@ Goal: a better, personal version of the SCRL app (carousel and collage maker for
 - Video export is real time and has no sound mixing beyond the videos' own audio.
 - No stickers, drawing or background removal (SCRL has these).
 - Projects live in the browser storage of the device (clearing Safari website data erases them). No cloud sync; backups are made by hand.
-- The developer has no real iPhone or iPad. Checks run in headless Chrome, in WebKitGTK and in Safari on Apple's iPad simulator (`tests/ios.mjs`, on a Mac of GitHub through `.github/workflows/ipad.yml` at every push to a working branch). The simulator uses the Mac's chip and memory, so limits of a real iPad don't show there: say so, and don't claim more.
+- The developer has no real iPhone or iPad. Checks run in headless Chrome, and in WebKitGTK. `tests/ios.mjs` runs `tests/ios.js` in Safari on Apple's iPad simulator; it needs a Mac, `.github/workflows/ipad.yml` borrows one of GitHub's (started by hand). It has not run there yet: for 7.21 GitHub had no free Mac, twice. The same `ios.js` passed in Chrome and in WebKitGTK at the size of the iPad Pro (`SIM=0`). The simulator uses the Mac's chip and memory, so limits of a real iPad don't show there: say so, and don't claim more.
 
 ## Backlog ideas
 - Stickers, drawing.

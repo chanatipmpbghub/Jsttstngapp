@@ -238,7 +238,7 @@ function handles(L){
   const out=(x0,y0,x1,y1)=>Math.min(si>1e-6?(L.X-x0)/si:si<-1e-6?(L.X-x1)/si:1e9,co>1e-6?(y1-L.Y)/co:co<-1e-6?(y0-L.Y)/co:1e9);   // how far down from the middle of the photo to the edge of a rectangle
   const m=TURN+2,seen=Math.max(0,Math.min(L.h/2,out(0,0,N*U,H()))),end=out(view.x+m*k,view.y+m*k,view.x+(cv.clientWidth-m)*k,view.y+(cv.clientHeight-m)*k),at=Math.min(seen+34*k,end),turning=drag&&drag.h&&drag.h.n==='rot'&&drag.L===L;
   // sx,sy: which side or corner it pulls. Side handles are left out when the photo is too small on screen to tell them apart.
-  const hs=at>=seen+(TURN+6)*k||turning?[{n:'rot',...w(0,at)}]:[],add=(sx,sy)=>hs.push({n:'size',sx,sy,...w(sx*L.w/2,sy*L.h/2)});
+  const hs=at>=seen+(TURN+6)*k||turning?[{n:'rot',...w(0,at)}]:[],add=(sx,sy)=>{const x=sx*L.w/2,y=sy*L.h/2,b=sx&&sy?0:Math.min(26*k,.36*(sx?L.h:L.w))/2;hs.push({n:'size',sx,sy,...w(x,y),a:w(x-(sy?b:0),y-(sx?b:0)),b:w(x+(sy?b:0),y+(sx?b:0))})};   // a,b: the two ends of the bar on a side
   for(const sx of[-1,1])for(const sy of[-1,1])add(sx,sy);
   if(L.t==='p'){if(L.h*view.z>76){add(-1,0);add(1,0)}if(L.w*view.z>76){add(0,-1);add(0,1)}}
   return hs;
@@ -246,7 +246,7 @@ function handles(L){
 // nearest handle under the finger; on small photos they reach less far inward, so the middle can still be dragged
 function hitH(L,x,y){
   const k=K(),inside=hit(L,x,y),far=(inside?cl(Math.min(L.w,L.h)*view.z*.28,9,24):24)*k;let best=null,bd=far;
-  for(const h of handles(L)){const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h}}return best;
+  for(const h of handles(L)){const a=h.a||h,b=h.b||h,vx=b.x-a.x,vy=b.y-a.y,q=vx*vx+vy*vy,t=q?cl(((x-a.x)*vx+(y-a.y)*vy)/q,0,1):0,d=Math.hypot(a.x+vx*t-x,a.y+vy*t-y);if(d<bd){bd=d;best=h}}return best;
 }
 // Pull one side or corner: the opposite side or corner stays exactly where it is.
 function resizeFrom(g,l){
@@ -311,7 +311,8 @@ function drawR(c,x0,y0,s,ui){
   }
   if(sel&&!lift&&layers.includes(sel)){
     c.save();c.translate(sel.X,sel.Y);c.rotate(sel.rot);c.lineWidth=3*k;c.strokeStyle=ACC;c.strokeRect(-sel.w/2,-sel.h/2,sel.w,sel.h);c.restore();
-    handles(sel).forEach(h=>{if(h.n==='rot'){turnBtn(c,h,k);return}c.beginPath();c.arc(h.x,h.y,(h.sx&&h.sy?10:7)*k,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=3*k;c.strokeStyle=ACC;c.stroke()});
+    handles(sel).forEach(h=>{if(h.n==='rot'){turnBtn(c,h,k);return}if(!h.sx||!h.sy){c.save();c.lineCap='round';c.beginPath();c.moveTo(h.a.x,h.a.y);c.lineTo(h.b.x,h.b.y);c.lineWidth=15*k;c.strokeStyle=ACC;c.stroke();c.lineWidth=9*k;c.strokeStyle='#fff';c.stroke();c.restore();return}
+      c.beginPath();c.arc(h.x,h.y,10*k,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=3*k;c.strokeStyle=ACC;c.stroke()});
   }
   if(lift){
     const T=lift.tgt;

@@ -100,6 +100,8 @@ const r=await pg.evaluate(({LRC,LRS,SUN,DUSK})=>{
   // Dehaze: the same scene (dark near hills, checks further away, open sky) in warm, cool and grey haze. d: how much haze lies over it, from 0 at the bottom to 1 in the sky
   const fog=(A,l)=>{const c=mk(400,600,(x,y)=>{const d=y<150?1:y<450?(450-y)/330:0,s=((x>>4)+(y>>4)&1)*(y<480?60:104)+(y<480?22:2);return[0,1,2].map(i=>A[i]*d+s*(1-d))}),o=l?go(c,l):c;return{sky:px(o,190,60,20).slice(0,3),far:px(o,196,200,60).slice(0,3),mid:px(o,196,320,60).slice(0,3),near:px(o,196,540,60).slice(0,3),con:[212,300].map(y=>{const a=px(o,164,y,4),b=px(o,180,y,4);return Math.abs(a[1]-b[1])})}};
   out.fog=[[236,186,120],[176,200,226],[214,214,212]].map(A=>[0,{dh:100},{dh:-100},{dh:50}].map(l=>fog(A,l)));
+  // Dehaze -100 on dark leaves in front of a mountain in fog: some of the fog spills over them. In Lightroom a hedge of 34,48,20 becomes 135,141,120 there
+  {const c=mk(900,600,(x,y)=>y<170?[240,242,239]:y<400?((x>>5)+(y>>5)&1?[136,143,125]:[181,183,175]):y<520&&x>60&&x<420?((x>>2)*7+(y>>2)*13)%5<2?[61,69,35]:[22,29,15]:[150,152,146]),o=go(c,{dh:-100});out.hedge=[...Array(24).keys()].map(i=>px(o,110+i%8*36,425+(i>>3)*30,10)).reduce((a,v)=>a.map((q,j)=>q+v[j]/24),[0,0,0])}
   // Dehaze 100 on a sunset: the colors of a real one from top to bottom (DUSK: before, and in Lightroom), with the sun at the right
   {const c=mk(900,600,(x,y)=>{if(x>780&&y>30&&y<150)return[255,255,247];const k=Math.min(DUSK.length-1.001,y/600*22),i=Math.floor(k),f=k-i;return DUSK[i][0].map((v,j)=>v+(DUSK[i+1][0][j]-v)*f)}),o=go(c,{dh:100});out.dusk=DUSK.slice(1,-1).map((q,i)=>px(o,300,Math.round((i+1)*600/22)-2,4).slice(0,3))}
   // Clarity: sky over land, both with fine structure; and the same fine structure alone and between strong contrasts
@@ -180,6 +182,7 @@ ok(F.every(([o,p])=>p.con[1]>o.con[1]*1.35&&p.con[0]>o.con[0]*1.5&&far(p.far,o.s
 ok(F.every(([o,p])=>far(o.near,p.near)<8),'close by, where there is no haze, nothing changes',F.map(f=>[f[0].near,f[1].near]));
 ok(F.every(([o,p,,h])=>{const a=far(h.far,o.far),b=far(p.far,o.far);return a>b*.2&&a<b*.65}),'half way does about half',F.map(f=>[f[0].far,f[3].far,f[1].far]))}
 {const e=r.dusk.map((q,i)=>Math.max(...q.map((v,j)=>Math.abs(v-DUSK[i+1][1][j]))));ok(e.reduce((a,b)=>a+b)/e.length<9&&Math.max(...e)<20,'Dehaze 100 looks like Lightroom in a sunset (off by at most '+e.map(Math.round)+' of 255)',r.dusk)}
+ok(r.hedge.every((v,j)=>Math.abs(v-[135,141,120][j])<14),'Dehaze -100 lays the fog over dark leaves in front of it, like Lightroom ('+r.hedge.map(Math.round)+', there 135,141,120)',r.hedge);
 ok(r.haze[1]>r.haze[0]*1.5&&r.haze[2]<r.haze[0],'dehaze both ways',r.haze);
 ok(r.auto[0].ex>.5&&r.auto[0].sh>10&&r.auto[1].ex<-.1&&r.auto[1].sh===0,'Auto lifts a dark picture and calms a bright one',r.auto);ok(Math.abs(r.live[0]-r.live[1])<3,'video frames look the same as photos',r.live);
 console.log('12 MP photo '+Math.round(r.ms12)+' ms, preview '+Math.round(r.msPreview)+' ms (no graphics chip here; a real device is much faster)');console.log(bad?bad+' failed':'all passed');process.exit(bad?1:0);

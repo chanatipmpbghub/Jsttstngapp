@@ -20,6 +20,19 @@ q=await pg.evaluate(()=>{const o=[...document.querySelectorAll('#normBar .cb')].
 await pick(P);await pg.tap('#dup');await wait(100);ok(await pg.evaluate(n=>layers.length===n+1,q.n),'it duplicates at once');await pg.evaluate(()=>$('undo').click());await wait(200);
 // --- nothing marks the slide you look at
 q=await pg.evaluate(()=>{const o=[layers,sel,N],d=cv.width/cv.clientWidth;layers=[];sel=null;N=3;act=1;fitSlide(1);fly=null;render();const p=(x,y)=>[...cx.getImageData(Math.round((x-view.x)*view.z*d),Math.round((y-view.y)*view.z*d),1,1).data].slice(0,3).join(),e=2/view.z,b=p(U*1.5,H()/2),r=[p(U+e,H()*.37),p(2*U-e,H()*.37),p(U*1.4,e),p(U*1.4,H()-e)];const at=curSlide();[layers,sel,N]=o;act=0;fitSlide(0);render();return{b,r,at}});ok(q.r.every(c=>c===q.b),'no colored frame around the slide you look at',q);
+// --- the sides of a selected photo: a thick bar with round ends along the edge, the corners stay round
+await pick(P);await wait(100);
+q=await pg.evaluate(()=>{const was={X:sel.X,Y:sel.Y,w:sel.w,h:sel.h,rot:sel.rot},d=cv.width/cv.clientWidth,z=()=>view.z,R=[];
+  for(const rot of[0,.4]){Object.assign(sel,{X:U/2,Y:H()/2,w:U*.6,h:H()*.5,rot});fitSlide(0);fly=null;render();const co=Math.cos(rot),si=Math.sin(rot);
+    const col=(x,y)=>{const X=sel.X+x*co-y*si,Y=sel.Y+x*si+y*co,p=cx.getImageData(Math.round((X-view.x)*z()*d),Math.round((Y-view.y)*z()*d),1,1).data;return p[0]>235&&p[1]>235&&p[2]>235?'w':p[2]>200&&p[0]<130?'b':'.'};
+    for(const[sx,sy]of[[-1,0],[1,0],[0,-1],[0,1]]){const at=(along,over)=>col(sx?sx*sel.w/2+over/z():along/z(),sx?along/z():sy*sel.h/2+over/z());R.push([-22,-12,0,12,22].map(v=>at(v,0)).join('')+' '+[-10,-5.5,5.5,10].map(v=>at(0,v)).join(''))}
+    R.push([-12,-5,0,5,12].map(v=>col(sel.w/2+v/z(),sel.h/2)).join(''))}
+  Object.assign(sel,was);render();return R});
+ok([0,1,2,3,5,6,7,8].every(i=>q[i].slice(1,4)==='www'&&q[i][0]==='b'&&q[i][4]==='b'&&q[i][7]==='b'&&q[i][8]==='b'&&q[i][6]!=='w'&&q[i][9]!=='w')&&[4,9].every(i=>q[i].slice(1,4)==='www'),'each side of a selected photo has a thick bar with round ends along the edge',q);
+q=await pg.evaluate(()=>{const was={X:sel.X,Y:sel.Y,w:sel.w,h:sel.h,rot:sel.rot},R=[];for(const rot of[0,.4]){Object.assign(sel,{X:U/2,Y:H()/2,w:U*.6,h:H()*.5,rot});fitSlide(0);fly=null;render();const co=Math.cos(rot),si=Math.sin(rot);
+  for(const[sx,sy]of[[-1,0],[1,0],[0,-1],[0,1]])for(const e of[-1,1]){const x=sx?sx*(sel.w/2+18/view.z):e*18/view.z,y=sx?e*18/view.z:sy*(sel.h/2+18/view.z),h=hitH(sel,sel.X+x*co-y*si,sel.Y+x*si+y*co);R.push(!!h&&h.sx===sx&&h.sy===sy)}}Object.assign(sel,was);render();return R});
+ok(q.every(Boolean),'and it can be grabbed along its whole length',q);
+await pg.evaluate(()=>{sel.rot=0;view.auto=true;render()});await shot('e-bars');
 // --- turning: the button is under the photo, never on it
 await pg.evaluate(()=>{window.turnAt=()=>{const h=handles(sel).find(h=>h.n==='rot');if(!h)return null;const r=cv.getBoundingClientRect(),x=(h.x-view.x)*view.z,y=(h.y-view.y)*view.z,p=loc(sel,h.x,h.y);return{x:r.left+x,y:r.top+y,room:Math.min(x,y,cv.clientWidth-x,cv.clientHeight-y),below:(p.y-sel.h/2)*view.z,on:hit(sel,h.x,h.y,14/view.z)&&h.x>0&&h.x<N*U&&h.y>-14/view.z&&h.y<H()+14/view.z,side:Math.abs(p.x)*view.z}};
   window.put1=o=>{sel=layers[layers.indexOf(sel)];Object.assign(sel,o);fitSlide(0);fly=null;render()}});

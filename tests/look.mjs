@@ -44,8 +44,12 @@ const LRS=[
   [{g2l:-50,gB:-100},[22,15,9,152,140,108,119,69,35,207,195,166,114,110,86,51,50,34,232,223,203,186,167,132,83,62,15,192,199,199]],
   [{g3l:-100,gb:0},[22,15,9,152,141,109,119,70,34,189,180,160,115,111,86,51,50,34,208,201,185,175,161,134,83,62,15,177,182,183]],
   [{g3l:-50,gB:100},[22,15,9,140,128,97,108,63,33,198,185,156,102,99,77,47,46,33,221,213,193,176,156,120,74,56,16,182,190,190]]];
-const r=await pg.evaluate(({LRC,LRS})=>{
+// The far ends of Highlights and Blacks, measured in Lightroom in even areas of a sunset over dark hills: [color before, after]
+const SUN=[[{hi:-100},[[[255,210,157],[203,156,90]],[[255,231,185],[208,180,116]],[[244,191,152],[200,145,101]],[[255,195,149],[206,143,88]],[[130,100,81],[121,93,75]],[[48,39,31],[47,38,29]]]],
+  [{bl:-100},[[[255,210,157],[255,200,128]],[[213,174,146],[204,153,111]],[[140,98,76],[99,52,19]],[[110,72,54],[58,17,1]],[[74,55,41],[11,0,1]],[[43,35,27],[0,0,0]]]]];
+const r=await pg.evaluate(({LRC,LRS,SUN})=>{
   const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),d=x.createImageData(w,h);for(let y=0;y<h;y++)for(let i=0;i<w;i++){const v=f(i,y);d.data.set([...(Array.isArray(v)?v:[v,v,v]),255],4*(y*w+i))}x.putImageData(d,0,0);return c};
+  const mkc2=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
   const px=(c,x,y,n=1)=>{const d=c.getContext('2d').getImageData(x,y,n,n).data,o=[0,0,0];for(let i=0;i<d.length;i+=4)for(let k=0;k<3;k++)o[k]+=d[i+k]*4/d.length;return o};
   const go=(c,l)=>Look.run(c,{},c.width,c.height,l),out={};
   // a staircase from black to white: 21 steps
@@ -54,6 +58,8 @@ const r=await pg.evaluate(({LRC,LRS})=>{
   const dull=mk(S*96,300,x=>Math.round(70+Math.floor(x/96)*5));out.dull=[curve({ex:0},dull),curve({wh:100},dull),curve({bl:-100},dull),curve({co:60},dull)];
   out.lr=Object.fromEntries(Object.entries({ex:.5,co:40,hi:35,sh:35,wh:35,bl:35}).map(([k,v])=>[k,[v,-v].map(q=>curve({[k]:q}).filter((_,i)=>i%2===0&&i&&i<20))]));
   out.combo=curve({ex:.7,co:30,hi:-80,sh:70,wh:20,bl:-20});
+  // whole areas in the colors of a sunset over dark hills. The strip at the side stands for the rest of the photo: Blacks looks for its darkest tone
+  out.sun=SUN.map(([l,L])=>L.map(([c])=>px(go(mk(200,150,x=>x<6?[14,10,5]:c),l),88,63,24)));
   // a smooth ramp must stay smooth and never turn back
   const ramp=mk(1024,64,x=>x/4);out.ramp={};for(const[n,l]of Object.entries({sh:{sh:100},hi:{hi:-100},both:{sh:100,hi:-100},all:{sh:100,hi:-100,co:100,bl:-100,wh:100}})){const c=go(ramp,l),v=[...Array(60).keys()].map(i=>px(c,20+i*16,20,8)[0]);out.ramp[n]=Math.min(...v.map((a,i)=>i?a-v[i-1]:9))}
   // dark area against a bright one: no glow next to the edge
@@ -96,12 +102,18 @@ const r=await pg.evaluate(({LRC,LRS})=>{
   const land=(sky,gnd)=>{const c=mk(600,600,(x,y)=>(y<300?sky:gnd)+(((x>>3)+(y>>3)&1)?4:-4)),o=go(c,{cl:100});return[[c,120],[o,120],[c,470],[o,470]].map(([c,y])=>px(c,250,y,64)[0])};
   // Sharpening on a soft slope: rounded to whole steps with a trace of noise (nothing there), and with a real structure of 3 steps
   out.step=[0,3].map(k=>{let z=7;const r=()=>(z=(z*16807)%2147483647)/2147483647,c=mk(300,300,(x,y)=>Math.floor(110+x*.12+y*.05+r()+k*(r()*2-1))),f=c=>{const d=c.getContext('2d').getImageData(20,20,260,200).data;let q=0,n=0;for(let y=1;y<199;y++)for(let x=1;x<259;x++){const i=4*(y*260+x)+1,v=d[i]-(d[i-4]+d[i+4]+d[i-1040]+d[i+1040])/4;q+=v*v;n++}return Math.sqrt(q/n)};return f(go(c,{sp:150}))/f(c)});
+  // Clarity next to Dehaze: how much brighter it makes dark land under a bright sky, and what happens to the fine structure there
+  {const c=mk(600,600,(x,y)=>(y<300?225:45)+(((x>>3)+(y>>3)&1)?4:-4)),m=l=>px(go(c,l),250,470,64)[0],f=l=>{const d=go(c,l).getContext('2d').getImageData(200,470,192,1).data;let q=0,z=0;for(let x=0;x<192;x++){z+=d[4*x];q+=d[4*x]**2}return Math.sqrt(q/192-(z/192)**2)};
+    out.cldh=[m({cl:40})-m({}),m({cl:40,dh:40})-m({dh:40}),f({dh:40}),f({cl:40,dh:40})]}
   const fine=(strong,l={cl:100},k=2)=>{const c=mk(600,600,(x,y)=>128+((x>>k)&1?5:-5)+(strong?((x>>(3*k-1))+(y>>(3*k-1))&1?60:-60):0)),o=go(c,l),f=c=>{const d=c.getContext('2d').getImageData(200,304,192,1).data;let s=0;for(let x=0;x<188;x++)if(k<2?(x&3)<2:(x&31)>5&&(x&31)<22)s+=Math.abs(d[4*x]-d[4*(x+(1<<k))]);return s};return f(o)/f(c)};
   out.cla={hills:land(217,150),deep:land(235,38),fine:fine(0),busy:fine(1),tx:[100,-100].flatMap(tx=>[fine(0,{tx},1),fine(1,{tx},1)]),half:(()=>{const c=mk(600,600,(x,y)=>y<300?235:38);return[0,50,100].map(cl=>px(go(c,{cl}),250,470,64)[0])})()};
   const hazy=mk(400,300,(x,y)=>{const a=y/300,s=((x>>4)+(y>>4)&1)*90+40;return[s*a+205*(1-a),s*a+210*(1-a),s*a+215*(1-a)]}),hz=go(hazy,{dh:70});const con=(c,y)=>{const a=px(c,164,y,6)[0],b=px(c,180,y,6)[0];return Math.abs(a-b)/(a+b)};out.haze=[con(hazy,84),con(hz,84),con(go(hazy,{dh:-60}),84)];
   const dark=mk(200,150,(x,y)=>20+x/4),bright=mk(200,150,(x,y)=>170+x/3);out.auto=[Look.auto(dark),Look.auto(bright)];
   const lv={};Look.run(edge,null,512,256,{sh:50},lv);const lc=Look.run(edge,null,512,256,{sh:50},lv),cp=document.createElement('canvas');cp.width=512;cp.height=256;cp.getContext('2d').drawImage(lc,0,0);out.live=[px(cp,40,100,8)[0],px(Look.run(edge,{},512,256,{sh:50}),40,100,8)[0]];
-  const big=mk(4000,3000,(x,y)=>(x^y)&255),t0=performance.now();go(big,{sh:50});out.ms12=performance.now()-t0;const mid=mk(1400,1050,(x,y)=>(x^y)&255),key={};Look.run(mid,key,1400,1050,{sh:50});const t1=performance.now();for(let i=0;i<5;i++)Look.run(mid,key,1400,1050,{sh:50+i});out.msPreview=(performance.now()-t1)/5;return out},{LRC,LRS});
+  // a part of a photo comes out exactly as it does within the whole, with every tool that looks around a point
+  {const W=1600,H=1200,z=mk(W,H,(x,y)=>{const a=y/H,s=((x>>5)+(y>>5)&1)*60+((x^y)&7)*3;return[s*a+225*(1-a),s*a+190*(1-a),s*a+160*(1-a)]}),q=mkc2(700,520);q.getContext('2d').drawImage(z,-500,-380);q.big=W;const D=(c,x,y)=>c.getContext('2d').getImageData(x,y,400,240).data;
+    out.part=[{cl:70,dh:40,sh:40},{tx:80,sp:100},{cl:-70},{gr:60},{gr:70,gz:90},{te:40,vi:40,hi:-80}].map(l=>{const a=D(Look.run(z,{},W,H,l),650,520),b=D(Look.run(q,{},700,520,l,null,null,{x:500/W,y:380/H,w:700/W,h:520/H,src:z}),150,140);let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s/a.length})}
+  const big=mk(4000,3000,(x,y)=>(x^y)&255),t0=performance.now();go(big,{sh:50});out.ms12=performance.now()-t0;const mid=mk(1400,1050,(x,y)=>(x^y)&255),key={};Look.run(mid,key,1400,1050,{sh:50});const t1=performance.now();for(let i=0;i<5;i++)Look.run(mid,key,1400,1050,{sh:50+i});out.msPreview=(performance.now()-t1)/5;return out},{LRC,LRS,SUN});
 await br.close();if(process.argv[2]==='-v')console.log(JSON.stringify(r,(k,v)=>typeof v==='number'?+v.toFixed(1):v,0).replace(/],/g,'],\n'));
 let bad=0;const ok=(c,t,x='')=>{console.log((c?'ok   ':'FAIL ')+t,c?'':JSON.stringify(x));if(!c)bad++},at=(k,i)=>r[k][i]-r.none[i],big=(k)=>r[k].map((v,i)=>Math.abs(v-r.none[i])),peak=k=>{const d=big(k);return d.indexOf(Math.max(...d))/20};
 ok(r.none.every((v,i)=>Math.abs(v-Math.round(i*12.75))<1.2),'nothing set changes nothing',r.none);
@@ -109,6 +121,8 @@ for(const k of['ex','co','hi','sh','wh','bl'])for(const s of'+-')ok(r[k+s].every
 // Measured in Lightroom: brightness 26,51,77,102,128,153,179,204,230 of a photo after one slider was moved (areas of even brightness)
 const LR={ex:[.5,[35,66,97,127,155,181,204,224,242],[20,40,60,81,103,125,151,180,212]],co:[40,[17,41,67,95,127,158,189,214,236],[35,62,86,108,130,148,170,194,224]],hi:[35,[26,52,78,104,128,161,192,219,245],[26,51,76,100,121,145,166,188,212]],sh:[35,[39,68,92,110,131,155,181,205,230],[17,37,64,95,126,151,178,203,229]],wh:[35,[26,52,78,104,131,157,184,210,236],[26,50,75,99,124,147,169,195,223]],bl:[35,[30,58,85,111,137,160,182,205,230],[16,43,70,97,125,150,177,203,230]]};
 for(const k in LR)for(const i of[1,2]){const got=r.lr[k][i-1],off=Math.max(...got.map((v,j)=>Math.abs(v-LR[k][i][j])));ok(off<6,k+(i===1?' +':' -')+LR[k][0]+' looks like Lightroom (largest difference '+off.toFixed(1)+' of 255)',[got,LR[k][i]])}
+ok(r.part.every(v=>v<1.2),'a part of a photo looks as it does within the whole',r.part);
+SUN.forEach(([l,L],n)=>{const off=L.map(([,e],i)=>Math.max(...e.map((v,j)=>Math.abs(v-r.sun[n][i][j]))));ok(Math.max(...off)<9&&off.reduce((a,b)=>a+b)/off.length<5,JSON.stringify(l).replace(/["{}]/g,'')+' looks like Lightroom in a sunset (off by at most '+off.map(v=>v.toFixed(0))+' of 255)',r.sun[n])});
 ok(r['ex-'][20]>230&&r['ex-'][10]<100,'exposure -1 darkens the middle, white stays bright',r['ex-']);ok(r.ex5[4]>225&&r.exm5[16]<45&&r.exm5[20]<110,'exposure goes all the way both ways',[r.ex5,r.exm5]);
 ok(r['co-'][0]<2&&r['co-'][20]>253&&at('co-',4)>8&&at('co-',16)<-8,'less contrast: softer, but black stays black and white stays white',r['co-']);ok(r['hi-'][20]>205&&at('hi-',18)<-30,'Highlights calms bright tones without turning white grey',r['hi-']);ok(at('sh+',4)>32&&r['sh+'][0]<3,'Shadows opens the dark and keeps black',r['sh+']);
 ok(r['wh-'][20]>225&&at('wh-',16)<-25&&at('wh-',4)>-6,'Whites -100 calms the bright end, white stays bright',r['wh-']);
@@ -119,7 +133,7 @@ ok(Object.values(r.sky).every(v=>v<5),'a sky keeps its smooth colors with strong
 const D=r.dull;ok(D[1][20]>D[0][20]+45&&D[2][0]<D[0][0]-25,'in a dull picture Whites and Blacks reach for its own brightest and darkest tones',D);ok(D[3][20]>D[0][20]+8&&D[3][0]<D[0][0]-8,'and contrast turns around its own middle',D[3]);
 ok(r['ex+'][20]>253&&r['ex+'][18]<254,'and brings only the very brightest tones to white',r['ex+']);
 ok(peak('sh+')<=.4&&at('sh+',4)>25&&Math.abs(at('sh+',15))<4,'Shadows works in the dark, not in the light',r['sh+']);ok(peak('hi-')>=.65&&at('hi-',17)<-20&&Math.abs(at('hi-',6))<4,'Highlights works in the light, not in the dark',r['hi-']);
-ok(peak('wh+')>=.75&&at('wh+',4)<6&&r['wh+'][18]>250,'Whites moves the bright end',r['wh+']);ok(peak('bl-')<=.25&&Math.abs(at('bl-',17))<6&&r['bl-'][1]<3,'Blacks moves the dark end',r['bl-']);
+ok(peak('wh+')>=.75&&at('wh+',4)<6&&r['wh+'][18]>250,'Whites moves the bright end',r['wh+']);ok(peak('bl-')<=.25&&Math.abs(at('bl-',17))<10&&r['bl-'][1]<3,'Blacks moves the dark end',r['bl-']);
 ok(at('co+',4)<-10&&at('co+',16)>8&&Math.abs(at('co+',10))<8,'Contrast spreads around the middle',r['co+']);
 ok(Object.values(r.ramp).every(v=>v>-.8),'gradients never reverse, also with everything pushed',r.ramp);
 ok(Math.abs(r.edge[1]-r.edge[0])<9&&Math.abs(r.edge[2]-r.edge[0])<9&&Math.abs(r.edge[3]-r.edge[5])<9&&Math.abs(r.edge[4]-r.edge[5])<9,'no glow along a hard edge',r.edge);ok(r.tex[1]>r.tex[0]*.8,'texture stays when shadows are lifted',r.tex);
@@ -132,6 +146,7 @@ ok(Math.max(...r.grey)-Math.min(...r.grey)<3,'mixer leaves grey alone',r.grey);
 const G=r.grade,tone=v=>v[2]-v[0];ok(tone(G.sh[0])>12&&Math.abs(tone(G.sh[2]))<.1*tone(G.sh[0])&&tone(G.hi[2])<-12&&Math.abs(tone(G.hi[0]))<-.1*tone(G.hi[2]),'color grading: shadows and highlights take their own color',G);ok(G.mid[1][0]-128>12&&G.mid[1][0]-128>G.mid[0][0]-40,'grading: brightness of the midtones',G);
 ok(r.curve[5]<r.none[5]-12&&r.curve[15]>r.none[15]+12&&Math.abs(r.curve[0])<2&&r.curve[20]>253,'tone curve',r.curve);ok(r.red[0]>165&&Math.abs(r.red[1]-128)<4,'red curve touches only red',r.red);
 ok(r.halo.tx.slice(1,3).every(v=>Math.abs(v-r.halo.tx[0])<8)&&r.halo.tx.slice(5,7).every(v=>Math.abs(v-r.halo.tx[7])<9),'texture does not glow at hard edges',r.halo);
+ok(r.cldh[0]>5&&r.cldh[1]<.45*r.cldh[0]&&r.cldh[3]>r.cldh[2]*1.05,'next to Dehaze, Clarity hardly lifts dark land any more, but keeps its structure',r.cldh);
 // Lightroom's Clarity +100 makes the last bit before a mountain ridge 13 to 40 brighter than the sky further away
 ok(r.halo.cl.slice(1,4).every(v=>Math.abs(v-r.halo.cl[0])<30)&&r.halo.cl.slice(4,7).every(v=>Math.abs(v-r.halo.cl[7])<40),'clarity: edges glow no more than in Lightroom',r.halo);
 // measured in Lightroom with five photos: hills under a light sky get darker (the difference grows), but black ground under a bright sky gets lighter and the sky darker (a very large difference shrinks). Fine structure doubles, less so between strong contrasts

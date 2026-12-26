@@ -70,7 +70,7 @@ vec3 keep(vec3 q,float Y){float k=Y/max(dot(q,PW),1e-9);return q*(k>1.?1.+(k-1.)
 // color of a pixel in scene light; z: how much haze lies over it
 vec3 develop(vec3 c,float z){
   vec3 q=light(c);float M,m,v=up(dot(c,PW));
-  if(dh>0.)q=max(air+(q-air)/(1.-dh*(.955-.085*dh)*z),.22*q);   // away from the color of the haze, the more haze the stronger
+  if(dh>0.){vec3 a=air-q;q=air-a/max(1.-dh*(.965-.085*dh)*pow(z,1.055),top(a/max(air-(.17+.28*min(1.,top(q)/top(air)))*q,1e-6)));}   // away from the color of the haze, the more haze the stronger. No channel falls below 17 % (bright sky: 45 %) of what it was: then the whole pixel gets less, so it keeps its hue
   else if(dh<0.)q=air+(q-air)*pow(1.-.87*z,4.5*pow(-dh,1.75))*(1.-.013*pow(-dh,1.75));   // or deeper into it
   if(wbOn)q*=wb;
   if(mixOn||vi!=0.||sa!=0.){
@@ -100,12 +100,13 @@ vec3 calm(vec3 c){   // noise reduction: averages neighbours of similar brightne
   return mix(y,sy/wy,min(1.,nr*2.5))+mix(cc,sc/wc,min(1.,nc*1.6));}
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 /* Film grain as in Lightroom (all numbers fitted to it, PROJECT.md): random dots, each spread out by a narrow and a wide bell. Size makes both wider, Roughness mixes them:
-   subtracted the grain is even, added it gets clumps. It belongs to the photo's own points, so in a small picture (rel) it is finer and, where points are averaged, weaker. */
+   subtracted the grain is even, added it gets clumps. It belongs to the photo's own points, so in a small picture (rel) it is finer and, where points are averaged, weaker.
+   x: 1 zoomed in, 0 when the whole photo is on the screen. There Lightroom's grain is single fine dots of about half the strength (measured on two photos, 7 pictures). */
 float film(){
-  float g=rel*.2244,T=.377+2.345*gz,x=smoothstep(.3,.45,g),f=mix(.35,.1,x)/g,a=length(vec2(1.556*T,f)),b=length(vec2(2.558*T,f)),k=1.5*a;
+  float g=rel*.2244,x=smoothstep(.36,.45,g),T=(.377+2.345*gz)*mix(.69,1.,x),f=mix(.25,.1,x)/g,a=length(vec2(1.556*T,f)),b=length(vec2(2.558*T,f)),k=1.5*a;
   vec2 C=go<.5?mix(vec2(213.2,-207.7),vec2(95.,-29.7),go*2.):mix(vec2(95.,-29.7),vec2(91.6,49.1),go*2.-1.),p=(t+part.xy/part.zw)/px/(g*k)+seed,i=floor(p+.5),q=p-i,n=vec2(0),w=vec2(0),e=-.5*k*k/vec2(a*a,b*b);
   for(int v=-3;v<=3;v++)for(int u=-3;u<=3;u++){vec2 j=vec2(u,v),z=j-q,h=exp(dot(z,z)*e);n+=h*(hash(i+j)-.5);w+=h;}
-  return dot(C,n/w)/k*3.46/255.*mix(.7,1.,x)*(gz<.25?.693+1.23*gz:1.+1.704*(gz-.25));}
+  return dot(C,n/w)/k*3.46/255.*mix(.475,1.,x)*(gz<.25?.693+1.23*gz:1.+1.704*(gz-.25));}
 // makes a color q brighter (or darker) the way Lightroom's Clarity does: mostly like more light in the scene, which keeps dark land warm, and 30 % alike in all colors
 vec3 clear(vec3 c,float q){float y=max(up(luma(c)),.012),y1=max(0.,y+q);vec3 p=PRO*c,x=lit(p,clamp(scene(dn(max(y1,.004)))/scene(dn(y)),.02,50.),1.);x*=min(3.,dn(y1)/max(luma(RGB*x),1e-6));
   return RGB*pow(max(mix(pow(max(x,0.),vec3(1./2.2)),pow(max(p,0.),vec3(1./2.2))+q,.3),0.),vec3(2.2));}
@@ -289,8 +290,8 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
      part: src is only this part of the photo {x,y,w,h: 0..1, src: the whole photo}. It comes out as it would look within the whole */
   function run(src,key,w,h,look,live,den,part){
     if(!start())return null;const k=Math.min(1,max/Math.max(w,h));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k));
-    // As in Lightroom: at 100 an eighth of the grain stays, fine structure looks crisper that way, and 50 does 72 % of that. Colored noise goes completely.
-    const nv=den?lookVal(look,'nr')/100:0,nr=.88*nv*(1.88-.88*nv),nc=den?Math.max(nr,Math.min(1,1.6*nv),lookVal(look,'nc')/100):0,dk=den?nr+'/'+nc:'',P=part||{x:0,y:0,w:1,h:1},full=Math.max(w/P.w,h/P.h),now=held.find(q=>key&&!part&&q.key===key&&q.src===src&&q.w===w&&q.h===h&&q.dk===dk);let img=now&&now.img,ab=now&&now.ab,air=now&&now.air,sta=now&&now.st,b=now&&now.b;
+    // 50 does 72 % of what 100 does, as in Lightroom. Colored noise goes completely.
+    const nv=den?lookVal(look,'nr')/100:0,nr=nv*(1.88-.88*nv),nc=den?Math.max(nr,Math.min(1,1.6*nv),lookVal(look,'nc')/100):0,dk=den?nr+'/'+nc:'',P=part||{x:0,y:0,w:1,h:1},full=Math.max(w/P.w,h/P.h),now=held.find(q=>key&&!part&&q.key===key&&q.src===src&&q.w===w&&q.h===h&&q.dk===dk);let img=now&&now.img,ab=now&&now.ab,air=now&&now.air,sta=now&&now.st,b=now&&now.b;
     if(!now){
       let c=live&&live.c;if(!c||c.width!==w||c.height!==h){c=document.createElement('canvas');c.width=w;c.height=h;if(live)live.c=c}
       const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);   // also applies the photo's rotation and colour profile
@@ -312,7 +313,7 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     if(lk!==lutK){lutK=lk;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,1024,3,0,gl.RGBA,gl.FLOAT,table(look,sta,light))}
     if(look.cl>0){gl.activeTexture(gl.TEXTURE3);if(!claT)claT=tex();else gl.bindTexture(gl.TEXTURE_2D,claT);const q=b.cl=b.cl||clarity(live?b:bright(part?part.src:src,512));if(claK!==q){claK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}gl.uniform1f(U.ct,q.tone)}
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,img);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ab);
-    F1.forEach(n=>gl.uniform1f(U[n],den&&(n==='nr'||n==='nc')?0:lookVal(look,n)/(n==='ex'||n==='sR'?1:100)));if(look.dh>0&&look.cl>0)gl.uniform1f(U.dh,Math.min(1,look.dh/100*(1+.0055*look.cl)));   // Clarity makes Dehaze a little stronger, as in Lightroom
+    F1.forEach(n=>gl.uniform1f(U[n],den&&(n==='nr'||n==='nc')?0:lookVal(look,n)/(n==='ex'||n==='sR'?1:100)));if(look.dh>0&&look.cl>0)gl.uniform1f(U.dh,Math.min(1,look.dh/100*(1+.0075*look.cl)));   // Clarity makes Dehaze a little stronger, as in Lightroom
     gl.uniform1f(U.per,Math.min(1,full/(src.big||Math.max(src.naturalWidth||src.videoWidth||src.width,src.naturalHeight||src.videoHeight||src.height))));gl.uniform1i(U.wbOn,W?1:0);gl.uniform3fv(U.wb,(W||[0,0,0]).map(v=>Math.pow(2,v+ex)));
     const mx=[0,1,2,3,4,5,6,7].flatMap(i=>[..."hsl"].map(c=>(look[c+i]||0)/100*(c==='s'&&look[c+i]>0?MORE[i]:1))),mixOn=mx.some(Boolean);gl.uniform3fv(U.mx,mx);gl.uniform1i(U.mixOn,mixOn?1:0);gl.uniform1i(U.sceneOn,mixOn||W||look.dh||look.vi||look.sa?1:0);
     const G=[1,2,3].map(i=>tint(look['g'+i+'h']||0,look['g'+i+'s']||0));G.forEach((v,i)=>gl.uniform3fv(U['g'+(i+1)],v));gl.uniform1i(U.gradeOn,G.some(v=>v.some(Boolean))?1:0);

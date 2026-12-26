@@ -1,5 +1,13 @@
 # Changelog
 
+## 7.23.0
+- Noise reduction keeps much more detail. The app now measures how much noise a photo has, so fine leaves in a clean photo are no longer taken for noise, and at 100 the finest part of the grain stays, about as in Lightroom. Photos with Noise reduction or Color noise look different now.
+- Dehaze above 0 is fitted again to Lightroom: in a sunset the sky around the sun stays bright and soft instead of turning too strong and too dark.
+- Grain: with the whole photo on the screen it is single fine dots, as in Lightroom, not soft blotches.
+- The button for turning a photo or video is below it, with an arrow, and never on the picture. When there is no room below, it is left out; two fingers still turn the photo.
+- The blue frame around the current slide is gone.
+- Copy is called Duplicate and has a new icon.
+
 ## 7.22.0
 - Clarity above 0 is fitted again to Lightroom, now with six photos. In a sunset the dark land stays dark and warm, where it turned grey and bright before, and its structure comes out about as strongly as in Lightroom. Hills far away and the sky keep more of their light and color.
 - Texture makes bright leaves paler instead of browner, leaves dark ground as dark as it is, and the very finest structure (noise) grows less.

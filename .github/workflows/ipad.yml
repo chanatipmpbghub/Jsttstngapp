@@ -1,0 +1,29 @@
+# Runs the app in Safari on Apple's iPad simulator, whenever the app changes on a working branch. See tests/ios.mjs
+name: iPad
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['*.js', '*.html', '*.css', '*.bin', '*.wasm', 'tests/ios.*', '.github/workflows/ipad.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ipad:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/ios.mjs
+      - name: the version that is online now, for comparison
+        if: always()
+        continue-on-error: true
+        env:
+          SHOTS: shots/before
+          PORT: 8130
+          MINUTES: 5
+        run: git fetch --depth 1 origin main && git worktree add ../before FETCH_HEAD && node tests/ios.mjs ../before
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots

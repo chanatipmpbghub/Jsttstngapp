@@ -75,31 +75,36 @@ function mrect(L){
 }
 // What to paint for a photo or video. iOS often paints nothing for a paused video, so a paused one is drawn from its saved still (m.still).
 const pic=m=>m.type==='video'&&m.still&&(m.el.paused||m.cold||m.el.readyState<2)&&!m.rec?m.still:m.el;
-/* Noise reduction: a cleaned copy (denoise.js) is worked out once per photo, the sliders only mix it in. c: undefined while it is being made, null if this device can't. */
+/* Noise reduction: a cleaned copy (denoise.js) is worked out once per photo, the sliders only mix it in. c: undefined while it is being made, null if it didn't work. The photo then stays as it is and the panel says why. */
 const cleans=new Map(),noisy=L=>!!(L.m&&L.m.type!=='video'&&(lookVal(L.look,'nr')||lookVal(L.look,'nc'))),cleaning=()=>[...cleans.values()].some(e=>e.c===undefined);
 function clean(m){
   let e=cleans.get(m);if(e){cleans.delete(m);cleans.set(m,e);return e}   // the one used last stands at the end
-  const[w,h]=sz(m.el),k=Math.min(1,Math.sqrt(12.3e6/(w*h)),4300/Math.max(w,h)),t=setTimeout(()=>{if(e.c===undefined&&!busy){e.said=true;say('Removing the noise…',true)}},600);
-  e={};cleans.set(m,e);
-  e.p=Denoise.run(m.el,w*k,h*k,()=>cleans.get(m)===e).then(c=>{
-    clearTimeout(t);if(e.said&&!busy)say('');if(cleans.get(m)!==e){if(c)c.width=0;return}
-    e.c=c;dirty=true;const l=[...cleans].filter(([,q])=>q.c);for(let i=0;i<l.length-2;i++)forget(l[i][0]);
+  const[w,h]=sz(m.el),k=Math.min(1,Math.sqrt(12.3e6/(w*h)),4300/Math.max(w,h));e={};cleans.set(m,e);
+  e.p=washed(m.el,w*k,h*k,()=>cleans.get(m)===e).then(c=>{
+    if(cleans.get(m)!==e){if(c)c.width=0;return}
+    e.c=c;dirty=true;noiseNote();const l=[...cleans].filter(([,q])=>q.c);for(let i=0;i<l.length-2;i++)forget(l[i][0]);
   });
   return e;
 }
-function forget(m){const e=cleans.get(m);cleans.delete(m);if(e){if(e.c)e.c.width=0;if(e.s)e.s.forEach(c=>{c.width=0})}}
+// runs the noise reduction and tells how far it is, unless it is done at once
+async function washed(src,w,h,alive){
+  const t0=performance.now();let said=false,at=0;const tell=()=>{if(!busy&&alive()&&performance.now()-t0>500){said=true;say('Removing the noise… '+Math.round(at*100)+' %',true)}},t=setInterval(tell,250);
+  const c=await Denoise.run(src,w,h,alive,v=>{at=v});clearInterval(t);if(said&&!busy)say('');return c;
+}
+function noiseNote(){const n=$('nrNote'),L=lookT()[0],e=L&&L.m&&noisy(L)&&cleans.get(L.m);n.hidden=!(e&&e.c===null);if(!n.hidden)n.textContent='Noise reduction didn’t work on this device ('+(Denoise.why||'unknown')+'). Move the slider to try again. If this stays, send a screenshot of this line.'}
+function forget(m){noNear(m);const e=cleans.get(m);cleans.delete(m);if(e){if(e.c)e.c.width=0;if(e.s)e.s.forEach(c=>{c.width=0})}}
 // small copies of the photo and of its cleaned version, so that the sliders move smoothly
 function smallOf(m,e,w,h){
   if(!e.s||e.s[0].width!==w||e.s[0].height!==h)e.s=[m.el,e.c].map(q=>{const c=mkc(w,h),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(q,0,0,w,h);c.big=Math.max(...sz(m.el));return c});return e.s;
 }
 /* The photo with its look (see look.js), worked out once and kept. On screen: a small version while something changes, and as soon as it rests one that is as sharp as the photo itself. Exports use the size they need. */
 const looks=new Map(),rest=new WeakMap(),SMALL=1400,ROOM=4e7;let fine=false,before=false,restT=0,drawn=0;   // ROOM: about 160 MB
-function dropLooks(){looks.forEach(c=>{c.width=0});looks.clear()}
+function dropLooks(){looks.forEach(c=>{c.width=0});looks.clear();noNear()}
 const kept=id=>{const o=looks.get(id);if(o){looks.delete(id);looks.set(id,o);o.n=drawn}return o};
 const fingers=new Map();   // on the glass now
 addEventListener('pointerdown',e=>fingers.set(e.pointerId,performance.now()),true);['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>fingers.delete(e.pointerId),true));
-function rested(L,k){
-  let r=rest.get(L);const now=performance.now();if(!r||r.k!==k||[...fingers.values()].some(t=>now-t<15000))rest.set(L,r={k,t:now});if(now-r.t>=250)return true;
+function rested(L,k,of=rest){
+  let r=of.get(L);const now=performance.now();if(!r||r.k!==k||[...fingers.values()].some(t=>now-t<15000))of.set(L,r={k,t:now});if(now-r.t>=250)return true;
   clearTimeout(restT);restT=setTimeout(()=>{dirty=true},260);return false;
 }
 function picL(c,L,dw,dh){
@@ -111,9 +116,9 @@ function picL(c,L,dw,dh){
     if(!e){if(lv.size>2)lv.delete(lv.keys().next().value);lv.set(key,e={c:mkc(o.width,o.height)})}
     e.f=f;const x=e.c.getContext('2d');x.globalCompositeOperation='copy';x.drawImage(o,0,0);return e.c;
   }
-  const small=Math.min(big,SMALL),of=m.id+(m.type==='video'?'v'+m.sv:'')+'|',id=of+lookKey(L.look)+'|';let size=fine?Math.min(big,need):small,o;
+  const small=Math.min(big,SMALL),of=m.id+(m.type==='video'?'v'+m.sv:'')+'|',id=of+lookKey(L.look)+'|';const most=big*Math.min(1,Math.sqrt(12.3e6/(w*h)));let size=fine?Math.floor(Math.min(need,most)):small,o;
   if(!fine&&c===cx&&need>small){   // the editor itself: full sharpness once nothing moves, as long as there is room for it
-    size=Math.floor(Math.min(big,[2000,2900,4300].find(s=>s>need*.93)||4300,big*Math.sqrt(12.3e6/(w*h))));o=kept(id+size);if(o)return o;
+    size=Math.floor(Math.min([2000,2900,4300].find(s=>s>need*.93)||4300,most));o=kept(id+size);if(o)return o;
     let used=w*h*(size/big)**2;looks.forEach(q=>{if(q.n>=drawn-1)used+=q.width*q.height});if(!rested(L,id+size)||used>ROOM)size=small;
   }
   o=kept(id+size);if(o)return o;
@@ -121,7 +126,8 @@ function picL(c,L,dw,dh){
   if(noisy(L)){
     const e=clean(m);den=e.c;
     if(den===undefined){for(const q of looks.keys())if(q.startsWith(id))return kept(q);look={...look,nr:0,nc:0};if(!lookOn(look))return p;name=of+lookKey(look)+'|'+small;o=kept(name);if(o)return o;k=small/big}   // not ready yet: the look without it
-    else if(den&&size===small)[src,den]=smallOf(m,e,Math.round(w*k),Math.round(h*k));
+    else if(den===null){look={...look,nr:0,nc:0};if(!lookOn(look))return p}
+    else if(size===small)[src,den]=smallOf(m,e,Math.round(w*k),Math.round(h*k));
   }
   o=Look.run(src,m.type==='video'?p:m,w*k,h*k,look,null,den);if(!o)return p;
   if(!fine&&c===cx&&size>small){clearTimeout(restT);restT=setTimeout(()=>{dirty=true},30)}   // its small version is no longer needed: there may be room now for the next photo
@@ -129,10 +135,43 @@ function picL(c,L,dw,dh){
   for(const[k,q]of looks){if(sum<ROOM)break;if(q===o||q.fix)continue;sum-=q.width*q.height;q.width=0;looks.delete(k)}
   return o;
 }
+/* The whole photo is only worked out at up to 12 megapixels. Where that isn't enough (zoomed in, or a large export of a small part), the part that is visible is worked out again at the photo's own size and painted over it.
+   near: layer -> the part {x,y,w,h: 0..1 of the photo, s: size, src, den: its cleaned copy, k: the look of c, c: the result} */
+const near=new Map(),nearT=new WeakMap();
+function noNear(m){for(const[L,e]of near)if(!m||L.m===m){near.delete(L);noNearE(e)}}
+function nearL(c,L,x,y,dw,dh,p){
+  const m=L.m;if(p===m.el||m.type==='video'||before||!lookOn(L.look)||!(fine||c===cx))return null;
+  const[w,h]=sz(m.el),big=Math.max(w,h),T=c.getTransform(),need=Math.max(dw,dh)*Math.hypot(T.a,T.b),have=Math.max(p.width,p.height);
+  if(Math.min(big,need)<have*1.08){const e=!fine&&near.get(L);if(e){near.delete(L);noNearE(e)}return null}
+  if(!fine&&have<Math.min(4290,big*Math.sqrt(12.3e6/(w*h))-2))return null;   // the whole comes first
+  const I=T.inverse(),[W,Hh]=c.box||[c.canvas.width,c.canvas.height],q=[[0,0],[W,0],[0,Hh],[W,Hh]].map(([a,b])=>I.transformPoint({x:a,y:b})),X=q.map(p=>p.x),Y=q.map(p=>p.y);   // what the canvas shows, seen from the layer
+  const x0=Math.max(x,-L.w/2,Math.min(...X)),x1=Math.min(x+dw,L.w/2,Math.max(...X)),y0=Math.max(y,-L.h/2,Math.min(...Y)),y1=Math.min(y+dh,L.h/2,Math.max(...Y));if(x1-x0<1e-3||y1-y0<1e-3)return null;
+  const v={x:(x0-x)/dw,y:(y0-y)/dh,w:(x1-x0)/dw,h:(y1-y0)/dh},key=lookKey(L.look);let e=near.get(L);
+  const covers=e&&e.x<=v.x+1e-4&&e.y<=v.y+1e-4&&e.x+e.w>=v.x+v.w-1e-4&&e.y+e.h>=v.y+v.h-1e-4&&(e.s>=Math.min(big,need)*.93||e.max);
+  if(covers&&e.k===key)return e;const old=e&&e.k===key?e:null;
+  if(!fine&&!rested(L,[view.x,view.y,view.z,key].join(),nearT))return old;
+  if(!covers){
+    // a little more than is visible, so that moving a bit costs nothing. The rim (g) is only there for the tools that look around a point
+    const o=fine?0:.12,a={x:Math.max(0,v.x-v.w*o),y:Math.max(0,v.y-v.h*o)};a.w=Math.min(1,v.x+v.w*(1+o))-a.x;a.h=Math.min(1,v.y+v.h*(1+o))-a.y;
+    const f=Math.sqrt(12.3e6/(a.w*w*a.h*h));let s=need>big*.6?big:Math.min(big,need*1.2);const max=f*big<s;if(max)s=f*big;if(s<have*1.08)return old;
+    const k=s/big,fw=w*k,fh=h*k,g=Math.ceil(s/35),px=Math.floor(a.x*fw),py=Math.floor(a.y*fh),pw=Math.ceil((a.x+a.w)*fw)-px,ph=Math.ceil((a.y+a.h)*fh)-py,rx=Math.max(0,px-g),ry=Math.max(0,py-g),rw=Math.min(Math.round(fw),px+pw+g)-rx,rh=Math.min(Math.round(fh),py+ph+g)-ry;
+    if(e){near.delete(L);noNearE(e)}else if(!fine)for(const[l,q]of[...near].slice(0,-1)){near.delete(l);noNearE(q)}
+    e={x:px/fw,y:py/fh,w:pw/fw,h:ph/fh,s,max,fw,fh,px,py,pw,ph,rx,ry,rw,rh,src:mkc(rw,rh)};near.set(L,e);const z=e.src.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(m.el,rx/k,ry/k,rw/k,rh/k,0,0,rw,rh);e.src.big=big;
+  }
+  let look=L.look;
+  if(noisy(L)){
+    const c=cleans.get(m);if(c&&c.c===null)look={...look,nr:0,nc:0};
+    else if(e.den===undefined){if(!e.p)e.p=washed(e.src,e.rw,e.rh,()=>near.get(L)===e).then(c=>{if(near.get(L)!==e){if(c)c.width=0;return}e.den=c;dirty=true});return null}
+    else if(!e.den)return null;
+  }
+  const o=Look.run(e.src,m,e.rw,e.rh,look,null,e.den,{x:e.rx/e.fw,y:e.ry/e.fh,w:e.rw/e.fw,h:e.rh/e.fh,src:m.el});if(!o)return null;
+  if(!e.c)e.c=mkc(e.pw,e.ph);const z=e.c.getContext('2d');z.globalCompositeOperation='copy';z.drawImage(o,e.rx-e.px,e.ry-e.py);o.width=0;e.k=key;return e;
+}
+function noNearE(e){[e.src,e.den,e.c].forEach(c=>{if(c)c.width=0})}
 // before an export: every photo with noise reduction in this part is worked out, one after the other
 async function readyFor(x0,w,s){
-  const c=mkc(1,1).getContext('2d');c.setTransform(s,0,0,s,0,0);
-  for(const L of layers)if(L.t==='p'&&noisy(L)&&shown(L.m)&&Math.abs(L.X-(x0+w/2))<w/2+Math.hypot(L.w,L.h)/2){await clean(L.m).p;drawL(c,L,false)}
+  const c=mkc(1,1).getContext('2d');c.setTransform(s,0,0,s,-x0*s,0);c.box=[w*s,H()*s];
+  for(const L of layers)if(L.t==='p'&&noisy(L)&&shown(L.m)&&Math.abs(L.X-(x0+w/2))<w/2+Math.hypot(L.w,L.h)/2){await clean(L.m).p;drawL(c,L,false);const e=near.get(L);if(e&&e.p)await e.p}
 }
 // Steady video (see steady.js): the correction for the frame that is on screen now
 let rawV=false;   // true while the user compares with the shaky original
@@ -143,7 +182,7 @@ function steadyOf(m){
 function steadyAt(m){const o=rawV?null:steadyOf(m);if(!o)return null;return pic(m)===m.still?Steady.at(o,m.stT||0,false):Steady.at(o,m.hasF?m.mt:m.el.currentTime,!!m.hasF)}
 // paints the photo or video frame of L into the box x,y,dw,dh
 function put(c,L,x,y,dw,dh){
-  const k=steadyAt(L.m),p=picL(c,L,dw*(k?k.z:1),dh*(k?k.z:1));if(!k){c.drawImage(p,x,y,dw,dh);return}
+  const k=steadyAt(L.m),p=picL(c,L,dw*(k?k.z:1),dh*(k?k.z:1));if(!k){c.drawImage(p,x,y,dw,dh);const e=nearL(c,L,x,y,dw,dh,p);if(e)c.drawImage(e.c,x+dw*e.x,y+dh*e.y,dw*e.w,dh*e.h);return}
   c.save();c.beginPath();c.rect(x,y,dw,dh);c.clip();c.translate(x+dw/2,y+dh/2);c.scale(k.z,k.z);c.translate(k.x*dw,k.y*dh);c.rotate(k.r);c.scale(k.s,k.s);c.drawImage(p,-dw/2,-dh/2,dw,dh);c.restore();
 }
 // Vignette follows the frame, not the photo, like Lightroom's
@@ -1397,13 +1436,13 @@ const dbl=(el,fn)=>{let last=0;el.addEventListener('click',()=>{const t=Date.now
 Object.entries(LSL).forEach(([box,l])=>l.forEach(([k,name,min=-100,max=100,step=1,of])=>{
   const d=document.createElement('div'),mixK=box==='lMix',key=()=>mixK?k+hueI:k;d.className='ls';d.innerHTML='<button class="ln">'+name+'</button><input type="range" aria-label="'+name+'" min="'+min+'" max="'+max+'" step="'+step+'" value="0" class="k-'+k+'"><button class="v" aria-label="Reset '+name+'"></button>';
   const i=d.querySelector('input'),reset=()=>{save();lookSet({[key()]:LOOK_DEF[k]||0});schedSave()};i._k=key;i.dataset.tk='k-'+k;
-  i.addEventListener('pointerdown',()=>save());i.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow'))save()});i.oninput=()=>lookSet({[key()]:+i.value});i.onchange=()=>schedSave();
+  i.addEventListener('pointerdown',()=>save());i.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow'))save()});i.oninput=()=>{if(k==='nr'||k==='nc')lookT().forEach(L=>{const e=L.m&&cleans.get(L.m);if(e&&e.c===null)forget(L.m)});lookSet({[key()]:+i.value})};i.onchange=()=>schedSave();
   dbl(d.querySelector('.ln'),reset);dbl(d.querySelector('.v'),reset);let to=$(box);
   if(of){to=to.querySelector('[data-of='+of+']');if(!to){to=document.createElement('div');to.className='sub';to.dataset.of=of;$(box).appendChild(to);const b=to.previousSibling.querySelector('.ln');b.dataset.sub=of;b.appendChild(document.createElement('i'));b.addEventListener('click',()=>toggle(of))}}to.appendChild(d);slide(i,{def:LOOK_DEF[k]||0,start:save,pow:k==='ex'?1.7:min<0?1.25:1.15,nudge:k==='ex'?.05:step})}));
 HUES.forEach(([n,c],i)=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label',n);b.onclick=()=>{hueI=i;lookNums()};$('lDots').appendChild(b)});
 [['cu','All','#8a93a3'],['cr','Red','#e04545'],['cg','Green','#4cb354'],['cb','Blue','#3f6fe0']].forEach(([k,n,c])=>{const b=document.createElement('button');b.textContent=n;b.dataset.v=k;b.onclick=()=>{chan=k;lookNums()};dbl(b,()=>{save();lookSet({[k]:null});schedSave()});$('lCh').appendChild(b)});
 function lookNums(){
-  const T=lookT(),L=T[0],lk=L&&L.look||{};
+  noiseNote();  const T=lookT(),L=T[0],lk=L&&L.look||{};
   document.querySelectorAll('#lookCtl .ls input').forEach(i=>{const k=i._k(),v=L?lookGet(L,k):0;if(+i.value!==v)i.value=v;i._paint();i.closest('.ls').querySelector('.v').textContent=k==='ex'?(v>0?'+':'')+v.toFixed(2):k==='sR'?v.toFixed(1):(v>0&&+i.min<0?'+':'')+Math.round(v)});
   const now=lookKey(lk);document.querySelectorAll('.lp').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===now)));
   dots();

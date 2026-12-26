@@ -1,5 +1,8 @@
 # Changelog
 
+## 7.20.1
+- An update of momento no longer removes the offline copy of other apps on the same web address, such as Friendly Planner.
+
 ## 7.20.0
 - The app is called momento and has a new logo: golden on black when the device is dark, dark on cream when it is light. Projects, templates, presets and backups from Frameroll stay and still open.
 - Noise reduction and Color noise keep the details. A small network that has learned to tell grain from fine structure runs on the graphics chip of the device; no picture leaves it. The first time on a photo takes a moment. Videos keep the simple noise reduction.

@@ -102,6 +102,12 @@ const r=await pg.evaluate(({LRC,LRS,SUN})=>{
   const land=(sky,gnd)=>{const c=mk(600,600,(x,y)=>(y<300?sky:gnd)+(((x>>3)+(y>>3)&1)?4:-4)),o=go(c,{cl:100});return[[c,120],[o,120],[c,470],[o,470]].map(([c,y])=>px(c,250,y,64)[0])};
   // Sharpening on a soft slope: rounded to whole steps with a trace of noise (nothing there), and with a real structure of 3 steps
   out.step=[0,3].map(k=>{let z=7;const r=()=>(z=(z*16807)%2147483647)/2147483647,c=mk(300,300,(x,y)=>Math.floor(110+x*.12+y*.05+r()+k*(r()*2-1))),f=c=>{const d=c.getContext('2d').getImageData(20,20,260,200).data;let q=0,n=0;for(let y=1;y<199;y++)for(let x=1;x<259;x++){const i=4*(y*260+x)+1,v=d[i]-(d[i-4]+d[i+4]+d[i-1040]+d[i+1040])/4;q+=v*v;n++}return Math.sqrt(q/n)};return f(go(c,{sp:150}))/f(c)});
+  // Texture on brown ground with fine structure, bright spots and dark gaps: how much red and blue of each change; and how dark ground as a whole ends up
+  {const br=(m,n)=>{const c=document.createElement('canvas');c.width=c.height=600;const x=c.getContext('2d');for(let v=0;v<150;v++)for(let u=0;u<150;u++){const s=1+n*((u+v&1)?1:-1);x.fillStyle=`rgb(${m.map(q=>Math.round(q*s))})`;x.fillRect(4*u,4*v,4,4)}return c},c=br([140,100,60],.09),o=go(c,{tx:100}),D=[[302,302],[306,302]].map(([x,y])=>{const a=px(c,x-1,y-1,2),b=px(o,x-1,y-1,2);return[0,2].map(i=>b[i]-a[i])}),k=br([26,24,20],.4),q=go(k,{tx:100});
+    out.txc={dark:D[0],bright:D[1],ground:[px(k,250,250,96)[1],px(q,250,250,96)[1]]}}
+  // Clarity 100 on a sunset (bright sky, wide dark land with fine structure): brightness of sky and land before and after, and how much the structure of the land grows. The same without the bright sky
+  {const sun=sky=>mk(900,600,(x,y)=>{const n=((x>>2)+(y>>2)&1)*8-4;return y<270?sky+n/2:34+n}),dev=c=>{const d=c.getContext('2d').getImageData(300,430,240,120).data;let q=0,z=0,n=0;for(let i=0;i<d.length;i+=4){z+=d[i];q+=d[i]*d[i];n++}return[Math.sqrt(q/n-(z/n)**2),z/n]},m=c=>[px(c,300,60,64)[0],...dev(c)];
+    out.sunset=[225,60].flatMap(s=>{const c=sun(s);return[m(c),m(go(c,{cl:100}))]})}
   // Clarity next to Dehaze: how much brighter it makes dark land under a bright sky, and what happens to the fine structure there
   {const c=mk(600,600,(x,y)=>(y<300?225:45)+(((x>>3)+(y>>3)&1)?4:-4)),m=l=>px(go(c,l),250,470,64)[0],f=l=>{const d=go(c,l).getContext('2d').getImageData(200,470,192,1).data;let q=0,z=0;for(let x=0;x<192;x++){z+=d[4*x];q+=d[4*x]**2}return Math.sqrt(q/192-(z/192)**2)};
     out.cldh=[m({cl:40})-m({}),m({cl:40,dh:40})-m({dh:40}),f({dh:40}),f({cl:40,dh:40})]}
@@ -146,7 +152,11 @@ ok(Math.max(...r.grey)-Math.min(...r.grey)<3,'mixer leaves grey alone',r.grey);
 const G=r.grade,tone=v=>v[2]-v[0];ok(tone(G.sh[0])>12&&Math.abs(tone(G.sh[2]))<.1*tone(G.sh[0])&&tone(G.hi[2])<-12&&Math.abs(tone(G.hi[0]))<-.1*tone(G.hi[2]),'color grading: shadows and highlights take their own color',G);ok(G.mid[1][0]-128>12&&G.mid[1][0]-128>G.mid[0][0]-40,'grading: brightness of the midtones',G);
 ok(r.curve[5]<r.none[5]-12&&r.curve[15]>r.none[15]+12&&Math.abs(r.curve[0])<2&&r.curve[20]>253,'tone curve',r.curve);ok(r.red[0]>165&&Math.abs(r.red[1]-128)<4,'red curve touches only red',r.red);
 ok(r.halo.tx.slice(1,3).every(v=>Math.abs(v-r.halo.tx[0])<8)&&r.halo.tx.slice(5,7).every(v=>Math.abs(v-r.halo.tx[7])<9),'texture does not glow at hard edges',r.halo);
-ok(r.cldh[0]>5&&r.cldh[1]<.45*r.cldh[0]&&r.cldh[3]>r.cldh[2]*1.05,'next to Dehaze, Clarity hardly lifts dark land any more, but keeps its structure',r.cldh);
+ok(r.cldh[0]>3&&r.cldh[1]<.45*r.cldh[0]&&r.cldh[3]>r.cldh[2]*1.05,'next to Dehaze, Clarity hardly lifts dark land any more, but keeps its structure',r.cldh);
+// Lightroom adds about 60 % of what Texture changes to all colors alike, so bright leaves get paler, not browner
+{const[a,b]=[r.txc.dark,r.txc.bright];ok(b[0]>2&&a[0]<-2&&b[1]>.58*b[0]&&b[1]<.95*b[0]&&a[1]<.58*a[0],'texture makes bright spots paler, not more coloured',r.txc);ok(r.txc.ground[1]>=r.txc.ground[0]-.1,'texture does not make dark ground darker',r.txc)}
+// a real sunset in Lightroom: land of 34 gains 6 (7.21 made it 26 brighter), its structure doubles; a photo with little contrast changes less
+{const[a,b,c,d]=r.sunset;ok(b[2]-a[2]<11&&b[2]-a[2]>-3&&a[0]-b[0]<16,'Clarity 100 leaves the dark land of a sunset dark and its sky bright',r.sunset);ok(b[1]/a[1]>1.75&&b[1]/a[1]<2.6&&d[1]/c[1]<b[1]/a[1]*.85&&d[1]/c[1]>1.15,'and doubles its structure, more than in a photo with little contrast',r.sunset)}
 // Lightroom's Clarity +100 makes the last bit before a mountain ridge 13 to 40 brighter than the sky further away
 ok(r.halo.cl.slice(1,4).every(v=>Math.abs(v-r.halo.cl[0])<30)&&r.halo.cl.slice(4,7).every(v=>Math.abs(v-r.halo.cl[7])<40),'clarity: edges glow no more than in Lightroom',r.halo);
 // measured in Lightroom with five photos: hills under a light sky get darker (the difference grows), but black ground under a bright sky gets lighter and the sky darker (a very large difference shrinks). Fine structure doubles, less so between strong contrasts

@@ -33,7 +33,7 @@ const Look=(()=>{
   const VS='#version 300 es\nin vec2 p;out vec2 t;void main(){t=p*.5+.5;t.y=1.-t.y;gl_Position=vec4(p,0,1);}';
   const FS=`#version 300 es
 precision highp float;
-uniform sampler2D img,ab,lut,cf;uniform float ex,hi,sh,vi,sa,tx,cl,dh,gr,gz,go,sp,sR,sD,sM,nr,nc,rel,per,seed;uniform vec2 px;uniform vec4 part;uniform vec3 air,wb,mx[8],g1,g2,g3;uniform bool sceneOn,wbOn,mixOn,gradeOn;in vec2 t;out vec4 o;
+uniform sampler2D img,ab,lut,cf;uniform float ex,hi,sh,vi,sa,tx,cl,dh,gr,gz,go,sp,sR,sD,sM,nr,nc,rel,per,seed,ct;uniform vec2 px;uniform vec4 part;uniform vec3 air,wb,mx[8],g1,g2,g3;uniform bool sceneOn,wbOn,mixOn,gradeOn;in vec2 t;out vec4 o;
 const vec3 W=vec3(.2126,.7152,.0722);const float PI=3.14159265;
 vec3 lin(vec3 c){return mix(c/12.92,pow((max(c,0.)+.055)/1.055,vec3(2.4)),step(.04045,c));}
 vec3 enc(vec3 c){return mix(c*12.92,1.055*pow(max(c,1e-6),vec3(1./2.4))-.055,step(.0031308,c));}
@@ -106,9 +106,11 @@ float film(){
   vec2 C=go<.5?mix(vec2(213.2,-207.7),vec2(95.,-29.7),go*2.):mix(vec2(95.,-29.7),vec2(91.6,49.1),go*2.-1.),p=(t+part.xy/part.zw)/px/(g*k)+seed,i=floor(p+.5),q=p-i,n=vec2(0),w=vec2(0),e=-.5*k*k/vec2(a*a,b*b);
   for(int v=-3;v<=3;v++)for(int u=-3;u<=3;u++){vec2 j=vec2(u,v),z=j-q,h=exp(dot(z,z)*e);n+=h*(hash(i+j)-.5);w+=h;}
   return dot(C,n/w)/k*3.46/255.*mix(.7,1.,x)*(gz<.25?.693+1.23*gz:1.+1.704*(gz-.25));}
-// Clarity above 0: what it adds to a tone v besides the change by its surroundings; soft between nine measured points
-float lift(float v){const float T[11]=float[11](0.,0.,.065,.031,.006,-.002,-.013,-.013,-.077,0.,0.);float x=clamp(v,0.,1.)*8.;int i=int(min(floor(x),7.));x-=float(i);float a=T[i],b=T[i+1],c=T[i+2],d=T[i+3];
-  return b+.5*x*(c-a+x*(2.*a-5.*b+4.*c-d+x*(3.*(b-c)+d-a)));}
+// makes a color q brighter (or darker) the way Lightroom's Clarity does: mostly like more light in the scene, which keeps dark land warm, and 30 % alike in all colors
+vec3 clear(vec3 c,float q){float y=max(up(luma(c)),.012),y1=max(0.,y+q);vec3 p=PRO*c,x=lit(p,clamp(scene(dn(max(y1,.004)))/scene(dn(y)),.02,50.),1.);x*=min(3.,dn(y1)/max(luma(RGB*x),1e-6));
+  return RGB*pow(max(mix(pow(max(x,0.),vec3(1./2.2)),pow(max(p,0.),vec3(1./2.2))+q,.3),0.),vec3(2.2));}
+// Clarity above 0 works on the light of the scene, on a scale u where equal steps look about equal (CU in the script part). e: factor and offset of the area. Returns how much the brightness v changes
+float clar(vec2 e,float v){float x=clamp(v,0.,1.),u=pow(x,.6096)*pow(1.229-pow(x,4.243),-.3058)/1.5693;return row(u+cl*(e.x*u+e.y+ct*row(u,.8333).b),.8333).g-x;}
 void main(){
   vec4 s=textureLod(img,t,0.);vec3 g=s.rgb;vec2 T=part.xy+t*part.zw;vec4 k=texture(ab,T);
   if(nr>0.||nc>0.)g=calm(g);
@@ -117,7 +119,7 @@ void main(){
   float bs=b,vs=v0;if(ex!=0.||wbOn){bs=ec(b);vs=ec(v0);}
   float wS=(1.-smoothstep(-.088,.638,bs))*(1.-smoothstep(.3,1.2,vs));   // how much this area belongs to the shadows; a bright spot in a dark area follows less
   // Sharpening, Texture and Clarity: small, medium and large structure. All work on the brightness, d: how much it changes
-  float y0=luma(s.rgb),add=0.;
+  float y0=luma(s.rgb),add=0.,cq=0.;
   if(sp>0.){   // like Lightroom: lifts the finest structure of the photo's own pixels, hardly in dark tones, without wide halos. per: how large one pixel of the photo is here
     float a=0.,b=0.,z=0.,e=1.,p=per*per;vec3 h[2]=vec3[2](vec3(-2.*y0),vec3(-2.*y0));for(int i=0;i<4;i++){float k=float(i)*PI/2.;vec2 r=vec2(cos(k),sin(k));vec3 l=vec3(luma(at(r,0.)),luma(at(r+vec2(-r.y,r.x),0.)),luma(at(r*2.,0.)));a+=l.x;b+=l.y;z+=l.z;h[i%2]+=l;}
     if(sM>0.){vec2 r=vec2(max(1.,rel),0.);float f=length(vec2(luma(at(r,0.))-luma(at(-r,0.)),luma(at(r.yx,0.))-luma(at(-r.yx,0.))));e=mix(1.,smoothstep(.06*sM*sM,.01+.55*sM*sM*sM,f),min(1.,2.5*sM));}
@@ -125,13 +127,16 @@ void main(){
     if(sR>1.)q+=1.66*(pow(sR,.54)-1.)/(sR*sR)*min(1.,sR*sR*p/.49)*(y0-luma(blur(max(.7,sR*per))));
     q*=sp*(.392+.392*(1.-exp(-4.8*sD)))*min(3.3*(y0+a+b)/9.,1.05)*e;p=q/(q>0.?.19:.105);q/=sqrt(1.+p*p);d+=q;add+=.5*q;}
   if(tx!=0.){   // Texture: the less contrast there is around a spot, the more it changes. So a smooth distant hill gains (or loses) a lot, busy leaves and hard edges hardly anything
-    float m=luma(blur(4.6*rel)),e=0.,n=0.;for(int i=0;i<12;i++){float k=(float(i)+.5)/12.,a=(float(i)+.5)*2.399963,w=exp(-k);q=luma(at(vec2(cos(a),sin(a))*sqrt(k)*9.*rel,0.))-m;e+=w*q*q;n+=w;}
-    e=sqrt(e/n);d+=tx*(y0-m)*(tx>0.?.637/(1.+pow(e/.083,1.96))*(1.+1.09*max(0.,v0-.4)):.682/(1.+pow(e/.064,1.67))*(1.+1.47*max(0.,v0-.4)));}
-  if(cl>0.){vec2 e=texture(cf,T).xy;float w=cl*(e.x*b+e.y+lift(b));q=cl*(e.x*v0+e.y+lift(v0))-w*(1.-exp(-2.5*max(0.,dh)));d+=q;add+=q*.62;}   // w: what the whole area gets. Next to Dehaze hardly any of that is left in Lightroom, only the structure
+    float m=luma(blur(4.6*rel)),e=0.,n=0.,y=y0,h=max(v0,.03);for(int i=0;i<12;i++){float k=(float(i)+.5)/12.,a=(float(i)+.5)*2.399963,w=exp(-k);q=luma(at(vec2(cos(a),sin(a))*sqrt(k)*9.*rel,0.))-m;e+=w*q*q;n+=w;}
+    if(tx>0.){vec2 r=vec2(.7*max(per,1.),0.);y=mix(y0,.25*(luma(at(r,0.))+luma(at(-r,0.))+luma(at(r.yx,0.))+luma(at(-r.yx,0.))),.3);}   // the very finest structure (noise) grows less
+    e=sqrt(e/n);q=tx*(y-m)*(tx>0.?.637/(1.+pow(e/.083,1.96))*(1.+1.09*max(0.,v0-.4)):.682/(1.+pow(e/.064,1.67))*(1.+1.47*max(0.,v0-.4)));
+    if(tx>0.){q=h*(exp(clamp(q/h,-3.,1.2))-1.);}d+=q;add+=q*(tx>0.?.6:.4);}   // in proportion to the tone, so dark ground does not get darker; and 60 % (below 0: 40 %) alike in all colors, so bright leaves get paler, not browner
+  if(cl>0.){vec2 e=texture(cf,T).xy;float w=clar(e,b);q=(clar(e,v0)-w)*(1.-.9*max(0.,dh))+w*exp(-1.5*max(0.,dh));cq=q;}   // w: what the whole area gets. Next to Dehaze there is less of both in Lightroom
   else if(cl<0.){q=v0-up(luma(lin(blur(26.*rel))));d-=pow(-cl,.8)*q*min(1.,q>0.?.63*pow(v0+.01,.23):3.07*pow(v0+.01,1.93));}
   vec3 c=lin(g);if(d!=0.){float r=clamp((v0+d-add)/max(v0,.012),.05,8.);c=pow(max(pow(c,vec3(1./2.2))*r+add,0.),vec3(2.2));}
+  if(cq!=0.)c=clear(c,cq);
   /* The Light tools work in ProPhoto primaries. Highlights and Shadows are more or less exposure for the bright and the dark areas: Highlights -100 takes one stop, whichever photo */
-  c=PRO*c;float M,m,hg=exp2(1.071*hi*smoothstep(.487,.907,bs)),hr=exp2(.283*hi*vs/(vs+.273));
+  c=PRO*max(c,0.);float M,m,hg=exp2(1.071*hi*smoothstep(.487,.907,bs)),hr=exp2(.283*hi*vs/(vs+.273));
   if(hi<0.)c=lit(c,hg,hr);   // calmed before brightening, so a bright sky keeps its colour
   if(sceneOn){float z=0.;if(dh!=0.)z=clamp(k.z*sqrt(min(1.,low(light(PRO*lin(g)))/low(air)))+k.w,0.,1.);c=develop(c,z);}   // color and haze; with Exposure in the same step when both change the light (wb)
   if(ex!=0.&&!wbOn){M=top(c);m=low(c);c=spread(c,M,m,expo(M),expo(m));}
@@ -171,7 +176,7 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
       const prog=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p};
       softP=prog(VB,FB);['dir','s'].forEach(n=>softU[n]=gl.getUniformLocation(softP,n));fb=gl.createFramebuffer();const p=main=prog(VS,FS);gl.useProgram(p);
       gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-      U={};['img','ab','lut','cf','rel','per','seed','px','part','air','wb','mx','g1','g2','g3','sceneOn','wbOn','mixOn','gradeOn',...F1].forEach(n=>U[n]=gl.getUniformLocation(p,n));gl.uniform1i(U.img,0);gl.uniform1i(U.ab,1);gl.uniform1i(U.lut,2);gl.uniform1i(U.cf,3);max=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE));
+      U={};['img','ab','lut','cf','rel','per','seed','ct','px','part','air','wb','mx','g1','g2','g3','sceneOn','wbOn','mixOn','gradeOn',...F1].forEach(n=>U[n]=gl.getUniformLocation(p,n));gl.uniform1i(U.img,0);gl.uniform1i(U.ab,1);gl.uniform1i(U.lut,2);gl.uniform1i(U.cf,3);max=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE));
     }catch(e){console.error(e);bad=true;gl=null;return false}
     return true;
   }
@@ -184,10 +189,13 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
   /* Two guided filters: smooth inside areas, sharp at edges. x,y: the brightness, guided by itself. z,w: the haze, guided by the darkest channel.
      Haze as Lightroom sees it (found with five photos in different light, PROJECT.md): somewhere close to every point something is dark or strongly coloured, so what the darkest channel
      still shows around it is haze. air = colour of the haze: the average of the haziest thousandth of the photo, in scene light. */
-  function base(src,w,h,N,fog=true){
+  function bright(src,N,w=src.naturalWidth||src.videoWidth||src.width,h=src.naturalHeight||src.videoHeight||src.height){   // a small copy, longest side N, and its brightness
     const k=N/Math.max(w,h),W=Math.max(2,Math.round(w*k)),H=Math.max(2,Math.round(h*k)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,W,H);
-    const d=x.getImageData(0,0,W,H).data,n=W*H,I=new Float32Array(n),t=new Float32Array(n),L=Math.max(W,H);
-    for(let i=0;i<n;i++)I[i]=Math.pow(.2126*LIN[d[4*i]]+.7152*LIN[d[4*i+1]]+.0722*LIN[d[4*i+2]],1/2.2);
+    const d=x.getImageData(0,0,W,H).data,I=new Float32Array(W*H);for(let i=0;i<I.length;i++)I[i]=Math.pow(.2126*LIN[d[4*i]]+.7152*LIN[d[4*i+1]]+.0722*LIN[d[4*i+2]],1/2.2);
+    return{d,W,H,I};
+  }
+  function base(src,w,h,N,fog=true){
+    const{d,W,H,I}=bright(src,N,w,h),n=W*H,t=new Float32Array(n),L=Math.max(W,H);
     const rank=(a,q)=>a[Math.min(n-1,Math.floor(q*n))],IS=Float32Array.from(I).sort(),st={lo:rank(IS,.005),mid:rank(IS,.5),hi:rank(IS,.995)},air=[1,1,1];
     // a: guide, b: what gets smoothed. Gives factor and offset: smooth = factor*guide+offset
     const guided=(a,b,R,eps)=>{const f=g=>box(g,R,W,H),mA=f(a),mAA=f(a.map(v=>v*v)),mB=a===b?mA:f(b),mAB=a===b?mAA:f(a.map((v,i)=>v*b[i])),F=new Float32Array(n),O=new Float32Array(n);for(let i=0;i<n;i++){F[i]=(mAB[i]-mA[i]*mB[i])/(Math.max(0,mAA[i]-mA[i]*mA[i])+eps);O[i]=mB[i]-F[i]*mA[i]}return[f(F),f(O)]};
@@ -241,7 +249,7 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
       v=last=Math.max(last,v);   // a brighter tone never ends up darker than a darker one
       o[4*i]=f[0](v);for(let j=1;j<4;j++)o[4*i+j]=G.tone(f[j](x));
       o[4096+4*i]=expo(x,ex);const z=G.zones(x);for(let j=0;j<3;j++)o[4097+4*i+j]=z[j];
-      o[8192+4*i]=unfilm(x*17.7-16);
+      o[8192+4*i]=unfilm(x*17.7-16);o[8193+4*i]=CUI[i];o[8194+4*i]=between(CT,x);
     }
     return o;
   }
@@ -250,12 +258,16 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     const f=n=>{const q=(n+h/60)%6;return LIN[Math.round(255*(1-Math.max(0,Math.min(q,4-q,1))))]},r=f(5),g=f(3),b=f(1),c=v=>Math.cbrt(v);
     const L=c(.4122*r+.5363*g+.0514*b),M=c(.2119*r+.6807*g+.1074*b),S=c(.0883*r+.2817*g+.63*b),x=1.978*L-2.4286*M+.4506*S,y=.0259*L+.7828*M-.8087*S,z=Math.hypot(x,y)||1;return[x/z*s*.0013,y/z*s*.0013,0];
   }
-  /* Clarity above 0 as in Lightroom, a "local Laplacian" (Paris, Hasinoff, Kautz; quick version by Aubry): each structure size is handled by itself. Differences up to a fifth of the
-     whole range grow, differences above a third shrink, so hills stand out against the sky while black ground and bright sky come closer. The numbers are fitted to five photos.
-     Worked out on the small picture of base(); returned as factor and offset per area, so the full photo keeps its fine detail. */
-  const GROW=[[0,0],[.05,.062],[.12,.135],[.22,.162],[.36,-.02],[.55,-.045],[.8,-.32],[1.3,0]],GR=Float32Array.from({length:513},(_,i)=>{const d=i/512,k=GROW.findIndex(q=>q[0]>d),[a,b]=GROW[k-1],[c,e]=GROW[k];return b+(e-b)*(d-a)/(c-a)});
-  function clarity({I,W,H}){
-    const n=Math.max(1,Math.min(6,Math.floor(Math.log2(Math.min(W,H)))-1)),S=[[W,H]];for(let i=0;i<n;i++)S.push(S[i].map(v=>Math.ceil(v/2)));
+  /* Clarity above 0 as in Lightroom, a "local Laplacian" (Paris, Hasinoff, Kautz; quick version by Aubry): each structure size, up to half the photo, is handled by itself. Small differences grow, large ones
+     shrink, so hills stand out against the sky while black ground stays black. Three things matter, found with six photos: it happens in the light of the scene (scale CU, white is 1), it is stronger in a photo
+     with a lot of contrast (spread .21 is the middle), and a tone curve comes on top (CT), weaker in such a photo. Worked out on a small picture; returned as factor and offset per area, so the full photo keeps its fine detail. */
+  const CU=v=>Math.pow(v,.6096)*Math.pow(1.229-Math.pow(v,4.243),-.3058)/1.5693,CUI=new Float32Array(1024),between=(T,d)=>{const k=Math.max(1,T.findIndex(q=>q[0]>=d)),[a,b]=T[k-1],[c,e]=T[k];return b+(e-b)*(d-a)/(c-a)};
+  for(let i=1,v=0;i<1024;i++){let a=v,b=1;for(let k=0;k<24;k++){const m=(a+b)/2;if(CU(m)<i/1023)a=m;else b=m}CUI[i]=v=b}
+  const GROW=[[0,0],[.03,.0412],[.07,.102],[.13,.1344],[.21,.0308],[.32,-.0448],[.48,-.0657],[.7,-.1971],[1,-.2182]],GR=Float32Array.from({length:513},(_,i)=>between(GROW,i/512)),
+    CT=[[0,0],[.06,.0617],[.125,.023],[.2,.0085],[.3,.0011],[.42,-.0017],[.55,-.0097],[.7,-.0475],[.85,-.0553],[1,0]];
+  function clarity({W,H,I}){
+    const N=W*H;let a0=0,a1=0;for(let i=0;i<N;i++){const u=I[i]=CU(I[i]);a0+=u;a1+=u*u}const much=Math.max(.55,Math.sqrt(Math.max(0,a1/N-a0*a0/N/N))/.21),ST=GROW[1][1]/GROW[1][0];   // ST: slope of GROW at 0
+    const n=Math.max(1,Math.round(Math.log2(Math.max(W,H)))-1),S=[[W,H]];for(let i=0;i<n;i++)S.push(S[i].map(v=>Math.ceil(v/2)));
     const down=(a,[w,h],[W2,H2])=>{const t=new Float32Array(W2*h),o=new Float32Array(W2*H2),c=(v,m)=>v<0?0:v>m?m:v;
         for(let x=0;x<W2;x++){const p=2*x,l2=c(p-2,w-1),l=c(p-1,w-1),r=c(p+1,w-1),r2=c(p+2,w-1);for(let y=0;y<h;y++){const q=y*w;t[y*W2+x]=(a[q+l2]+a[q+r2]+4*(a[q+l]+a[q+r])+6*a[q+p])/16}}
         for(let y=0;y<H2;y++){const p=2*y*W2,l2=c(2*y-2,h-1)*W2,l=c(2*y-1,h-1)*W2,r=c(2*y+1,h-1)*W2,r2=c(2*y+2,h-1)*W2;for(let x=0;x<W2;x++)o[y*W2+x]=(t[l2+x]+t[r2+x]+4*(t[l+x]+t[r+x])+6*t[p+x])/16}return o},
@@ -266,9 +278,9 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     for(let k=0;k<=8;k++){const g=k/8;let a=I.map(v=>{const d=v-g;return d<0?-GR[Math.round(-d*512)]:GR[Math.round(d*512)]});   // what grows or shrinks around the tone g; each spot then uses its own two nearest tones
       for(let l=0;l<n;l++){const b=down(a,S[l],S[l+1]),u=up(b,S[l+1],S[l]),p=P[l],o=sum[l];for(let i=0;i<p.length;i++){const w=1-Math.abs(p[i]-g)*8;if(w>0)o[i]+=w*(a[i]-u[i])}a=b}}
     let e=sum[n-1];for(let l=n-2;l>=0;l--){const u=up(e,S[l+1],S[l]),o=sum[l];for(let i=0;i<o.length;i++)u[i]+=o[i];e=u}
-    const N=W*H,f=g=>box(g,2,W,H),m=f(I),mm=f(I.map(v=>v*v)),me=f(e),ie=f(I.map((v,i)=>v*e[i])),A=new Float32Array(N),B=new Float32Array(N),o=new Float32Array(N*4);
-    for(let i=0;i<N;i++){A[i]=(ie[i]-m[i]*me[i]+.0014)/(Math.max(0,mm[i]-m[i]*m[i])+.002);B[i]=me[i]-A[i]*m[i]}
-    const a=f(A),b=f(B);for(let i=0;i<N;i++){o[4*i]=a[i];o[4*i+1]=b[i]}return o;
+    const f=g=>box(g,2,W,H),m=f(I),mm=f(I.map(v=>v*v)),me=f(e),ie=f(I.map((v,i)=>v*e[i])),A=new Float32Array(N),B=new Float32Array(N),o=new Float32Array(N*4);
+    for(let i=0;i<N;i++){A[i]=much*(ie[i]-m[i]*me[i]+.0005*ST)/(Math.max(0,mm[i]-m[i]*m[i])+.0005);B[i]=much*me[i]-A[i]*m[i]}
+    const a=f(A),b=f(B);for(let i=0;i<N;i++){o[4*i]=a[i];o[4*i+1]=b[i]}return{o,W,H,tone:Math.min(1.6,1/much)};
   }
   const bases=new WeakMap();
   /* src: image, video or canvas. key: object the base is remembered for (null: work it out each time). Returns a new canvas of size w x h, or null when this device can't do it.
@@ -298,7 +310,7 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;gl.viewport(0,0,w,h);
     gl.activeTexture(gl.TEXTURE2);const te=(look.te||0)/100,ti=(look.ti||0)/100,ex=look.ex||0,W=te||ti?white(te,ti):null,light=ex+(W?.2*W[0]+.75*W[1]+.05*W[2]:0),lk=[light,...['co','wh','bl','g1l','g2l','g3l','gB'].map(n=>look[n]||0),lookVal(look,'gb')].join()+[sta.lo,sta.mid,sta.hi].map(v=>v.toFixed(3))+JSON.stringify(LOOK_CURVES.map(n=>look[n]||0));if(!lutT)lutT=tex();gl.bindTexture(gl.TEXTURE_2D,lutT);
     if(lk!==lutK){lutK=lk;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,1024,3,0,gl.RGBA,gl.FLOAT,table(look,sta,light))}
-    if(look.cl>0){gl.activeTexture(gl.TEXTURE3);if(!claT)claT=tex();else gl.bindTexture(gl.TEXTURE_2D,claT);const q=b.cl=b.cl||clarity(b);if(claK!==q){claK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,b.W,b.H,0,gl.RGBA,gl.FLOAT,q)}}
+    if(look.cl>0){gl.activeTexture(gl.TEXTURE3);if(!claT)claT=tex();else gl.bindTexture(gl.TEXTURE_2D,claT);const q=b.cl=b.cl||clarity(live?b:bright(part?part.src:src,512));if(claK!==q){claK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}gl.uniform1f(U.ct,q.tone)}
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,img);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ab);
     F1.forEach(n=>gl.uniform1f(U[n],den&&(n==='nr'||n==='nc')?0:lookVal(look,n)/(n==='ex'||n==='sR'?1:100)));if(look.dh>0&&look.cl>0)gl.uniform1f(U.dh,Math.min(1,look.dh/100*(1+.0055*look.cl)));   // Clarity makes Dehaze a little stronger, as in Lightroom
     gl.uniform1f(U.per,Math.min(1,full/(src.big||Math.max(src.naturalWidth||src.videoWidth||src.width,src.naturalHeight||src.videoHeight||src.height))));gl.uniform1i(U.wbOn,W?1:0);gl.uniform3fv(U.wb,(W||[0,0,0]).map(v=>Math.pow(2,v+ex)));

@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.22.0
+- Clarity above 0 is fitted again to Lightroom, now with six photos. In a sunset the dark land stays dark and warm, where it turned grey and bright before, and its structure comes out about as strongly as in Lightroom. Hills far away and the sky keep more of their light and color.
+- Texture makes bright leaves paler instead of browner, leaves dark ground as dark as it is, and the very finest structure (noise) grows less.
+- Photos with Clarity or Texture look different now.
+
 ## 7.21.1
 - An update of momento no longer removes the offline copy of other apps on the same web address, such as Friendly Planner.
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.19.0
+- Look and Edit are one button, Edit, with Play directly left of it. Inside are Video (only for a video), Light, Color and Effects, and each has drop-downs: Light has Curve, Light and Presets; Color has Color, Mix and Grade; Effects has Effects and Detail; Video has Length, Speed, Sound and Steady. The app remembers which ones are open.
+- Color, Mix, Grade, Effects and Detail are fitted to Lightroom, from the same photo edited in both apps with about 100 settings. Temperature and Tint reach about three times as far and also brighten the picture, Saturation, Vibrance and the color mixer work on the light instead of the finished picture, the brightness sliders of Grade reach the same tones, Dehaze, Clarity and Texture act on the same areas, grain is finer, sharpening is much gentler, and the vignette reaches black corners.
+- New: Size and Roughness below Grain, and Radius, Detail and Masking below Sharpening. Tap the name of the slider to open them.
+- Strong color settings no longer show rings in a sky.
+- Photos edited before keep their Temperature, Tint, Sharpening and Grain: the values are converted once. Other color and effect settings can look a little different now.
+
 ## 7.18.1
 - The round + after the last slide is larger and stands further from the slide, with the same space on both sides.
 

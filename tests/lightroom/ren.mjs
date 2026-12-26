@@ -1,0 +1,6 @@
+// Developer-only: node ren.mjs ../../look.js app   every file of the set edited by the app's looks, as PNG (without the vignette, which app.js draws). Run set.py first
+import{createRequire}from'node:module';import fs from'node:fs';import path from'node:path';const{chromium}=createRequire(import.meta.url)('playwright');
+const[,,js,out,only]=process.argv,J=JSON.parse(fs.readFileSync('set.json')).filter(j=>!only||j.on===only);fs.mkdirSync(out,{recursive:true});const b=await chromium.launch(),N=3;await Promise.all([...Array(N).keys()].map(async n=>{const p=await b.newPage();await p.goto('about:blank');await p.addScriptTag({content:fs.readFileSync(js,'utf8')});let at='';
+ for(let i=n;i<J.length;i+=N){const j=J[i],l={...j.look,lv:2};for(const c of['cu','cr','cg','cb'])if(l[c])l[c]=l[c].map(q=>q.map(v=>v/255));
+  if(at!==j.on){at=j.on;const f='png/'+j.on+'.png';await p.evaluate(async s=>{const i=new Image();i.src=s;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);window.C=c;window.K={}},'data:image/png;base64,'+fs.readFileSync(f).toString('base64'))}
+  const d=await p.evaluate(l=>Look.run(C,K,C.width,C.height,l).toDataURL('image/png').split(',')[1],l);fs.writeFileSync(path.join(out,String(j.n).padStart(3,'0')+'.png'),Buffer.from(d,'base64'))}}));await b.close();

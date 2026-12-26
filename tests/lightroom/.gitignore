@@ -1,0 +1,6 @@
+# only the tools belong here, never the photos or what is made of them
+*
+!.gitignore
+!*.py
+!*.mjs
+!set.json

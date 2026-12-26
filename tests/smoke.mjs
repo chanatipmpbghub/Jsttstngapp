@@ -196,6 +196,11 @@ async function run(name,opt){
   await pg.click('#projBtn');await wait(300);await pg.click('#projGrid .pjDel >> nth=0');ok(await pg.locator('.pj').count()===2,'one tap does not delete');await pg.click('#projGrid .pjDel >> nth=0');await wait(500);
   t=await S();const k=await pg.evaluate(()=>idbOp('readonly',s=>s.getAllKeys()));ok(await pg.locator('.pj').count()===1&&t.pool===3&&k.filter(x=>String(x).startsWith('media:')).length===3,'deleting the open project removes its photos and opens the other one',k);
   await pg.click('#projClose');await pg.click('#saveBtn');await pg.click('#doExp');await pg.waitForFunction('pending');ok(await pg.evaluate('pending.length')===1,'export works');
+  // a choice of sizes: the width of a slide in pixels, for pictures and videos
+  let xq=await pg.evaluate(()=>[...$('xq').children].map(b=>b.dataset.v));ok(xq.join()==='1080,1440,2160,3240','export offers 1080, 1440, 2160 and 3240',xq);
+  const px=async()=>{await pg.click('#doExp');await pg.waitForFunction('pending',null,{timeout:20000});return pg.evaluate(async()=>{const b=pending[0].blob;if(b.type.startsWith('image')){const i=await createImageBitmap(b);return[i.width,i.height]}const v=document.createElement('video');v.src=URL.createObjectURL(b);await new Promise(r=>v.onloadedmetadata=r);return[v.videoWidth,v.videoHeight]})};
+  await pg.evaluate(()=>{ex.fmt='car';ex.scope='one';pending=null;sync()});for(const w of['1440','3240']){await pg.click('#xq [data-v="'+w+'"]');xq=await px();const h=await pg.evaluate(w=>Math.round(H()*w/1080),+w);ok(xq[0]===+w&&Math.abs(xq[1]-h)<2,'a slide of '+w+' pixels',xq);ok((await pg.innerText('#xsum')).includes(w+' ×'),'the text says so',await pg.innerText('#xsum'))}
+  await pg.evaluate(()=>{ex.fmt='long';sync()});xq=await px();ok(xq[0]*xq[1]<=8192*8192&&xq[0]>1080,'a long image stays within what a device can make',xq);await pg.evaluate(()=>{ex.fmt='car';sync()});await pg.click('#xq [data-v="1080"]');
   // video, with a browser that like iOS loads nothing until play()
   const vb=await pg.evaluate(async()=>{const c=document.createElement('canvas');c.width=320;c.height=240;const x=c.getContext('2d'),r=new MediaRecorder(c.captureStream(30),{mimeType:'video/webm'}),d=[];r.ondataavailable=e=>d.push(e.data);r.start();
     for(let i=0;i<30;i++){x.fillStyle='#e01010';x.fillRect(0,0,320,240);await new Promise(q=>setTimeout(q,33))}
@@ -211,6 +216,8 @@ async function run(name,opt){
   await wait(900);await pg.reload();await pg.waitForFunction('ready');await wait(1500);ok(await red(),'video picture shows after reopening');
   await pg.evaluate(()=>{ex.fmt='car';ex.scope='one';sync();if(tool!=='export')openTool('export')});await pg.click('#doExp');await pg.waitForFunction('pending',null,{timeout:15000});
   ok(await pg.evaluate(()=>pending[0].blob.type.startsWith('video')&&pending[0].blob.size>1000),'video slide exports as video');
+  await pg.click('#xq [data-v="1440"]');xq=await px();ok(xq[0]===1440,'videos come in the chosen size too',xq);await pg.click('#xq [data-v="3240"]');ok((await pg.innerText('#xsum')).includes('2160 px'),'but at most 2160 wide',await pg.innerText('#xsum'));
+  await wait(200);ok(await pg.evaluate(async()=>(await idbGet('ui')).px)===3240,'the size is remembered');await pg.click('#xq [data-v="1080"]');
   // trimming and sound: tests/clip.webm changes colour and tone every second (red 300 Hz, green 500, blue 700, yellow 900, magenta 1100, cyan 1300)
   await pg.evaluate(()=>{if(tool)openTool(tool);N=1;layers=[];act=0;sel=null;fitSlide(0);sync()});
   await pg.setInputFiles('#file',path.join(root0,'tests/clip.webm'));await wait(1500);await pg.evaluate(()=>{sel=layers[0];sync()});await wait(100);

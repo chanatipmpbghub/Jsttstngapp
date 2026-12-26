@@ -1,0 +1,24 @@
+# Runs the app in Safari on Apple's iPad simulator. Started by hand, for a branch: GitHub often has no free Mac and then cancels after 15 minutes. See tests/ios.mjs
+name: iPad
+on:
+  workflow_dispatch:
+    inputs:
+      mac:
+        description: Which Mac
+        type: choice
+        options: [macos-15, macos-26, macos-15-intel]
+        default: macos-15
+permissions:
+  contents: read
+jobs:
+  ipad:
+    runs-on: ${{ inputs.mac }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tests/ios.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots

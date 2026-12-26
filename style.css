@@ -228,6 +228,7 @@ html.full{height:100vh}
  .ls,.sub .ls,.f:has(>input[type=range]){grid-template:"n v" auto "t t" 32px/1fr auto;gap:0 8px;min-height:0;margin:4px 0}
  .ls>.tk,.f>input[type=range]{grid-area:t}.ls>.tk{height:32px}.f>input[type=range]{width:100%;margin:0}.ls>.v,.f>.v{grid-area:v}
  .ls>.ln{padding:3px 0 0}
+ #lookBtns{flex-wrap:wrap}#lookBtns .b{flex:1 0 auto}
  .ls>.tk .ln0,.ls>.tk .fl{top:12px}.ls>.tk .kn{top:3px}
  .tb{grid-template:"n n v" auto "a t b" 40px/40px 1fr 40px;gap:2px 8px}.tb>.v{grid-area:v}.tb>.tk{grid-area:t}.tb>:first-child{grid-area:n}
 }

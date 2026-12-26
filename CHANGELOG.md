@@ -1,5 +1,13 @@
 # Changelog
 
+## 7.21.0
+- Noise reduction didn't work on a real iPad: the graphics chip gave no result there, and the app used the old blur without saying so. It now runs on the main processor, which gives the same result on every device, and shows how far it is. If it ever fails, the photo stays as it is and the panel says why. At 50 it does 72 % of its work, as in Lightroom.
+- Zoomed in, an edited photo is as sharp as the photo itself. Before, everything edited came from a version of at most 12 megapixels, so Sharpening and Noise reduction looked soft. The same for large exports.
+- Highlights and Blacks below 0 darken as in Lightroom, and so do Highlights above 0 and Shadows: they now count in light, not in brightness of the finished picture. Photos with these settings look a little different now.
+- Clarity next to Dehaze no longer lifts dark land.
+- The panel at the side of the iPad is as narrow as Lightroom's (304 instead of 380), with each slider below its name.
+- Export has the choice of the size: 1080 (Full HD), 1440 (2K), 2160 (4K) and the largest. Videos go up to 2160.
+
 ## 7.20.0
 - The app is called momento and has a new logo: golden on black when the device is dark, dark on cream when it is light. Projects, templates, presets and backups from Frameroll stay and still open.
 - Noise reduction and Color noise keep the details. A small network that has learned to tell grain from fine structure runs on the graphics chip of the device; no picture leaves it. The first time on a photo takes a moment. Videos keep the simple noise reduction.

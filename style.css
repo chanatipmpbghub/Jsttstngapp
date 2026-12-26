@@ -93,7 +93,7 @@ input[type=text],input[type=number],select{font-size:16px}
 .sM svg{stroke-width:3.6}
 .solo .sG,.one .sM{display:none}
 /* beside the last slide */
-#addS{position:absolute;left:0;top:0;width:48px;height:48px;padding:0;touch-action:none;background:var(--line);border-color:transparent}
+#addS{position:absolute;left:0;top:0;width:54px;height:54px;padding:0;touch-action:none;background:var(--line);border-color:transparent}
 #sort{position:absolute;inset:0;overflow:hidden;background:var(--surf);z-index:2}
 #sort canvas{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:4px;box-shadow:0 2px 12px rgba(0,0,0,.35);transition:transform .22s ease-out}
 #sort .up{z-index:1;box-shadow:0 0 0 3px var(--acc),0 12px 34px rgba(0,0,0,.5)}

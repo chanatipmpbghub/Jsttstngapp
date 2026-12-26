@@ -24,9 +24,9 @@ async function run(name,opt){
 
   await add(1);let s=await S();ok(s.N===1&&s.L.length===1&&s.sel===-1,'one photo lands on the slide, unselected',s);
   // the round + beside the last slide. On the phone it comes into view when you swipe past the end.
-  const to=async i=>{await pg.evaluate(i=>{sel=null;cropMode=false;goSlide(i)},i);await wait(450)},plus=()=>pg.evaluate(()=>{const e=$('addS'),b=e.getBoundingClientRect(),c=cv.getBoundingClientRect(),k=[b.left+b.width/2,b.top+b.height/2];return{k,free:document.elementsFromPoint(...k)[0]?.closest('#addS')===e,gap:b.left-c.left-(N*U-view.x)*view.z,low:k[1]-c.top-(H()/2-view.y)*view.z,whole:b.right<=c.right&&b.left>=c.left}});
+  const to=async i=>{await pg.evaluate(i=>{sel=null;cropMode=false;goSlide(i)},i);await wait(450)},plus=()=>pg.evaluate(()=>{const e=$('addS'),b=e.getBoundingClientRect(),c=cv.getBoundingClientRect(),k=[b.left+b.width/2,b.top+b.height/2];return{k,free:document.elementsFromPoint(...k)[0]?.closest('#addS')===e,gap:b.left-c.left-(N*U-view.x)*view.z,size:b.width,right:c.right-b.right,low:k[1]-c.top-(H()/2-view.y)*view.z,whole:b.right<=c.right&&b.left>=c.left}});
   const m0=await at(540,675),end=async()=>{await drag([m0[0]+90,m0[1]],[m0[0]-90,m0[1]],{n:5});await wait(1300)};
-  await end();let p=await plus();ok(p.free&&p.whole&&p.gap>=4&&p.gap<20&&Math.abs(p.low)<2,'a round + stands beside the only slide, in the middle of its height',p);
+  await end();let p=await plus();ok(p.free&&p.whole&&Math.abs(p.gap-18)<1.5&&p.size===54&&p.right>=17&&Math.abs(p.low)<2,'a round + stands beside the only slide, in the middle of its height, with room around it',p);
   await tap(p.k);await wait(300);s=await S();ok(s.N===2&&s.act===1&&s.L.length===1&&centred(s),'it adds a slide at the end and goes there',s);
   await to(0);ok(!(await plus()).free,'it is not beside the first of two slides',await plus());
   await to(1);await end();p=await plus();await drag(p.k,[p.k[0]+140,p.k[1]],{end:200});s=await S();ok(s.N===2&&s.x<(1080+540)-s.cw/2/s.z-40,'a swipe that starts on it swipes and adds nothing',s);await end();
@@ -39,7 +39,7 @@ async function run(name,opt){
   await drag([m[0]+100,m[1]],[m[0]-20,m[1]+60],{end:200});let t=await ends();
   ok(Math.abs(mid(t)-540-105/t.z)<12&&flat(t),'a slow swipe stays where it is let go, no vertical drift',{mid:mid(t),z:t.z});ok(t.L[0].X===s.L[0].X&&t.L[0].Y===s.L[0].Y,'swipe leaves the photo alone');
   await to(0);await drag([m[0]+60,m[1]],[m[0]-60,m[1]]);t=await ends();ok(mid(t)-540>200/t.z&&flat(t),'a flick glides on',mid(t));
-  await drag([m[0]+120,m[1]],[m[0]-130,m[1]],{n:5});t=await ends();ok(mid(t)>2698&&mid(t)<2700+60/t.z&&t.act===2&&(await plus()).whole,'and stops at the last slide, with the + beside it',mid(t));
+  await drag([m[0]+120,m[1]],[m[0]-130,m[1]],{n:5});t=await ends();ok(mid(t)>2698&&mid(t)<2700+90/t.z&&t.act===2&&(await plus()).whole,'and stops at the last slide, with the + beside it',mid(t));
   await to(1);t=await S();ok(t.act===1&&centred(t),'going to a slide centres it');ok(await pg.evaluate(()=>{const b=cv.getBoundingClientRect(),y=b.top+(U*.625-view.y)*view.z;return[24,b.width-24].every(x=>document.elementFromPoint(b.left+x,y)===cv)}),'no buttons lie over the sides of the slides');await to(0);
   await drag([m[0],m[1]],[m[0],m[1]-120]);t=await S();ok(t.act===0&&centred(t),'vertical swipe is locked',t);
   await tap(m);t=await S();ok(t.sel===0,'tap selects',t);

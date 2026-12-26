@@ -1,5 +1,8 @@
 # Changelog
 
+## 7.18.1
+- The round + after the last slide is larger and stands further from the slide, with the same space on both sides.
+
 ## 7.18.0
 - The row of small slides at the bottom is gone, so the slide has more room.
 - A round + stands beside the last slide and adds a new one after it. On the phone, swipe past the last slide to see it.

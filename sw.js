@@ -1,5 +1,5 @@
 // Network-first: you get the newest files whenever you are online, and the cached copy when offline.
-const C='frameroll-cache-v1',A=['./','index.html','style.css','app.js','look.js','steady.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const C='frameroll-cache-v1',A=['./','index.html','style.css','app.js','look.js','denoise.js','denoise.bin','steady.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-light-192.png','apple-touch-icon.png','apple-touch-icon-dark.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(A.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

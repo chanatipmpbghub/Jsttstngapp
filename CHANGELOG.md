@@ -1,5 +1,13 @@
 # Changelog
 
+## 7.20.0
+- The app is called momento and has a new logo: golden on black when the device is dark, dark on cream when it is light. Projects, templates, presets and backups from Frameroll stay and still open.
+- Noise reduction and Color noise keep the details. A small network that has learned to tell grain from fine structure runs on the graphics chip of the device; no picture leaves it. The first time on a photo takes a moment. Videos keep the simple noise reduction.
+- Photos with a look are as sharp in the editor as without one, also zoomed out. Before, every edited photo was shown from a smaller version.
+- Sharpening works on the cleaned picture, so it no longer brings the noise back, and has the strength and the narrow edges of Lightroom.
+- Grain, Texture, Clarity and Dehaze are fitted again to Lightroom, now with several photos in different light. Grain has its size, softness and strength at every setting. Dehaze measures the color and the amount of the haze in the photo itself. Clarity brings out hills and clouds without glowing edges. Texture acts on fine structure and leaves hard edges alone. Photos with these settings look a little different now.
+- The small pictures on the Layout buttons have the shape of the canvas.
+
 ## 7.19.0
 - Look and Edit are one button, Edit, with Play directly left of it. Inside are Video (only for a video), Light, Color and Effects, and each has drop-downs: Light has Curve, Light and Presets; Color has Color, Mix and Grade; Effects has Effects and Detail; Video has Length, Speed, Sound and Steady. The app remembers which ones are open.
 - Color, Mix, Grade, Effects and Detail are fitted to Lightroom, from the same photo edited in both apps with about 100 settings. Temperature and Tint reach about three times as far and also brighten the picture, Saturation, Vibrance and the color mixer work on the light instead of the finished picture, the brightness sliders of Grade reach the same tones, Dehaze, Clarity and Texture act on the same areas, grain is finer, sharpening is much gentler, and the vignette reaches black corners.

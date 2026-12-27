@@ -1,10 +1,10 @@
 # Changelog
 
 ## 7.27.0
-- Noise reduction keeps more of the finest details: a bigger network, trained further with the user's two photo pairs.
-- Contrast follows one rule for every photo, counted from the photo's own average light. Match with Lightroom on the darkest test photo at -100 before and now: 98.9 to 99.5 %.
+- Noise reduction keeps more of the finest details: a bigger network, trained further with the user's two photo pairs. Edges are straighter and the finest structure is about as strong as Lightroom's. Match with Lightroom's Denoise before and now: flower 99.50 to 99.54 %, small text on a dark photo 99.47 to 99.50 %, leaves 99.46 to 99.51 %. It takes as long as before.
+- Contrast follows one rule for every photo, counted from the photo's own average light. Match with Lightroom on a backlit photo at -100 before and now: 98.9 to 99.5 %.
 - Vignette below 0 darkens a bright sky as much as Lightroom does; it stayed up to 18 steps of 255 too bright. 99.3 to 99.6 %.
-- Shadows is closer in dark and in high-contrast photos (up to 98.0 to 98.9 %), and a smooth sky stays smooth also with every slider at its end.
+- Shadows is closer in dark and in high-contrast photos (98.0 to 98.8 % on the hardest one), and a smooth sky stays smooth also with every slider at its end.
 - Curves: strong colors are a little closer.
 - Photos with these sliders look a little different now.
 

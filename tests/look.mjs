@@ -139,7 +139,7 @@ const r=await pg.evaluate(({LRC,LRS,SUN,DUSK})=>{
   // Vignette on grey 125, along a side and towards a corner; e: distance from the center, 1 is the middle of a side
   // the same place of the picture (0.9 and 1 from the center to the corner), a middle and a bright tone
   {const at=(tone,vg)=>{const c=go(mk(900,600,()=>tone),{vg});return[.9,1].map(e=>px(c,Math.round(450+450*e*Math.SQRT1_2)-2,Math.round(300+300*e*Math.SQRT1_2)-2,4)[1])};out.vgsky=[-100,-50].flatMap(a=>[120,235].flatMap(t=>at(t,a)))}
-  // Contrast turns around the average light of the photo: grey spots on a big area that sets this average (132: like the evening photo of the measuring set, 116: the bright valley)
+  // Contrast turns around the average light of the photo: grey spots on a big area that sets this average (132: like the lake photo of the measuring set, 116: the backlit steps)
   {const spots=(field,tones,co)=>{const c=go(mk(1000,600,(x,y)=>y>280&&y<320&&x<tones.length*40?tones[Math.floor(x/40)]:field),{co});return tones.map((_,i)=>px(c,i*40+12,292,16)[1])};out.turn=[-100,-50,50,100].map(c=>spots(132,[30,60,90,120,150,180,210],c));out.turnA=[-100,100].map(c=>spots(116,[30,150,210],c))}
   {const g=mk(900,600,()=>125),v=(vg,e,d)=>px(go(g,{vg}),Math.round(450+450*e*(d?Math.SQRT1_2:1))-2,Math.round(300+(d?300*e*Math.SQRT1_2:0))-2,4)[1];out.vg=[-100,-50,100].map(a=>[[.7,0],[.85,0],[.85,1],[.99,0],[.99,1],[1.15,1]].map(([e,d])=>v(a,e,d)))}
   const hazy=mk(400,300,(x,y)=>{const a=y/300,s=((x>>4)+(y>>4)&1)*90+40;return[s*a+205*(1-a),s*a+210*(1-a),s*a+215*(1-a)]}),hz=go(hazy,{dh:70});const con=(c,y)=>{const a=px(c,164,y,6)[0],b=px(c,180,y,6)[0];return Math.abs(a-b)/(a+b)};out.haze=[con(hazy,84),con(hz,84),con(go(hazy,{dh:-60}),84)];

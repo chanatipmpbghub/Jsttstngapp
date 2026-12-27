@@ -1,4 +1,4 @@
-// Developer-only: node ren.mjs ../../look.js app   every file of the set edited by the app's looks, as PNG (without the vignette, which app.js draws). Run set.py first
+// Developer-only: node ren.mjs ../../look.js app   every file of the set edited by the app's looks, as PNG. Run set.py first
 import{createRequire}from'node:module';import fs from'node:fs';import path from'node:path';const{chromium}=createRequire(import.meta.url)('playwright');
 const[,,js,out,only]=process.argv,J=JSON.parse(fs.readFileSync('set.json')).filter(j=>!only||j.on===only);fs.mkdirSync(out,{recursive:true});const b=await chromium.launch(),N=3;await Promise.all([...Array(N).keys()].map(async n=>{const p=await b.newPage();await p.goto('about:blank');await p.addScriptTag({content:fs.readFileSync(js,'utf8')});let at='';
  for(let i=n;i<J.length;i+=N){const j=J[i],l={...j.look,lv:2};for(const c of['cu','cr','cg','cb'])if(l[c])l[c]=l[c].map(q=>q.map(v=>v/255));

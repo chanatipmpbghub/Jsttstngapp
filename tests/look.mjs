@@ -45,8 +45,8 @@ const LRS=[
   [{g3l:-100,gb:0},[22,15,9,152,141,109,119,70,34,189,180,160,115,111,86,51,50,34,208,201,185,175,161,134,83,62,15,177,182,183]],
   [{g3l:-50,gB:100},[22,15,9,140,128,97,108,63,33,198,185,156,102,99,77,47,46,33,221,213,193,176,156,120,74,56,16,182,190,190]]];
 // The far ends of Highlights and Blacks, measured in Lightroom in even areas of a sunset over dark hills: [color before, after]
-// a sunset from top to bottom in 22 steps: average color before, and in Lightroom with Dehaze 100
-const DUSK=[[[255,237,203],[255,211,94]],[[255,238,198],[255,211,94]],[[255,237,191],[255,212,76]],[[255,232,180],[255,206,59]],[[255,224,167],[255,192,44]],[[255,211,159],[255,169,43]],[[244,192,154],[239,134,54]],[[205,169,143],[174,101,75]],[[167,133,111],[127,65,52]],[[104,74,57],[58,11,10]],[[87,60,46],[47,8,8]],[[79,55,41],[46,13,9]],[[65,45,31],[42,16,10]],[[45,30,19],[26,9,4]],[[35,24,16],[21,7,4]],[[34,24,15],[23,10,5]],[[32,23,15],[23,12,6]],[[29,20,14],[21,11,6]],[[26,18,12],[19,10,5]],[[25,18,12],[19,10,5]],[[23,16,11],[16,9,4]],[[25,18,10],[17,10,4]]];
+// a sunset from top to bottom in 22 steps: average color before, and in Lightroom's export with Dehaze 100
+const DUSK=[[[240,211,172],[233,175,77]],[[251,217,173],[254,187,69]],[[254,218,167],[255,191,54]],[[254,217,161],[255,193,43]],[[254,214,151],[255,192,25]],[[254,202,132],[254,177,0]],[[249,184,112],[244,156,0]],[[246,171,101],[240,142,0]],[[231,150,96],[221,114,0]],[[186,123,87],[158,77,1]],[[166,115,83],[138,73,19]],[[115,79,60],[77,32,6]],[[100,70,53],[65,28,7]],[[108,75,55],[82,43,18]],[[87,64,49],[64,36,20]],[[75,56,42],[58,34,20]],[[22,14,8],[11,4,1]],[[14,9,6],[7,3,0]],[[12,8,5],[6,3,0]],[[9,6,3],[5,2,1]],[[4,3,2],[2,1,1]],[[4,3,2],[1,1,0]]];
 const SUN=[[{hi:-100},[[[255,210,157],[203,156,90]],[[255,231,185],[208,180,116]],[[244,191,152],[200,145,101]],[[255,195,149],[206,143,88]],[[130,100,81],[121,93,75]],[[48,39,31],[47,38,29]]]],
   [{bl:-100},[[[255,210,157],[255,200,128]],[[213,174,146],[204,153,111]],[[140,98,76],[99,52,19]],[[110,72,54],[58,17,1]],[[74,55,41],[11,0,1]],[[43,35,27],[0,0,0]]]]];
 const r=await pg.evaluate(({LRC,LRS,SUN,DUSK})=>{
@@ -101,10 +101,13 @@ const r=await pg.evaluate(({LRC,LRS,SUN,DUSK})=>{
   // Dehaze: the same scene (dark near hills, checks further away, open sky) in warm, cool and grey haze. d: how much haze lies over it, from 0 at the bottom to 1 in the sky
   const fog=(A,l)=>{const c=mk(400,600,(x,y)=>{const d=y<150?1:y<450?(450-y)/330:0,s=((x>>4)+(y>>4)&1)*(y<480?60:104)+(y<480?22:2);return[0,1,2].map(i=>A[i]*d+s*(1-d))}),o=l?go(c,l):c;return{sky:px(o,190,60,20).slice(0,3),far:px(o,196,200,60).slice(0,3),mid:px(o,196,320,60).slice(0,3),near:px(o,196,540,60).slice(0,3),con:[212,300].map(y=>{const a=px(o,164,y,4),b=px(o,180,y,4);return Math.abs(a[1]-b[1])})}};
   out.fog=[[236,186,120],[176,200,226],[214,214,212]].map(A=>[0,{dh:100},{dh:-100},{dh:50}].map(l=>fog(A,l)));
-  // Dehaze -100 on dark leaves in front of a mountain in fog: some of the fog spills over them. In Lightroom a hedge of 34,48,20 becomes 135,141,120 there
+  // Dehaze -100 on dark leaves in front of a mountain in fog: some of the fog spills over them. In Lightroom a hedge of 34,48,20 becomes 135,141,120 there (this drawing only imitates that photo; in the photo itself the app is 3 levels off)
   {const c=mk(900,600,(x,y)=>y<170?[240,242,239]:y<400?((x>>5)+(y>>5)&1?[136,143,125]:[181,183,175]):y<520&&x>60&&x<420?((x>>2)*7+(y>>2)*13)%5<2?[61,69,35]:[22,29,15]:[150,152,146]),o=go(c,{dh:-100});out.hedge=[...Array(24).keys()].map(i=>px(o,110+i%8*36,425+(i>>3)*30,10)).reduce((a,v)=>a.map((q,j)=>q+v[j]/24),[0,0,0])}
-  // Dehaze 100 on a sunset: the colors of a real one from top to bottom (DUSK: before, and in Lightroom), with the sun at the right
-  {const c=mk(900,600,(x,y)=>{if(x>780&&y>30&&y<150)return[255,255,247];const k=Math.min(DUSK.length-1.001,y/600*22),i=Math.floor(k),f=k-i;return DUSK[i][0].map((v,j)=>v+(DUSK[i+1][0][j]-v)*f)}),o=go(c,{dh:100});out.dusk=DUSK.slice(1,-1).map((q,i)=>px(o,300,Math.round((i+1)*600/22)-2,4).slice(0,3))}
+  // Dehaze on a drawn scene (hills in fog, sky, one dark thing, a pale strip at the very bottom). The numbers in HAZE come from the rule that was fitted to ten pictures exported from Lightroom
+  {const c=mk(480,320,(x,y)=>{const a=Math.pow(Math.min(1,Math.max(0,(300-y)/260)),1.5);return y>=312?[150,150,150]:x>=300&&x<360&&y>=150&&y<240?[14,16,12]:((x/24|0)+(y/24|0)&1?[60,80,50]:[130,120,90]).map((v,i)=>Math.floor(v*(1-a)+[214,220,208][i]*a+.5))});
+    out.mist=[-100,-50,50,100].map(dh=>{const o=go(c,{dh});return[[100,20],[204,60],[108,108],[132,108],[204,204],[228,204],[330,195],[310,160],[204,300],[180,300]].map(([x,y])=>px(o,x,y,5).slice(0,3))})}
+  // Dehaze 100 on a sunset: the colors of a real one from top to bottom (DUSK: before, and in Lightroom), with a sun as large as in the photo at the right
+  {const c=mk(900,600,(x,y)=>{const r=Math.hypot(x-840,(y-90)*1.3);if(r<20)return[255,255,250];if(r<75)return[254,254,215-(r-20)*1.4];const k=Math.min(DUSK.length-1.001,y/600*21),i=Math.floor(k),f=k-i;return DUSK[i][0].map((v,j)=>v+(DUSK[i+1][0][j]-v)*f)}),o=go(c,{dh:100});out.dusk=DUSK.slice(1,-1).map((q,i)=>px(o,300,Math.round((i+1)*600/21)-2,4).slice(0,3))}
   // Clarity: sky over land, both with fine structure; and the same fine structure alone and between strong contrasts
   const land=(sky,gnd)=>{const c=mk(600,600,(x,y)=>(y<300?sky:gnd)+(((x>>3)+(y>>3)&1)?4:-4)),o=go(c,{cl:100});return[[c,120],[o,120],[c,470],[o,470]].map(([c,y])=>px(c,250,y,64)[0])};
   // Sharpening on a soft slope: rounded to whole steps with a trace of noise (nothing there), and with a real structure of 3 steps
@@ -120,6 +123,8 @@ const r=await pg.evaluate(({LRC,LRS,SUN,DUSK})=>{
     out.cldh=[m({cl:40})-m({}),m({cl:40,dh:40})-m({dh:40}),f({dh:40}),f({cl:40,dh:40})]}
   const fine=(strong,l={cl:100},k=2)=>{const c=mk(600,600,(x,y)=>128+((x>>k)&1?5:-5)+(strong?((x>>(3*k-1))+(y>>(3*k-1))&1?60:-60):0)),o=go(c,l),f=c=>{const d=c.getContext('2d').getImageData(200,304,192,1).data;let s=0;for(let x=0;x<188;x++)if(k<2?(x&3)<2:(x&31)>5&&(x&31)<22)s+=Math.abs(d[4*x]-d[4*(x+(1<<k))]);return s};return f(o)/f(c)};
   out.cla={hills:land(217,150),deep:land(235,38),fine:fine(0),busy:fine(1),tx:[100,-100].flatMap(tx=>[fine(0,{tx},1),fine(1,{tx},1)]),half:(()=>{const c=mk(600,600,(x,y)=>y<300?235:38);return[0,50,100].map(cl=>px(go(c,{cl}),250,470,64)[0])})()};
+  // Vignette on grey 125, along a side and towards a corner; e: distance from the center, 1 is the middle of a side
+  {const g=mk(900,600,()=>125),v=(vg,e,d)=>px(go(g,{vg}),Math.round(450+450*e*(d?Math.SQRT1_2:1))-2,Math.round(300+(d?300*e*Math.SQRT1_2:0))-2,4)[1];out.vg=[-100,-50,100].map(a=>[[.7,0],[.85,0],[.85,1],[.99,0],[.99,1],[1.15,1]].map(([e,d])=>v(a,e,d)))}
   const hazy=mk(400,300,(x,y)=>{const a=y/300,s=((x>>4)+(y>>4)&1)*90+40;return[s*a+205*(1-a),s*a+210*(1-a),s*a+215*(1-a)]}),hz=go(hazy,{dh:70});const con=(c,y)=>{const a=px(c,164,y,6)[0],b=px(c,180,y,6)[0];return Math.abs(a-b)/(a+b)};out.haze=[con(hazy,84),con(hz,84),con(go(hazy,{dh:-60}),84)];
   const dark=mk(200,150,(x,y)=>20+x/4),bright=mk(200,150,(x,y)=>170+x/3);out.auto=[Look.auto(dark),Look.auto(bright)];
   const lv={};Look.run(edge,null,512,256,{sh:50},lv);const lc=Look.run(edge,null,512,256,{sh:50},lv),cp=document.createElement('canvas');cp.width=512;cp.height=256;cp.getContext('2d').drawImage(lc,0,0);out.live=[px(cp,40,100,8)[0],px(Look.run(edge,{},512,256,{sh:50}),40,100,8)[0]];
@@ -175,15 +180,21 @@ ok(is('f25',7.8,null,null,.25)&&is('f0',7.4,null,null,.25)&&is('f100',8.7,null,n
 const q=r.gs;ok(q[0]>.3&&q[0]<.48&&q[1]>.7&&q[1]<.88&&q[2]>.85&&q[3]>.95,'grain of Size 100 softens the photo, Size 25 does not',q)}
 {const g=r.sw,o=r.so,near=(v,t,q=.12)=>v.every((a,i)=>Math.abs(a/t[i]-1)<q),LR=[1.44,2.27,4.2];ok(near(g.mid,LR),'sharpening lifts fine structure like Lightroom (1.44, 2.27 and 4.2 times)',g.mid);ok(near(g.zoom,LR,.17),'also when the photo is shown smaller',g.zoom);ok(g.far>1.05&&g.far<1.25,'and hardly when it is shown much smaller',g.far);ok(g.dark<1.45&&g.low>1.5&&g.low<2.1,'dark tones are sharpened little',g);
 ok(o.half>1.5&&o.half<1.8&&o.thin<g.mid[1]*.92&&o.wide>o.wide1*1.03&&o.d0<g.mid[1]*.85&&o.d100>g.mid[1]*1.05&&o.mask<1.15,'amount, radius, detail and masking',o);ok(r.se[0]<50&&r.se[1]<30&&r.se[2]===0,'no wide or harsh halos at edges',r.se)}
-// As in Lightroom the color of the haze is the color of the haziest spot of this photo. That spot keeps its color, everything else moves away from it or, below 0, towards it
-{const far=(a,b)=>Math.max(...a.map((v,i)=>Math.abs(v-b[i]))),F=r.fog;
-ok(F.every(([o,p,m])=>far(o.sky,p.sky)<5&&far(o.sky,m.sky)<5),'the haze color itself stays, both ways',F.map(f=>f.map(v=>v.sky)));
-ok(F.every(([o,,m])=>far(m.far,o.sky)<8&&far(m.mid,o.sky)<far(o.mid,o.sky)*.75),'below 0 the distance disappears in haze of its own color',F.map(f=>[f[0].sky,f[2].far,f[0].mid,f[2].mid]));
+// As in Lightroom the color of the haze is a paler version of the haziest spot of this photo. Everything moves away from it or, below 0, towards it. So grey haze keeps its color, and an orange sky gets paler below 0 and stronger
+// above (in a real sunset exported from Lightroom 187,125,88 becomes 228,213,200 at -100 and 161,79,3 at 100)
+{const far=(a,b)=>Math.max(...a.map((v,i)=>Math.abs(v-b[i]))),F=r.fog,hue=c=>Math.max(...c)-Math.min(...c);
+ok(F.every(([o,p,m],i)=>i===2?far(o.sky,p.sky)<3&&far(o.sky,m.sky)<3:hue(m.sky)<.45*hue(o.sky)&&hue(p.sky)>1.3*hue(o.sky)),'grey haze keeps its color; colored haze gets paler below 0 and stronger above',F.map(f=>f.map(v=>v.sky)));
+ok(F.every(([o,,m])=>far(m.far,m.sky)<16&&far(m.mid,m.sky)<far(o.mid,o.sky)*.75),'below 0 the distance disappears in the haze',F.map(f=>[f[2].sky,f[2].far,f[0].mid,f[2].mid]));
 ok(F.every(([o,p])=>p.con[1]>o.con[1]*1.35&&p.con[0]>o.con[0]*1.5&&far(p.far,o.sky)>far(o.far,o.sky)*1.5),'above 0 it clears the distance',F.map(f=>f.slice(0,2).map(v=>[v.con,v.far])));
 ok(F.every(([o,p])=>far(o.near,p.near)<8),'close by, where there is no haze, nothing changes',F.map(f=>[f[0].near,f[1].near]));
 ok(F.every(([o,p,,h])=>{const a=far(h.far,o.far),b=far(p.far,o.far);return a>b*.2&&a<b*.65}),'half way does about half',F.map(f=>[f[0].far,f[3].far,f[1].far]))}
-{const e=r.dusk.map((q,i)=>Math.max(...q.map((v,j)=>Math.abs(v-DUSK[i+1][1][j]))));ok(e.reduce((a,b)=>a+b)/e.length<9&&Math.max(...e)<20,'Dehaze 100 looks like Lightroom in a sunset (off by at most '+e.map(Math.round)+' of 255)',r.dusk)}
-ok(r.hedge.every((v,j)=>Math.abs(v-[135,141,120][j])<14),'Dehaze -100 lays the fog over dark leaves in front of it, like Lightroom ('+r.hedge.map(Math.round)+', there 135,141,120)',r.hedge);
+{const e=r.dusk.map((q,i)=>Math.max(...q.map((v,j)=>Math.abs(v-DUSK[i+1][1][j]))));ok(e.reduce((a,b)=>a+b)/e.length<5.5&&Math.max(...e)<28,'Dehaze 100 looks like Lightroom in a sunset (off by at most '+e.map(Math.round)+' of 255)',r.dusk)}
+{const HAZE=[[217,219,215,217,219,215,215,217,213,213,216,211,199,200,192,188,193,184,69,71,66,69,71,66,194,194,185,148,157,142],[215,220,211,209,213,203,197,199,188,185,192,181,173,170,154,141,152,135,31,33,28,31,33,28,161,157,138,99,115,91],
+  [213,220,205,198,204,184,165,163,133,121,139,109,134,124,92,66,85,55,8,10,6,8,10,6,110,97,60,42,66,28],[211,221,202,192,199,170,139,133,83,62,91,39,116,104,63,28,55,4,3,5,1,3,5,1,88,71,13,22,49,1]],
+  e=r.mist.map((q,i)=>q.flat().map((v,j)=>Math.abs(v-HAZE[i][j])));ok(e.every(q=>Math.max(...q)<11&&q.reduce((a,b)=>a+b)/30<2.5),'Dehaze -100, -50, 50 and 100 follow the rule measured in Lightroom (off by '+e.map(q=>(q.reduce((a,b)=>a+b)/30).toFixed(1)+', at most '+Math.max(...q).toFixed(0)).join('; ')+' of 255)',r.mist.map(q=>q.flat().map(Math.round).join()))}
+ok(r.hedge.every((v,j)=>Math.abs(v-[135,141,120][j])<21),'Dehaze -100 lays the fog over dark leaves in front of it, like Lightroom ('+r.hedge.map(Math.round)+', there 135,141,120)',r.hedge);
+// measured in Lightroom with a photo
+{const L=[[107,83,83,46,46,13],[115,99,99,77,77,53],[130,150,150,196,196,241]],e=r.vg.map((q,i)=>Math.max(...q.map((v,j)=>Math.abs(v-L[i][j]))));ok(e.every(v=>v<7),'Vignette -100, -50 and 100 like Lightroom (off by at most '+e.map(Math.round)+' of 255)',r.vg)}
 ok(r.haze[1]>r.haze[0]*1.5&&r.haze[2]<r.haze[0],'dehaze both ways',r.haze);
 ok(r.auto[0].ex>.5&&r.auto[0].sh>10&&r.auto[1].ex<-.1&&r.auto[1].sh===0,'Auto lifts a dark picture and calms a bright one',r.auto);ok(Math.abs(r.live[0]-r.live[1])<3,'video frames look the same as photos',r.live);
 console.log('12 MP photo '+Math.round(r.ms12)+' ms, preview '+Math.round(r.msPreview)+' ms (no graphics chip here; a real device is much faster)');console.log(bad?bad+' failed':'all passed');process.exit(bad?1:0);

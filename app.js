@@ -2464,8 +2464,8 @@ async function makeFiles(){
         const{blob,ext}=await renderSlide(i);if(exStop)throw new Error('stop');files.push({name:'slide-'+String(i+1).padStart(2,'0')+'.'+ext,blob});exP=1;tell()}}
     else if(ex.fmt==='long'){await step('Preparing your picture','All '+N+' slides in one.',0,N*U);const{blob,ext}=await renderLong();files.push({name:'carousel-long.'+ext,blob})}
     else{quick=false;await step('Preparing your video','It will be '+ex.dur+' seconds long. Keep this screen open.',0,U);const{blob,ext}=await renderScroll();files.push({name:'carousel-scroll.'+ext,blob})}
-    if(exStop)throw new Error('stop');const t=Date.now();for(let n=0;n<files.length;n++){const f=files[n];f.t=t-(files.length-1-n)*1000;f.blob=await Stamp.put(f.blob,f.name.split('.').pop(),new Date(f.t))}   // one second after the other, in the order of the slides
-    pending=files;
+    const t=Date.now();for(let n=0;n<files.length;n++){if(exStop)break;const f=files[n];f.t=t-(files.length-1-n)*1000;f.blob=await Stamp.put(f.blob,f.name.split('.').pop(),new Date(f.t))}   // one second after the other, in the order of the slides
+    if(exStop)throw new Error('stop');pending=files;
   }catch(e){if(!exStop)say((e&&e.message)||'Couldn’t export')}
   clearInterval(tick);$('exBox').hidden=true;decoded=new Map();
   busy=false;fine=false;dropLooks();sel=keep;cropMode=keepCrop;if(pending)pending.key=exKey();sync();

@@ -48,8 +48,8 @@ const LR={
   cn:[[-9,-7,-5,-4,-3,-2,-1,0,1.5,3.7],[0,0,0,0,.04,.19,.44,.82,1.03,.9],[-6,-3.5,-2.2,-1.4,-.8,-.35,0,.35,.8,1.4,2.2,3.5,6],[5.2,3.61,1.86,1.13,.63,.25,0,-.27,-.59,-.98,-1.43,-2.07,-2.5]],
   sk:[[0,10,20,35,55,85,125,170,210,235,255],[.009,.027,.078,.192,.393,.427,.349,.362,.388,.229,.119],[3.3,6.2,11.8,22,40.1,49.6,49.6,41.8,31.1,11.7,2.8],[.025,.112,.497,2.14,8.07,25.8,50.4,43.6,34.2,22.7,15.1]],
   ke:[[.5,.416,.327,.067,.031,-.012],[1,1.311,.838,.075,.015,-.085],[1.5,3.378,2.251,.232,-.253,-.176],[1.85,5.386,2.847,-.073,-.338,-.342],[1,.082,.387,.35,.258,.137]],
-  dh:[[[0,.02,.05,.1,.17,.27,.4,.6,1],[.019,.044,.109,.211,.362,.542,.754,1,1]],[[0,.05,.1,.15,.22,.3,.42,.6,1],[.029,.035,.063,.109,.192,.289,.586,.902,1]]],
-  da:[[0,.03,.06,.1,.16,.24,.34,.46,.6,.76,1],[0,.0096,.0195,.0345,.0585,.09,.126,.175,.244,.31,.38],[0,-.001,-.003,-.008,-.016,-.028,-.043,-.068,-.11,-.18,-.347],[0,-.002,-.009,-.017,-.031,-.055,-.086,-.132,-.215,-.389,-.688]],
+  dh:[[[0,.02,.05,.1,.17,.27,.4,.6,1],[.0258,.0401,.0933,.156,.3063,.5017,.6906,.8651,1.2946]],[[0,.05,.1,.15,.22,.3,.42,.6,1],[.0279,.0324,.0627,.0988,.1763,.2759,.4553,.7067,1.1911]]],
+  da:[[0,.03,.06,.1,.16,.24,.34,.46,.6,.76,1],[0,.0096,.0195,.0345,.0585,.09,.126,.175,.244,.31,.38],[0,-.0005,-.003,-.0083,-.0191,-.029,-.0448,-.0677,-.1166,-.2156,-.3234],[0,-.0011,-.0099,-.0178,-.0341,-.0524,-.0795,-.1274,-.2253,-.4698,-1.4546]],
   LV:[0,4,8,12,16,24,32,40,48,64,80,96,112,128,144,160,176,192,208,216,224,232,240,248,255],   // brightness levels 0..255 the rows below stand at
   F:[[2,4,8,16,26,40,56,72,90,110,130,150,170,190,205,216,226,234,240,245,250,255],[-6.583,-5.727,-4.728,-3.678,-2.876,-2.188,-1.62,-1.122,-.653,-.229,.154,.518,.888,1.279,1.619,1.904,2.209,2.496,2.804,2.959,3.257,3.681]],
   ex:[[-2.77,-2.77,-2.77,-2.77,-2.77,-2.8,-2.81,-2.74,-2.72,-2.76,-2.8,-2.8,-2.81,-2.82,-2.85,-2.87,-2.89,-2.91,-2.93,-2.95,-2.99,-3.04,-3.19,-3.21,-3.35],
@@ -133,9 +133,9 @@ const mat3 PRO=mat3(.5293,.0983,.0169,.3301,.8735,.1177,.1406,.0283,.8654),RGB=m
 float hueOf(vec3 c,float M,float m){float e=max(M-m,1e-9);return M==c.r?mod((c.g-c.b)/e,6.):M==c.g?(c.b-c.r)/e+2.:(c.r-c.g)/e+4.;}
 /* Dehaze: q is a pixel in scene light, w the same one before Texture and Clarity. Every point moves on a straight line to the color of the haze, or away from it. How far, the tables say (row 6), by two measures of
    how hazy it is there: the guided filter of haze(), and the darkest channel close by. The one that sees less haze counts, so dark hair or a tree in front of the fog stays dark */
-vec3 clearer(vec3 q,vec3 w,vec4 k){float t=row(k.x*(pow(min(1.,top(w/air))+.0044,.737)-.0184)+k.y,6.).r,u=row(k.z,6.).g;
+vec3 clearer(vec3 q,vec3 w,vec4 k){float t=row(k.x*(pow(min(1.,top(w/air))+.00952,.5772)-.0681)+k.y,6.).r,u=row(k.z,6.).g;
   if(dh<0.)t=max(t,u);
-  else{vec3 a=max(air-q,1e-6),f=mix(vec3(99.),(air-.13*q)/a,step(q,air));t=min(min(t,u),low(f));}   // no channel falls below 13 % of what it was; the whole pixel gets less then, so it keeps its hue
+  else{vec3 a=max(air-q,1e-6),f=mix(vec3(99.),(air-.15*q)/a,step(q,air));t=min(min(t,u),low(f));}   // no channel falls below 15 % of what it was; the whole pixel gets less then, so it keeps its hue
   return max(air+(q-air)*t,1e-6);}
 vec4 tb(float S,float l,float n){return texture(mt,vec2(clamp(S,0.,1.)*15.+.5,clamp((l+4.)/7.5,0.,1.)*15.+.5+16.*n)/vec2(16.,48.));}   // tables by saturation and light
 vec3 rgb(float h,float S,float M){return M*(1.-S*(1.-clamp(abs(mod(h+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.)));}
@@ -292,12 +292,12 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
       for(let y=0;y<H;y++)for(let i=0;i<W;i++){let m=99;for(let j=Math.max(0,i-R);j<=Math.min(W-1,i+R);j++)m=Math.min(m,a[y*W+j]);t[y*W+i]=m}
       for(let y=0;y<H;y++)for(let i=0;i<W;i++){let m=99;for(let j=Math.max(0,y-R);j<=Math.min(H-1,y+R);j++)m=Math.min(m,t[j*W+i]);o[y*W+i]=m}return o};
     for(let i=0;i<n;i++){toScene(d,i,p);D[i]=Math.min(...p);for(let j=0;j<3;j++)S[3*i+j]=p[j]}
-    const E=least(D,Math.max(1,Math.round(L/80))),top=Math.max(4,Math.round(n/1000)),cut=Float32Array.from(E).sort()[n-top];let q=0;for(let i=0;i<n;i++)if(E[i]>=cut){q++;for(let j=0;j<3;j++)air[j]+=S[3*i+j]}
-    const M=Math.max(...air)/q;for(let j=0;j<3;j++)air[j]=Math.max(.05,.38*air[j]/q+.62*M);
-    const g=(v,p,z)=>Math.pow(Math.max(0,Math.min(1,v))+.0044,p)-z;
-    for(let i=0;i<n;i++){const a=S[3*i]/air[0],b=S[3*i+1]/air[1],c=S[3*i+2]/air[2];G[i]=g(Math.max(a,b,c),.737,.0184);D[i]=Math.min(1,a,b,c);o[4*i+2]=Math.pow(Math.max(1e-6,D[i]),.483)}
-    const B=least(D,Math.max(1,Math.round(L/160))).map(v=>g(v,.767,.0156)),R=Math.max(3,Math.round(L*.0907));
-    guided(G,B,g=>box(g,R,W,H,true),.024).forEach((a,j)=>{for(let i=0;i<n;i++)o[4*i+j]=a[i]});return{o,W,H,air};
+    const E=least(D,Math.max(1,Math.round(L/200))),top=Math.max(4,Math.round(n/1000)),cut=Float32Array.from(E).sort()[n-top];let q=0;for(let i=0;i<n;i++)if(E[i]>=cut){q++;for(let j=0;j<3;j++)air[j]+=S[3*i+j]}
+    const M=Math.max(...air)/q;for(let j=0;j<3;j++)air[j]=Math.max(.05,.9648*air[j]/q+.0625*M);
+    const g=(v,p,z)=>Math.pow(Math.max(0,Math.min(1,v))+.00952,p)-z;
+    for(let i=0;i<n;i++){const a=S[3*i]/air[0],b=S[3*i+1]/air[1],c=S[3*i+2]/air[2];G[i]=g(Math.max(a,b,c),.5772,.0681);D[i]=Math.min(1,a,b,c);o[4*i+2]=Math.pow(Math.max(1e-6,D[i]),.4662)}
+    const B=least(D,Math.max(1,Math.round(L/200))).map(v=>g(v,.6793,.0424)),R=Math.max(3,Math.round(L*.0845));
+    guided(G,B,g=>box(g,R,W,H,true),.0292).forEach((a,j)=>{for(let i=0;i<n;i++)o[4*i+j]=a[i]});return{o,W,H,air};
   }
   /* For Shadows and Highlights: how bright the area around a point is, in stops. Three guided filters of different size, mixed for each of the two tools; x,y: factor and offset for Shadows, z,w for Highlights */
   function areas({W,H,S1}){
@@ -373,12 +373,12 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     [['sh',[.56,.56]],['hi',[.61,.46]]].forEach(([n,A],j)=>{const v=(k[n]||0)/100;if(!v)return;const q=v>0?0:1,g=pchip(Z,LR[n][q]),a=v*(1-(1-A[q])*pale);for(let i=0;i<N1;i++)o[4*(5*N1+i)+j]=a*Math.max(0,g(i/(N1-1)*11-6))});
     const vg=(k.vg||0)/100;if(vg){const A=Math.abs(vg),m=A*(1.4-.4*A),x=[0,...LR.vg.map(q=>q[0]),1.5],f=[1,2,3].map(j=>pchip(x,[j===2?1:0,...LR.vg.map(q=>q[j]),LR.vg[15][j]]));   // 50 does 60 % of what 100 does
       for(let i=0;i<N1;i++){const e=i/(N1-1)*1.5,j=4*(5*N1+i);o[j+2]=vg<0?(1-m*f[0](e))**2:1-m*(1-f[1](e));o[j+3]=vg<0?0:12.83*m*f[2](e)}}
-    const dh=k.dh>0?Math.min(100,k.dh*(1+.0075*Math.max(0,k.cl||0))):k.dh||0;   // Clarity makes Dehaze a little stronger, as in Lightroom
+    const dh=k.dh||0;
     if(dh)LR.dh.forEach(([x,y],j)=>{const f=pchip(x,y);for(let i=0;i<N1;i++)o[4*(6*N1+i)+j]=1-hazy(Math.max(0,Math.min(1,f(i/(N1-1)))),dh)});
     return o;
   }
   // how much of its distance to the color of the haze a point loses (below 0: gains), v: how hazy it is there, a: the slider
-  const hazy=(()=>{const T=LR.da.slice(1).map(y=>pchip(LR.da[0],y));return(v,a)=>{const[p,q,r]=T.map(f=>f(v));return pchip([-100,-50,0,50,100],[v,p,0,q,r])(a)}})();
+  const hazy=(()=>{const T=LR.da.slice(1).map(y=>pchip(LR.da[0],y));return(v,a)=>{const[p,q,r]=T.map(f=>f(v));return a>0?pchip([0,8,30,50,100],[0,.11*q,.66*q,q,r])(a):pchip([-100,-50,0,50],[v,p,0,q])(a)}})();
   const sm=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
   /* Clarity above 0 as in Lightroom, a "local Laplacian" (Paris, Hasinoff, Kautz; quick version by Aubry): each structure size, up to half the photo, is handled by itself. Small differences grow, large ones
      shrink, so hills stand out against the sky while black ground stays black. Three things matter, found with six photos: it happens in the light of the scene (scale CU, white is 1), it is stronger in a photo
@@ -449,10 +449,10 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     }
     if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;gl.viewport(0,0,w,h);
     const v=n=>look[n]||0,any=l=>l.some(n=>look[n]),chan=LOOK_CURVES.slice(1).some(n=>curveOn(look[n]))||any(['g1s','g2s','g3s','g1l','g2l','g3l']),mix=[..."hsl"].flatMap(c=>[0,1,2,3,4,5,6,7].map(i=>c+i)),area=v('hi')||v('sh'),W=v('te')||v('ti'),tone=v('co')||v('wh')>0||v('bl')<0,gain=v('wh')<0||v('bl')>0;
-    gl.activeTexture(gl.TEXTURE2);const lk=['ex','co','hi','sh','wh','bl','vg','dh',...mix,...LOOK_KEYS.filter(n=>/^g[123B]/.test(n))].map(v).join()+(look.dh>0&&look.cl||0)+lookVal(look,'gb')+Object.values(sta).map(v=>v.toFixed(3))+JSON.stringify(LOOK_CURVES.map(n=>look[n]||0));if(!lutT)lutT=tex();gl.bindTexture(gl.TEXTURE_2D,lutT);
+    gl.activeTexture(gl.TEXTURE2);const lk=['ex','co','hi','sh','wh','bl','vg','dh',...mix,...LOOK_KEYS.filter(n=>/^g[123B]/.test(n))].map(v).join()+lookVal(look,'gb')+Object.values(sta).map(v=>v.toFixed(3))+JSON.stringify(LOOK_CURVES.map(n=>look[n]||0));if(!lutT)lutT=tex();gl.bindTexture(gl.TEXTURE_2D,lutT);
     if(lk!==lutK){lutK=lk;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,1024,8,0,gl.RGBA,gl.FLOAT,table(look,sta))}
     if(area){gl.activeTexture(gl.TEXTURE4);if(!areT)areT=tex();else gl.bindTexture(gl.TEXTURE_2D,areT);const q=b.ar=b.ar||areas(b),m=fit(LF,255*sta.g);if(areK!==q){areK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}gl.uniform3f(U.ar,.76-m,.269-m,3.461)}
-    if(v('dh')){gl.activeTexture(gl.TEXTURE6);if(!hazT)hazT=tex();else gl.bindTexture(gl.TEXTURE_2D,hazT);const q=b.hz=b.hz||haze(bright(part?part.src:src,live?160:320));if(hazK!==q){hazK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}
+    if(v('dh')){gl.activeTexture(gl.TEXTURE6);if(!hazT)hazT=tex();else gl.bindTexture(gl.TEXTURE_2D,hazT);const q=b.hz=b.hz||haze(bright(part?part.src:src,live?160:400));if(hazK!==q){hazK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}
       let a=q.air;if(live)a=live.air=live.air?live.air.map((v,i)=>v+(a[i]-v)*.08):a;gl.uniform3fv(U.air,a)}   // the color of the haze may only drift slowly as well
     if(v('cl')){gl.activeTexture(gl.TEXTURE3);if(!claT)claT=tex();else gl.bindTexture(gl.TEXTURE_2D,claT);const q=look.cl>0?b.cl=b.cl||clarity(live?b:bright(part?part.src:src,512)):b.cn=b.cn||around(bright(part?part.src:src,live?160:512));if(claK!==q){claK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}gl.uniform1f(U.ct,q.tone||0)}
     if(v('tx')){const s=part?part.src:src,m=long(s),N=Math.min(live?320:1280,m),q=b.tx&&b.tx.N>=N?b.tx:b.tx=finer(s,N,s.big||m,live);texT=texT||[];

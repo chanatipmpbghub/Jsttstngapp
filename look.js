@@ -35,7 +35,9 @@ function pchip(x,y){
 }
 function curveFn(p){if(!curveOn(p))return x=>x;const f=spline(p.map(q=>q[0]),p.map(q=>q[1]));return x=>Math.min(1,Math.max(0,f(x)))}
 /* What Lightroom does, measured on its own export of a chart with 6,320 colors and of four photos (tests/lightroom, PROJECT.md). Amounts are the rows -100, -50, 50, 100 (ex: -3, -1.5, -.7, .7, 1.5, 3 stops).
-   F brightness level -> light in front of the camera, in stops. ex: what Exposure adds in that light. co wh bl, l1..l3 (brightness of the shadows, midtones, highlights): what is added to a level. g1..g3: how much a tint counts there.
+   F brightness level -> light in front of the camera, in stops. ex: what Exposure adds in that light. wh bl, l1..l3 (brightness of the shadows, midtones, highlights): what is added to a level.
+   co: Contrast in stops: how far a tone is from the turning point (first row), what -100 adds there and how that grows with every stop of average light (from .35), the same for 100, and which part -50 and 50 do.
+   g1..g3: how much a tint counts there.
    te ti: gains for the three cones of the eye, in stops. hue: which of the 8 colors of the mixer a hue belongs to; to: how far each one can turn (down, up).
    Tables over saturation (8 columns) and light (9 rows): sp more saturation, lm lp darker and brighter, sl su what that does to the saturation; nr nv vibrance below 0 (saturation, light), pr pv above; vh: hues (skin) that get less of it.
    dh: how hazy a point is, by the two measures of haze(). da: what Dehaze does at a haziness (first row) at -50, 50 and 100: which part of the way to the color of the haze (at -100: all of it, the haziness itself)
@@ -43,7 +45,8 @@ function curveFn(p){if(!curveOn(p))return x=>x;const f=spline(p.map(q=>q[0]),p.m
      for four strengths (first number) at Radius 1, and at Radius 2. Found with five exports of one photo and checked with one of 26 megapixels: 98.5 to 99.5 % the same
    cn: Clarity below 0: how much it counts by the light of a point (stops), and how many stops it changes by its distance to the light around it. 99.6 to 99.8 % the same as four exports
    vg: Vignette by the distance from the center (1: middle of a side): below 0 the light gets (1 - second number)^2, above 0 it gets times the third plus the fourth
-   sh hi: stops that Shadows and Highlights give an area, by how far it is above the average brightness of the photo (-6 to 5 stops) */
+     (a bright point loses up to .7 stops more, in the shader)
+   sh hi: stops that Shadows and Highlights give an area, by how far it is above the average light of the photo (-6 to 5 stops). Never let the numbers of the first row (100) fall by more than .45 from one to the next: a smooth sky would turn back */
 const LR={
   cn:[[-9,-7,-5,-4,-3,-2,-1,0,1.5,3.7],[0,0,0,0,.04,.19,.44,.82,1.03,.9],[-6,-3.5,-2.2,-1.4,-.8,-.35,0,.35,.8,1.4,2.2,3.5,6],[5.2,3.61,1.86,1.13,.63,.25,0,-.27,-.59,-.98,-1.43,-2.07,-2.5]],
   sk:[[0,10,20,35,55,85,125,170,210,235,255],[.009,.027,.078,.192,.393,.427,.349,.362,.388,.229,.119],[3.3,6.2,11.8,22,40.1,49.6,49.6,41.8,31.1,11.7,2.8],[.025,.112,.497,2.14,8.07,25.8,50.4,43.6,34.2,22.7,15.1]],
@@ -58,10 +61,11 @@ const LR={
     [.65,.65,.65,.65,.65,.64,.64,.64,.67,.68,.66,.67,.69,.69,.68,.69,.69,.71,.7,.73,.71,.57,.42,.37,0],
     [1.38,1.38,1.38,1.37,1.38,1.36,1.4,1.42,1.44,1.44,1.44,1.45,1.46,1.46,1.44,1.43,1.41,1.42,1.26,1.16,1.07,.92,.68,.46,0],
     [2.8,2.8,2.8,2.8,2.81,2.81,2.84,2.87,2.89,2.91,2.9,2.9,2.93,2.79,2.65,2.54,2.38,2.17,1.88,1.69,1.49,1.24,.86,.56,0]],
-  co:[[0,7.7,12,13.6,15.3,18.2,20.9,22.6,24,25.3,24.6,22,18,12.2,5.8,-2,-8.9,-14,-16.7,-16.9,-16.1,-14.4,-11,-6,0],
-    [0,3,5.3,6.1,7,8.4,9.8,11,11.6,12.7,12.6,11.7,9.8,7,3.2,-1.1,-5,-7.6,-8.5,-8.6,-7.8,-6.9,-5,-2.4,0],
-    [0,-2,-4,-6,-7.5,-9.1,-10.7,-12,-12.9,-14.4,-14.6,-13.8,-12,-8.8,-4.1,1.5,6,8.6,9.2,8.9,8,6.4,4.7,2.4,0],
-    [0,-3.3,-7,-10.5,-13.6,-19.1,-23.2,-26,-28,-30.4,-30.5,-28.8,-24.3,-17.4,-8.2,3,12,17,18.3,17.4,15.9,13.1,9.5,5,0]],
+  // Contrast, in stops of light by the distance (first row, stops) to its turning point: -100 and 100 for a turning point at .35, then how much more per stop the turning point is higher. Last: which part of it -50 and 50 do
+  co:[[-6.5,-6,-5.5,-5,-4.5,-4,-3.5,-3,-2.5,-2,-1.5,-1,-.5,0,.5,1,1.5,2,2.5,3,3.5],
+    [1.83,1.8,1.71,1.575,1.368,1.183,1.027,.885,.807,.73,.592,.424,.224,0,-.223,-.377,-.471,-.519,-.447,-.168,-.06],[-.86,-.86,-.858,-.767,-.78,-.695,-.497,-.383,-.191,-.13,-.15,-.053,-.028,0,.021,-.006,.007,.042,.481,.523,0],
+    [-5.4,-5,-4.5,-4.05,-3.6,-3.1,-2.67,-2.239,-1.672,-1.216,-.949,-.679,-.354,0,.308,.506,.639,.577,.364,.206,.073],[1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.159,.816,.36,.1,.12,.044,0,.053,-.03,-.052,-.444,-.468,-.601,0],
+    [.55,.55,.55,.55,.54,.53,.54,.52,.5,.52,.545,.55,.54,.55,.55,.54,.52,.52,.52,.55,.55],[.2,.2,.21,.23,.26,.29,.33,.335,.365,.42,.455,.45,.49,.485,.485,.47,.44,.52,.45,.45,.45]],
   wh:[[0,0,0,0,-.1,-.2,-.3,-.8,-1,-1.7,-2.9,-4.3,-6,-8.6,-10.9,-13.2,-15.9,-19.2,-22.6,-24.3,-25.6,-26.2,-24.3,-16.2,0],
     [0,0,0,0,-.1,-.2,-.2,-.8,-.9,-1.5,-2.6,-3.8,-5,-7,-8.3,-9.8,-11.1,-12.2,-13,-12.9,-12.5,-11.6,-9.3,-5.3,0],
     [0,0,.1,0,0,.3,.8,1,1.4,2.6,4,6.1,8.8,11.2,13.1,15.1,16.9,18,18.8,18.6,18.3,17,14.4,7,0],
@@ -99,7 +103,7 @@ const LR={
   pr:[.76,.43,.07,-.03,-.03,.02,-.04,.05,1.11,.61,.48,.38,.27,.17,.09,.09,2.12,1.67,1.1,.74,.51,.4,.15,.14,2.52,1.78,1.16,.79,.54,.36,.24,.2,1.8,1.37,.98,.71,.5,.37,.24,.2,1.06,.94,.74,.6,.43,.32,.19,.1,.74,.64,.55,.47,.35,.26,.21,.16,.53,.4,.37,.33,.28,.19,.13,.13,.45,.41,.3,.25,.16,.14,.11,.11],
   pv:[0,-.02,.02,.01,0,.02,0,.04,0,.07,.08,.09,.1,.08,.05,.03,0,.1,.14,.16,.15,.13,.1,.05,0,.1,.14,.16,.16,.13,.09,.02,0,.08,.13,.15,.15,.13,.08,.02,0,.08,.12,.15,.13,.11,.07,.09,0,.06,.09,.14,.09,.09,.05,-.07,0,.03,.05,.07,.06,.01,-.12,-.32,.02,.06,.13,-.01,-.11,-.15,.23,-.07],
   vh:[[.52,.6,.55,.95,.95,.98,1.05,1.09,.97,1.06,1.04,1.01,1.02,1.03,1.03,1.1,.92,1.09,1.07,.98,.97,.83,.73,.62],[.79,.95,.98,1.03,.81,1.07,1.06,.97,.75,.9,1.05,1.08,.9,1.09,1.02,.98,.71,1.02,1.09,1.06,.8,1.03,1,.88]],
-  sh:[[3.92,3.71,3.5,3.28,3.05,2.78,2.39,1.98,1.71,1.56,1.4,1.04,.62,.36,.12,.07,.06,.05,.05,.03,0,-.05,-.09],[3.22,3.23,3.25,3.28,3.31,3.29,3.03,2.55,2.03,1.65,1.41,1.07,.65,.38,.15,.1,.09,.08,.06,.03,0,-.05,-.09]],
+  sh:[[3.79,3.39,3.02,2.88,2.46,2.03,1.76,1.6,1.42,1.11,.76,.43,.19,.1,.07,.06,.05,.03,0,0,0,0,0],[2.74,2.81,2.88,2.92,2.71,2.29,1.93,1.63,1.42,1.1,.75,.43,.19,.11,.08,.07,.06,.04,0,0,0,0,0]],
   vg:[[.35,.007,.999,0],[.42,.01,.998,0],[.495,.021,.997,.001],[.566,.041,.996,.002],[.636,.073,.994,.004],[.707,.12,.991,.007],[.778,.182,.988,.015],[.849,.265,.974,.032],[.919,.369,.959,.068],[.99,.497,.922,.141],[1.06,.631,.82,.278],[1.13,.737,.6,.492],[1.2,.813,.33,.7],[1.27,.857,.05,.878],[1.34,.883,0,.936],[1.42,.89,0,.95]],
   hi:[[-.01,0,0,0,0,0,.01,.05,.07,.08,.09,.1,.11,.24,.51,.76,1.04,1.43,1.82,2.22,2.61,3,3.38],[0,0,0,0,0,.02,.04,.06,.08,.09,.11,.12,.14,.26,.53,.83,1.03,1.29,1.42,1.34,1.25,1.16,1.08]]};
 const Look=(()=>{
@@ -213,11 +217,11 @@ void main(){
     if(areaOn){vec4 u=texture(hs,T);e=row((mix(u.x*L+u.y,L,-.236)+ar.x+6.)/11.,5.).r*(1.-.17*clamp(-5.-L,0.,3.));float w=row((mix(u.z*L+u.w,L,.024)+ar.y+6.)/11.,5.).g;e+=min(w,max(0.,(ar.z-L)*.839));}   // Shadows and Highlights: more or less light for a whole area, by how bright it is compared with the photo. Almost black points follow less
     if(gainOn)e+=row((log2(dot(q,A))+e+9.)/12.75,1.).g;   // Whites below 0 and Blacks above
     q*=exp2(e);
-    if(edgeOn){vec4 u=row(length(vec2(dot(fr[0],vec3(T,1.)),dot(fr[1],vec3(T,1.))))/1.5,5.);q=q*u.b+u.a;}   // Vignette. fr: where in the frame this point of the photo is
+    if(edgeOn){vec4 u=row(length(vec2(dot(fr[0],vec3(T,1.)),dot(fr[1],vec3(T,1.))))/1.5,5.);L=min(.0205*exp(1.07*log2(dot(q,A))),.7);q=q*u.b*(u.a>0.?1.:exp2(-L*(1.-pow(u.b,2.4))))+u.a;}   // Vignette. fr: where in the frame this point of the photo is. Below 0 bright points lose a little more (L, in stops), above 0 (u.a) not
     c=pl(q);}
   if(ex!=0.){vec3 v=enc(clamp(c,0.,1.));c=op(c,lin(vec3(row(v.r,0.).g,row(v.g,0.).g,row(v.b,0.).g)),.45,0.);}
   if(toneOn){vec3 v=enc(clamp(c,0.,1.));c=op(c,lin(vec3(row(v.r,0.).b,row(v.g,0.).b,row(v.b,0.).b)),kt.x,kt.y);}   // Contrast, Whites above 0, Blacks below
-  if(curveOn){vec3 v=enc(clamp(c,0.,1.));c=op(c,lin(vec3(row(v.r,0.).a,row(v.g,0.).a,row(v.b,0.).a)),.45,0.);}
+  if(curveOn){vec3 v=enc(clamp(c,0.,1.));c=op(c,lin(vec3(row(v.r,0.).a,row(v.g,0.).a,row(v.b,0.).a)),.183,.093);}
   if(chanOn){vec3 v=enc(clamp(c,0.,1.));c=lin(vec3(row(v.r,2.).r,row(v.g,2.).g,row(v.b,2.).b));}   // red, green and blue curve, color grading
   c=RGB*c;
   c=enc(clamp(c,0.,1.));
@@ -279,9 +283,9 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
   }
   /* The small copy of a picture that says how bright each area is. o: factor and offset of a guided filter on the brightness. st: g average brightness, lo and hi: brightness that .5 and 98 % of the photo are below, sd: how much the light varies. S1: the light of each point in stops */
   function base(src,w,h,N){
-    const{d,W,H,I}=bright(src,N,w,h),n=W*H,t=new Float32Array(n),L=Math.max(W,H),rank=(a,q)=>a[Math.min(n-1,Math.floor(q*n))],S1=new Float32Array(n),p=[0,0,0],R=Math.max(3,Math.round(L/18));let g=0,s0=0,s1=0;
-    for(let i=0;i<n;i++){toScene(d,i,p);const l=Math.log2(Math.max(.0039,.25*p[0]+.5*p[1]+.25*p[2])),Y=Math.pow(.3*(.5293*LIN[d[4*i]]+.3301*LIN[d[4*i+1]]+.1406*LIN[d[4*i+2]])+.7*(.0983*LIN[d[4*i]]+.8735*LIN[d[4*i+1]]+.0283*LIN[d[4*i+2]]),1/2.2);S1[i]=l;s0+=l;s1+=l*l;t[i]=Y;g+=Y}
-    const YS=t.sort(),st={g:g/n,lo:rank(YS,.005),hi:rank(YS,.98),sd:Math.sqrt(Math.max(0,s1/n-s0*s0/n/n))},o=new Float32Array(n*4);
+    const{d,W,H,I}=bright(src,N,w,h),n=W*H,t=new Float32Array(n),L=Math.max(W,H),rank=(a,q)=>a[Math.min(n-1,Math.floor(q*n))],S1=new Float32Array(n),p=[0,0,0],R=Math.max(3,Math.round(L/18));let g=0,s0=0,s1=0,m4=0;
+    for(let i=0;i<n;i++){toScene(d,i,p);const l=Math.log2(Math.max(.0039,.25*p[0]+.5*p[1]+.25*p[2])),Z=.3*(.5293*LIN[d[4*i]]+.3301*LIN[d[4*i+1]]+.1406*LIN[d[4*i+2]])+.7*(.0983*LIN[d[4*i]]+.8735*LIN[d[4*i+1]]+.0283*LIN[d[4*i+2]]),Y=Math.pow(Z,1/2.2);m4+=Math.pow(stop(Z),.25);S1[i]=l;s0+=l;s1+=l*l;t[i]=Y;g+=Y}
+    const YS=t.sort(),st={g:g/n,m:4.2*Math.log2(m4/n)+.19,lo:rank(YS,.005),hi:rank(YS,.98),sd:Math.sqrt(Math.max(0,s1/n-s0*s0/n/n))},o=new Float32Array(n*4);
     guided(I,I,g=>box(g,R,W,H),.012).forEach((a,j)=>{for(let i=0;i<n;i++)o[4*i+j]=a[i]});return{o,W,H,st,I,S1};
   }
   /* Haze as Lightroom sees it (trained on ten of its own exports, PROJECT.md): close to every point something is dark or strongly colored, so what the darkest channel still shows around it is haze. x,y: factor and offset of a
@@ -299,10 +303,10 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     const B=least(D,Math.max(1,Math.round(L/200))).map(v=>g(v,.6793,.0424)),R=Math.max(3,Math.round(L*.0845));
     guided(G,B,g=>box(g,R,W,H,true),.0292).forEach((a,j)=>{for(let i=0;i<n;i++)o[4*i+j]=a[i]});return{o,W,H,air};
   }
-  /* For Shadows and Highlights: how bright the area around a point is, in stops. Three guided filters of different size, mixed for each of the two tools; x,y: factor and offset for Shadows, z,w for Highlights */
+  /* For Shadows and Highlights: how bright the area around a point is, in stops. Guided filters of different size, mixed for each of the two tools; x,y: factor and offset for Shadows, z,w for Highlights */
   function areas({W,H,S1}){
     const n=W*H,o=new Float32Array(4*n),f=g=>box(g,R,W,H);let R=1;
-    [[.008,.386,.632],[.06,.292,.007],[.15,.322,.361]].forEach(([r,a,b])=>{R=Math.max(1,Math.round(r*Math.max(W,H)));const m=f(S1),v=f(S1.map(q=>q*q)),A=new Float32Array(n),B=new Float32Array(n);for(let i=0;i<n;i++){const q=Math.max(0,v[i]-m[i]*m[i]);A[i]=q/(q+1.5);B[i]=m[i]*(1-A[i])}
+    [[.004,.447,0,5],[.13,.553,0,3],[.008,0,.636,1.5],[.15,0,.364,1.5]].forEach(([r,a,b,eps])=>{R=Math.max(1,Math.round(r*Math.max(W,H)));const m=f(S1),v=f(S1.map(q=>q*q)),A=new Float32Array(n),B=new Float32Array(n);for(let i=0;i<n;i++){const q=Math.max(0,v[i]-m[i]*m[i]);A[i]=q/(q+eps);B[i]=m[i]*(1-A[i])}
       const x=f(A),y=f(B);for(let i=0;i<n;i++){o[4*i]+=a*x[i];o[4*i+1]+=a*y[i];o[4*i+2]+=b*x[i];o[4*i+3]+=b*y[i]}});
     return{o,W,H};
   }
@@ -315,7 +319,7 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
   const N1=1024,X1=Float32Array.from({length:N1},(_,i)=>i*255/(N1-1)),fine=(y,x=LR.LV)=>{const f=pchip(x,y);return X1.map(v=>f(v))},fit=(T,x)=>{x=Math.min(255,Math.max(0,x))*(N1-1)/255;const i=Math.min(N1-2,Math.floor(x));return T[i]+(T[i+1]-T[i])*(x-i)};
   const LF=(()=>{const f=pchip(...LR.F);return X1.map(v=>v<2?Math.max(-16,LR.F[1][0]+Math.log2(v/2)):f(v))})(),level=l=>{if(l<=LF[0])return 0;if(l>=LF[N1-1])return 255;let a=0,b=N1-1;while(b-a>1){const c=a+b>>1;if(LF[c]<=l)a=c;else b=c}return X1[a]+(X1[b]-X1[a])*(l-LF[a])/(LF[b]-LF[a])},LEV=X1.map((_,i)=>level(i/(N1-1)*12.75-9));
   const STOP=Float32Array.from({length:4097},(_,i)=>{const y=i*i/16777216;return Math.pow(2,fit(LF,255*(y<=.0031308?12.92*y:1.055*Math.pow(y,1/2.4)-.055)))}),stop=y=>STOP[Math.round(Math.sqrt(Math.min(1,Math.max(0,y)))*4096)];
-  const T1={};T1.cn=[0,2].map(j=>fine(LR.cn[j+1],LR.cn[j].map(v=>(v-LR.cn[j][0])*255/(LR.cn[j][LR.cn[j].length-1]-LR.cn[j][0]))));T1.sk=LR.sk.slice(1).map(q=>fine(q.map(Math.log),LR.sk[0]).map(Math.exp));for(const k of['ex','co','wh','bl','l1','l2','l3','g2'])T1[k]=LR[k].map(q=>fine(q));T1.g1=fine(LR.g1);T1.g3=fine(LR.g3);T1.pos=fine(LR.hue,LR.hue.map((_,i)=>i*255/(LR.hue.length-1)));T1.vh=LR.vh.map(q=>fine([...q,q[0]],Array.from({length:25},(_,i)=>i*255/24)));
+  const T1={};T1.cn=[0,2].map(j=>fine(LR.cn[j+1],LR.cn[j].map(v=>(v-LR.cn[j][0])*255/(LR.cn[j][LR.cn[j].length-1]-LR.cn[j][0]))));T1.sk=LR.sk.slice(1).map(q=>fine(q.map(Math.log),LR.sk[0]).map(Math.exp));for(const k of['ex','wh','bl','l1','l2','l3','g2'])T1[k]=LR[k].map(q=>fine(q));T1.g1=fine(LR.g1);T1.g3=fine(LR.g3);T1.pos=fine(LR.hue,LR.hue.map((_,i)=>i*255/(LR.hue.length-1)));T1.vh=LR.vh.map(q=>fine([...q,q[0]],Array.from({length:25},(_,i)=>i*255/24)));
   const steps=[-100,-50,0,50,100],much=(k,a)=>{if(!a)return new Float32Array(N1);const[p,q,r,s]=T1[k],i=[p,q,null,r,s][steps.indexOf(a)];return i||X1.map((_,i)=>pchip(steps,[p[i],q[i],0,r[i],s[i]])(a))};   // a row for any amount
   const TILES=(()=>{const o=new Float32Array(16*48*4),S=[0,.15,.3,.45,.6,.75,.9,1],V=[-4,-2,-1,0,1,1.8,2.4,3,3.5],loc=(k,v)=>{let i=0;while(i<k.length-2&&v>k[i+1])i++;return[i,(v-k[i])/(k[i+1]-k[i])]};
     [['sp','lm','lp','sl'],['su','nr','nv','pr'],['pv']].forEach((r,n)=>r.forEach((k,j)=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){const[a,f]=loc(S,x/15),[b,g]=loc(V,y/2-4),t=(q,p)=>LR[k][8*q+p];o[4*((16*n+y)*16+x)+j]=(t(b,a)*(1-f)+t(b,a+1)*f)*(1-g)+(t(b+1,a)*(1-f)+t(b+1,a+1)*f)*g}}));return o})();
@@ -355,14 +359,14 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
      6: Dehaze (and in b and a Clarity below 0), how far a point keeps from the color of the haze (1: where it was), by the two measures of haze(), from 0 to 1.
      3 and 4 by hue: turn, less and more saturation, darker and brighter (mixer); 3.a and 4.b: how much Vibrance counts. 5: Shadows and Highlights, by how bright an area is; Vignette, by the distance from the center. 7: Sharpening, by brightness */
   function table(k,s){
-    const o=new Float32Array(N1*32),ex=k.ex||0,co=k.co||0,wh=k.wh||0,bl=k.bl||0,E=X1.slice(),W=much('wh',wh>0?wh*(1-.26*sm(.955,.985,s.hi)):wh),K=much('bl',bl),Q=much('co',co),f=LOOK_CURVES.map(n=>curveFn(k[n])),G=graded(k);let last=0;   // where a lot is white already, Whites does less
+    const o=new Float32Array(N1*32),ex=k.ex||0,co=k.co||0,wh=k.wh||0,bl=k.bl||0,E=X1.slice(),W=much('wh',wh>0?wh*(1-.26*sm(.955,.985,s.hi)):wh),K=much('bl',bl),f=LOOK_CURVES.map(n=>curveFn(k[n])),G=graded(k);let last=0;   // where a lot is white already, Whites does less
     if(ex){const S=[-3,-1.5,-.7,0,.7,1.5,3],e=Math.max(-3,Math.min(3,ex)),j=Math.max(1,S.findIndex(v=>v>=e)),T=[...T1.ex.slice(0,3),null,...T1.ex.slice(3)],p=T[j-1],q=T[j],u=(e-S[j-1])/(S[j]-S[j-1]);for(let i=0;i<N1;i++)E[i]=i?level(LF[i]+((p?p[i]:0)*(1-u)+(q?q[i]:0)*u)*ex/e):0}
-    // Contrast turns around a tone a little above the average of the photo; the measured curve has its turning point at 155.8
-    const piv=Math.min(235,Math.max(40,255*s.g+15)),con=x=>{const u=x<piv?x/piv*155.8:155.8+(x-piv)/(255-piv)*99.2,y=u+fit(Q,u);return y<155.8?y/155.8*piv:piv+(y-155.8)/99.2*(255-piv)},up=wh>0||bl<0;
+    // Contrast turns around the average light of the photo (s.m, in stops)
+    const Q=(()=>{if(!co)return()=>0;const[U,a,b,c,d,h,H]=LR.co,A=Math.abs(co)/100,q=co<0?h:H,y=(co<0?a:c).map((v,i)=>{const f=v+(co<0?b:d)[i]*(Math.min(1,Math.max(-.6,s.m))-.35),k=q[i];return f*A*(4*k-1+(2-4*k)*A)}),f=pchip(U,y);return l=>f(l-s.m)})(),up=wh>0||bl<0;
     for(let i=0;i<N1;i++){
       T1.sk.forEach((q,j)=>o[4*(7*N1+i)+j]=q[i]);T1.cn.forEach((q,j)=>o[4*(6*N1+i)+2+j]=q[i]);
       const x=X1[i],l=LF[i];o[4*i]=l;o[4*i+1]=E[i]/255;
-      let t=l;if(co)t+=fit(LF,con(x))-l;if(wh>0)t+=fit(LF,x+W[i])-l;if(bl<0)t+=fit(LF,x+K[i])-l;last=Math.max(last,co||up?level(t):x);o[4*i+2]=last/255;o[4*i+3]=f[0](i/(N1-1));
+      let t=l;if(co&&i)t+=Q(l);if(wh>0)t+=fit(LF,x+W[i])-l;if(bl<0)t+=fit(LF,x+K[i])-l;last=Math.max(last,co||up?level(t):x);o[4*i+2]=last/255;o[4*i+3]=f[0](i/(N1-1));
       const a=4*(N1+i),y=LEV[i];o[a]=y/255;o[a+1]=(wh<0?fit(LF,y+fit(W,y))-fit(LF,y):0)+(bl>0?fit(LF,y+fit(K,y))-fit(LF,y):0);o[a+2]=CUI[i];o[a+3]=between(CT,i/(N1-1));
       const c=4*(2*N1+i);for(let j=0;j<3;j++)o[c+j]=fit(G[j],255*f[j+1](i/(N1-1)))/255;o[c+3]=unfilm(i/(N1-1)*17.7-16);
       const p=T1.pos[i],w=[p-Math.floor(p)],h=4*(3*N1+i),z=4*(4*N1+i);let sn=0,sp=0,lm=0,lp=0;w.unshift(1-w[0]);w.forEach((w,j)=>{const n=(Math.floor(p)+j)%8,a=(k['h'+n]||0)/100,b=(k['s'+n]||0)/100,c=(k['l'+n]||0)/100;o[h]+=Math.abs(a)*w*LR.to[a<0?0:1][n];if(b<0)sn-=b*w;else sp+=b*w;if(c<0)lm-=c*w;else lp+=c*w});
@@ -370,7 +374,7 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     }
     // a photo without real black ("faded") gets about half
     const pale=sm(.072,.095,s.lo),Z=Array.from({length:23},(_,i)=>i/2-6);
-    [['sh',[.56,.56]],['hi',[.61,.46]]].forEach(([n,A],j)=>{const v=(k[n]||0)/100;if(!v)return;const q=v>0?0:1,g=pchip(Z,LR[n][q]),a=v*(1-(1-A[q])*pale);for(let i=0;i<N1;i++)o[4*(5*N1+i)+j]=a*Math.max(0,g(i/(N1-1)*11-6))});
+    [['sh',[.5,.5]],['hi',[.61,.46]]].forEach(([n,A],j)=>{const v=(k[n]||0)/100;if(!v)return;const q=v>0?0:1,g=pchip(Z,LR[n][q]),a=v*(1-(1-A[q])*pale);for(let i=0;i<N1;i++)o[4*(5*N1+i)+j]=a*Math.max(0,g(i/(N1-1)*11-6))});
     const vg=(k.vg||0)/100;if(vg){const A=Math.abs(vg),m=A*(1.4-.4*A),x=[0,...LR.vg.map(q=>q[0]),1.5],f=[1,2,3].map(j=>pchip(x,[j===2?1:0,...LR.vg.map(q=>q[j]),LR.vg[15][j]]));   // 50 does 60 % of what 100 does
       for(let i=0;i<N1;i++){const e=i/(N1-1)*1.5,j=4*(5*N1+i);o[j+2]=vg<0?(1-m*f[0](e))**2:1-m*(1-f[1](e));o[j+3]=vg<0?0:12.83*m*f[2](e)}}
     const dh=k.dh||0;
@@ -451,7 +455,7 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     const v=n=>look[n]||0,any=l=>l.some(n=>look[n]),chan=LOOK_CURVES.slice(1).some(n=>curveOn(look[n]))||any(['g1s','g2s','g3s','g1l','g2l','g3l']),mix=[..."hsl"].flatMap(c=>[0,1,2,3,4,5,6,7].map(i=>c+i)),area=v('hi')||v('sh'),W=v('te')||v('ti'),tone=v('co')||v('wh')>0||v('bl')<0,gain=v('wh')<0||v('bl')>0;
     gl.activeTexture(gl.TEXTURE2);const lk=['ex','co','hi','sh','wh','bl','vg','dh',...mix,...LOOK_KEYS.filter(n=>/^g[123B]/.test(n))].map(v).join()+lookVal(look,'gb')+Object.values(sta).map(v=>v.toFixed(3))+JSON.stringify(LOOK_CURVES.map(n=>look[n]||0));if(!lutT)lutT=tex();gl.bindTexture(gl.TEXTURE_2D,lutT);
     if(lk!==lutK){lutK=lk;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,1024,8,0,gl.RGBA,gl.FLOAT,table(look,sta))}
-    if(area){gl.activeTexture(gl.TEXTURE4);if(!areT)areT=tex();else gl.bindTexture(gl.TEXTURE_2D,areT);const q=b.ar=b.ar||areas(b),m=fit(LF,255*sta.g);if(areK!==q){areK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}gl.uniform3f(U.ar,.76-m,.269-m,3.461)}
+    if(area){gl.activeTexture(gl.TEXTURE4);if(!areT)areT=tex();else gl.bindTexture(gl.TEXTURE_2D,areT);const q=b.ar=b.ar||areas(b),m=fit(LF,255*sta.g);if(areK!==q){areK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}gl.uniform3f(U.ar,-Math.max(-1.3,sta.m),.269-m,3.461)}
     if(v('dh')){gl.activeTexture(gl.TEXTURE6);if(!hazT)hazT=tex();else gl.bindTexture(gl.TEXTURE_2D,hazT);const q=b.hz=b.hz||haze(bright(part?part.src:src,live?160:400));if(hazK!==q){hazK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}
       let a=q.air;if(live)a=live.air=live.air?live.air.map((v,i)=>v+(a[i]-v)*.08):a;gl.uniform3fv(U.air,a)}   // the color of the haze may only drift slowly as well
     if(v('cl')){gl.activeTexture(gl.TEXTURE3);if(!claT)claT=tex();else gl.bindTexture(gl.TEXTURE_2D,claT);const q=look.cl>0?b.cl=b.cl||clarity(live?b:bright(part?part.src:src,512)):b.cn=b.cn||around(bright(part?part.src:src,live?160:512));if(claK!==q){claK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}gl.uniform1f(U.ct,q.tone||0)}

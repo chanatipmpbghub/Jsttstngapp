@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='7.33.0';
+const APP_VERSION='7.34.0';
 
 /* ---------- icons ---------- */
 const IC={bSize:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z',bFeather:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3h.01M16.500 4.200h.01M19.800 7.500h.01M21 12h.01M19.800 16.500h.01M16.500 19.800h.01M12 21h.01M7.500 19.800h.01M4.200 16.500h.01M3 12h.01M4.200 7.500h.01M7.500 4.200h.01',bFlow:'M12 3.500s6.500 6.800 6.500 11a6.500 6.500 0 0 1-13 0c0-4.200 6.500-11 6.500-11zM8.500 15a3.500 3.500 0 0 0 3.500 3.500',eraser:'M8.500 20H20M14.500 4.500l5 5a1.500 1.500 0 0 1 0 2.100L11.100 20H8.400L4 15.600a1.500 1.500 0 0 1 0-2.100l8.400-9a1.500 1.500 0 0 1 2.100 0zM8 9.500l6.500 6.500',person:'M12 3a4.2 4.2 0 1 0 0 8.4A4.2 4.2 0 0 0 12 3zM4 21v-1.5A5.5 5.5 0 0 1 9.500 14h5a5.500 5.500 0 0 1 5.500 5.500V21',cloud:'M7 18.500a4.500 4.500 0 0 1-.4-9 6 6 0 0 1 11.400 1.200A4 4 0 0 1 17.500 18.500z',back:'M3 3h18v18H3zM12 7.500a2.700 2.700 0 1 0 0 5.400 2.700 2.700 0 0 0 0-5.400zM6.500 21a5.500 5.500 0 0 1 11 0M3 8l5-5M3 14L9 8M15 4l-1 1M21 9l-3 3',object:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3M10.500 10.500l9.500 3.600-4 1.900-1.900 4z',brush:'M20 4c-4 1.500-8.500 5.500-10.500 9l1.500 1.500C14.500 12.500 18.500 8 20 4zM9 14c-2.500-.3-4 1.200-4 3.200 0 1.300-.8 2.300-2 2.800 3.500 1 7.500 0 7.500-3.500 0-1-.5-2-1.500-2.500z',linear:'M4 4h16v16H4zM4 9.300h16M4 12.700h16M4 15.300h16M4 17.500h16',radial:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',drop:'M14.500 6.500l3 3M12.500 8.500l3 3L8 19l-3.500.500L5 16zM13.500 7.500l3-3a2.100 2.100 0 0 1 3 3l-3 3',lum:'M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16M12 8h3M12 12h4M12 16h3',eye:'M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',eyeOff:'M4 4l16 16M9.500 5.800A10.500 10.500 0 0 1 12 5.500c6.400 0 10 6.500 10 6.500a17 17 0 0 1-3.200 3.900M6 7.500A17 17 0 0 0 2 12s3.600 6.500 10 6.500a10.300 10.300 0 0 0 4.500-1',grip:'M9 6v12M15 6v12',dots:'M5 12h.01M12 12h.01M19 12h.01',addL:'M20 4v16M4 6h11v12H4zM9.5 9.5v5M7 12h5',addR:'M4 4v16M9 6h11v12H9zM14.5 9.5v5M12 12h5',dup:'M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM14.5 11.5v6M11.5 14.5h6M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2',turn:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',mvL:'M20 4v16M4 6h11v12H4zM12 12H7M9 10l-2 2 2 2',mvR:'M4 4v16M9 6h11v12H9zM12 12h5M15 10l2 2-2 2',save:'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',open:'M12 15V3M7 8l5-5 5 5M4 17v3h16v-3',look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',tune:'M3 7h9M18 7h3M15 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 17h3M12 17h9M9 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',check:'M5 13l4 4L19 7',
@@ -74,7 +74,7 @@ function mrect(L){
   const k=Math.max(iw/mw,ih/mh)*L.cz,dw=mw*k,dh=mh*k;return{iw,ih,dw,dh,mx:(dw-iw)/2,my:(dh-ih)/2,k};
 }
 // What to paint for a photo or video. iOS often paints nothing for a paused video, so a paused one is drawn from its saved still (m.still).
-const pic=m=>m.type==='video'&&m.still&&(m.el.paused||m.cold||m.el.readyState<2)&&!m.rec?m.still:m.el;
+const pic=m=>m.fx?m.fx:m.type==='video'&&m.still&&(m.el.paused||m.cold||m.el.readyState<2)&&!m.rec?m.still:m.el;
 /* Noise reduction: a cleaned copy (denoise.js) is worked out once per photo and kept in the storage (cleaned()), the sliders only mix it in. c: undefined while it is being made or fetched, null if it didn't work. The photo then stays as it is and the panel says why.
    Only two whole copies stay in memory; off: taken out, but its small version s is still there for the sliders. */
 const cleans=new Map(),noisy=L=>!!(L.m&&L.m.type!=='video'&&(lookVal(L.look,'nr')||lookVal(L.look,'nc')||L.look&&L.look.ms&&L.look.ms.some(m=>!m.off&&m.look&&m.look.nr>0))),
@@ -146,7 +146,7 @@ function rested(L,k,of=rest){
 // fr: where the photo is in its frame (frameOf), for the vignette
 function picL(c,L,dw,dh,fr){
   const m=L.m,p=pic(m);if(!lookOn(L.look)||before)return p;
-  const live=p.tagName==='VIDEO',[w,h]=p.tagName==='CANVAS'?[p.width,p.height]:sz(p),T=c.getTransform(),big=Math.max(w,h),need=Math.ceil(Math.max(dw,dh)*Math.hypot(T.a,T.b));if(!w||live&&m.el.readyState<2)return p;
+  const live=p.tagName==='VIDEO'||p===m.fx,[w,h]=p.tagName==='CANVAS'?[p.width,p.height]:sz(p),T=c.getTransform(),big=Math.max(w,h),need=Math.ceil(Math.max(dw,dh)*Math.hypot(T.a,T.b));if(!w||live&&!m.fx&&m.el.readyState<2)return p;
   if(live){   // a playing video: worked out again only when a new frame has arrived
     const size=Math.min(big,fine?need:1000),key=size+'|'+lookKey(L.look),fk=fr+'',f=m.hasF?m.fr:m.el.currentTime,lv=m.lv||(m.lv=new Map());let e=lv.get(key);if(e&&e.f===f&&e.fk===fk)return e.c;
     const o=Look.run(p,null,w*size/big,h*size/big,L.look,m.lst||(m.lst={}),null,null,fr);if(!o)return p;
@@ -2308,14 +2308,19 @@ function expUI(){
   const t=ex.type.toUpperCase(),vx=(vmime()||'').includes('mp4')?'MP4':'WebM';
   let s='';
   if(car){const l=exList(),nv=l.filter(i=>vidsIn(i*U,U).length).length,q=qScale(U,H());
-    s='Saves '+l.length+(l.length>1?' files, each ':' file, ')+Math.round(U*q)+' × '+Math.round(H()*q)+' px '+t+'.'+(nv?' '+nv+(nv>1?' slides contain':' slide contains')+' video and will save as '+vx+' instead (recorded in real time, '+U*vScale()+' px wide).':'')}
+    s='Saves '+l.length+(l.length>1?' files, each ':' file, ')+Math.round(U*q)+' × '+Math.round(H()*q)+' px '+t+'.'+(nv?' '+nv+(nv>1?' slides contain':' slide contains')+' video and will save as '+vx+' instead ('+U*vScale()+' px wide).':'')}
   else if(lg){const q=qScale(N*U,H());s='Saves 1 image: all '+N+' slides joined, '+Math.round(N*U*q)+' × '+Math.round(H()*q)+' px '+t+'. Videos appear as still frames.'}
-  else{s=N<2?'Add a second slide first. The video scrolls across your slides.':'Saves 1 '+vx+' video, '+even(U*vScale())+' × '+even(H()*vScale())+' px: the view slides across all '+N+' slides over '+ex.dur+' seconds, like SCRL’s panoramic video. It records in real time.'}
+  else{s=N<2?'Add a second slide first. The video scrolls across your slides.':'Saves 1 '+vx+' video, '+even(U*vScale())+' × '+even(H()*vScale())+' px: the view slides across all '+N+' slides over '+ex.dur+' seconds, like SCRL’s panoramic video.'}
   $('xsum').textContent=s;$('doShare').disabled=$('doDl').disabled=busy||(vd&&N<2);$('doShare').textContent=busy?'Preparing…':'Save to Photos or Share';
   if(pending&&!busy&&pending.key!==exKey())pending=null;const r=pending&&pending.late;$('xReady').hidden=!r;if(r)$('xReady').textContent='Ready: '+pending.length+(pending.length>1?' files':' file')+'. Tap once more to save '+(pending.length>1?'them':'it')+'.';
   $('xsnd').parentElement.hidden=!(layers.some(L=>L.m&&L.m.type==='video')&&!lg);
 }
 const seekTo=(v,t)=>new Promise(r=>{if(Math.abs(v.currentTime-t)<.001)return r();const ok=()=>{clearTimeout(z);r()},z=setTimeout(ok,4000);v.addEventListener('seeked',ok,{once:true});v.currentTime=t});
+// the same, and the picture of that place can really be painted: 'seeked' may come a moment before. A video that stays at the same picture says nothing more, hence the limit
+async function seekShown(v,t){
+  if(!v.requestVideoFrameCallback){await seekTo(v,t);return}
+  let id=0;const there=new Promise(r=>{const f=(_,d)=>{if(d.mediaTime<=t+.002&&t-d.mediaTime<.045)r();else id=v.requestVideoFrameCallback(f)};id=v.requestVideoFrameCallback(f)});await seekTo(v,t);await Promise.race([there,sleep(90)]);v.cancelVideoFrameCallback(id);
+}
 const toBlob=(c,type)=>new Promise(r=>type==='jpg'?c.toBlob(r,'image/jpeg',.95):c.toBlob(r,'image/png'));
 // Sound for exports is decoded from the file and played straight into the recording, so it does not depend on the silent switch or on the video element.
 function audioOn(){
@@ -2326,12 +2331,70 @@ let decoded=new Map();   // only filled while exporting
 async function soundOf(m){
   if(m.mute||!volOf(m))return null;if(m.buf)return m.buf;if(decoded.has(m))return decoded.get(m);const b=await decodeSound(m);decoded.set(m,b);return b;
 }
-async function decodeSound(m){
-  let b=null;
-  if(m.blob.size<15e7)try{const a=await m.blob.arrayBuffer();b=await new Promise((y,n)=>{const p=ac.decodeAudioData(a,y,n);if(p&&p.catch)p.catch(n)})}catch(e){b=null}   // no sound track, or a format that can't be decoded this way
-  return b;
+const toSound=async f=>{try{const a=await f.arrayBuffer();return await new Promise((y,n)=>{const p=ac.decodeAudioData(a,y,n);if(p&&p.catch)p.catch(n)})}catch(e){return null}};   // null: no sound track, or a format that can't be decoded this way
+const decodeSound=async m=>m.blob.size<15e7?toSound(m.blob):null;
+/* Video exports. filmVideo() makes them picture by picture (film.js): nothing is skipped, however long a picture takes, and the app doesn't have to keep up with the video.
+   Where that isn't possible, liveVideo() records while the video plays. */
+let filmWhy='';   // why a video of the last export was recorded live, so that the user can tell
+async function recVideo(...a){
+  try{return await filmVideo(...a)}catch(e){if(exStop||e.message==='stop')throw new Error('stop');filmWhy=e.message||''+e;console.warn('recorded live:',filmWhy)}
+  return liveVideo(...a);
 }
-async function recVideo(W,Hh,vids,total,frame){
+// the sound of all videos together, or null
+async function filmSound(vids,total){
+  const l=vids.filter(m=>ex.snd&&!m.mute&&volOf(m)&&(!m.film||m.film.sound));if(!l.length)return null;if(!ac)throw new Error('no sound here');
+  const c=new OfflineAudioContext(2,Math.max(1,Math.round(total*48000)),48000);
+  for(const m of l){let b=await soundOf(m);if(!b&&m.film){const f=m.film.soundFile();if(f)b=await toSound(f)}if(!b)throw new Error('sound can’t be read');const F=await fitSound(m,b),n=c.createBufferSource(),g=c.createGain();n.buffer=F.b;n.playbackRate.value=F.k;n.loop=true;n.loopStart=F.s;n.loopEnd=F.e;g.gain.value=volOf(m);n.connect(g);g.connect(c.destination);n.start(0,F.s)}
+  return c.startRendering();
+}
+// times: when the pictures of the export appear. Those of the longest video, at most about 30 a second. With several videos, or slowly played ones, at even steps. Then every video is asked a little later (mid, in its own time): right at the edge between two pictures it gives now this one and now that
+function filmTimes(vids,total,moving){
+  const len=m=>{const r=range(m);return r.d?(r.e-r.s)/rateOf(m):0},m=vids.slice().sort((a,b)=>len(b)-len(a))[0];let step=1/30;
+  if(m&&m.film){
+    const r=range(m),l=[];for(const t of m.film.times)if(t>=r.s-1e-3&&t<r.e-1e-3){const v=Math.max(0,(t-r.s)/rateOf(m));if(!l.length||v-l[l.length-1]>1/32)l.push(v)}
+    const gap=l.length>1?(l[l.length-1]-l[0])/(l.length-1):1;if(gap<1/20){if(vids.length<2&&!moving){l[0]=0;return{times:l.filter(t=>t<total-.005),mid:0}}step=gap}
+  }
+  return{times:Array.from({length:Math.max(1,Math.floor(total/step+.1))},(_,i)=>i*step),mid:1/120};
+}
+const tinyOf=(p,turn=0,w=p.width,h=p.height)=>{const c=mkc(24,24),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(p,0,0,w,h,0,0,24,24);return x.getImageData(0,0,24,24).data},
+  apart=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)if(i%4<3)s+=Math.abs(a[i]-b[i]);return s/(a.length*.75)};
+async function filmVideo(W,Hh,vids,total,frame,moving){
+  await Film.findVideo(W,Hh,30,8e6);   // first, because the rest takes time
+  const src=[];
+  pool.forEach(m=>{if(m.user)pauseVid(m)});vids.forEach(m=>m.hold=true);await Promise.all(vids.map(need));
+  vids.forEach(m=>{m.hold=false;m.user=false;stopMix(m);m.rec=true;m.el.pause();m.el.muted=true});
+  try{
+    for(const m of vids){
+      const r=range(m),had=[m.hasF,m.mt];let g=null;m.film=null;
+      // straight from the file, which is quick. The first picture has to look like the one of the video element, else (colors, format) the element is asked for every picture
+      try{
+        const f=await Film.open(m.blob),[w,h]=sz(m.el),c=mkc(w,h),x=c.getContext('2d'),fr=f.frames();
+        const at=async t=>{const p=await fr.at(t),q=f.turn%180,a=q?h:w,b=q?w:h;x.setTransform(1,0,0,1,w/2,h/2);x.rotate(f.turn*Math.PI/180);x.drawImage(p,-a/2,-b/2,a,b);m.fx=c;m.mt=p.timestamp/1e6};
+        g={at,end(){fr.close();c.width=0}};src.push([m,g,had]);if(Math.abs(f.w/f.h-w/h)>.03)throw new Error('shape');await at(r.s);const own=tinyOf(c);m.fx=null;await seekTo(m.el,m.mt+.004);let d;for(let i=0;i<8&&(!i||d>9);i++){if(i)await sleep(60);d=apart(own,tinyOf(m.el,0,w,h))}if(d>9)throw new Error('looks different: '+d.toFixed(1));m.film=f;   // the element can need a moment to show the new place
+      }catch(e){
+        console.warn('pictures from the video element:',e.message);if(g)g.end();else src.push([m,null,had]);m.fx=null;
+        src[src.length-1][1]={at:async(t,t0)=>{await seekShown(m.el,t);m.mt=t0},end(){}};
+      }
+    }
+    const{times,mid}=filmTimes(vids,total,moving),snd=await filmSound(vids,total),c=mkc(W,Hh),ctx=c.getContext('2d');let first=null;
+    const blob=await Film.make({W,H:Hh,rate:30,bits:Math.min(4e7,8e6*Math.max(1,W*Hh/1.5e6)),times,total,sound:snd,alive:()=>!exStop,draw:async i=>{
+      const t=times[i];for(const[m,g]of src){const r=range(m),len=r.e-r.s;const v=r.s+(r.d?(t*rateOf(m)+1e-6)%len:t*rateOf(m));await g.at(Math.min(v+mid,r.e-.001),v);m.hasF=true;m.fr=(m.fr||0)+1}
+      frame(ctx,t);if(!i)first=tinyOf(c);exP=Math.max(exP,(i+1)/times.length*.98);return c;
+    }});
+    await filmCheck(blob,W,Hh,total,first);return{blob,ext:'mp4'};
+  }finally{src.forEach(([m,g,had])=>{if(g)g.end();[m.hasF,m.mt]=had;m.fx=null;m.film=null});vids.forEach(m=>{m.rec=false;m.el.currentTime=range(m).s+.05});spare()}
+}
+// The finished file is opened once: it must play, be as long as it should and begin with the right picture
+async function filmCheck(blob,W,Hh,total,first){
+  const v=document.createElement('video'),url=URL.createObjectURL(blob);v.muted=true;v.playsInline=true;v.preload='auto';bin.appendChild(v);
+  try{
+    await new Promise((y,n)=>{const z=setTimeout(y,5000);v.onerror=()=>n(new Error('the file can’t be played'));v.onloadeddata=()=>{clearTimeout(z);y()};v.src=url;v.load()});
+    if(v.readyState<2)return;   // not shown without a tap: then it can't be compared
+    if(v.videoWidth!==W||v.videoHeight!==Hh||Math.abs(v.duration-total)>.3)throw new Error(`the file is ${v.videoWidth} x ${v.videoHeight}, ${v.duration} s`);
+    const d=apart(first,tinyOf(v,0,W,Hh));if(d>9)throw new Error('the file looks different: '+d.toFixed(1));
+  }finally{v.removeAttribute('src');v.load();v.remove();URL.revokeObjectURL(url)}
+}
+async function liveVideo(W,Hh,vids,total,frame){
   const mime=vmime();if(!mime)throw new Error('Video export isn’t supported in this browser.');
   const c=mkc(W,Hh),ctx=c.getContext('2d'),src=[],extra=[];let dest=null;
   if(ex.snd&&ac&&vids.some(m=>!m.mute)){
@@ -2370,7 +2433,7 @@ async function renderScroll(){
   const v=vScale();await readyFor(0,N*U,v);
   const D2=ex.dur,vids=vidsIn(0,N*U),span=(N-1)*U;
   return recVideo(even(U*v),even(H()*v),vids,D2,(ctx,t)=>{
-    const p=cl((t-.5)/(D2-1),0,1),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;draw(ctx,e*span,v,false)});
+    const p=cl((t-.5)/(D2-1),0,1),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;draw(ctx,e*span,v,false)},true);
 }
 // everything the files depend on: what was made is only used again while none of it has changed
 const exKey=()=>JSON.stringify({...projData(),act:ex.fmt==='car'&&ex.scope==='one'?curSlide():0});
@@ -2390,17 +2453,17 @@ function exPic(x0,w){
 }
 $('exNo').onclick=()=>{exStop=true;$('exBox').hidden=true};
 async function makeFiles(){
-  exStop=false;exP=0;const t0=performance.now();let head='',txt='',quick=true;   // quick: a single picture, which is mostly done before anyone could read this
+  exStop=false;exP=0;filmWhy='';const t0=performance.now();let head='',txt='',quick=true;   // quick: a single picture, which is mostly done before anyone could read this
   const tell=()=>{if(!exStop&&(!quick||performance.now()-t0>600))exShow(head,txt)},step=(t,n,x0,w)=>{head=t;txt=n;exPic(x0,w);tell();return painted()},tick=setInterval(tell,200);
   audioOn();vidsIn(0,N*U).forEach(pauseVid);
   busy=true;fine=true;pending=null;const keep=sel,keepCrop=cropMode;sel=null;cropMode=false;lift=null;sync();
   const files=[];
   try{
     if(ex.fmt==='car'){const l=exList();quick=l.length<2&&!vidsIn(l[0]*U,U).length;
-      for(let n=0;n<l.length;n++){const i=l[n];await step(l.length>1?'Preparing slide '+(n+1)+' of '+l.length:'Preparing your slide',vidsIn(i*U,U).length?'Its video is recorded while it plays, so keep this screen open.':'',i*U,U);
+      for(let n=0;n<l.length;n++){const i=l[n];await step(l.length>1?'Preparing slide '+(n+1)+' of '+l.length:'Preparing your slide',vidsIn(i*U,U).length?'It has a video, which takes a little longer. Keep this screen open.':'',i*U,U);
         const{blob,ext}=await renderSlide(i);if(exStop)throw new Error('stop');files.push({name:'slide-'+String(i+1).padStart(2,'0')+'.'+ext,blob});exP=1;tell()}}
     else if(ex.fmt==='long'){await step('Preparing your picture','All '+N+' slides in one.',0,N*U);const{blob,ext}=await renderLong();files.push({name:'carousel-long.'+ext,blob})}
-    else{quick=false;await step('Recording your video','It takes '+ex.dur+' seconds. Keep this screen open.',0,U);const{blob,ext}=await renderScroll();files.push({name:'carousel-scroll.'+ext,blob})}
+    else{quick=false;await step('Preparing your video','It will be '+ex.dur+' seconds long. Keep this screen open.',0,U);const{blob,ext}=await renderScroll();files.push({name:'carousel-scroll.'+ext,blob})}
     if(exStop)throw new Error('stop');const t=Date.now();for(let n=0;n<files.length;n++){const f=files[n];f.t=t-(files.length-1-n)*1000;f.blob=await Stamp.put(f.blob,f.name.split('.').pop(),new Date(f.t))}   // one second after the other, in the order of the slides
     pending=files;
   }catch(e){if(!exStop)say((e&&e.message)||'Couldn’t export')}
@@ -2410,7 +2473,7 @@ async function makeFiles(){
 /* One tap makes the files and hands them on. iPhone and iPad open their sheet only within 5 seconds after a tap; what takes longer (a video, many slides) waits for one more, with a window in the middle of the screen. */
 async function deliver(share){
   if(busy)return;const made=!pending||pending.key!==exKey();if(made)await makeFiles();if(!pending)return;
-  const n=pending.length,wait=()=>{pending.late=true;sync();exShow(n>1?'Your '+n+' files are ready':'Your file is ready','One more tap: iPhone and iPad open the next screen only right after a tap.',{text:$(share?'doShare':'doDl').textContent,fn:()=>deliver(share)})},go=()=>{if(pending)pending.late=false;$('exBox').hidden=true;sync()};
+  const n=pending.length,wait=()=>{pending.late=true;sync();exShow(n>1?'Your '+n+' files are ready':'Your file is ready','One more tap: iPhone and iPad open the next screen only right after a tap.'+(filmWhy?' (The video was recorded live: '+filmWhy+'.)':''),{text:$(share?'doShare':'doDl').textContent,fn:()=>deliver(share)})},go=()=>{if(pending)pending.late=false;$('exBox').hidden=true;sync()};
   if(made&&navigator.userActivation&&!navigator.userActivation.isActive)return wait();
   if(!share){go();dlFiles();return}
   const fs=pending.map(f=>new File([f.blob],f.name,{type:f.blob.type,lastModified:f.t}));

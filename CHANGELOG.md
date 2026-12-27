@@ -1,5 +1,13 @@
 # Changelog
 
+## 7.33.0
+
+- Photos could stay blurry, also when zoomed in, as soon as a project had more than a few of them (since 7.20). The app worked on all photos of the project, and those on other slides took the memory for the large versions, so the photo on the screen was shown in its small version of 1400 points. That looked like missing details after Noise reduction. Now only what is on the screen counts, the selected photo first.
+- Projects with 20 to 40 edited photos: from about 20 on, every photo was worked out again each time the screen was drawn, and the app nearly stood still. Now only photos on the screen are worked out and drawn, very small ones in a tiny version, and the next slide is prepared when nothing else happens.
+- Export: every slide worked out the photos of all other slides too, and the editor behind the window went on drawing. Both is gone, so exports are faster and recorded videos skip less.
+- Noise reduction no longer starts for the small cover of a project while another slide is edited.
+- Slides that all fit on the screen side by side stay in the middle. After going to the second one the next touch made them jump.
+
 ## 7.32.0
 - New: Match, below the sliders in the Edit panel, after Reset all. Select one or several photos, tap Match, then tap the photo whose mood and tone you like, also on another slide. The app looks at the finished picture, so it can come straight from a camera or a phone, or be edited already, and it works in both directions. Only the photos' own sliders in Light, Color and Grade (shadows and highlights) move: every one can be changed afterwards, and one Undo takes it all back. Effects, curves, color mix and masks stay as they are. Videos work too.
 - How well: on a room photographed by the user with a camera and a phone, the average color difference at the same spots fell from 9.7 to 4.1 (phone made like the camera) and 3.8 (camera made like the phone); about 2.7 is the best these sliders can reach there.

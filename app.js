@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='7.32.0';
+const APP_VERSION='7.33.0';
 
 /* ---------- icons ---------- */
 const IC={bSize:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z',bFeather:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3h.01M16.500 4.200h.01M19.800 7.500h.01M21 12h.01M19.800 16.500h.01M16.500 19.800h.01M12 21h.01M7.500 19.800h.01M4.200 16.500h.01M3 12h.01M4.200 7.500h.01M7.500 4.200h.01',bFlow:'M12 3.500s6.500 6.800 6.500 11a6.500 6.500 0 0 1-13 0c0-4.200 6.500-11 6.500-11zM8.500 15a3.500 3.500 0 0 0 3.500 3.500',eraser:'M8.500 20H20M14.500 4.500l5 5a1.500 1.500 0 0 1 0 2.100L11.100 20H8.400L4 15.600a1.500 1.500 0 0 1 0-2.100l8.400-9a1.500 1.500 0 0 1 2.100 0zM8 9.500l6.500 6.500',person:'M12 3a4.2 4.2 0 1 0 0 8.4A4.2 4.2 0 0 0 12 3zM4 21v-1.5A5.5 5.5 0 0 1 9.500 14h5a5.500 5.500 0 0 1 5.500 5.500V21',cloud:'M7 18.500a4.500 4.500 0 0 1-.4-9 6 6 0 0 1 11.400 1.200A4 4 0 0 1 17.500 18.500z',back:'M3 3h18v18H3zM12 7.500a2.700 2.700 0 1 0 0 5.400 2.700 2.700 0 0 0 0-5.400zM6.500 21a5.500 5.500 0 0 1 11 0M3 8l5-5M3 14L9 8M15 4l-1 1M21 9l-3 3',object:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3M10.500 10.500l9.500 3.600-4 1.900-1.900 4z',brush:'M20 4c-4 1.500-8.500 5.500-10.500 9l1.500 1.500C14.500 12.500 18.500 8 20 4zM9 14c-2.500-.3-4 1.200-4 3.200 0 1.300-.8 2.300-2 2.800 3.500 1 7.500 0 7.500-3.500 0-1-.5-2-1.500-2.500z',linear:'M4 4h16v16H4zM4 9.300h16M4 12.700h16M4 15.300h16M4 17.500h16',radial:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',drop:'M14.500 6.500l3 3M12.500 8.500l3 3L8 19l-3.500.500L5 16zM13.500 7.500l3-3a2.100 2.100 0 0 1 3 3l-3 3',lum:'M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16M12 8h3M12 12h4M12 16h3',eye:'M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',eyeOff:'M4 4l16 16M9.500 5.800A10.500 10.500 0 0 1 12 5.500c6.400 0 10 6.500 10 6.500a17 17 0 0 1-3.200 3.900M6 7.500A17 17 0 0 0 2 12s3.600 6.500 10 6.500a10.300 10.300 0 0 0 4.500-1',grip:'M9 6v12M15 6v12',dots:'M5 12h.01M12 12h.01M19 12h.01',addL:'M20 4v16M4 6h11v12H4zM9.5 9.5v5M7 12h5',addR:'M4 4v16M9 6h11v12H9zM14.5 9.5v5M12 12h5',dup:'M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM14.5 11.5v6M11.5 14.5h6M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2',turn:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',mvL:'M20 4v16M4 6h11v12H4zM12 12H7M9 10l-2 2 2 2',mvR:'M4 4v16M9 6h11v12H9zM12 12h5M15 10l2 2-2 2',save:'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',open:'M12 15V3M7 8l5-5 5 5M4 17v3h16v-3',look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',tune:'M3 7h9M18 7h3M15 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 17h3M12 17h9M9 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',check:'M5 13l4 4L19 7',
@@ -85,7 +85,7 @@ function clean(m){
   const[w,h]=sz(m.el),k=Math.min(1,Math.sqrt(12.3e6/(w*h)),4300/Math.max(w,h)),W=Math.round(w*k),h1=Math.round(h*k);e={s:e&&e.s};cleans.delete(m);cleans.set(m,e);
   e.p=cleaned(m,W,h1,W/w,h1/h,0,0,W,h1,()=>cleans.get(m)===e).then(c=>{
     if(cleans.get(m)!==e){if(c)c.width=0;return}
-    e.c=c;dirty=true;noiseNote();for(const[a,q]of[...cleans].filter(([,q])=>q.c).slice(0,-2)){smallOf(a,q);q.c.width=0;q.c=undefined;q.off=true}
+    e.c=c;dirty=true;noiseNote();const on=new Set([...onScr.keys()].map(L=>L.m));for(const[a,q]of[...cleans].filter(([,q])=>q.c).sort((a,b)=>on.has(a[0])-on.has(b[0])).slice(0,-2)){smallOf(a,q);q.c.width=0;q.c=undefined;q.off=true}
     for(const[a]of[...cleans].filter(([,q])=>q.off).slice(0,-4))forget(a);
   });
   return e;
@@ -138,6 +138,7 @@ function dropLooks(){looks.forEach(c=>{c.width=0});looks.clear();noNear()}
 const kept=id=>{const o=looks.get(id);if(o){looks.delete(id);looks.set(id,o);o.n=drawn}return o};
 const fingers=new Map();   // on the glass now
 addEventListener('pointerdown',e=>fingers.set(e.pointerId,performance.now()),true);['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>fingers.delete(e.pointerId),true));
+const TINY=700,largeOf=(w,h,need)=>{const big=Math.max(w,h);return Math.floor(Math.min([2000,2900,4300].find(s=>s>need*.93)||4300,big*Math.min(1,Math.sqrt(12.3e6/(w*h)))))};   // the size for the editor: at most 12 megapixels
 function rested(L,k,of=rest){
   let r=of.get(L);const now=performance.now();if(!r||r.k!==k||[...fingers.values()].some(t=>now-t<15000))of.set(L,r={k,t:now});if(now-r.t>=250)return true;
   clearTimeout(restT);restT=setTimeout(()=>{dirty=true},260);return false;
@@ -152,24 +153,24 @@ function picL(c,L,dw,dh,fr){
     if(!e){if(lv.size>2)lv.delete(lv.keys().next().value);lv.set(key,e={c:mkc(o.width,o.height)})}
     e.f=f;e.fk=fk;const x=e.c.getContext('2d');x.globalCompositeOperation='copy';x.drawImage(o,0,0);return e.c;
   }
-  const small=Math.min(big,SMALL),of=m.id+(m.type==='video'?'v'+m.sv:'')+'|',at='|'+(fr||'')+'|',id=of+lookKey(L.look)+at;const most=big*Math.min(1,Math.sqrt(12.3e6/(w*h)));let size=fine?Math.floor(Math.min(need,most)):small,o;
+  const of=m.id+(m.type==='video'?'v'+m.sv:'')+'|',at='|'+(fr||'')+'|',id=of+lookKey(L.look)+at;const most=big*Math.min(1,Math.sqrt(12.3e6/(w*h)));
+  let small=Math.min(big,SMALL),o;if(!fine&&big>TINY&&(need<=TINY*.93||looks.has(id+TINY)&&!rested(L,id+small))&&!looks.has(id+small))small=TINY;   // many photos at once: tiny ones, or they wouldn't all fit
+  let size=fine?Math.floor(Math.min(need,most)):small;
   if(!fine&&c===cx&&need>small){   // the editor itself: full sharpness once nothing moves, as long as there is room for it
-    size=Math.floor(Math.min([2000,2900,4300].find(s=>s>need*.93)||4300,most));o=kept(id+size);if(o)return o;
-    let used=w*h*(size/big)**2;looks.forEach(q=>{if(q.n>=drawn-1)used+=q.width*q.height});if(!rested(L,id+size)||used>ROOM)size=small;
+    size=largeOf(w,h,need);o=kept(id+size);if(o)return o;if(!rested(L,id+size)||!(onScr.get(L)||{big:true}).big)size=small;
   }
   o=kept(id+size);if(o)return o;
   let look=L.look,den=null,src=p,k=size/big,name=id+size;
   if(noisy(L)){
-    const q=size===small&&cleans.get(m),e=q&&q.off?q:clean(m);den=e.c;   // the small version is enough: the large one stays in the storage
+    const q=cleans.get(m),e=!q&&!fine&&c!==cx&&c!==wctx?{}:q&&q.off&&size===small?q:clean(m);den=e.c;   // the small version is enough: the large one stays in the storage. Covers and previews of slides take what is there, no cleaning starts for them
     if(den===undefined&&e.s){k=small/big;name=id+small;o=kept(name);if(o)return o;[src,den]=e.s}
     else if(den===undefined){for(const q of looks.keys())if(q.startsWith(id))return kept(q);look=raw(look);if(!lookOn(look))return p;name=of+lookKey(look)+at+small;o=kept(name);if(o)return o;k=small/big}   // not ready yet: the look without it
     else if(den===null){look=raw(look);if(!lookOn(look))return p}
     else if(size===small)[src,den]=smallOf(m,e);
   }
   o=Look.run(src,m.type==='video'?p:m,w*k,h*k,look,null,den,null,fr,mkOf(look,m,size));if(!o)return p;
-  if(!fine&&c===cx&&size>small){clearTimeout(restT);restT=setTimeout(()=>{dirty=true},30)}   // its small version is no longer needed: there may be room now for the next photo
   o.n=drawn;o.fix=fine&&!!den;looks.set(name,o);let sum=0;looks.forEach(q=>sum+=q.width*q.height);
-  for(const[k,q]of looks){if(sum<ROOM)break;if(q===o||q.fix)continue;sum-=q.width*q.height;q.width=0;looks.delete(k)}
+  for(const now of[false,true])for(const[k,q]of looks){if(sum<=ROOM)break;if(q===o||q.fix||!now&&q.n>=drawn-1)continue;sum-=q.width*q.height;q.width=0;looks.delete(k)}   // first those that are not on the screen
   return o;
 }
 /* The whole photo is only worked out at up to 12 megapixels. Where that isn't enough (zoomed in, or a large export of a small part), the part that is visible is worked out again at the photo's own size and painted over it.
@@ -180,6 +181,7 @@ function nearL(c,L,x,y,dw,dh,p,fr){
   const m=L.m;if(p===m.el||m.type==='video'||before||!lookOn(L.look)||!(fine||c===cx))return null;
   const[w,h]=sz(m.el),big=Math.max(w,h),T=c.getTransform(),need=Math.max(dw,dh)*Math.hypot(T.a,T.b),have=Math.max(p.width,p.height);
   if(Math.min(big,need)<have*1.08){const e=!fine&&near.get(L);if(e){near.delete(L);noNearE(e)}return null}
+  if(!fine&&!(onScr.get(L)||{}).near)return null;
   if(!fine&&have<Math.min(4290,big*Math.sqrt(12.3e6/(w*h))-2))return null;   // the whole comes first
   const I=T.inverse(),[W,Hh]=c.box||[c.canvas.width,c.canvas.height],q=[[0,0],[W,0],[0,Hh],[W,Hh]].map(([a,b])=>I.transformPoint({x:a,y:b})),X=q.map(p=>p.x),Y=q.map(p=>p.y);   // what the canvas shows, seen from the layer
   const x0=Math.max(x,-L.w/2,Math.min(...X)),x1=Math.min(x+dw,L.w/2,Math.max(...X)),y0=Math.max(y,-L.h/2,Math.min(...Y)),y1=Math.min(y+dh,L.h/2,Math.max(...Y));if(x1-x0<1e-3||y1-y0<1e-3)return null;
@@ -193,7 +195,7 @@ function nearL(c,L,x,y,dw,dh,p,fr){
     for(const o of fine?[0]:nr?[.12,0]:[.12]){a.x=Math.max(0,v.x-v.w*o);a.y=Math.max(0,v.y-v.h*o);a.w=Math.min(1,v.x+v.w*(1+o))-a.x;a.h=Math.min(1,v.y+v.h*(1+o))-a.y;f=Math.sqrt(12.3e6/(a.w*w*a.h*h));if(f*big>=s)break}
     const max=f*big<s;if(max)s=nr?Math.round(big*.95**Math.ceil(Math.log(f)/Math.log(.95))):f*big;if(s<have*1.08)return old;
     const k=s/big,fw=w*k,fh=h*k,g=Math.ceil(s/35),px=Math.floor(a.x*fw),py=Math.floor(a.y*fh),pw=Math.ceil((a.x+a.w)*fw)-px,ph=Math.ceil((a.y+a.h)*fh)-py,rx=Math.max(0,px-g),ry=Math.max(0,py-g),rw=Math.min(Math.round(fw),px+pw+g)-rx,rh=Math.min(Math.round(fh),py+ph+g)-ry;
-    if(e){near.delete(L);noNearE(e)}else if(!fine)for(const[l,q]of[...near].slice(0,-1)){near.delete(l);noNearE(q)}
+    if(e){near.delete(L);noNearE(e)}else if(!fine){const may=l=>(onScr.get(l)||{}).near?1:0;for(const[l,q]of[...near].sort((a,b)=>may(a[0])-may(b[0])).slice(0,-1)){near.delete(l);noNearE(q)}}
     e={x:px/fw,y:py/fh,w:pw/fw,h:ph/fh,s,max,fw,fh,px,py,pw,ph,rx,ry,rw,rh,src:mkc(rw,rh)};near.set(L,e);const z=e.src.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(m.el,rx/k,ry/k,rw/k,rh/k,0,0,rw,rh);e.src.big=big;
   }
   let look=L.look;
@@ -320,7 +322,7 @@ function drawR(c,x0,y0,s,ui){
   c.save();if(ui){c.shadowColor='rgba(0,0,0,.3)';c.shadowBlur=14*(c.canvas.width/(cv.clientWidth||1))}c.fillRect(0,0,N*U,Hh);c.restore();
   c.save();if(ui){c.beginPath();c.rect(0,0,N*U,Hh);c.clip()}
   layers.forEach(L=>{if(L.t==='b')drawBack(c,L)});   // slide backgrounds that came with a template, always at the very bottom
-  layers.forEach(L=>L.t!=='b'&&drawL(c,L,ui,lift&&ui&&L===lift.L?.3:1));
+  const w=c.canvas.width/s,h=c.canvas.height/s;layers.forEach(L=>L.t!=='b'&&(L.t!=='p'||inBox(L,x0,y0,w,h))&&drawL(c,L,ui,lift&&ui&&L===lift.L?.3:1));
   c.restore();
   if(!ui)return;
   c.save();c.setLineDash([20*k,14*k]);c.lineWidth=2*k;c.strokeStyle='rgba(120,130,150,.8)';
@@ -367,8 +369,36 @@ const draw=(c,x0,s,ui)=>drawR(c,x0,0,s,ui);
 // whether something of L can be seen between x0 and x0+w. Not when it only touches the edge, else the video of one slide made its neighbours videos too
 const seenIn=(L,x0,w)=>{const b=bb(L);return Math.abs(L.X-(x0+w/2))<(w+b.w)/2-1&&Math.abs(L.Y-H()/2)<(H()+b.h)/2-1};
 const vidsIn=(x0,w)=>[...new Set(layers.filter(L=>L.t==='p'&&L.m&&L.m.type==='video'&&seenIn(L,x0,w)).map(L=>L.m))];
-function render(){drawn++;const dpr=cv.width/(cv.clientWidth||1);drawR(cx,view.x,view.y,view.z*dpr,true);slideBtns();addBtn();frameBtns()}
-function tick(now){stepFly(now);stepEdge(now);let pl=false;layers.forEach(L=>{if(L.m&&L.m.type==='video'&&!L.m.el.paused){pl=true;if(L.m.user&&!L.m.rec){looped(L.m);stepMix(L.m)}}});if(pl)trimHead();if(dirty||pl){render();dirty=false}requestAnimationFrame(tick)}
+// is any of L, or of its shadow, in this part of the slides?
+const inBox=(L,x,y,w,h)=>{const b=bb(L),g=L.sd?120:2;return Math.abs(L.X-(x+w/2))<(w+b.w)/2+g&&Math.abs(L.Y-(y+h/2))<(h+b.h)/2+g};
+/* Before the editor is drawn: which photos are on the screen and which of them may have a large version (see picL) without filling the memory. The selected one comes first, then the one that takes the most room on the screen.
+   onScr: layer -> {big: may be worked out large, near: may be worked out even larger in the part that is visible (nearL)} */
+let onScr=new Map();
+function plan(){
+  const w=cv.clientWidth/view.z,h=cv.clientHeight/view.z,k=view.z*cv.width/(cv.clientWidth||1),l=[];
+  for(const L of layers)if(L.t==='p'&&inBox(L,view.x,view.y,w,h)){const b=bb(L),x=Math.min(L.X+b.w/2,view.x+w)-Math.max(L.X-b.w/2,view.x),y=Math.min(L.Y+b.h/2,view.y+h)-Math.max(L.Y-b.h/2,view.y);l.push([L,L===sel?1e9:Math.max(0,x)*Math.max(0,y)])}
+  l.sort((a,b)=>b[1]-a[1]);onScr=new Map();let room=ROOM,n=2;const had=new Set();
+  for(const[L]of l){
+    const p={big:true,near:false};onScr.set(L,p);const r=lookOn(L.look)&&L.m.type!=='video'&&mrect(L);if(!r)continue;
+    const[a,b]=sz(L.m.el),big=Math.max(a,b),need=Math.max(r.dw,r.dh)*k,size=need>SMALL?largeOf(a,b,need):SMALL,area=a*b*Math.min(1,size/big)**2,id=L.m.id+lookKey(L.look);
+    if(!had.has(id)){p.big=room>=area;if(p.big){room-=area;had.add(id)}}
+    if(p.big&&n&&Math.min(big,need)>=size*1.08){p.near=true;n--}
+  }
+}
+/* What lies next to the screen is prepared when nothing else happens, small, so that it is there when it is swiped in. A photo whose noise reduction was never worked out waits until it is seen. */
+let warmT=0;const wctx=mkc(1,1).getContext('2d');
+function warm(){
+  clearTimeout(warmT);warmT=setTimeout(async()=>{
+    if(busy||fly||drag||pinch||[...fingers.values()].some(t=>performance.now()-t<15000)||cleaning())return;
+    const w=cv.clientWidth/view.z,h=cv.clientHeight/view.z,k=view.z*cv.width/(cv.clientWidth||1),n=drawn;
+    for(const L of layers)if(L.t==='p'&&!onScr.has(L)&&L.m&&lookOn(L.look)&&shown(L.m)&&inBox(L,view.x-w,view.y,3*w,h)){
+      if(noisy(L)&&!cleans.has(L.m)){const c=await idbOp('readonly',s=>s.count(denOf(L.m.id))).catch(()=>0);if(n!==drawn)return;if(!c)continue;clean(L.m);return}   // when it is there the editor is drawn again and this goes on
+      const t=performance.now();wctx.setTransform(k,0,0,k,0,0);drawL(wctx,L,false);if(performance.now()-t>6)return warm();
+    }
+  },400);
+}
+function render(){drawn++;plan();warm();const dpr=cv.width/(cv.clientWidth||1);drawR(cx,view.x,view.y,view.z*dpr,true);slideBtns();addBtn();frameBtns()}
+function tick(now){stepFly(now);stepEdge(now);let pl=false;layers.forEach(L=>{if(L.m&&L.m.type==='video'&&!L.m.el.paused){pl=true;if(L.m.user&&!L.m.rec){looped(L.m);stepMix(L.m)}}});if(pl)trimHead();if((dirty||pl)&&!fine){render();dirty=false}requestAnimationFrame(tick)}   // fine: files are being made, which needs all the computing power. The window in front of the editor covers it
 
 /* ---------- free zoom and pan ---------- */
 // A slide has 12 px around it, or 8 above and 42 below, where its buttons are. On a low stage (a panel is open on the phone) the slide gets that room instead.
@@ -407,7 +437,7 @@ function flySlide(i){
   if(!cv.clientWidth)return;
   const f=fitZ(),z=Math.abs(view.z/f-1)<.03?f:view.z,b=bounds(z),vw=cv.clientWidth/z;
   view.auto=z===f;if(view.auto)view.fit={x:i*U,y:0,w:U,h:H()};
-  flyTo({z,x:i*U+U/2-vw/2,y:cl(view.y,b.y0,b.y1)});
+  flyTo({z,x:cl(i*U+U/2-vw/2,b.x0,b.x1),y:cl(view.y,b.y0,b.y1)});
 }
 // End of a gesture. vx,vy: how fast the view was moving (slide units per ms). The view glides on and stops anywhere; it never jumps to a slide.
 function settle(vx=0,vy=0){
@@ -424,7 +454,7 @@ function settle(vx=0,vy=0){
 function fitRect(x0,y0,w,h){
   const sw=cv.clientWidth,sh=cv.clientHeight;if(!sw||!sh)return;
   const z=Math.max(.02,fz(w,h));
-  fly=null;view.z=z;view.x=x0+w/2-sw/2/z;view.y=y0+h/2-(sh-lowPad())/2/z;view.auto=true;view.fit={x:x0,y:y0,w,h};dirty=true;
+  fly=null;view.z=z;view.x=x0+w/2-sw/2/z;view.y=y0+h/2-(sh-lowPad())/2/z;view.auto=true;view.fit={x:x0,y:y0,w,h};clampView();dirty=true;   // clampView: slides that all fit on the screen stay in the middle
 }
 const fitSlide=i=>fitRect(i*U,0,U,H()),fitAll=()=>fitRect(0,0,N*U,H());
 function zoomAt(f,px,py){

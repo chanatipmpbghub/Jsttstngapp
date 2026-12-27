@@ -121,7 +121,7 @@ static void even(float*S,int y,int st,float*o1,float*o2,float*o3,const float*n){
     w=wasm_f32x4_div(ALL(1),w);ST(o1+x,MUL(s1,w));ST(o2+x,MUL(s2,w));ST(o3+x,MUL(s3,w));}
 }
 static void levels(void);
-#define EVEN .5f   // differences above half of the noise level are never evened out
+#define EVEN .25f   // differences above a quarter of the noise level are never evened out
 static float EV[256];
 static void calm(float*S,int y,int st,float*o){   // the brightness of row y evened out, at a distance of st points
   const float*q[5],*b=pl(S,y,0);for(int j=0;j<5;j++)q[j]=pl(S,y+st*(j-2),0);const u8*a=img+4*iw*imin(ih-1,y)+3;
@@ -156,12 +156,12 @@ EX("tones")int tones(u8*p,int w,int h,int ch,const u8*map,float*o){
 EX("begin")int begin(const u8*p,int w,int h,int n0,int n1,int n2,int n3,int n4,int from){
   img=p;iw=w;ih=h;bw=(w+7)&~7;bh=(h+7)&~7;nn=err=0;int l=0,a,s,A,B;
   #define BLOCKS(k,lev,r) for(int j=0;j<k;j++){int t=node(CONV,l++,a,-1,1,lev,16);N[t].c=L[l-1].O;s=node(CONV,l++,t,a,0,lev,j==k-1?r:16);a=s;}
-  a=node(IMG,l++,0,-1,1,1,16);BLOCKS(n0,1,160)A=a;a=node(DOWN,l++,A,-1,1,2,16);BLOCKS(n1,2,64)B=a;a=node(DOWN,l++,B,-1,1,3,16);BLOCKS(n2,3,16)
+  a=node(IMG,l++,0,-1,1,1,16);BLOCKS(n0,1,208)A=a;a=node(DOWN,l++,A,-1,1,2,16);BLOCKS(n1,2,80)B=a;a=node(DOWN,l++,B,-1,1,3,16);BLOCKS(n2,3,16)
   a=node(UP,l++,a,B,0,2,16);BLOCKS(n3,2,16)a=node(UP,l++,a,A,0,1,16);BLOCKS(n4,1,16)node(CONV,l++,a,-1,0,1,16);
   pw=bw+32;P1=take(4*PL*R1*pw);P2=take(4*PL*R1*pw);levels();sc=take(4*imax((36+36+24+30)*1536*3,(bw+16)*160));if(!P1||!P2||!sc)err=2;have1=have2=-1;out=from;return err;
 }
 static float BW[4],SH[256];
-#define CRISP .35f   // Lightroom's fine lines are about a third stronger than ours (points finer than a bell of 1, two photos of 26 megapixels). With this they are alike, and the match stays the same
+#define CRISP .4f   // fine lines come out a little weaker than Lightroom's (points finer than a bell of 1). With this they are as strong on average of four photos of 26 megapixels (.89 to 1.11 of Lightroom), and the match stays the same
 static void levels(void){
   for(int i=0;i<4;i++)BW[i]=wasm_f32x4_extract_lane(ex(ALL(-.5f*i*i)),0);float s=BW[0]+2*(BW[1]+BW[2]+BW[3]);for(int i=0;i<4;i++)BW[i]/=s;
   for(int i=0;i<256;i++){float x=(wasm_f32x4_extract_lane(ex(ALL(i*(4*.6931472f/255))),0)-2)/2;x=x<0?0:x>1?1:x;SH[i]=CRISP*x*x*(3-2*x);}   // nothing up to a noise of 1 step of 255, all of it from 3

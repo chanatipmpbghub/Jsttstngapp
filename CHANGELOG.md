@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.31.0
+- Export asks where to at once: "Save to Photos or Share" and "Save to Files" are the first things in the panel, above the settings. One tap makes the files and opens the sheet of iPhone or iPad; the extra Export button is gone. "Save Image" in that sheet stays the last step: a web app can't write into Photos by itself.
+- Safari opens the sheet only within 5 seconds after a tap. A video, which records in real time, or many large slides take longer; then the app says "Ready" and asks for one more tap.
+- What was made is used again for a second tap, but only while nothing has changed. Before, an old picture could be saved after an edit.
+
 ## 7.30.0
 - Masks, Subject: everyone and everything that stands out is selected, not only the one in front. Each is a line of its own (Subject 1, Subject 2, …) with a small picture that shows which one it is, and Delete in its menu removes it. Objects have the small picture too. Where they overlap, each gets their own area; two people close together can still end up as one line. Add, Subject brings back what was removed and never adds the same one twice; when there is nothing more, it says so.
 - Masks, Objects: what a finger paints beside the thing no longer comes along. The app looks for the thing in the middle of the painted area. A part of somebody in front of it is often left out, not always.

@@ -15,7 +15,7 @@ Goal: a better, personal version of the SCRL app (carousel and collage maker for
 - Crop shows the rest of the photo faded outside the frame, with a ratio bar and a custom ratio at the end.
 - Style can be preset before selecting anything, then changed per photo.
 - A Position panel for arrange, align, fill and flip.
-- Exports like SCRL: separate carousel images, long image, scrolling panorama video, saved through the iOS share sheet.
+- Exports like SCRL: separate carousel images, long image, scrolling panorama video, saved through the iOS share sheet. The panel starts with where to (7.31): `deliver()` makes the files and hands them on within the same tap. `pending` keeps them, and `pending.key` (`exKey()`: the whole project and the export settings) says whether they are still right.
 - Ratio custom field takes only a ratio (W : H), not pixels.
 
 ## Architecture (app.js, one file, no build step, no libraries)

@@ -35,7 +35,7 @@ svg{display:block}
 .bar button[aria-pressed="true"]{color:var(--acc)}
 button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:2px solid var(--acc);outline-offset:2px}
 .big{display:block;width:100%;padding:13px;border-radius:12px;border:none;background:var(--acc);color:var(--accink);font-weight:700;font-size:16px;cursor:pointer;text-align:center}
-.big:disabled{opacity:.5}
+.big:disabled,#doDl:disabled{opacity:.5}#doDl{width:100%;margin-top:8px;padding:12px}
 .b{font-weight:600;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
 .b:disabled{opacity:.45}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}

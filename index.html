@@ -217,19 +217,16 @@
       <div class="row" id="lookBtns"><button class="b pri" id="lAuto">Auto</button><button class="b" id="lBefore">Hold for original</button><button class="b" id="lReset">Reset all</button><button class="b" id="lSave">Save as preset</button><button class="b" id="lAll">Use on all</button></div>
     </div>
     <div data-s="export">
+      <button class="big" id="doShare">Save to Photos or Share</button>
+      <button class="b" id="doDl">Save to Files</button>
+      <p class="note" id="xReady" role="status" hidden></p>
+      <p class="note" id="xsum"></p>
       <h3>Export as</h3><div class="seg" id="xf"></div>
       <div id="xScope"><h3>Slides</h3><div class="seg" id="xs"></div></div>
       <h3>Resolution</h3><div class="seg" id="xq"></div>
       <div id="xImg"><h3>Image type</h3><div class="seg" id="xt"></div></div>
       <div id="xVid"><h3>Scroll length</h3><div class="seg" id="xd"></div></div>
       <label style="display:block;margin-top:12px"><input type="checkbox" id="xsnd" checked> Keep video sound</label>
-      <p class="note" id="xsum"></p>
-      <button class="big" id="doExp">Export</button>
-      <div id="xReady" hidden style="margin-top:12px">
-        <p class="note" id="xReadyTxt"></p>
-        <button class="big" id="doShare">Save to Photos or Share</button>
-        <button class="b" id="doDl" style="width:100%;margin-top:8px;padding:12px">Download files instead</button>
-      </div>
       <h3>Project</h3>
       <p class="note">Exported pictures and videos can’t be edited again. To keep the project itself, back it up and open it later with Projects, Open a backup.</p>
       <button class="b" id="bkExp" style="width:100%;padding:12px">Back up this project</button>

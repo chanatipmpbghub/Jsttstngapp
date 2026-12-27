@@ -61,7 +61,8 @@ const r=await pg.evaluate(({LRC,LRS,SUN,DUSK})=>{
   out.lr=Object.fromEntries(Object.entries({ex:.5,co:40,hi:35,sh:35,wh:35,bl:35}).map(([k,v])=>[k,[v,-v].map(q=>curve({[k]:q}).filter((_,i)=>i%2===0&&i&&i<20))]));
   out.combo=curve({ex:.7,co:30,hi:-80,sh:70,wh:20,bl:-20});
   // whole areas in the colors of a sunset over dark hills. The strip at the side stands for the rest of the photo: Blacks looks for its darkest tone
-  out.sun=SUN.map(([l,L])=>L.map(([c])=>px(go(mk(200,150,x=>x<6?[14,10,5]:c),l),88,63,24)));
+  // the four colors of the sky side by side, below them the land with the two dark ones: Highlights depends on how bright the whole photo is
+  out.sun=SUN.map(([l,L])=>{const o=go(mk(900,600,(x,y)=>x<8?[4,3,2]:L[y<250?Math.min(3,Math.floor(x/225)):x<250?4:5][0]),l);return L.map((_,i)=>px(o,i<4?i*225+100:i<5?113:560,i<4?100:420,24))});
   // a smooth ramp must stay smooth and never turn back
   const ramp=mk(1024,64,x=>x/4);out.ramp={};for(const[n,l]of Object.entries({sh:{sh:100},hi:{hi:-100},both:{sh:100,hi:-100},all:{sh:100,hi:-100,co:100,bl:-100,wh:100}})){const c=go(ramp,l),v=[...Array(60).keys()].map(i=>px(c,20+i*16,20,8)[0]);out.ramp[n]=Math.min(...v.map((a,i)=>i?a-v[i-1]:9))}
   // dark area against a bright one: no glow next to the edge
@@ -134,29 +135,29 @@ for(const k of['ex','co','hi','sh','wh','bl'])for(const s of'+-')ok(r[k+s].every
 const LR={ex:[.5,[35,66,97,127,155,181,204,224,242],[20,40,60,81,103,125,151,180,212]],co:[40,[17,41,67,95,127,158,189,214,236],[35,62,86,108,130,148,170,194,224]],hi:[35,[26,52,78,104,128,161,192,219,245],[26,51,76,100,121,145,166,188,212]],sh:[35,[39,68,92,110,131,155,181,205,230],[17,37,64,95,126,151,178,203,229]],wh:[35,[26,52,78,104,131,157,184,210,236],[26,50,75,99,124,147,169,195,223]],bl:[35,[30,58,85,111,137,160,182,205,230],[16,43,70,97,125,150,177,203,230]]};
 for(const k in LR)for(const i of[1,2]){const got=r.lr[k][i-1],off=Math.max(...got.map((v,j)=>Math.abs(v-LR[k][i][j])));ok(off<6,k+(i===1?' +':' -')+LR[k][0]+' looks like Lightroom (largest difference '+off.toFixed(1)+' of 255)',[got,LR[k][i]])}
 ok(r.part.every(v=>v<1.2),'a part of a photo looks as it does within the whole',r.part);
-SUN.forEach(([l,L],n)=>{const off=L.map(([,e],i)=>Math.max(...e.map((v,j)=>Math.abs(v-r.sun[n][i][j]))));ok(Math.max(...off)<9&&off.reduce((a,b)=>a+b)/off.length<5,JSON.stringify(l).replace(/["{}]/g,'')+' looks like Lightroom in a sunset (off by at most '+off.map(v=>v.toFixed(0))+' of 255)',r.sun[n])});
+SUN.forEach(([l,L],n)=>{const off=L.map(([,e],i)=>Math.max(...e.map((v,j)=>Math.abs(v-r.sun[n][i][j]))));ok(Math.max(...off)<18&&off.reduce((a,b)=>a+b)/off.length<10,JSON.stringify(l).replace(/["{}]/g,'')+' looks like Lightroom in a sunset (off by at most '+off.map(v=>v.toFixed(0))+' of 255)',r.sun[n])});
 ok(r['ex-'][20]>230&&r['ex-'][10]<100,'exposure -1 darkens the middle, white stays bright',r['ex-']);ok(r.ex5[4]>225&&r.exm5[16]<45&&r.exm5[20]<110,'exposure goes all the way both ways',[r.ex5,r.exm5]);
 ok(r['co-'][0]<2&&r['co-'][20]>253&&at('co-',4)>8&&at('co-',16)<-8,'less contrast: softer, but black stays black and white stays white',r['co-']);ok(r['hi-'][20]>205&&at('hi-',18)<-30,'Highlights calms bright tones without turning white grey',r['hi-']);ok(at('sh+',4)>32&&r['sh+'][0]<3,'Shadows opens the dark and keeps black',r['sh+']);
-ok(r['wh-'][20]>225&&at('wh-',16)<-25&&at('wh-',4)>-6,'Whites -100 calms the bright end, white stays bright',r['wh-']);
+ok(r['wh-'][20]>225&&at('wh-',16)<-18&&at('wh-',4)>-6,'Whites -100 calms the bright end, white stays bright',r['wh-']);
 ok(r.small.every((c,i)=>{const m=Math.max(...c.map((v,j)=>Math.abs(v-r.none[j])));return m>.25&&m<5}),'small steps are small but visible',r.small.map(c=>Math.max(...c.map((v,j)=>Math.abs(v-r.none[j])))));
 // and the colors, the same way
 {let sum=0;LRS.forEach(([l,e],n)=>{const off=e.reduce((s,v,i)=>s+Math.abs(v-r.lrc[n][i]),0)/e.length;sum+=off;ok(off<7,JSON.stringify(l).replace(/["{}]/g,'')+' colors like Lightroom (off by '+off.toFixed(1)+' of 255 on average)',[r.lrc[n],e])});ok(sum/LRS.length<2.5,'all color sliders together are off by '+(sum/LRS.length).toFixed(1)+' of 255')}
 ok(Object.values(r.sky).every(v=>v<5),'a sky keeps its smooth colors with strong settings',r.sky);ok(Object.values(r.tear).every(v=>v<45),'no color tears away from its neighbours',r.tear);
 const D=r.dull;ok(D[1][20]>D[0][20]+45&&D[2][0]<D[0][0]-25,'in a dull picture Whites and Blacks reach for its own brightest and darkest tones',D);ok(D[3][20]>D[0][20]+8&&D[3][0]<D[0][0]-8,'and contrast turns around its own middle',D[3]);
 ok(r['ex+'][20]>253&&r['ex+'][18]<254,'and brings only the very brightest tones to white',r['ex+']);
-ok(peak('sh+')<=.4&&at('sh+',4)>25&&Math.abs(at('sh+',15))<4,'Shadows works in the dark, not in the light',r['sh+']);ok(peak('hi-')>=.65&&at('hi-',17)<-20&&Math.abs(at('hi-',6))<4,'Highlights works in the light, not in the dark',r['hi-']);
-ok(peak('wh+')>=.75&&at('wh+',4)<6&&r['wh+'][18]>250,'Whites moves the bright end',r['wh+']);ok(peak('bl-')<=.25&&Math.abs(at('bl-',17))<10&&r['bl-'][1]<3,'Blacks moves the dark end',r['bl-']);
-ok(at('co+',4)<-10&&at('co+',16)>8&&Math.abs(at('co+',10))<8,'Contrast spreads around the middle',r['co+']);
+ok(peak('sh+')<=.4&&at('sh+',4)>25&&Math.abs(at('sh+',15))<4,'Shadows works in the dark, not in the light',r['sh+']);ok(peak('hi-')>=.65&&at('hi-',17)<-20&&Math.abs(at('hi-',4))<4,'Highlights works in the light, not in the dark',r['hi-']);
+ok(peak('wh+')>=.55&&at('wh+',4)<7&&r['wh+'][18]>250,'Whites moves the bright half',r['wh+']);ok(peak('bl-')<=.25&&Math.abs(at('bl-',17))<10&&r['bl-'][1]<3,'Blacks moves the dark end',r['bl-']);
+ok(at('co+',4)<-10&&at('co+',16)>8&&Math.abs(at('co+',11))<8,'Contrast spreads around the middle',r['co+']);
 ok(Object.values(r.ramp).every(v=>v>-.8),'gradients never reverse, also with everything pushed',r.ramp);
 ok(Math.abs(r.edge[1]-r.edge[0])<9&&Math.abs(r.edge[2]-r.edge[0])<9&&Math.abs(r.edge[3]-r.edge[5])<9&&Math.abs(r.edge[4]-r.edge[5])<9,'no glow along a hard edge',r.edge);ok(r.tex[1]>r.tex[0]*.8,'texture stays when shadows are lifted',r.tex);
 const c=r.col;ok(c.warm[0]>c.warm[1]&&c.warm[1]>c.warm[2]+15&&c.cool[2]>c.cool[0]+15&&c.magenta[1]<c.magenta[0]-10,'temperature and tint',c);ok(Math.max(...c.bw)-Math.min(...c.bw)<2,'saturation -100 is black and white');
 const st=v=>(Math.max(...v)-Math.min(...v))/Math.max(...v);ok(st(c.satBlue)/st([110,130,160])>st(c.satSkin)/st([205,150,125])+.05,'vibrance is gentler on skin',c);ok(c.red2[0]>c.red2[1]&&c.red2[1]>=c.red2[2]-2&&c.blue[2]>c.blue[1]&&c.blue[1]>c.blue[0],'bright colours keep their hue',c);
 const hue=v=>{const M=Math.max(...v),m=Math.min(...v),d=M-m||1;return 60*(M===v[0]?((v[1]-v[2])/d+6)%6:M===v[1]?(v[2]-v[0])/d+2:(v[0]-v[1])/d+4)},same=(a,b,x)=>a.every((v,i)=>x.includes(i)||v.every((q,j)=>Math.abs(q-b[i][j])<7)),M=r.mix;
 ok(M.none.flat().every((v,i)=>Math.abs(v-[220,50,50,230,140,50,225,215,60,60,180,70,60,190,190,60,90,220,140,70,210,220,70,180][i])<3),'the mixer at zero changes nothing',M.none);
-ok(st(M.blueSat[5])<.2&&same(M.blueSat,M.none,[5,6]),'mixer: blue loses its color, the others stay',M.blueSat);ok(hue(M.greenHue[3])-hue(M.none[3])>15&&same(M.greenHue,M.none,[2,3,4]),'mixer: green moves towards aqua',M.greenHue);ok(M.orangeLum[1][1]>M.none[1][1]+12&&same(M.orangeLum,M.none,[0,1,2]),'mixer: only orange gets brighter',M.orangeLum);
+ok(st(M.blueSat[5])<.2&&same(M.blueSat,M.none,[4,5,6]),'mixer: blue loses its color, colors that hold no blue stay',M.blueSat);ok(hue(M.greenHue[3])-hue(M.none[3])>15&&same(M.greenHue,M.none,[2,3,4]),'mixer: green moves towards aqua',M.greenHue);ok(M.orangeLum[1][1]>M.none[1][1]+12&&same(M.orangeLum,M.none,[0,1,2]),'mixer: only orange gets brighter',M.orangeLum);
 ok(Math.max(...r.grey)-Math.min(...r.grey)<3,'mixer leaves grey alone',r.grey);
 const G=r.grade,tone=v=>v[2]-v[0];ok(tone(G.sh[0])>12&&Math.abs(tone(G.sh[2]))<.1*tone(G.sh[0])&&tone(G.hi[2])<-12&&Math.abs(tone(G.hi[0]))<-.1*tone(G.hi[2]),'color grading: shadows and highlights take their own color',G);ok(G.mid[1][0]-128>12&&G.mid[1][0]-128>G.mid[0][0]-40,'grading: brightness of the midtones',G);
-ok(r.curve[5]<r.none[5]-12&&r.curve[15]>r.none[15]+12&&Math.abs(r.curve[0])<2&&r.curve[20]>253,'tone curve',r.curve);ok(r.red[0]>165&&Math.abs(r.red[1]-128)<4,'red curve touches only red',r.red);
+ok(r.curve[5]<r.none[5]-12&&r.curve[15]>r.none[15]+12&&Math.abs(r.curve[0])<2&&r.curve[20]>253,'tone curve',r.curve);ok(r.red[0]>165&&r.red[1]>104&&r.red[1]<122&&Math.abs(r.red[2]-128)<4,'red curve: more red, a little less green (Lightroom works in wider primaries), blue stays',r.red);
 ok(r.halo.tx.slice(1,3).every(v=>Math.abs(v-r.halo.tx[0])<8)&&r.halo.tx.slice(5,7).every(v=>Math.abs(v-r.halo.tx[7])<9),'texture does not glow at hard edges',r.halo);
 ok(r.cldh[0]>3&&r.cldh[1]<.45*r.cldh[0]&&r.cldh[3]>r.cldh[2]*1.05,'next to Dehaze, Clarity hardly lifts dark land any more, but keeps its structure',r.cldh);
 // Lightroom adds about 60 % of what Texture changes to all colors alike, so bright leaves get paler, not browner

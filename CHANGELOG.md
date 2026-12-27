@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.25.0
+- Light, Color, Color Mix, Color Grading and the curves are rebuilt from Lightroom's own exports: a chart with 6,320 colors and four photos, 170 settings. They now match Lightroom by 99 to 99.8 % (Shadows 98 to 99.5), where saving the same photo twice as JPG gives 99.85. The largest steps: Whites 100 (91.4 to 99.6 %), Blacks 100 (96.4 to 99.7 %), color grading (92 to 99.8 %), the red, green and blue curves (91.7 to 99.8 %), Shadows 100 (93 to 98 % in the hardest photo).
+- Photos with these sliders look a little different now, some of them clearly: Whites, Blacks above 0, Shadows, Color Grading.
+
 ## 7.24.0
 - Dehaze is fitted again to Lightroom, at both ends. Below 0 the haze now also lies over dark parts of the photo and spills a little over leaves in front of it, as in Lightroom, where dark land stayed too dark before. Above 0 the photo is a little clearer. Photos with Dehaze look different now.
 - Noise reduction leaves smooth areas cleaner: the faint clouds that stayed in dark and even parts are nearly gone, and edges are less ragged. Only the very finest grain stays, as in Lightroom.

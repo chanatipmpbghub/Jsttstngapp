@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.34.0
+
+- Exported videos are smooth. They used to be recorded live while the slide played: whenever the device was too slow for a moment, pictures were skipped. Now the video is made picture by picture, straight from the file, so none is missing or shown twice, however long each one takes. With one video on the slide the file keeps the timing of that video, at most about 30 pictures a second. It no longer takes as long as the video plays either: it depends on the device only.
+- This needs iPadOS or iOS 26 for videos with sound and 16.4 for videos without. Where it doesn't work, the video is recorded live as before, and the window with the save button says why. Every finished file is opened once and compared before it is handed on.
+- Cancel in the last moment of an export no longer hands the files over anyway.
+
 ## 7.33.0
 
 - Photos could stay blurry, also when zoomed in, as soon as a project had more than a few of them (since 7.20). The app worked on all photos of the project, and those on other slides took the memory for the large versions, so the photo on the screen was shown in its small version of 1400 points. That looked like missing details after Noise reduction. Now only what is on the screen counts, the selected photo first.

@@ -29,11 +29,11 @@ const Denoise=typeof document==='undefined'?null:(()=>{
     const c=navigator.hardwareConcurrency||4,k=Math.min(parts.length,c>4?Math.min(6,c-2):c);while(crew.length<k)crew.push(hire(f));
     const s=cv(w,h),o=cv(w,h),x=s.getContext('2d',{willReadFrequently:true}),z=o.getContext('2d');let next=0,done=0;
     try{
-      x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);const q=sheet(all||{src:s,k:1,w,h});await crew[0].ready;const{map}=await crew[0].ask(q,[q.sheet]);
+      x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);const q=sheet(all||{src:s,k:1,w,h});await crew[0].ready;const{map,keep}=await crew[0].ask(q,[q.sheet]);
       await Promise.all(crew.slice(0,k).map(async e=>{
         await e.ready;
         while(next<parts.length&&alive()){
-          const p=parts[next++],b=x.getImageData(p.x0,p.y0,p.W,p.H).data.buffer,r=await e.ask({b,w:p.W,h:p.H,from:p.y-p.y0,rows:p.h,sx:p.x0,sy:p.y,map},[b]);
+          const p=parts[next++],b=x.getImageData(p.x0,p.y0,p.W,p.H).data.buffer,r=await e.ask({b,w:p.W,h:p.H,from:p.y-p.y0,rows:p.h,sx:p.x0,sy:p.y,map,keep},[b]);
           z.putImageData(new ImageData(new Uint8ClampedArray(r.b),p.W,p.h),p.x0,p.y,p.x-p.x0,0,p.w,p.h);tell(++done/parts.length);
         }}));
       if(done===parts.length)return o;o.width=0;return null;
@@ -59,6 +59,7 @@ if(typeof document==='undefined'){
   };
   /* How much noise a photo has, per brightness (KN). Fine leaves and grain look alike in one place, so squares of 16 x 16 all over the photo are compared: grain is the same everywhere, structure isn't. net.lv, a tiny network, tells the two apart
      from how strong the finest structure is in the calmest 2, 5, 10, 25 and 50 % of the squares (trained on photos with known noise, like the large one).
+     keep: how much of the finest grain comes back at the end. Lightroom leaves some of it where there is little, and nothing at ISO 12800. Finest structure in the calm places: .45 and .65 steps of 255 in two photos where it leaves some, 1.6 at ISO 12800
      map: for every brightness 0..255 what the network gets in the fourth byte: 255/4 * log2(1 + noise in steps of 255) */
   const KN=[0,8,18,30,46,68,100,145,190,225,255],PC=[2,5,10,25,50],lg=v=>Math.log2(Math.sqrt(Math.max(0,v))+.05);
   const pct=(l,ps)=>{const s=Float64Array.from(l).sort();return ps.map(p=>{const i=(s.length-1)*p/100,k=Math.floor(i);return s[k]+(s[Math.min(k+1,s.length-1)]-s[k])*(i-k)})};
@@ -73,10 +74,10 @@ if(typeof document==='undefined'){
       let x=[...pct(col(l,1),PC),...pct(col(l,2),PC),...whole,Math.log2((k+12)/80),Math.log2(l.length/200)/3];net.lv.forEach(([W,b],i)=>{x=W.map((r,j)=>{const s=r.reduce((s,v,c)=>s+v*x[c],b[j]);return i<net.lv.length-1?Math.max(0,s):s})});v.push([k,Math.max(0,2**x[0]-.05)])});
     if(!v.length)v.push([0,0]);
     const map=new Uint8Array(256);for(let t=0;t<256;t++){let j=v.findIndex(q=>q[0]>t);const a=v[j<0?v.length-1:Math.max(0,j-1)],b=v[j<0?v.length-1:j],s=a[1]+(b===a?0:(b[1]-a[1])*(t-a[0])/(b[0]-a[0]));map[t]=Math.round(255/4*Math.log2(1+Math.min(15,s)))}
-    return{map,noise:v};
+    const f0=good.length?2**pct(col(good,2),[10])[0]:0,x0=Math.max(0,Math.min(1,(f0-.65)/.45));return{map,noise:v,keep:1-x0*x0*(3-2*x0)};
   };
-  const part=({b,w,h,from,rows,sx,sy,map})=>{
-    m.back(low);const p=m.take(4*w*h),o=m.take(4*w*rows),t=m.take(256);if(!p||!o||!t)throw new Error('memory');new Uint8Array(m.memory.buffer,p,4*w*h).set(new Uint8Array(b));new Uint8Array(m.memory.buffer,t,256).set(map);
+  const part=({b,w,h,from,rows,sx,sy,map,keep})=>{
+    m.back(low);m.grain(keep);const p=m.take(4*w*h),o=m.take(4*w*rows),t=m.take(256);if(!p||!o||!t)throw new Error('memory');new Uint8Array(m.memory.buffer,p,4*w*h).set(new Uint8Array(b));new Uint8Array(m.memory.buffer,t,256).set(map);
     const at=m.mark(),e=m.tones(p,w,h,-1,t,0)||(m.back(at),m.begin(p,w,h,...net.n,from))||m.rows(o,rows,sx,sy);if(e)throw new Error(e===2?'memory':'rows');return{b:m.memory.buffer.slice(o,o+4*w*rows)};
   };
   self.onmessage=async e=>{try{const d=e.data,r=d.wasm?await load(d):d.sheet?measure(d):part(d);self.postMessage(r,r.b?[r.b]:[])}catch(x){self.postMessage({err:String(x&&x.message||x)})}};

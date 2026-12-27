@@ -97,6 +97,7 @@ static int node(int op,int l,int src,int add,int relu,int lev,int ring){
 /* ---- the end, at full size: the difference is put on the picture, then soft color blotches are evened out (see PROJECT.md).
    The brightness is evened out the same way, but only by differences that are small next to the noise: what the network leaves are faint clouds of 1 or 2 steps of 256, which show in dark parts.
    Of the brightness that was taken away everything finer than a bell of 0.8 points comes back, and nothing larger: that is what Lightroom leaves (measured in two photos). So it looks crisp, without blotches.
+   In a photo with strong noise (ISO 12800, exported by Lightroom) nothing comes back.
    Planes per row: brightness, the color as difference to it (3), how much color noise was found, the brightness that was taken away */
 #define PL 6
 #define R1 32
@@ -159,6 +160,7 @@ EX("begin")int begin(const u8*p,int w,int h,int n0,int n1,int n2,int n3,int n4,i
   a=node(UP,l++,a,B,0,2,16);BLOCKS(n3,2,16)a=node(UP,l++,a,A,0,1,16);BLOCKS(n4,1,16)node(CONV,l++,a,-1,0,1,16);
   pw=bw+32;P1=take(4*PL*R1*pw);P2=take(4*PL*R1*pw);bells();sc=take(4*imax((36+36+24+30)*1536*3,(bw+16)*160));if(!P1||!P2||!sc)err=2;have1=have2=-1;out=from;return err;
 }
+static float keep=1;EX("grain")void grain(float k){keep=k;}   // how much of the finest grain comes back, 0 to 1: measure() in denoise.js
 // what comes back of the brightness taken away in row y: everything finer than a bell of 0.8 points
 static float BW[4];
 static void bells(void){
@@ -174,7 +176,7 @@ static void fine(int y,float*r,float*t){   // t: a spare row
 EX("rows")int rows(u8*d,int k,int sx,int sy){
   for(int i=0;i<k&&!err;i++,out++){int y=out;while(have2<imin(bh-1,y+8)&&!err)soft(have2+1);
     float*t=pl(P2,y,4),*b=sc+5*pw,*c=sc,*e=sc+pw,*f=sc+2*pw;even(P2,y,4,c,e,f,t);float*g=sc+3*pw;fine(y,g,sc+4*pw);calm(P2,y,4,b);
-    for(int x=0;x<iw;x++,d+=4){unsigned q=(unsigned)(x+sx)*374761393u+(unsigned)(y+sy)*668265263u;q=(q^(q>>13))*1274126177u;float z=((q^(q>>16))&65535)/131072.f+.25f,B=b[x]+g[x],v[3]={B+c[x],B+e[x],B+f[x]};
+    for(int x=0;x<iw;x++,d+=4){unsigned q=(unsigned)(x+sx)*374761393u+(unsigned)(y+sy)*668265263u;q=(q^(q>>13))*1274126177u;float z=((q^(q>>16))&65535)/131072.f+.25f,B=b[x]+g[x]*keep,v[3]={B+c[x],B+e[x],B+f[x]};
       for(int j=0;j<3;j++){float u=v[j]*255+z;d[j]=u<0?0:u>255?255:(int)u;}d[3]=255;}}
   return err;
 }

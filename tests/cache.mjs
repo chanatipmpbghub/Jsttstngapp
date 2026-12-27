@@ -13,6 +13,10 @@ await pg.evaluate(async()=>{await navigator.serviceWorker.ready;for(let i=0;i<10
 const names=await pg.evaluate(()=>caches.keys());
 ok(names.includes('friendly-planner-1.0.0')&&names.includes('other'),'offline copies of other apps stay',names);
 ok(!names.includes('frameroll-cache-v0')&&names.includes('frameroll-cache-v1'),'its own old copy goes, the current one stays',names);
+const seek=k=>pg.evaluate(async k=>{const c=document.createElement('canvas');c.width=60;c.height=40;const r=await MaskNet.run(k,c,60,40,[[.5,.5]]);return[!!r,MaskNet.why]},k);
+ok((await seek('object'))[0],'a smart mask loads its network');
 srv.close();srv.closeAllConnections();await ctx.setOffline(true);
 await pg.reload().catch(()=>{});ok(await pg.waitForFunction('ready',null,{timeout:8000}).then(()=>true,()=>false),'opens without internet');
+ok(await pg.evaluate(()=>typeof Masks==='object'),'with masks');const a=await seek('object'),b=await seek('sky');
+ok(a[0],'a smart mask that was used once works without internet too',a);ok(!b[0]&&/fetch|load|network/i.test(b[1])&&!/JSON/.test(b[1]),'one that was never used says that it could not be loaded',b);
 await br.close();console.log(bad?bad+' failed':'All passed');process.exit(bad?1:0);

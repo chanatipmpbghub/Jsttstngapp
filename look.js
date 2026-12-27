@@ -5,6 +5,7 @@
    Detail   sp sharpening 0..150, sR its radius .5..3, sD detail, sM masking 0..100; nr noise, nc color noise 0..100
    Mix      h0..h7, s0..s7, l0..l7: hue, saturation, luminance of red orange yellow green aqua blue purple magenta, -100..100
    Grade    g1h g1s g1l (shadows), g2. (midtones), g3. (highlights): hue 0..360, strength 0..100, brightness -100..100; gb blending 0..100, gB balance -100..100
+   Masks    ms: see mask.js. hu, a turn of all hues, -100..100 for half a circle, belongs only to them, as in Lightroom
    Curves   cu (all), cr cg cb: lists of points [x,y], 0..1
 
    How it keeps detail: Highlights, Shadows, Clarity and Dehaze do not look at each pixel alone. An edge-aware "base" picture (guided filter) says how bright
@@ -14,12 +15,13 @@
    A tone curve goes on the strongest and weakest channel, the middle one keeps its place between them, so hues stay (op()). Order: Dehaze, white balance, Vibrance, Saturation, mixer,
    Shadows and Highlights, Exposure, the tone tools, curves, color grading. */
 const LOOK_DEF={gb:50,gz:25,go:50,sR:1,sD:25},LOOK_CURVES=['cu','cr','cg','cb'];
-const LOOK_FX=['ex','co','hi','sh','wh','bl','te','ti','vi','sa','tx','cl','dh','vg','gr','sp','nr','nc',...[..."hsl"].flatMap(c=>[0,1,2,3,4,5,6,7].map(i=>c+i)),'g1s','g2s','g3s','g1l','g2l','g3l'];
+const LOOK_FX=['ex','co','hi','sh','wh','bl','te','ti','vi','sa','hu','tx','cl','dh','vg','gr','sp','nr','nc',...[..."hsl"].flatMap(c=>[0,1,2,3,4,5,6,7].map(i=>c+i)),'g1s','g2s','g3s','g1l','g2l','g3l'];
 const LOOK_KEYS=[...LOOK_FX,'gz','go','sR','sD','sM','gb','gB','g1h','g2h','g3h'];
 const lookVal=(k,n)=>k&&k[n]!=null?k[n]:LOOK_DEF[n]||0;
 const curveOn=p=>!!p&&p.some(([x,y])=>Math.abs(x-y)>.002);
-const lookOn=k=>!!k&&(LOOK_FX.some(n=>k[n])||LOOK_CURVES.some(n=>curveOn(k[n])));
-const lookKey=k=>LOOK_KEYS.map(n=>lookVal(k,n)).join()+LOOK_CURVES.map(n=>k&&curveOn(k[n])?JSON.stringify(k[n]):'').join('|');
+const masked=k=>typeof Masks!=='undefined'&&k&&k.ms?Masks.key(k.ms):'';   // masks (mask.js): '' when none counts
+const lookOn=k=>!!k&&(LOOK_FX.some(n=>k[n])||LOOK_CURVES.some(n=>curveOn(k[n]))||!!masked(k));
+const lookKey=k=>LOOK_KEYS.map(n=>lookVal(k,n)).join()+LOOK_CURVES.map(n=>k&&curveOn(k[n])?JSON.stringify(k[n]):'').join('|')+masked(k);
 // curves through points: the way Lightroom draws them (a natural cubic spline), and one that never swings beyond its points (for the tables)
 function spline(x,y){
   const n=x.length,m=Array(n).fill(0),c=Array(n).fill(0),h=i=>Math.max(1e-6,x[i+1]-x[i]);
@@ -110,7 +112,7 @@ const Look=(()=>{
   const VS='#version 300 es\nin vec2 p;out vec2 t;void main(){t=p*.5+.5;t.y=1.-t.y;gl_Position=vec4(p,0,1);}';
   const FS=`#version 300 es
 precision highp float;
-uniform sampler2D img,ab,lut,cf,hs,mt,hz,tf,tg;uniform mat3 wbm;uniform vec3 fr[2];uniform vec3 ar;uniform vec2 kt;uniform float ex,vi,sa,tx,cl,dh,gr,gz,go,sp,sM,nr,nc,rel,per,seed,ct,st,ker[5];uniform vec2 px;uniform vec3 gs;uniform vec4 part;uniform vec3 air;uniform bool softOn,sceneOn,wbOn,mixOn,areaOn,gainOn,edgeOn,hazeOn,toneOn,curveOn,chanOn;in vec2 t;out vec4 o;
+uniform sampler2D img,ab,lut,cf,hs,mt,hz,tf,tg;uniform mat3 wbm;uniform vec3 fr[2];uniform vec3 ar;uniform vec2 kt;uniform highp sampler2DArray ms;uniform int mn;uniform float mG[16],mS[16];uniform float ex,vi,sa,hu,tx,cl,dh,gr,gz,go,sp,sM,nr,nc,rel,per,seed,ct,st,ker[5];uniform vec2 px;uniform vec3 gs;uniform vec4 part;uniform vec3 air;uniform bool softOn,sceneOn,wbOn,mixOn,areaOn,gainOn,edgeOn,hazeOn,toneOn,curveOn,chanOn;in vec2 t;out vec4 o;
 const vec3 W=vec3(.2126,.7152,.0722),Y6=vec3(.299,.587,.114);const float PI=3.14159265;
 vec3 lin(vec3 c){return mix(c/12.92,pow((max(c,0.)+.055)/1.055,vec3(2.4)),step(.04045,c));}
 vec3 enc(vec3 c){return mix(c*12.92,1.055*pow(max(c,1e-6),vec3(1./2.4))-.055,step(.0031308,c));}
@@ -183,9 +185,16 @@ vec3 clear(vec3 c,float q){float y=max(up(luma(c)),.012),y1=max(0.,y+q);vec3 p=P
   return RGB*pow(max(mix(pow(max(x,0.),vec3(1./2.2)),pow(max(p,0.),vec3(1./2.2))+q,.3),0.),vec3(2.2));}
 // Clarity above 0 works on the light of the scene, on a scale u where equal steps look about equal (CU in the script part). e: factor and offset of the area. Returns how much the brightness v changes
 float clar(vec2 e,float v){float x=clamp(v,0.,1.),u=pow(x,.6096)*pow(1.229-pow(x,4.243),-.3058)/1.5693;return row(u+cl*(e.x*u+e.y+ct*row(u,1.).a),1.).b-x;}
+/* Masks: the picture is worked out for some steps of each mask (its settings at 0, a third, two thirds, all of them ...) and every point mixes the steps next to its own value. mS: how many steps a mask has, mG: the one drawn now.
+   The steps are drawn over each other in the order of their numbers, so each needs the share it has of all that was drawn so far. Returns 0 where this step has nothing to do */
+float share(vec2 T){float w=1.,c=0.;
+  for(int i=0;i<mn;i++){float x=texture(ms,vec3(T,float(i))).r*mS[i],g=min(floor(x),mS[i]-1.),f=x-g,d=mG[i]-g;c+=w*(d<.5?0.:d<1.5?1.-f:1.);w*=d<-.5||d>1.5?0.:d<.5?1.-f:f;}
+  return w<=0.?0.:w/(c+w);}
 void main(){
-  vec4 s=textureLod(img,t,0.);vec3 g=s.rgb;vec2 T=part.xy+t*part.zw;vec4 k=texture(ab,T);
+  vec2 T=part.xy+t*part.zw;float A0=0.;if(mn>0){A0=share(T);if(A0<=0.)discard;}
+  vec4 s=textureLod(img,t,0.);vec3 g=s.rgb;vec4 k=texture(ab,T);
   if(nr>0.||nc>0.)g=calm(g);
+  if(sp<0.)g=mix(g,blur(3.2*rel),min(1.,-sp));   // Sharpness of a mask below 0 blurs
   if(softOn){vec3 w=blur(9.*rel),e=abs(g-w);g=mix(w,g,smoothstep(.8,2.6,255.*top(e)));}   // a photo knows only 256 steps per channel. Strong color tools would show them as rings in a sky, so where nothing else happens the steps are smoothed first
   float v0=up(luma(lin(g))),b=clamp(k.x*v0+k.y,0.,1.),q;
   // Sharpening and Clarity above 0 work on the brightness
@@ -214,6 +223,7 @@ void main(){
     if(vi!=0.)q=vivid(q);
     if(sa!=0.){float Y=dot(q,vec3(.3005,.698,.0015));q=max(Y+(1.+sa)*(q-Y),1e-6);}
     if(mixOn)q=mixer(q);
+    if(hu!=0.){float M=top(q),m=low(q);q=rgb(mod(hueOf(q,M,m)+3.*hu,6.),clamp(1.-m/M,0.,.9999),M);}
     if(areaOn){vec4 u=texture(hs,T);e=row((mix(u.x*L+u.y,L,-.236)+ar.x+6.)/11.,5.).r*(1.-.17*clamp(-5.-L,0.,3.));float w=row((mix(u.z*L+u.w,L,.024)+ar.y+6.)/11.,5.).g;e+=min(w,max(0.,(ar.z-L)*.839));}   // Shadows and Highlights: more or less light for a whole area, by how bright it is compared with the photo. Almost black points follow less
     if(gainOn)e+=row((log2(dot(q,A))+e+9.)/12.75,1.).g;   // Whites below 0 and Blacks above
     q*=exp2(e);
@@ -227,7 +237,7 @@ void main(){
   c=enc(clamp(c,0.,1.));
   if(gr>0.)c+=gr*(gs.z>0.?sqrt(gs.z)*dots():0.)+gr*(gs.z<1.?sqrt(1.-gs.z)*film():0.)+(1.-gs.z)*gr*gr*max(0.,1.-4.*gz)*mix(.157,.067,min(1.,2.*go))*(1.-c/.745)*smoothstep(0.,.07,c);   // very fine grain is so strong that it can't go below black: dark areas get lighter
   // a trace of noise against banding in skies
-  c+=(hash(gl_FragCoord.xy)-.5)/255.;o=vec4(clamp(c,0.,1.)*s.a,s.a);
+  c+=(hash(gl_FragCoord.xy)-.5)/255.;o=vec4(clamp(c,0.,1.)*s.a,mn>0?A0:s.a);
 }`;
   // Grain above Size 25 softens the photo as well: one direction at a time. dir: one point, s: how wide
   const VB='#version 300 es\nin vec2 p;out vec2 t;void main(){t=p*.5+.5;gl_Position=vec4(p,0,1);}',FB=`#version 300 es
@@ -236,22 +246,22 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
   let main=null,softP=null,softU={},softT=null,fb=null;
   function soften(img,w,h,s){
     if(!softT||softT.w!==w||softT.h!==h){if(softT)softT.t.forEach(q=>gl.deleteTexture(q));softT={w,h,t:[tex(),tex(1)]};softT.t.forEach(q=>{gl.bindTexture(gl.TEXTURE_2D,q);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)})}
-    gl.useProgram(softP);gl.uniform1f(softU.s,s);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+    gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.useProgram(softP);gl.uniform1f(softU.s,s);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
     [img,softT.t[0]].forEach((q,i)=>{gl.bindTexture(gl.TEXTURE_2D,q);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,softT.t[i],0);gl.uniform2f(softU.dir,i?0:1/w,i?1/h:0);gl.drawArrays(gl.TRIANGLES,0,3)});
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(main);gl.bindTexture(gl.TEXTURE_2D,softT.t[1]);gl.generateMipmap(gl.TEXTURE_2D);
   }
-  const F1=['ex','vi','sa','tx','cl','dh','gr','gz','go','sp','sM','nr','nc'];
-  let cv=null,gl=null,U={},bad=false,max=4096,lutT=null,lutK='',liveT=null,claT=null,claK=null,areT=null,areK=null,hazT=null,hazK=null,texT=null,texK=null,held=[];
+  const F1=['ex','vi','sa','hu','tx','cl','dh','gr','gz','go','sp','sM','nr','nc'];
+  let cv=null,gl=null,U={},bad=false,max=4096,liveT=null,claT=null,claK=null,areT=null,areK=null,hazT=null,hazK=null,texT=null,texK=null,held=[],masT=null;
   const tex=mip=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const q of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,q,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);return t};
   function start(){
     if(gl&&!gl.isContextLost())return true;if(bad)return false;
-    cv=document.createElement('canvas');gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false});lutT=liveT=softT=claT=claK=areT=areK=hazT=hazK=texT=texK=null;lutK='';held=[];if(!gl){bad=true;return false}
+    cv=document.createElement('canvas');gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false});liveT=softT=claT=claK=areT=areK=hazT=hazK=texT=texK=masT=null;held=[];luts.clear();if(!gl){bad=true;return false}
     const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
     try{
       const prog=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p};
       softP=prog(VB,FB);['dir','s'].forEach(n=>softU[n]=gl.getUniformLocation(softP,n));fb=gl.createFramebuffer();const p=main=prog(VS,FS);gl.useProgram(p);
       gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-      U={};['img','ab','lut','cf','rel','per','st','ker','seed','ct','px','gs','part','air','wbm','ar','kt','hs','mt','softOn','sceneOn','wbOn','mixOn','areaOn','gainOn','edgeOn','hazeOn','hz','tf','tg','fr','toneOn','curveOn','chanOn',...F1].forEach(n=>U[n]=gl.getUniformLocation(p,n));gl.uniform1i(U.img,0);gl.uniform1i(U.ab,1);gl.uniform1i(U.lut,2);gl.uniform1i(U.cf,3);gl.uniform1i(U.hs,4);gl.uniform1i(U.mt,5);gl.uniform1i(U.tf,7);gl.uniform1i(U.tg,8);gl.uniform1i(U.hz,6);
+      U={};['img','ab','lut','cf','rel','per','st','ker','seed','ct','px','gs','part','air','wbm','ar','kt','hs','mt','softOn','sceneOn','wbOn','mixOn','areaOn','gainOn','edgeOn','hazeOn','hz','tf','tg','fr','toneOn','curveOn','chanOn','ms','mn','mG','mS',...F1].forEach(n=>U[n]=gl.getUniformLocation(p,n));gl.uniform1i(U.img,0);gl.uniform1i(U.ab,1);gl.uniform1i(U.lut,2);gl.uniform1i(U.cf,3);gl.uniform1i(U.hs,4);gl.uniform1i(U.mt,5);gl.uniform1i(U.tf,7);gl.uniform1i(U.tg,8);gl.uniform1i(U.hz,6);gl.uniform1i(U.ms,9);
       gl.activeTexture(gl.TEXTURE5);tex();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,16,48,0,gl.RGBA,gl.FLOAT,TILES);max=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE));
     }catch(e){console.error(e);bad=true;gl=null;return false}
     return true;
@@ -426,35 +436,38 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     return{a,b,W,H,N};
   }
   const bases=new WeakMap();
-  /* src: image, video or canvas. key: object the base is remembered for (null: work it out each time). Returns a new canvas of size w x h, or null when this device can't do it.
-     live: an object kept per video. The result is then the shared drawing surface, to be copied right away.
-     den: a copy without noise (denoise.js), mixed in by Noise reduction and Color noise. src.big: the photo's own size, when src is a small copy
-     part: src is only this part of the photo {x,y,w,h: 0..1, src: the whole photo}. It comes out as it would look within the whole
-     frame: for the vignette, where a point x,y (0..1) of the photo is in its frame: [a,b,c,d,e,f], a*x+b*y+c is -1 at the left edge and 1 at the right one, d*x+e*y+f the same from top to bottom. Without it the photo is its own frame */
-  function run(src,key,w,h,look,live,den,part,frame){
-    if(!start())return null;const k=Math.min(1,max/Math.max(w,h));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k));
-    // 50 does 72 % of what 100 does, as in Lightroom. Colored noise goes completely.
-    const nv=den?lookVal(look,'nr')/100:0,nr=nv*(1.88-.88*nv),nc=den?Math.max(nr,Math.min(1,1.6*nv),lookVal(look,'nc')/100):0,dk=den?nr+'/'+nc:'',P=part||{x:0,y:0,w:1,h:1},full=Math.max(w/P.w,h/P.h),now=held.find(q=>key&&!part&&q.key===key&&q.src===src&&q.w===w&&q.h===h&&q.dk===dk);let img=now&&now.img,ab=now&&now.ab,sta=now&&now.st,b=now&&now.b;
-    if(!now){
-      let c=live&&live.c;if(!c||c.width!==w||c.height!==h){c=document.createElement('canvas');c.width=w;c.height=h;if(live)live.c=c}
-      const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);   // also applies the photo's rotation and colour profile
-      if(den){   // everything after this works with the cleaned picture, also Sharpening
-        x.globalCompositeOperation='source-atop';if(nr){x.globalAlpha=nr;x.drawImage(den,0,0,w,h)}if(nc>nr){x.globalCompositeOperation='color';x.globalAlpha=(nc-nr)/(1-nr);x.drawImage(den,0,0,w,h)}
-      }
-      b=key&&bases.get(key);if(!b){const q=part?part.src:c;b=base(q,q.naturalWidth||q.width,q.naturalHeight||q.height,live?128:256);if(key)bases.set(key,b)}sta=b.st;
-      if(live){const a=live.st||b.st;sta=live.st={};for(const i in a)sta[i]=a[i]+(b.st[i]-a[i])*.08}   // brightness of the whole may only drift slowly, or a video would flicker
-      gl.activeTexture(gl.TEXTURE0);if(live){img=(liveT=liveT||[tex(1),tex()])[0];gl.bindTexture(gl.TEXTURE_2D,img)}else img=tex(1);
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
-      gl.activeTexture(gl.TEXTURE1);if(live){ab=liveT[1];gl.bindTexture(gl.TEXTURE_2D,ab)}else ab=tex();
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,b.W,b.H,0,gl.RGBA,gl.FLOAT,b.o);
-      if(!live)c.width=0;
-      if(key&&!live&&!part&&w*h<3e6){if(den)held=held.filter(q=>{if(q.key!==key||!q.dk||q.w!==w)return true;gl.deleteTexture(q.img);gl.deleteTexture(q.ab)});held.push({key,src,w,h,dk,img,ab,st:sta,b});if(held.length>4){const q=held.shift();gl.deleteTexture(q.img);gl.deleteTexture(q.ab)}}   // while a slider moves only the last step below is repeated
-      else if(!live)key=null;
+  // 50 does 72 % of what 100 does, as in Lightroom. Colored noise goes completely.
+  function noise(look,den){const nv=den?Math.max(0,lookVal(look,'nr'))/100:0,nr=nv*(1.88-.88*nv),nc=den?Math.max(nr,Math.min(1,1.6*nv),lookVal(look,'nc')/100):0;return{nr,nc,dk:den?nr+'/'+nc:''}}
+  // the picture as it goes to the graphics chip, and the brightness of its areas. mine: nobody keeps it, so it has to be deleted after use
+  function load({src,key,w,h,live,den,part,pics},look){
+    const{nr,nc,dk}=noise(look,den),now=held.find(q=>key&&!part&&q.key===key&&q.src===src&&q.w===w&&q.h===h&&q.dk===dk);if(now)return now;let img,ab,sta,b;
+    let c=live&&live.c;if(!c||c.width!==w||c.height!==h){c=document.createElement('canvas');c.width=w;c.height=h;if(live)live.c=c}
+    const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);   // also applies the photo's rotation and colour profile
+    if(den){   // everything after this works with the cleaned picture, also Sharpening
+      x.globalCompositeOperation='source-atop';if(nr){x.globalAlpha=nr;x.drawImage(den,0,0,w,h)}if(nc>nr){x.globalCompositeOperation='color';x.globalAlpha=(nc-nr)/(1-nr);x.drawImage(den,0,0,w,h)}
     }
-    if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;gl.viewport(0,0,w,h);
+    b=key&&bases.get(key);if(!b){const q=part?part.src:c;b=base(q,q.naturalWidth||q.width,q.naturalHeight||q.height,live?128:256);if(key)bases.set(key,b)}sta=b.st;
+    if(live){const a=live.st||b.st;sta=live.st={};for(const i in a)sta[i]=a[i]+(b.st[i]-a[i])*.08}   // brightness of the whole may only drift slowly, or a video would flicker
+    gl.activeTexture(gl.TEXTURE0);if(live){img=(liveT=liveT||[tex(1),tex()])[0];gl.bindTexture(gl.TEXTURE_2D,img)}else img=tex(1);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
+    gl.activeTexture(gl.TEXTURE1);if(live){ab=liveT[1];gl.bindTexture(gl.TEXTURE_2D,ab)}else ab=tex();
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,b.W,b.H,0,gl.RGBA,gl.FLOAT,b.o);
+    if(!live)c.width=0;
+    const q={key,src,w,h,dk,img,ab,st:sta,b,mine:!live};
+    if(key&&!live&&!part&&w*h<3e6){const used=[...pics.values()],out=o=>{gl.deleteTexture(o.img);gl.deleteTexture(o.ab)};if(den)held=held.filter(q=>{if(q.key!==key||!q.dk||q.w!==w||used.includes(q))return true;out(q)});q.mine=false;held.push(q);while(held.length>5){const i=held.findIndex(o=>o!==q&&!used.includes(o));if(i<0)break;out(held.splice(i,1)[0])}}   // while a slider moves only the last step below is repeated
+    return q;
+  }
+  const luts=new Map();   // the tables of the last looks
+  function lutOf(k,look,sta){
+    let t=luts.get(k);if(t){luts.delete(k);luts.set(k,t);gl.bindTexture(gl.TEXTURE_2D,t);return}
+    if(luts.size>=48){const o=luts.keys().next().value;t=luts.get(o);luts.delete(o);gl.bindTexture(gl.TEXTURE_2D,t)}else t=tex();
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,1024,8,0,gl.RGBA,gl.FLOAT,table(look,sta));luts.set(k,t);
+  }
+  // draws the picture q with one look
+  function shot({src,w,h,live,den,part,frame,P,full},look,q){
+    const{img,ab,st:sta,b}=q;
     const v=n=>look[n]||0,any=l=>l.some(n=>look[n]),chan=LOOK_CURVES.slice(1).some(n=>curveOn(look[n]))||any(['g1s','g2s','g3s','g1l','g2l','g3l']),mix=[..."hsl"].flatMap(c=>[0,1,2,3,4,5,6,7].map(i=>c+i)),area=v('hi')||v('sh'),W=v('te')||v('ti'),tone=v('co')||v('wh')>0||v('bl')<0,gain=v('wh')<0||v('bl')>0;
-    gl.activeTexture(gl.TEXTURE2);const lk=['ex','co','hi','sh','wh','bl','vg','dh',...mix,...LOOK_KEYS.filter(n=>/^g[123B]/.test(n))].map(v).join()+lookVal(look,'gb')+Object.values(sta).map(v=>v.toFixed(3))+JSON.stringify(LOOK_CURVES.map(n=>look[n]||0));if(!lutT)lutT=tex();gl.bindTexture(gl.TEXTURE_2D,lutT);
-    if(lk!==lutK){lutK=lk;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,1024,8,0,gl.RGBA,gl.FLOAT,table(look,sta))}
+    gl.activeTexture(gl.TEXTURE2);const lk=['ex','co','hi','sh','wh','bl','vg','dh',...mix,...LOOK_KEYS.filter(n=>/^g[123B]/.test(n))].map(v).join()+lookVal(look,'gb')+Object.values(sta).map(v=>v.toFixed(3))+JSON.stringify(LOOK_CURVES.map(n=>look[n]||0));lutOf(lk,look,sta);
     if(area){gl.activeTexture(gl.TEXTURE4);if(!areT)areT=tex();else gl.bindTexture(gl.TEXTURE_2D,areT);const q=b.ar=b.ar||areas(b),m=fit(LF,255*sta.g);if(areK!==q){areK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}gl.uniform3f(U.ar,-Math.max(-1.3,sta.m),.269-m,3.461)}
     if(v('dh')){gl.activeTexture(gl.TEXTURE6);if(!hazT)hazT=tex();else gl.bindTexture(gl.TEXTURE_2D,hazT);const q=b.hz=b.hz||haze(bright(part?part.src:src,live?160:400));if(hazK!==q){hazK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}
       let a=q.air;if(live)a=live.air=live.air?live.air.map((v,i)=>v+(a[i]-v)*.08):a;gl.uniform3fv(U.air,a)}   // the color of the haze may only drift slowly as well
@@ -465,11 +478,57 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     F1.forEach(n=>gl.uniform1f(U[n],den&&(n==='nr'||n==='nc')?0:lookVal(look,n)/(n==='ex'?1:100)));
     const O=src.big||long(part?part.src:src),per=Math.min(1,full/O);gl.uniform1f(U.per,per);{const T=(.377+.02345*lookVal(look,'gz'))*O/6240;gl.uniform3f(U.gs,full/O,O/6240,live?0:(1-sm(1900,3500,O))*(1-sm(.3,.45,T)))}   // videos keep the calm grain
     if(look.sp>0){const q=keen(look.sp/100,lookVal(look,'sR'),lookVal(look,'sD')/100,per);gl.uniform1fv(U.ker,q.k);gl.uniform1f(U.st,q.st)}if(W)gl.uniformMatrix3fv(U.wbm,false,white(v('te'),v('ti')));
-    const mixOn=any(mix),soft=mixOn||W||v('vi')||v('sa'),on=(n,q)=>gl.uniform1i(U[n],q?1:0);on('wbOn',W);on('mixOn',mixOn);on('softOn',soft||v('dh'));on('areaOn',area);on('gainOn',gain);on('edgeOn',v('vg'));on('hazeOn',v('dh'));on('sceneOn',soft||area||gain||v('vg')||v('dh')||v('tx')||look.cl<0);if(v('vg'))gl.uniform3fv(U.fr,frame||[2,0,-1,0,2,-1]);on('toneOn',tone);on('curveOn',curveOn(look.cu));on('chanOn',chan);
+    const mixOn=any(mix),soft=mixOn||W||v('vi')||v('sa')||v('hu'),on=(n,q)=>gl.uniform1i(U[n],q?1:0);on('wbOn',W);on('mixOn',mixOn);on('softOn',soft||v('dh'));on('areaOn',area);on('gainOn',gain);on('edgeOn',v('vg'));on('hazeOn',v('dh'));on('sceneOn',soft||area||gain||v('vg')||v('dh')||v('tx')||look.cl<0);if(v('vg'))gl.uniform3fv(U.fr,frame||[2,0,-1,0,2,-1]);on('toneOn',tone);on('curveOn',curveOn(look.cu));on('chanOn',chan);
     const K=v('co')?v('wh')>0||v('bl')<0?[.35,.25]:[.25,.5]:[.45,0];gl.uniform2fv(U.kt,K);
     gl.uniform2f(U.px,1/w,1/h);gl.uniform4f(U.part,P.x,P.y,P.w,P.h);gl.uniform1f(U.rel,full/1400);gl.uniform1f(U.seed,live?(live.n=((live.n||0)+37)%997):0);
     const so=11.9*Math.pow(lookVal(look,'gr')/100,1.7)*Math.max(0,lookVal(look,'gz')-25)/75*full/6240;if(so>.25){gl.activeTexture(gl.TEXTURE0);soften(img,w,h,so)}
-    gl.drawArrays(gl.TRIANGLES,0,3);if(!now&&!live&&!key){gl.deleteTexture(img);gl.deleteTexture(ab)}if(gl.isContextLost())return null;if(live)return cv;
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  // How many steps a mask needs, so that straight mixing between them can't be told from the real thing
+  const often=k=>Math.max(1,Math.ceil(Math.abs(k.ex||0)*2),Math.ceil(Math.abs(k.hu||0)/12),...['tx','cl','te','ti'].map(n=>Math.ceil(Math.abs(k[n]||0)/25)),...['co','hi','sh','wh','bl','sa','dh','nr','sp'].map(n=>Math.ceil(Math.abs(k[n]||0)/50)));
+  const RANGE={ex:[-9,9],sp:[-100,150],nr:[0,100]};
+  function sum(look,masks,node,steps){const o={...look,ms:null};masks.forEach((m,i)=>{if(node[i])for(const k of MASK_KEYS)if(m.look[k])o[k]=(o[k]||0)+m.look[k]*node[i]/steps[i]});for(const k of MASK_KEYS)if(o[k]){const[a,b]=RANGE[k]||[-100,100];o[k]=Math.max(a,Math.min(b,o[k]))}return o}
+  /* Which steps occur, and where. A mask is looked at in 40 x 40 fields: its lowest and highest value there (and one point around it, as the chip mixes neighbors) say which steps can be needed */
+  const GRID=40;
+  function fields(r){
+    if(r.lo)return r;const lo=r.lo=new Uint8Array(GRID*GRID).fill(255),hi=r.hi=new Uint8Array(GRID*GRID),X=Uint8Array.from({length:r.w},(_,x)=>x*GRID/r.w|0);
+    for(let y=0,i=0;y<r.h;y++){const f=(y*GRID/r.h|0)*GRID;for(let x=0;x<r.w;x++,i++){const v=r.a[i],j=f+X[x];if(v<lo[j])lo[j]=v;if(v>hi[j])hi[j]=v}}
+    const l=lo.slice(),h=hi.slice();for(let y=0;y<GRID;y++)for(let x=0;x<GRID;x++)for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const a=x+u,b=y+v;if(a<0||b<0||a>=GRID||b>=GRID)continue;const j=y*GRID+x,k=b*GRID+a;if(l[k]<lo[j])lo[j]=l[k];if(h[k]>hi[j])hi[j]=h[k]}
+    return r;
+  }
+  function plan(masks,P,steps){
+    const all=new Map(),n=masks.length,least=steps.every(s=>s<2),F=masks.map(m=>fields(m.r)),e=1e-6,x0=Math.max(0,Math.floor(P.x*GRID+e)),x1=Math.min(GRID,Math.ceil((P.x+P.w)*GRID-e)),y0=Math.max(0,Math.floor(P.y*GRID+e)),y1=Math.min(GRID,Math.ceil((P.y+P.h)*GRID-e));
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+      const j=y*GRID+x,a=F.map((r,i)=>Math.min(steps[i]-1,Math.floor(r.lo[j]/255*steps[i]))),b=F.map((r,i)=>Math.max(r.lo[j]===255?steps[i]:0,Math.ceil(r.hi[j]/255*steps[i])));F.forEach((r,i)=>{if(r.lo[j]===255)a[i]=steps[i]});if(b.every(v=>!v))continue;
+      let l=[[]];for(let i=0;i<n;i++){const o=[];for(const q of l)for(let v=a[i];v<=b[i];v++)o.push([...q,v]);l=o;if(l.length>300&&!least)return null}
+      for(const q of l){const k=q.map(v=>String.fromCharCode(65+v)).join(''),o=all.get(k);if(!o)all.set(k,{q,x0:x,y0:y,x1:x+1,y1:y+1});else{o.x0=Math.min(o.x0,x);o.x1=Math.max(o.x1,x+1);o.y1=y+1}}}
+    if(all.size>70&&!least)return null;return[...all].sort((a,b)=>a[0]<b[0]?-1:1).map(a=>a[1]).filter(o=>o.q.some(v=>v));   // step 0 of all of them is the picture itself, which is there already
+  }
+  function layers(env,look,masks,pic){
+    const{w,h,P}=env,R=masks.map(m=>m.r),{w:W,h:H}=R[0],n=masks.length;let steps=masks.map(m=>often(m.look)),l=plan(masks,P,steps);while(!l){steps=steps.map(s=>Math.ceil(s/2));l=plan(masks,P,steps)}if(!l.length)return;
+    gl.activeTexture(gl.TEXTURE9);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+    if(!masT||masT.w!==W||masT.h!==H||masT.n<n){if(masT)gl.deleteTexture(masT.t);masT={w:W,h:H,n:Math.ceil(n/2)*2,r:[],t:gl.createTexture()};gl.bindTexture(gl.TEXTURE_2D_ARRAY,masT.t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,1,gl.R8,W,H,masT.n);
+      for(const q of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D_ARRAY,q,gl.CLAMP_TO_EDGE);for(const q of[gl.TEXTURE_MAG_FILTER,gl.TEXTURE_MIN_FILTER])gl.texParameteri(gl.TEXTURE_2D_ARRAY,q,gl.LINEAR)}else gl.bindTexture(gl.TEXTURE_2D_ARRAY,masT.t);
+    R.forEach((r,i)=>{if(masT.r[i]===r)return;masT.r[i]=r;gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,i,W,H,1,gl.RED,gl.UNSIGNED_BYTE,r.a)});gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
+    for(const o of l){
+      const k=sum(look,masks,o.q,steps),q=pic(k),a=(v,p,s,n)=>Math.max(0,Math.min(n,Math.round((v/GRID-p)/s*n))),x0=a(o.x0,P.x,P.w,w),x1=a(o.x1,P.x,P.w,w),y0=a(o.y0,P.y,P.h,h),y1=a(o.y1,P.y,P.h,h);if(x1<=x0||y1<=y0)continue;
+      gl.uniform1i(U.mn,n);gl.uniform1fv(U.mG,Float32Array.from(o.q));gl.uniform1fv(U.mS,Float32Array.from(steps));
+      gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);gl.enable(gl.SCISSOR_TEST);gl.scissor(x0,h-y1,x1-x0,y1-y0);shot(env,k,q);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST)}
+    gl.uniform1i(U.mn,0);
+  }
+  /* src: image, video or canvas. key: object the base is remembered for (null: work it out each time). Returns a new canvas of size w x h, or null when this device can't do it.
+     live: an object kept per video. The result is then the shared drawing surface, to be copied right away.
+     den: a copy without noise (denoise.js), mixed in by Noise reduction and Color noise. src.big: the photo's own size, when src is a small copy
+     part: src is only this part of the photo {x,y,w,h: 0..1, src: the whole photo}. It comes out as it would look within the whole
+     frame: for the vignette, where a point x,y (0..1) of the photo is in its frame: [a,b,c,d,e,f], a*x+b*y+c is -1 at the left edge and 1 at the right one, d*x+e*y+f the same from top to bottom. Without it the photo is its own frame */
+  /* masks: what Masks.get() says about look.ms. Lightroom works with the settings of every point: those of the photo plus, for each mask, its settings times how much the point is selected. Here the picture is drawn for
+     some steps of that (plan()) and share() in the shader mixes the two nearest. Exposure gets a step for every half stop, so nothing between them can be seen */
+  function run(src,key,w,h,look,live,den,part,frame,masks){
+    if(!start())return null;const k=Math.min(1,max/Math.max(w,h));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k));
+    const P=part||{x:0,y:0,w:1,h:1},full=Math.max(w/P.w,h/P.h);if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;gl.viewport(0,0,w,h);
+    const env={src,key,w,h,live,den,part,frame,P,full,pics:new Map()},pics=env.pics,pic=k=>{const dk=noise(k,den).dk;let q=pics.get(dk);if(!q)pics.set(dk,q=load(env,k));return q};   // the photo with as much Noise reduction as wanted
+    gl.uniform1i(U.mn,0);shot(env,look,pic(look));if(masks&&masks.length)layers(env,look,masks.slice(0,16),pic);
+    pics.forEach(q=>{if(q.mine){gl.deleteTexture(q.img);gl.deleteTexture(q.ab)}});if(gl.isContextLost())return null;if(live)return cv;
     const o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').drawImage(cv,0,0);return o;
   }
   // Starting point like Lightroom's Auto: from the brightness distribution of a small copy of the picture

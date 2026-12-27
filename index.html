@@ -33,6 +33,7 @@
     <div id="fBtns"></div><div id="sBtns"></div><button class="zc" id="addS" aria-label="Add slide" hidden><span data-ic="plus"></span></button>
     <div id="zoomCtl"><button class="zc" id="zOut" aria-label="Zoom out"><span data-ic="minus"></span></button><button class="zc" id="zIn" aria-label="Zoom in"><span data-ic="plus"></span></button><button class="zc" id="zFit" aria-label="Fit to screen"><span data-ic="frame"></span></button></div>
     <div id="empty"><div>Tap <b>Add</b> to choose photos or videos<span class="padTip">or drag them in from the Photos app</span></div></div>
+    <div id="mkSide" role="group" aria-label="Brush" hidden></div>
     <div id="msg" role="status" aria-live="polite" hidden></div>
   </div>
   <div id="ctx">
@@ -135,7 +136,7 @@
     </div>
     <div data-s="edit">
       <p class="note" id="noLook">Select a photo or video first.</p>
-      <div id="eTabs" role="tablist"><button role="tab" data-tab="video">Video</button><button role="tab" data-tab="light">Light</button><button role="tab" data-tab="color">Color</button><button role="tab" data-tab="fx">Effects</button></div>
+      <div id="eTabs" role="tablist"><button role="tab" data-tab="video">Video</button><button role="tab" data-tab="light">Light</button><button role="tab" data-tab="color">Color</button><button role="tab" data-tab="fx">Effects</button><button role="tab" data-tab="mask">Mask</button></div>
       <div id="trimCtl">
         <div class="row"><button class="b pri" id="tPlay">Play this part</button><span class="note" id="trimSum" style="margin:0"></span></div>
         <div id="film" class="film"><canvas width="640" height="80"></canvas><div id="filmWin"></div><div id="filmHead" class="fHead"></div></div>
@@ -197,6 +198,22 @@
         </div>
         <p class="note" id="lTip">Double-tap a slider to reset it. Move your finger up or down while dragging for very small changes. Tap beside the knob for one step.</p>
       </div>
+      <div id="maskCtl" hidden>
+        <div id="mkTop"><h3 id="mkTitle"></h3><button class="b" id="mkBack">Cancel</button></div>
+        <div id="mkObj" hidden><div class="seg" id="mkHow" role="group" aria-label="How to select an object"><button data-v="brush">Brush Select</button><button data-v="box">Rectangle Select</button></div><p class="note" id="mkTip"></p></div>
+        <div id="mkTools"></div>
+        <div id="mkBody" hidden>
+          <div id="mkHead"><button class="b" id="mkNew">Create new mask</button><button class="b" id="mkShow" aria-pressed="false">Show overlay</button></div>
+          <div id="mkList"></div>
+          <div id="mkPart"><div id="mkLumB"><div class="mkLh"><span>Brightness</span><span class="v" id="mkLumV"></span></div><div id="mkLum" role="group" aria-label="Brightness from dark to bright"><b></b><i class="s"></i><i></i><i></i><i class="s"></i></div></div><div id="mkCols"></div></div>
+          <div id="mkSet" data-g="mask">
+            <div data-dd="mkL" data-n="Light"><div id="mkLS"></div></div>
+            <div data-dd="mkK" data-n="Color"><div id="mkKS"></div></div>
+            <div data-dd="mkF" data-n="Effects"><div id="mkFS"></div></div>
+            <div data-dd="mkD" data-n="Detail"><div id="mkDS"></div><p class="note" id="mkNr" hidden></p></div>
+          </div>
+        </div>
+      </div>
       <div class="row" id="lookBtns"><button class="b pri" id="lAuto">Auto</button><button class="b" id="lBefore">Hold for original</button><button class="b" id="lReset">Reset all</button><button class="b" id="lSave">Save as preset</button><button class="b" id="lAll">Use on all</button></div>
     </div>
     <div data-s="export">
@@ -236,6 +253,8 @@
 <input id="file" type="file" accept="image/*,video/*" multiple hidden>
 <div id="slBack" hidden></div><div id="slMenu" role="menu" aria-label="Slide" hidden></div>
 <script src="look.js"></script>
+<script src="mask.js"></script>
+<script src="masknet.js"></script>
 <script src="denoise.js"></script>
 <script src="steady.js"></script>
 <script src="app.js"></script>

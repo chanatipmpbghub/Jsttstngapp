@@ -1,0 +1,110 @@
+'use strict';
+/* Masks, as in Lightroom: a mask selects a part of a photo and has settings of its own, which come on top of those of the whole photo. This file says which points a mask selects; look.js applies the settings, app.js has the tools.
+   A look (look.js) keeps them in ms, a list of
+     {id, n: name, off: hidden, inv: inverted, look: its settings (MASK_KEYS), p: the parts it is made of, one after the other}
+   A part: {k: kind, id, op: '+' add (the first one always), '-' subtract, '&' intersect, inv: inverted, ...}. Places are 0..1 of the photo, sizes are parts of its long side, so a mask fits any size and follows crop and flips.
+     lin  a, b: everything on the far side of a is selected, nothing beyond b, evenly less in between         rad  c: middle, r: both radii, a: angle in degrees, f: Feather 0..100
+     br   s: strokes {r: radius, f: Feather, w: Flow, e: eraser, p: [x,y,x,y,...]}                             lum  r: four brightnesses 0..100: nothing below the first, all from the second to the third, nothing above the last
+     col  s: colors that were tapped (pick()), f: Refine 0..100                                                sub sky bg obj  d: what a network found (masknet.js), as text (pack()). bg is the subject the other way round
+   Nothing in here is ever changed: an edit makes new objects. That is how the results below are kept, and undo needs no more than the old list. */
+const MASK_KEYS=['ex','co','hi','sh','wh','bl','te','ti','sa','hu','tx','cl','dh','nr','sp'];
+const Masks=(()=>{
+  const ids=new WeakMap();let last=0;const idOf=o=>{let i=ids.get(o);if(!i)ids.set(o,i=++last);return i};
+  const live=m=>!m.off&&m.p.length>0&&!!m.look&&MASK_KEYS.some(k=>m.look[k]),on=ms=>!!ms&&ms.some(live);
+  const key=ms=>on(ms)?ms.filter(live).map(m=>'m'+idOf(m.p)+(m.inv?'i':'')+':'+MASK_KEYS.map(k=>m.look[k]||0)).join(';'):'';
+  const S=(t)=>t<=0?0:t>=1?1:t*t*(3-2*t);   // how a selection fades
+  // ---- the photo itself, for the tools that look at it
+  const pix=[];
+  function pixels(el,W,H){
+    let q=pix.find(q=>q.el===el&&q.W===W&&q.H===H);if(q)return q;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(el,0,0,W,H);
+    q={el,W,H,d:x.getImageData(0,0,W,H).data};c.width=0;pix.unshift(q);pix.length=Math.min(pix.length,2);return q;
+  }
+  const LI=Float32Array.from({length:256},(_,i)=>i<=10?i/3294.6:Math.pow((i/255+.055)/1.055,2.4)),CB=Float32Array.from({length:4097},(_,i)=>{const t=i/4096;return t>.008856?Math.cbrt(t):7.787*t+16/116});
+  function lab(r,g,b,o){const R=LI[r],G=LI[g],B=LI[b],x=CB[(R*.4339+G*.3762+B*.1899)*4096|0],y=CB[(R*.2126+G*.7152+B*.0722)*4096|0],z=CB[(R*.0178+G*.1095+B*.8729)*4096|0];o[0]=116*y-16;o[1]=500*(x-y);o[2]=200*(y-z);return o}
+  function pick(el,x,y){   // the color at a place: the average of what is under a finger tip
+    const w=el.naturalWidth||el.width,h=el.naturalHeight||el.height,k=Math.min(1,400/Math.max(w,h)),q=pixels(el,Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k))),X=Math.min(q.W-1,x*q.W|0),Y=Math.min(q.H-1,y*q.H|0),s=[0,0,0],o=[];let n=0;
+    for(let v=Math.max(0,Y-1);v<=Math.min(q.H-1,Y+1);v++)for(let u=Math.max(0,X-1);u<=Math.min(q.W-1,X+1);u++){const i=4*(v*q.W+u);lab(q.d[i],q.d[i+1],q.d[i+2],o);for(let j=0;j<3;j++)s[j]+=o[j];n++}
+    return s.map(v=>Math.round(v/n*10)/10);
+  }
+  function light(el,x,y){const[l]=pick(el,x,y),Y=l>8?Math.pow((l+16)/116,3):l/903.3;return 100*(Y<=.0031308?12.92*Y:1.055*Math.pow(Y,1/2.4)-.055)}   // its brightness, 0..100, on the scale of the Luminance range
+  // ---- what a network found, as text: runs of the same value (32 steps), first width and height
+  function pack(a,w,h){
+    const b=[];let i=0;const n=w*h;while(i<n){const v=Math.round(a[i]*31/255);let j=i+1;while(j<n&&Math.round(a[j]*31/255)===v)j++;let l=j-i;i=j;if(l<8)b.push(v<<3|l);else{b.push(v<<3);while(l>127){b.push(l&127|128);l>>>=7}b.push(l)}}
+    let s='';for(let i=0;i<b.length;i+=4096)s+=String.fromCharCode(...b.slice(i,i+4096));return w+','+h+','+btoa(s);
+  }
+  function unpack(d){
+    const[w,h,t]=d.split(','),s=atob(t),a=new Uint8Array(w*h);let i=0,n=0;while(i<s.length){const c=s.charCodeAt(i++);let l=c&7;if(!l){let k=0,q;do{q=s.charCodeAt(i++);l|=(q&127)<<k;k+=7}while(q&128)}a.fill((c>>3)*255/31,n,n+l);n+=l}
+    return{w:+w,h:+h,a};
+  }
+  // ---- the parts, each as W x H numbers 0..255
+  const each=(W,H,f)=>{const o=new Uint8Array(W*H);for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++)o[i]=255*f(x+.5,y+.5)+.5;return o};
+  function lin(c,W,H){const ax=c.a[0]*W,ay=c.a[1]*H,dx=c.b[0]*W-ax,dy=c.b[1]*H-ay,q=Math.max(1e-6,dx*dx+dy*dy);return each(W,H,(x,y)=>1-S(((x-ax)*dx+(y-ay)*dy)/q))}
+  function rad(c,W,H){
+    const L=Math.max(W,H),t=(c.a||0)*Math.PI/180,co=Math.cos(t),si=Math.sin(t),rx=Math.max(.5,c.r[0]*L),ry=Math.max(.5,c.r[1]*L),X=c.c[0]*W,Y=c.c[1]*H,f=Math.max((c.f||0)/100,1.2/Math.min(rx,ry)),o=new Uint8Array(W*H);
+    for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++){const u=x+.5-X,v=y+.5-Y,p=(u*co+v*si)/rx,q=(v*co-u*si)/ry,d=p*p+q*q;if(d<1)o[i]=255*S((1-Math.sqrt(d))/f)+.5}return o;
+  }
+  function lum(c,W,H,el){const{d}=pixels(el,W,H),[a,b,e,f]=c.r,t=new Uint8Array(256*4),o=new Uint8Array(W*H);for(let i=0;i<1024;i++){const v=i/1020*100;t[i]=255*Math.min(v<b?a<b?S((v-a)/(b-a)):0:1,v>e?f>e?S((f-v)/(f-e)):0:1)+.5}for(let i=0;i<o.length;i++)o[i]=t[(d[4*i]*.2126+d[4*i+1]*.7152+d[4*i+2]*.0722)*4|0];return o}
+  function col(c,W,H,el){
+    const{d}=pixels(el,W,H),o=new Uint8Array(W*H),q=[0,0,0],far=5+45*Math.pow((c.f==null?50:c.f)/100,1.5),s=c.s;let p=-1,pv=0;
+    for(let i=0;i<o.length;i++){const r=d[4*i],g=d[4*i+1],b=d[4*i+2],k=r<<16|g<<8|b;if(k!==p){p=k;lab(r,g,b,q);let m=1e9;for(const a of s){const l=(q[0]-a[0])*.45,u=q[1]-a[1],v=q[2]-a[2];m=Math.min(m,l*l+u*u+v*v)}pv=255*(1-S((Math.sqrt(m)/far-.5)/.9))+.5}o[i]=pv}
+    return o;
+  }
+  /* Brush: dabs along the stroke, a fifth of the radius apart. Every dab lets less of the unselected rest through, so slow or repeated painting adds up and Flow is what one pass gives. What is painted already is kept (br), so a longer stroke costs only its new dabs */
+  const br=new Map();
+  function brush(c,W,H){
+    const id=c.id+'|'+W+'|'+H;let e=br.get(id);const same=e&&e.s.length<=c.s.length&&e.s.every((s,i)=>s===c.s[i]);
+    if(!same)e={s:[],m:new Float32Array(W*H),A:new Float32Array(W*H),o:new Uint8Array(W*H),b:null,at:0};else br.delete(id);br.set(id,e);if(br.size>6)br.delete(br.keys().next().value);
+    const L=Math.max(W,H);
+    const shut=()=>{const b=e.b,s=e.s[e.s.length-1];if(!b)return;for(let y=b[1];y<b[3];y++)for(let i=y*W+b[0],n=y*W+b[2];i<n;i++)if(e.A[i]){const k=Math.exp(-e.A[i]);e.m[i]=s.e?e.m[i]*k:1-(1-e.m[i])*k;e.A[i]=0}e.b=null};   // a finished stroke
+    for(let n=Math.max(0,e.s.length-1);n<c.s.length;n++){
+      const s=c.s[n];if(n>=e.s.length){shut();e.s.push(s);e.at=0;const f=Math.min(1,Math.max(0,s.f/100)),R=Math.max(.7,s.r*L),q=Math.min(1-1/Math.max(1.01,R),.25+.75*(1-f));e.R=R;e.t=Float32Array.from({length:513},(_,i)=>{const p=1-S((Math.sqrt(i/512)-q)/(1-q));return Math.min(40,-Math.log(Math.max(1e-18,1-Math.min(1,s.w/100)*p)))/10})}
+      const p=s.p,R=e.R,t=e.t,d=[W,H,0,0],dab=(x,y,k)=>{const x0=Math.max(0,Math.floor(x-R)),x1=Math.min(W,Math.ceil(x+R)+1),y0=Math.max(0,Math.floor(y-R)),y1=Math.min(H,Math.ceil(y+R)+1),z=512/R/R;if(x0>=x1||y0>=y1)return;
+        for(let v=y0;v<y1;v++){const a=(v+.5-y)**2;for(let u=x0,i=v*W+x0;u<x1;u++,i++){const q=((u+.5-x)**2+a)*z;if(q<512)e.A[i]+=k*t[q|0]}}d[0]=Math.min(d[0],x0);d[1]=Math.min(d[1],y0);d[2]=Math.max(d[2],x1);d[3]=Math.max(d[3],y1)};
+      if(!e.at){e.x=p[0]*W;e.y=p[1]*H;e.rest=0;dab(e.x,e.y,5);e.at=2}
+      for(;e.at<p.length;e.at+=2){const x=p[e.at]*W,y=p[e.at+1]*H,l=Math.hypot(x-e.x,y-e.y),g=.2*R;let a=g-e.rest;for(;a<=l;a+=g)dab(e.x+(x-e.x)*a/l,e.y+(y-e.y)*a/l,1);e.rest=l-(a-g);e.x=x;e.y=y}
+      if(d[0]<d[2]){const b=e.b;e.b=b?[Math.min(b[0],d[0]),Math.min(b[1],d[1]),Math.max(b[2],d[2]),Math.max(b[3],d[3])]:d;for(let y=d[1];y<d[3];y++)for(let i=y*W+d[0],q=y*W+d[2];i<q;i++){const k=Math.exp(-e.A[i]);e.o[i]=255*(s.e?e.m[i]*k:1-(1-e.m[i])*k)+.5}}
+    }
+    return e.o;
+  }
+  /* What a network found is a small, soft map. A guided filter (He, Sun, Tang) makes it as sharp as the photo: near its edge every point goes to the side whose color it has. Worked out on a small copy, used at full size */
+  function mean(a,R,W,H){
+    const t=new Float32Array(W*H),o=new Float32Array(W*H);
+    for(let y=0;y<H;y++){let s=0,q=0;const r=y*W;for(let i=0;i<Math.min(R,W);i++){s+=a[r+i];q++}for(let i=0;i<W;i++){if(i+R<W){s+=a[r+i+R];q++}if(i-R-1>=0){s-=a[r+i-R-1];q--}t[r+i]=s/q}}
+    const c=new Float32Array(W);let q=0;for(let y=0;y<Math.min(R,H);y++){for(let i=0;i<W;i++)c[i]+=t[y*W+i];q++}
+    for(let y=0;y<H;y++){if(y+R<H){const r=(y+R)*W;for(let i=0;i<W;i++)c[i]+=t[r+i];q++}if(y-R-1>=0){const r=(y-R-1)*W;for(let i=0;i<W;i++)c[i]-=t[r+i];q--}const r=y*W;for(let i=0;i<W;i++)o[r+i]=c[i]/q}
+    return o;
+  }
+  function grow(a,w,h,W,H,f=1){   // a small picture of numbers, larger
+    const o=new Float32Array(W*H),X=new Int32Array(W),Xf=new Float32Array(W);for(let x=0;x<W;x++){const v=Math.min(w-1,Math.max(0,(x+.5)*w/W-.5));X[x]=Math.min(w-2,v|0);Xf[x]=v-X[x]}
+    for(let y=0;y<H;y++){const v=Math.min(h-1,Math.max(0,(y+.5)*h/H-.5)),i=Math.min(h-2,v|0)*w,g=v-Math.min(h-2,v|0);for(let x=0,n=y*W;x<W;x++,n++){const j=i+X[x],e=Xf[x],p=a[j]+(a[j+1]-a[j])*e,q=a[j+w]+(a[j+w+1]-a[j+w])*e;o[n]=(p+(q-p)*g)*f}}
+    return o;
+  }
+  function sharp(q,W,H,el){
+    const k=Math.min(1,640/Math.max(W,H)),w=Math.max(4,Math.round(W*k)),h=Math.max(4,Math.round(H*k)),n=w*h,P=grow(q.a,q.w,q.h,w,h,1/255),{d}=pixels(el,w,h),I=[0,1,2].map(j=>{const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=d[4*i+j]/255;return a}),R=Math.max(2,Math.round(Math.max(w,h)/90)),E=.0004;
+    const f=a=>mean(a,R,w,h),mul=(a,b)=>{const o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=a[i]*b[i];return o},mI=I.map(f),mP=f(P),cP=I.map(a=>f(mul(a,P))),V=[[0,0],[0,1],[0,2],[1,1],[1,2],[2,2]].map(([a,b])=>f(mul(I[a],I[b]))),A=[0,1,2].map(()=>new Float32Array(n)),B=new Float32Array(n);
+    for(let i=0;i<n;i++){
+      const r=mI[0][i],g=mI[1][i],b=mI[2][i],p=mP[i],a=V[0][i]-r*r+E,c=V[1][i]-r*g,e=V[2][i]-r*b,s=V[3][i]-g*g+E,t=V[4][i]-g*b,u=V[5][i]-b*b+E,x=cP[0][i]-r*p,y=cP[1][i]-g*p,z=cP[2][i]-b*p,c0=s*u-t*t,c1=e*t-c*u,c2=c*t-e*s,D=a*c0+c*c1+e*c2;
+      const A0=(c0*x+c1*y+c2*z)/D,A1=(c1*x+(a*u-e*e)*y+(c*e-a*t)*z)/D,A2=(c2*x+(c*e-a*t)*y+(a*s-c*c)*z)/D;A[0][i]=A0;A[1][i]=A1;A[2][i]=A2;B[i]=p-A0*r-A1*g-A2*b}
+    const[a0,a1,a2,b0]=[...A,B].map(v=>grow(f(v),w,h,W,H)),D=pixels(el,W,H).d,o=new Uint8Array(W*H);
+    for(let i=0;i<o.length;i++)o[i]=255*S(((a0[i]*D[4*i]+a1[i]*D[4*i+1]+a2[i]*D[4*i+2])/255+b0[i]-.1)/.8)+.5;
+    return o;
+  }
+  const found=[];   // sharp() takes a moment: the last ones are kept
+  function find(c,W,H,el){let q=found.find(q=>q.d===c.d&&q.el===el&&q.W===W&&q.H===H);if(!q){q={d:c.d,el,W,H,o:sharp(unpack(c.d),W,H,el)};found.unshift(q);found.length=Math.min(found.length,8)}return q.o}
+  const kinds={lin,rad,br:brush,lum,col,sub:find,sky:find,bg:find,obj:find};
+  // ---- a whole mask. N: its longest side. Kept until one of its parts changes
+  const done=new Map(),elId=el=>idOf(el);
+  function raster(m,el,N){
+    const w=el.naturalWidth||el.width,h=el.naturalHeight||el.height,k=Math.min(N,Math.max(w,h,512))/Math.max(w,h),W=Math.max(2,Math.round(w*k)),H=Math.max(2,Math.round(h*k)),id=elId(el)+'|'+m.id+'|'+W+'|'+H,v=idOf(m.p)+(m.inv?'i':'');let e=done.get(id);if(e&&e.v===v&&m.id!=null){done.delete(id);done.set(id,e);return e}
+    const o=new Uint8Array(W*H);
+    m.p.forEach((c,j)=>{const a=kinds[c.k](c,W,H,el),x=!!c.inv!==(c.k==='bg')?255:0,op=j?c.op||'+':'+',n=o.length;   // x: the other way round
+      if(!j&&!x)o.set(a);else if(op==='+')for(let i=0;i<n;i++){const q=a[i]^x;o[i]=o[i]?q?255-((255-o[i])*(255-q)/255+.5|0):o[i]:q}
+      else{const y=op==='-'?255-x:x;for(let i=0;i<n;i++)if(o[i])o[i]=(o[i]*(a[i]^y)+127)/255}});
+    if(m.inv)for(let i=0;i<o.length;i++)o[i]=255-o[i];
+    e={w:W,h:H,a:o,v};done.set(id,e);let sum=0;done.forEach(q=>sum+=q.a.length);for(const[k,q]of done){if(sum<6e7)break;if(q!==e){sum-=q.a.length;done.delete(k)}}
+    return e;
+  }
+  // for Look.run: the masks that count, with what they select. el: the photo
+  const get=(ms,el,N)=>on(ms)?ms.filter(live).map(m=>({look:m.look,r:raster(m,el,N)})):null;
+  return{on,key,raster,get,pick,light,pack,unpack,S};
+})();

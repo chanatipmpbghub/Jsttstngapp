@@ -1,5 +1,16 @@
 # Changelog
 
+## 7.32.0
+- New: Match, below the sliders in the Edit panel, after Reset all. Select one or several photos, tap Match, then tap the photo whose mood and tone you like, also on another slide. The app looks at the finished picture, so it can come straight from a camera or a phone, or be edited already, and it works in both directions. Only the photos' own sliders in Light, Color and Grade (shadows and highlights) move: every one can be changed afterwards, and one Undo takes it all back. Effects, curves, color mix and masks stay as they are. Videos work too.
+- How well: on a room photographed by the user with a camera and a phone, the average color difference at the same spots fell from 9.7 to 4.1 (phone made like the camera) and 3.8 (camera made like the phone); about 2.7 is the best these sliders can reach there.
+- Known limits: photos with very different contents or light only come closer. On 72 public photos, cut in two and one half matched to the other, the difference fell from 8.6 to 5.0 on average; 53 came closer and 19 ended up further away, a few of them clearly, mostly where the halves show quite different things. Blurred backgrounds and the sharpness of a lens don't come along.
+- Noise reduction runs only once per photo. Before, only the last two cleaned photos were kept, and only while the app was open: with several of them in a project, "Removing the noise" came back after changing a slider or a mask, after an export, after zooming, and each time the project was opened, also while another photo was edited. Now the cleaned picture is kept in the storage, without any loss, and fetched from there. Zoomed in on a large photo, every place is cleaned once too, and what was ready when you moved on is not lost.
+- Photos that already have Noise reduction are cleaned one last time after this update. The kept copy of a 26-megapixel photo takes about 17 MB; it is deleted with the photo or the project, or when Noise reduction is switched off, and gives way when the storage is full. Backups don't contain it.
+- Export: a slide next to one with a video was saved as a video too, because the app went by the diagonal of the video. Now only slides count on which the video can be seen. This also saves the time of recording them.
+- Export: the files carry a date inside, one second apart in the order of the slides. Photos sorts by date, and the videos used to come before the pictures.
+- Export: while the files are made, a window shows a small still picture of each slide with the progress running around it, and Cancel. When they are ready and it took too long for the share sheet to open by itself, the button to save is right there in the middle of the screen.
+- Export: Save to Photos or Share and Save to Files are below the options now. On the iPhone they stay in view at the lower edge of the panel.
+
 ## 7.31.0
 - Export asks where to at once: "Save to Photos or Share" and "Save to Files" are the first things in the panel, above the settings. One tap makes the files and opens the sheet of iPhone or iPad; the extra Export button is gone. "Save Image" in that sheet stays the last step: a web app can't write into Photos by itself.
 - Safari opens the sheet only within 5 seconds after a tap. A video, which records in real time, or many large slides take longer; then the app says "Ready" and asks for one more tap.

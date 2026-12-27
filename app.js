@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='7.31.0';
+const APP_VERSION='7.32.0';
 
 /* ---------- icons ---------- */
 const IC={bSize:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z',bFeather:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3h.01M16.500 4.200h.01M19.800 7.500h.01M21 12h.01M19.800 16.500h.01M16.500 19.800h.01M12 21h.01M7.500 19.800h.01M4.200 16.500h.01M3 12h.01M4.200 7.500h.01M7.500 4.200h.01',bFlow:'M12 3.500s6.500 6.800 6.500 11a6.500 6.500 0 0 1-13 0c0-4.200 6.500-11 6.500-11zM8.500 15a3.500 3.500 0 0 0 3.500 3.500',eraser:'M8.500 20H20M14.500 4.500l5 5a1.500 1.500 0 0 1 0 2.100L11.100 20H8.400L4 15.600a1.500 1.500 0 0 1 0-2.100l8.400-9a1.500 1.500 0 0 1 2.100 0zM8 9.500l6.500 6.500',person:'M12 3a4.2 4.2 0 1 0 0 8.4A4.2 4.2 0 0 0 12 3zM4 21v-1.5A5.5 5.5 0 0 1 9.500 14h5a5.500 5.500 0 0 1 5.500 5.500V21',cloud:'M7 18.500a4.500 4.500 0 0 1-.4-9 6 6 0 0 1 11.400 1.200A4 4 0 0 1 17.500 18.500z',back:'M3 3h18v18H3zM12 7.500a2.700 2.700 0 1 0 0 5.400 2.700 2.700 0 0 0 0-5.400zM6.500 21a5.500 5.500 0 0 1 11 0M3 8l5-5M3 14L9 8M15 4l-1 1M21 9l-3 3',object:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3M10.500 10.500l9.500 3.600-4 1.900-1.900 4z',brush:'M20 4c-4 1.500-8.500 5.500-10.500 9l1.500 1.500C14.500 12.500 18.500 8 20 4zM9 14c-2.500-.3-4 1.200-4 3.200 0 1.300-.8 2.300-2 2.800 3.500 1 7.500 0 7.500-3.500 0-1-.5-2-1.500-2.500z',linear:'M4 4h16v16H4zM4 9.300h16M4 12.700h16M4 15.300h16M4 17.500h16',radial:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',drop:'M14.500 6.500l3 3M12.500 8.500l3 3L8 19l-3.500.500L5 16zM13.500 7.500l3-3a2.100 2.100 0 0 1 3 3l-3 3',lum:'M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16M12 8h3M12 12h4M12 16h3',eye:'M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',eyeOff:'M4 4l16 16M9.500 5.800A10.500 10.500 0 0 1 12 5.500c6.400 0 10 6.500 10 6.500a17 17 0 0 1-3.200 3.900M6 7.500A17 17 0 0 0 2 12s3.600 6.500 10 6.500a10.300 10.300 0 0 0 4.500-1',grip:'M9 6v12M15 6v12',dots:'M5 12h.01M12 12h.01M19 12h.01',addL:'M20 4v16M4 6h11v12H4zM9.5 9.5v5M7 12h5',addR:'M4 4v16M9 6h11v12H9zM14.5 9.5v5M12 12h5',dup:'M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM14.5 11.5v6M11.5 14.5h6M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2',turn:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',mvL:'M20 4v16M4 6h11v12H4zM12 12H7M9 10l-2 2 2 2',mvR:'M4 4v16M9 6h11v12H9zM12 12h5M15 10l2 2-2 2',save:'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',open:'M12 15V3M7 8l5-5 5 5M4 17v3h16v-3',look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',tune:'M3 7h9M18 7h3M15 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 17h3M12 17h9M9 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',check:'M5 13l4 4L19 7',
@@ -75,29 +75,62 @@ function mrect(L){
 }
 // What to paint for a photo or video. iOS often paints nothing for a paused video, so a paused one is drawn from its saved still (m.still).
 const pic=m=>m.type==='video'&&m.still&&(m.el.paused||m.cold||m.el.readyState<2)&&!m.rec?m.still:m.el;
-/* Noise reduction: a cleaned copy (denoise.js) is worked out once per photo, the sliders only mix it in. c: undefined while it is being made, null if it didn't work. The photo then stays as it is and the panel says why. */
+/* Noise reduction: a cleaned copy (denoise.js) is worked out once per photo and kept in the storage (cleaned()), the sliders only mix it in. c: undefined while it is being made or fetched, null if it didn't work. The photo then stays as it is and the panel says why.
+   Only two whole copies stay in memory; off: taken out, but its small version s is still there for the sliders. */
 const cleans=new Map(),noisy=L=>!!(L.m&&L.m.type!=='video'&&(lookVal(L.look,'nr')||lookVal(L.look,'nc')||L.look&&L.look.ms&&L.look.ms.some(m=>!m.off&&m.look&&m.look.nr>0))),
   raw=k=>({...k,nr:0,nc:0,...k.ms?{ms:k.ms.map(m=>m.look&&m.look.nr?{...m,look:{...m.look,nr:0}}:m)}:{}}),   // a look without noise reduction
-  mkOf=(k,m,s)=>k.ms&&m.type!=='video'?Masks.get(k.ms,m.el,s>SMALL||fine?2048:1024):null,cleaning=()=>[...cleans.values()].some(e=>e.c===undefined);
+  mkOf=(k,m,s)=>k.ms&&m.type!=='video'?Masks.get(k.ms,m.el,s>SMALL||fine?2048:1024):null,cleaning=()=>[...cleans.values()].some(e=>e.c===undefined&&!e.off);
 function clean(m){
-  let e=cleans.get(m);if(e){cleans.delete(m);cleans.set(m,e);return e}   // the one used last stands at the end
-  const[w,h]=sz(m.el),k=Math.min(1,Math.sqrt(12.3e6/(w*h)),4300/Math.max(w,h));e={};cleans.set(m,e);
-  e.p=washed(m.el,w*k,h*k,()=>cleans.get(m)===e).then(c=>{
+  let e=cleans.get(m);if(e&&!e.off){cleans.delete(m);cleans.set(m,e);return e}   // the one used last stands at the end
+  const[w,h]=sz(m.el),k=Math.min(1,Math.sqrt(12.3e6/(w*h)),4300/Math.max(w,h)),W=Math.round(w*k),h1=Math.round(h*k);e={s:e&&e.s};cleans.delete(m);cleans.set(m,e);
+  e.p=cleaned(m,W,h1,W/w,h1/h,0,0,W,h1,()=>cleans.get(m)===e).then(c=>{
     if(cleans.get(m)!==e){if(c)c.width=0;return}
-    e.c=c;dirty=true;noiseNote();const l=[...cleans].filter(([,q])=>q.c);for(let i=0;i<l.length-2;i++)forget(l[i][0]);
+    e.c=c;dirty=true;noiseNote();for(const[a,q]of[...cleans].filter(([,q])=>q.c).slice(0,-2)){smallOf(a,q);q.c.width=0;q.c=undefined;q.off=true}
+    for(const[a]of[...cleans].filter(([,q])=>q.off).slice(0,-4))forget(a);
   });
   return e;
 }
-// runs the noise reduction and tells how far it is, unless it is done at once
-async function washed(src,w,h,alive,all){
-  const t0=performance.now();let said=false,at=0;const tell=()=>{if(!busy&&alive()&&performance.now()-t0>500){said=true;say('Removing the noise… '+Math.round(at*100)+' %',true)}},t=setInterval(tell,250);
-  const c=await Denoise.run(src,w,h,alive,v=>{at=v},all);clearInterval(t);if(said&&!busy)say('');return c;
+/* The part x,y,w,h of photo m without noise, at the size W x H (kx,ky: how much smaller than the photo). It is put together from squares of TILE points. Each one is worked out once and kept in the storage as
+   den:<photo>:<version of the noise reduction>:<W>:<column>:<row>, so it is there again after other photos, at another place and when the app is opened the next time.
+   pend: squares that are just being written. What is ready when the person moves on is kept too. */
+const TILE=512,pend=new Map(),denOf=id=>IDBKeyRange.bound('den:'+id+':','den:'+id+';');
+async function cleaned(m,W,Hh,kx,ky,x,y,w,h,alive){
+  const out=mkc(w,h),z=out.getContext('2d'),key='den:'+m.id+':'+Denoise.v+':'+W+':',all=[],x0=Math.floor(x/TILE),x1=Math.ceil((x+w)/TILE);w=out.width;h=out.height;
+  for(let j=Math.floor(y/TILE);j<Math.ceil((y+h)/TILE);j++)for(let i=x0;i<x1;i++){const t={i,j,k:key+i+':'+j},p=pend.get(t.k);if(p)z.putImageData(p,i*TILE-x,j*TILE-y);else all.push(t)}
+  await idbOp('readonly',s=>{all.forEach(t=>{const r=s.get(t.k);r.onsuccess=()=>{t.b=r.result}})}).catch(()=>{});
+  const have=all.filter(t=>t.b);for(let n=0;n<have.length&&alive();n+=8)await Promise.all(have.slice(n,n+8).map(async t=>{try{const b=await createImageBitmap(new Blob([t.b],{type:'image/png'}));z.drawImage(b,t.i*TILE-x,t.j*TILE-y);b.close();t.ok=true}catch(e){}t.b=null}));
+  // what is missing, as few rectangles as possible: neighbours in a row, then equal rows below each other
+  const miss=all.filter(t=>!t.ok),box=[];let run=null;
+  for(const t of miss){if(run&&run.j===t.j&&run.i+run.n===t.i)run.n++;else box.push(run={i:t.i,j:t.j,n:1,r:1})}
+  for(let a=0;a<box.length;a++)for(let b=a+1;b<box.length;b++)if(box[b].i===box[a].i&&box[b].n===box[a].n&&box[b].j===box[a].j+box[a].r){box[a].r+=box[b].r;box.splice(b--,1)}
+  if(!box.length||!alive()){if(alive())return out;out.width=0;return null}
+  const t0=performance.now(),total=miss.length,[pw,ph]=sz(m.el);let said=false,at=0,done=0,ok=true;const t=setInterval(()=>{if(busy&&alive()){exP=Math.max(exP,exSpan[0]+(exSpan[1]-exSpan[0])*(done+at)/total);return}if(!busy&&alive()&&performance.now()-t0>500){said=true;say('Removing the noise… '+Math.round((done+at)/total*100)+' %',true)}},250);
+  for(const q of box){
+    // the source: the rectangle and 64 points around it, which the network looks at
+    const a=q.i*TILE,b=q.j*TILE,c=Math.min(W,a+q.n*TILE),d=Math.min(Hh,b+q.r*TILE),X=Math.max(0,a-64),Y=Math.max(0,b-64),sw=Math.min(W,c+64)-X,sh=Math.min(Hh,d+64)-Y,whole=sw===W&&sh===Hh;let src=m.el;
+    if(!whole){src=mkc(sw,sh);const g=src.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(m.el,X/kx,Y/ky,sw/kx,sh/ky,0,0,sw,sh)}
+    ok=await Denoise.run(src,sw,sh,alive,v=>{at=v*q.n*q.r},whole?undefined:{src:m.el,k:kx,w:pw,h:ph},{x:a-X,y:b-Y,w:c-a,h:d-b},(o,u,v)=>{
+      u+=X;v+=Y;if(out.width)z.putImageData(o,u-x,v-y);
+      for(let r=0;r<o.height;r+=TILE)for(let s=0;s<o.width;s+=TILE){const w=Math.min(TILE,o.width-s),h=Math.min(TILE,o.height-r),p=new ImageData(w,h);for(let l=0;l<h;l++)p.data.set(o.data.subarray(4*((r+l)*o.width+s),4*((r+l)*o.width+s+w)),4*l*w);keepDen(m,key+(u+s)/TILE+':'+(v+r)/TILE,p)}
+    });
+    if(!whole)src.width=0;if(!ok)break;done+=q.n*q.r;at=0;
+  }
+  clearInterval(t);if(said&&!busy)say('');if(ok)return out;out.width=0;return null;
+}
+async function keepDen(m,k,d){
+  pend.set(k,d);try{const b=m.gone?null:await Denoise.png(d);if(b&&!m.gone){await idbOp('readwrite',s=>{s.put(b,k)},true);if(m.gone)await idbOp('readwrite',s=>{s.delete(k)})}}catch(e){}   // no room: then only for now
+  if(pend.get(k)===d)pend.delete(k);
+}
+// Cleaned copies nobody needs: of an older noise reduction, of photos that are gone, and of photos of this project whose noise reduction was switched off
+async function tidyDen(){
+  try{const l=(await idbOp('readonly',s=>s.getAllKeys())).map(String),ids=new Set(l.filter(k=>k.startsWith('media:')).map(k=>k.slice(6))),off=new Set(pool.filter(m=>!layers.some(L=>L.m===m&&noisy(L))).map(m=>''+m.id)),
+    old=l.filter(k=>{if(!k.startsWith('den:'))return false;const[,id,v]=k.split(':');return v!==Denoise.v||!ids.has(id)||off.has(id)});if(old.length)await idbOp('readwrite',s=>{old.forEach(k=>s.delete(k))})}catch(e){}
 }
 function noiseNote(){if(tool==='edit'&&tabNow()==='mask'){mkNote();return}const n=$('nrNote'),L=lookT()[0],e=L&&L.m&&noisy(L)&&cleans.get(L.m);n.hidden=!(e&&e.c===null);if(!n.hidden)n.textContent='Noise reduction didn’t work on this device ('+(Denoise.why||'unknown')+'). Move the slider to try again. If this stays, send a screenshot of this line.'}
 function forget(m){noNear(m);const e=cleans.get(m);cleans.delete(m);if(e){if(e.c)e.c.width=0;if(e.s)e.s.forEach(c=>{c.width=0})}}
 // small copies of the photo and of its cleaned version, so that the sliders move smoothly
-function smallOf(m,e,w,h){
-  if(!e.s||e.s[0].width!==w||e.s[0].height!==h)e.s=[m.el,e.c].map(q=>{const c=mkc(w,h),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(q,0,0,w,h);c.big=Math.max(...sz(m.el));return c});return e.s;
+function smallOf(m,e){
+  const[a,b]=sz(m.el),k=Math.min(1,SMALL/Math.max(a,b)),w=Math.round(a*k),h=Math.round(b*k);if(!e.s)e.s=[m.el,e.c].map(q=>{const c=mkc(w,h),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(q,0,0,w,h);c.big=Math.max(...sz(m.el));return c});return e.s;
 }
 /* The photo with its look (see look.js), worked out once and kept. On screen: a small version while something changes, and as soon as it rests one that is as sharp as the photo itself. Exports use the size they need. */
 const looks=new Map(),rest=new WeakMap(),SMALL=1400,ROOM=4e7;let fine=false,before=false,restT=0,drawn=0;   // ROOM: about 160 MB
@@ -127,10 +160,11 @@ function picL(c,L,dw,dh,fr){
   o=kept(id+size);if(o)return o;
   let look=L.look,den=null,src=p,k=size/big,name=id+size;
   if(noisy(L)){
-    const e=clean(m);den=e.c;
-    if(den===undefined){for(const q of looks.keys())if(q.startsWith(id))return kept(q);look=raw(look);if(!lookOn(look))return p;name=of+lookKey(look)+at+small;o=kept(name);if(o)return o;k=small/big}   // not ready yet: the look without it
+    const q=size===small&&cleans.get(m),e=q&&q.off?q:clean(m);den=e.c;   // the small version is enough: the large one stays in the storage
+    if(den===undefined&&e.s){k=small/big;name=id+small;o=kept(name);if(o)return o;[src,den]=e.s}
+    else if(den===undefined){for(const q of looks.keys())if(q.startsWith(id))return kept(q);look=raw(look);if(!lookOn(look))return p;name=of+lookKey(look)+at+small;o=kept(name);if(o)return o;k=small/big}   // not ready yet: the look without it
     else if(den===null){look=raw(look);if(!lookOn(look))return p}
-    else if(size===small)[src,den]=smallOf(m,e,Math.round(w*k),Math.round(h*k));
+    else if(size===small)[src,den]=smallOf(m,e);
   }
   o=Look.run(src,m.type==='video'?p:m,w*k,h*k,look,null,den,null,fr,mkOf(look,m,size));if(!o)return p;
   if(!fine&&c===cx&&size>small){clearTimeout(restT);restT=setTimeout(()=>{dirty=true},30)}   // its small version is no longer needed: there may be room now for the next photo
@@ -155,8 +189,9 @@ function nearL(c,L,x,y,dw,dh,p,fr){
   if(!fine&&!rested(L,[view.x,view.y,view.z,key].join(),nearT))return old;
   if(!covers){
     // a little more than is visible, so that moving a bit costs nothing. The rim (g) is only there for the tools that look around a point
-    const o=fine?0:.12,a={x:Math.max(0,v.x-v.w*o),y:Math.max(0,v.y-v.h*o)};a.w=Math.min(1,v.x+v.w*(1+o))-a.x;a.h=Math.min(1,v.y+v.h*(1+o))-a.y;
-    const f=Math.sqrt(12.3e6/(a.w*w*a.h*h));let s=need>big*.6?big:Math.min(big,need*1.2);const max=f*big<s;if(max)s=f*big;if(s<have*1.08)return old;
+    const nr=noisy(L),a={};let f,s=need>big*.6?big:Math.min(big,need*1.2);if(nr){s=big;while(s*.75>=Math.max(Math.min(big,need)*.93,have*1.3))s*=.75;s=Math.round(s)}   // with noise reduction only a few sizes, so that the kept squares fit again
+    for(const o of fine?[0]:nr?[.12,0]:[.12]){a.x=Math.max(0,v.x-v.w*o);a.y=Math.max(0,v.y-v.h*o);a.w=Math.min(1,v.x+v.w*(1+o))-a.x;a.h=Math.min(1,v.y+v.h*(1+o))-a.y;f=Math.sqrt(12.3e6/(a.w*w*a.h*h));if(f*big>=s)break}
+    const max=f*big<s;if(max)s=nr?Math.round(big*.95**Math.ceil(Math.log(f)/Math.log(.95))):f*big;if(s<have*1.08)return old;
     const k=s/big,fw=w*k,fh=h*k,g=Math.ceil(s/35),px=Math.floor(a.x*fw),py=Math.floor(a.y*fh),pw=Math.ceil((a.x+a.w)*fw)-px,ph=Math.ceil((a.y+a.h)*fh)-py,rx=Math.max(0,px-g),ry=Math.max(0,py-g),rw=Math.min(Math.round(fw),px+pw+g)-rx,rh=Math.min(Math.round(fh),py+ph+g)-ry;
     if(e){near.delete(L);noNearE(e)}else if(!fine)for(const[l,q]of[...near].slice(0,-1)){near.delete(l);noNearE(q)}
     e={x:px/fw,y:py/fh,w:pw/fw,h:ph/fh,s,max,fw,fh,px,py,pw,ph,rx,ry,rw,rh,src:mkc(rw,rh)};near.set(L,e);const z=e.src.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(m.el,rx/k,ry/k,rw/k,rh/k,0,0,rw,rh);e.src.big=big;
@@ -164,7 +199,7 @@ function nearL(c,L,x,y,dw,dh,p,fr){
   let look=L.look;
   if(noisy(L)){
     const c=cleans.get(m);if(c&&c.c===null)look=raw(look);
-    else if(e.den===undefined){if(!e.p)e.p=washed(e.src,e.rw,e.rh,()=>near.get(L)===e,{src:m.el,k:e.s/big,w,h}).then(c=>{if(near.get(L)!==e){if(c)c.width=0;return}e.den=c;dirty=true});return null}
+    else if(e.den===undefined){if(!e.p)e.p=cleaned(m,Math.round(e.fw),Math.round(e.fh),e.s/big,e.s/big,e.rx,e.ry,e.rw,e.rh,()=>near.get(L)===e).then(c=>{if(near.get(L)!==e){if(c)c.width=0;return}e.den=c;dirty=true});return null}
     else if(!e.den)return null;
   }
   const o=Look.run(e.src,m,e.rw,e.rh,look,null,e.den,{x:e.rx/e.fw,y:e.ry/e.fh,w:e.rw/e.fw,h:e.rh/e.fh,src:m.el},fr,mkOf(look,m,1e9));if(!o)return null;
@@ -174,7 +209,8 @@ function noNearE(e){[e.src,e.den,e.c].forEach(c=>{if(c)c.width=0})}
 // before an export: every photo with noise reduction in this part is worked out, one after the other
 async function readyFor(x0,w,s){
   const c=mkc(1,1).getContext('2d');c.setTransform(s,0,0,s,-x0*s,0);c.box=[w*s,H()*s];
-  for(const L of layers)if(L.t==='p'&&noisy(L)&&shown(L.m)&&Math.abs(L.X-(x0+w/2))<w/2+Math.hypot(L.w,L.h)/2){await clean(L.m).p;drawL(c,L,false);const e=near.get(L);if(e&&e.p)await e.p}
+  const l=layers.filter(L=>L.t==='p'&&noisy(L)&&shown(L.m)&&seenIn(L,x0,w));
+  for(const[i,L]of l.entries()){if(exStop)return;exSpan=[i,i+1].map(v=>.6*v/l.length);await clean(L.m).p;drawL(c,L,false);const e=near.get(L);if(e&&e.p)await e.p}
 }
 // Steady video (see steady.js): the correction for the frame that is on screen now
 let rawV=false;   // true while the user compares with the shaky original
@@ -328,7 +364,9 @@ function drawR(c,x0,y0,s,ui){
   }
 }
 const draw=(c,x0,s,ui)=>drawR(c,x0,0,s,ui);
-const vidsIn=(x0,w)=>[...new Set(layers.filter(L=>L.t==='p'&&L.m&&L.m.type==='video'&&Math.abs(L.X-(x0+w/2))<w/2+Math.hypot(L.w,L.h)/2).map(L=>L.m))];
+// whether something of L can be seen between x0 and x0+w. Not when it only touches the edge, else the video of one slide made its neighbours videos too
+const seenIn=(L,x0,w)=>{const b=bb(L);return Math.abs(L.X-(x0+w/2))<(w+b.w)/2-1&&Math.abs(L.Y-H()/2)<(H()+b.h)/2-1};
+const vidsIn=(x0,w)=>[...new Set(layers.filter(L=>L.t==='p'&&L.m&&L.m.type==='video'&&seenIn(L,x0,w)).map(L=>L.m))];
 function render(){drawn++;const dpr=cv.width/(cv.clientWidth||1);drawR(cx,view.x,view.y,view.z*dpr,true);slideBtns();addBtn();frameBtns()}
 function tick(now){stepFly(now);stepEdge(now);let pl=false;layers.forEach(L=>{if(L.m&&L.m.type==='video'&&!L.m.el.paused){pl=true;if(L.m.user&&!L.m.rec){looped(L.m);stepMix(L.m)}}});if(pl)trimHead();if(dirty||pl){render();dirty=false}requestAnimationFrame(tick)}
 
@@ -534,6 +572,8 @@ const stT=()=>sel&&sel.t==='p'?sel:D;   // style target: the selected photo, or 
 function sync(){
   if(multi){sel=null;cropMode=false;multi=multi.filter(L=>layers.includes(L));multiUI()}
   if(sel!==repL)repL=null;
+  if(mat&&(sel||multi||tool!=='edit')){if(sel||multi)mat=null;else matEnd()}   // the person does something else
+  $('app').classList.toggle('asking',!!mat);
   if(!sel||sel.t!=='p'||!sel.m)cropMode=false;
   const p=sel&&sel.t==='p',t=sel&&sel.t==='t';
   $('empty').hidden=layers.length>0;
@@ -746,7 +786,9 @@ document.addEventListener('pointerdown',()=>{if(zone.classList.contains('on'))dr
    IndexedDB store 'kv':  p:<pid> project data   m:<pid> {id,updated,thumb}   media:<id> photo or video (ids are unique across projects)   cur last open pid */
 // The app was called Frameroll until version 7.19. The storage, the lock and the file inside a backup keep that name, so projects and backups from before still open.
 const idb=new Promise((res,rej)=>{const r=indexedDB.open('frameroll',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-const idbOp=(mode,fn)=>idb.then(db=>new Promise((res,rej)=>{const tx=db.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=tx.onabort=()=>rej(tx.error)}));
+// den: this is about the cleaned copies themselves. When there is no room for anything else, they give way: they can be made again
+const idbOp=(mode,fn,den)=>idb.then(db=>new Promise((res,rej)=>{const tx=db.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=tx.onabort=()=>rej(tx.error)})).catch(async e=>{
+  if(den||mode==='readonly'||!e||e.name!=='QuotaExceededError')throw e;await idbOp('readwrite',s=>{s.delete(IDBKeyRange.bound('den:','den;'))},true);return idbOp(mode,fn,true)});
 const idbSet=(k,v)=>idbOp('readwrite',s=>s.put(v,k)).then(()=>true,()=>false);
 const idbGet=k=>idbOp('readonly',s=>s.get(k));
 let saveT=0,pid=0,stored=false,switching=false,lastThumb=null;   // stored: this project already exists in the database
@@ -771,7 +813,7 @@ function unused(leave){const k=new Set();(leave?[{layers}]:[{layers},...hist,...
 async function tidy(leave){
   if(!unused(leave).length||!await alone()||!ready||busy)return;
   const id=pid,l=unused(leave);pool=pool.filter(m=>!l.includes(m));const p=projData();
-  try{await idbOp('readwrite',s=>{s.put(p,'p:'+id);l.forEach(m=>{s.delete('media:'+m.id);s.delete('stab:'+m.id)})})}
+  try{await idbOp('readwrite',s=>{s.put(p,'p:'+id);l.forEach(m=>{s.delete('media:'+m.id);s.delete('stab:'+m.id);s.delete(denOf(m.id))})})}
   catch(e){if(pid===id)pool.push(...l);return}   // nothing was deleted; the next save tries again
   l.forEach(dropM);
 }
@@ -797,7 +839,7 @@ $('useDef').onclick=()=>{const{bw,bc,r}=stT();Object.assign(D,{bw,bc,r});schedSa
 function dropM(m){stopMix(m);forget(m);m.gone=true;m.buf=m.fit=null;needTap.delete(m);m.el.onload=null;if(m.type==='video'){m.el.pause();m.el.removeAttribute('src');m.el.load();m.el.remove()}URL.revokeObjectURL(m.url)}
 function blank(){
   pool.forEach(dropM);
-  pool=[];layers=[];N=1;act=0;sel=null;multi=null;repL=null;cropMode=false;lift=null;drag=null;dropLooks();lookSrc=null;lookThumbs='';film0=null;pickF=false;pinch=null;hist=[];redo=[];pending=null;guides=[];lastThumb=null;
+  pool=[];layers=[];N=1;act=0;sel=null;multi=null;mat=null;repL=null;cropMode=false;lift=null;drag=null;dropLooks();lookSrc=null;lookThumbs='';film0=null;pickF=false;pinch=null;hist=[];redo=[];pending=null;guides=[];lastThumb=null;
   freshSet();
 }
 // Everything is read before the open project is touched, so a failed read leaves things as they are.
@@ -824,7 +866,7 @@ async function openProject(id){
     await tidy(true);ready=false;clearTimeout(saveT);
     if(id==null){blank();pid=newPid();stored=false}else await loadProject(id);
     ready=true;shownProject();closeProjects();
-    if(id!=null)saveNow();return true;
+    if(id!=null){saveNow();tidyDen()}return true;
   }catch(e){
     console.error(e);
     if(!ready){   // the project that was open may be half gone from memory: bring it back, or go on under a new number, so that saving can never overwrite it
@@ -838,7 +880,7 @@ async function deleteProject(id){
   if(id===pid){ready=false;clearTimeout(saveT)}   // no autosave may bring it back
   try{
     const p=await idbGet('p:'+id);
-    await idbOp('readwrite',s=>{((p&&p.pool)||[]).forEach(k=>{s.delete('media:'+k);s.delete('stab:'+k)});s.delete('p:'+id);s.delete('m:'+id)});
+    await idbOp('readwrite',s=>{((p&&p.pool)||[]).forEach(k=>{s.delete('media:'+k);s.delete('stab:'+k);s.delete(denOf(k))});s.delete('p:'+id);s.delete('m:'+id)});
     if(id===pid){
       const next=(await projList())[0];
       let ok=false;if(next)try{await loadProject(next.id);ok=true}catch(e){}
@@ -1108,7 +1150,7 @@ cv.onpointerdown=e=>{
     drag={mv:1,L:sel,sx:l.x,sy:l.y,X0:sel.X,Y0:sel.Y,cx:e.clientX,cy:e.clientY,px:e.clientX,py:e.clientY,moved:false,sv:false};return}
   const L=topHit(l.x,l.y);
   drag={pan:1,L,wasFly,sx:l.x,sy:l.y,vx:view.x,vy:view.y,cx:e.clientX,cy:e.clientY,tr:[{t:e.timeStamp,x:e.clientX,y:e.clientY}],moved:false};
-  if(L&&L.t==='p'&&!mask)lp=setTimeout(()=>pickUp(L,l),hold);
+  if(L&&L.t==='p'&&!mask&&!mat)lp=setTimeout(()=>pickUp(L,l),hold);
 };
 function pickUp(L,l){
   if(!drag||drag.moved||P.size!==1||!layers.includes(L))return;
@@ -1286,6 +1328,7 @@ function endPtr(e){
     if(d.moved){panEnd(d,e.timeStamp);sync();return}
     if(d.wasFly||cancel){settle();sync();return}
     if(multi){pick(d.L);return}
+    if(mat){if(cancel)sync();else matchTo(d.L);return}
     cropMode=false;sel=d.L;if(sel)act=slideOf(sel);else if(d.sx>=0&&d.sx<N*U)act=cl(Math.floor(d.sx/U),0,N-1);
     if(!cancel&&sel&&sel.t==='p'&&!sel.m)waitFill(sel);else sync();return;
   }
@@ -1418,7 +1461,7 @@ document.querySelectorAll('#eTabs button').forEach(b=>b.onclick=()=>{eTab=b.data
 $('cTune').onclick=$('mTune').onclick=()=>{const v=trimM();if(v)audioOn();if(tool==='edit')return;eTab=v?'video':lastTab;openTool('edit')};
 function editUI(){
   const T=lookT(),v=trimM(),t=tabNow(),L=T[0],on=T.length>0;
-  $('noLook').hidden=on;$('eTabs').hidden=!on;$('trimCtl').hidden=t!=='video';$('lookCtl').hidden=!on||t==='video'||t==='mask';$('maskCtl').hidden=!on||t!=='mask';$('lookBtns').hidden=!on||t==='video';$('lookBtns').classList.toggle('one',t==='mask');if(!on)return;
+  $('noLook').hidden=on||!!mat;$('matAsk').hidden=!mat;$('eTabs').hidden=!on;$('trimCtl').hidden=t!=='video';$('lookCtl').hidden=!on||t==='video'||t==='mask';$('maskCtl').hidden=!on||t!=='mask';$('lookBtns').hidden=!on||t==='video';$('lookBtns').classList.toggle('one',t==='mask');if(!on)return;
   document.querySelectorAll('[data-g]').forEach(d=>d.hidden=d.dataset.g!==t);
   document.querySelectorAll('.ddh').forEach(h=>{const o=isOpen(h.parentNode.dataset.dd);h.setAttribute('aria-expanded',String(o));h.nextSibling.hidden=!o});
   document.querySelectorAll('.ln[data-sub]').forEach(b=>{const o=isOpen(b.dataset.sub);b.setAttribute('aria-expanded',String(o));b.closest('.ls').nextSibling.hidden=!o});
@@ -1533,6 +1576,35 @@ $('lAuto').onclick=()=>{   // every picture gets its own values
 $('lReset').onclick=()=>{save();lookT().forEach(L=>{L.look=null;L.tr=0;L.sd=0});sync()};
 $('lSave').onclick=()=>{const L=lookT()[0];if(!L)return;const k=lookKey(presetOf(L.look||{})),had=myLooks.some(q=>lookKey(q)===k);myLooks=had?myLooks.filter(q=>lookKey(q)!==k):[...myLooks,{...presetOf(L.look)}];idbSet('looks',myLooks);lookUI();say(had?'Preset removed':'Saved. You find it at the end of Presets.')};
 $('lAll').onclick=()=>{const L=lookT()[0];if(!L)return;save();let n=0;layers.forEach(q=>{if(q.t==='p'&&q.m){q.tr=L.tr;q.sd=L.sd;applyLook(q,L.look);n++}});sync();say('Used on '+n+(n>1?' items':' item')+'. Undo takes it back.')};
+
+/* Match: these photos take on the mood of another one. mat = the photos that change, while the app waits for a tap on the one with the mood. Nothing is selected then, so a swipe goes to the other slides */
+let mat=null,matWas=null,matching=false;   // matWas: what was selected before, to go back to
+const matEnd=back=>{if(!mat)return;const T=mat.filter(L=>layers.includes(L));mat=null;if(back&&T.length){act=slideOf(T[0]);flySlide(act)}if(matWas)multi=matWas;else sel=T[0]||null;matWas=null};
+$('lMatch').onclick=()=>{const T=lookT().filter(L=>shown(L.m));if(!T.length||matching)return;
+  if(!Look.ok()){say('This device can’t change looks here.');return}
+  if(!layers.some(L=>L.t==='p'&&L.m&&(T.length>1||L!==T[0]))){say('Add the photo that has the mood you like first.');return}
+  mat=T;matWas=multi;multi=null;sel=null;sync();$('sheet').scrollTop=0};
+$('matNo').onclick=()=>{matEnd(true);sync()};
+// the visible part of a photo, small: as it looks now, or without any look
+function smallOne(L,plain){
+  const r=mrect(L),z=220/Math.max(r.iw,r.ih),c=mkc(Math.max(1,Math.round(r.iw*z)),Math.max(1,Math.round(r.ih*z))),x=c.getContext('2d',{willReadFrequently:true}),b=[-r.dw/2+L.cx*r.mx,-r.dh/2+L.cy*r.my,r.dw,r.dh];
+  x.imageSmoothingQuality='high';x.scale(z,z);x.translate(r.iw/2,r.ih/2);if(plain)x.drawImage(pic(L.m),...b);else put(x,L,...b);return c;
+}
+async function matchTo(R){
+  if(!R||R.t!=='p'||!R.m||!shown(R.m)||!mrect(R)){say('Tap a photo.');sync();return}
+  const T=mat.filter(L=>L!==R&&layers.includes(L)&&mrect(L));if(!T.length){say('That is the photo you want to change. Tap another one.');sync();return}
+  // the panel opens again under the finger: the click that follows this tap must not press what appears there
+  const no=e=>{e.stopPropagation();e.preventDefault()};addEventListener('click',no,true);setTimeout(()=>removeEventListener('click',no,true),350);
+  matEnd(true);matching=true;sync();const out=[];
+  try{const want=Match.mood(smallOne(R));
+    for(const L of T){
+      say('Matching'+(T.length>1?' '+(out.length+1)+' of '+T.length:'')+'…',true);await new Promise(r=>setTimeout(r,30));
+      const c=smallOne(L,true),o=mkc(c.width,c.height),x=o.getContext('2d',{willReadFrequently:true}),base={...presetOf(L.look)||{},nr:0,nc:0,vg:0,gr:0};Match.keys.forEach(k=>delete base[k]);   // the own curve, mix and effects stay and count
+      out.push([L,L.m,await Match.find(k=>{const q=Look.run(c,c,c.width,c.height,{...base,...k});if(!q)throw new Error('no picture');x.drawImage(q,0,0,o.width,o.height);return o},want)])}
+    const ok=out.filter(([L,m])=>layers.includes(L)&&L.m===m);if(ok.length){save();ok.forEach(([L,,k])=>{L.look={...L.look,...k,lv:LV}});say('Matched. Change anything you like, Undo takes it back.')}else say('');
+  }catch(e){say('That didn’t work. Please try again.')}
+  matching=false;sync();
+}
 
 /* ---------- edit sheet: the Mask group ----------
    Photos only, one at a time. The masks are in L.look.ms (mask.js says what they are). Everything here replaces that list, never changes it, so undo works.
@@ -2248,7 +2320,7 @@ async function recVideo(W,Hh,vids,total,frame){
     await Promise.all([...vids.map(m=>m.el.play()),...extra.map(([v])=>v.play().catch(()=>{}))]);
     src.forEach(([F,g])=>{const n=playFit(F);n.connect(g);n.start(0,F.s);nodes.push(n)});
     const t0=performance.now();
-    await new Promise(res=>{const f=()=>{const t=(performance.now()-t0)/1000;if(t>=total){res();return}vids.forEach(looped);extra.forEach(([v,r])=>{if(v.currentTime>=r.e||v.ended){v.currentTime=r.s;v.play().catch(()=>{})}});frame(ctx,t);requestAnimationFrame(f)};f()});
+    await new Promise(res=>{const f=()=>{const t=(performance.now()-t0)/1000;exP=Math.max(exP,Math.min(1,t/total));if(t>=total||exStop){res();return}vids.forEach(looped);extra.forEach(([v,r])=>{if(v.currentTime>=r.e||v.ended){v.currentTime=r.s;v.play().catch(()=>{})}});frame(ctx,t);requestAnimationFrame(f)};f()});
     rec.stop();await stopped;
   }finally{nodes.forEach(n=>{try{n.stop()}catch(e){}});extra.forEach(([v])=>{v.pause();v.remove()});vids.forEach(m=>{m.rec=false;m.el.pause();m.el.currentTime=range(m).s+.05});spare()}
   return{blob:new Blob(chunks,{type:mime.split(';')[0]}),ext:mime.includes('mp4')?'mp4':'webm'};
@@ -2257,7 +2329,7 @@ async function recVideo(W,Hh,vids,total,frame){
 const slideLen=vids=>Math.min(180,Math.max(...vids.map(m=>{const r=range(m);return r.d?(r.e-r.s)/rateOf(m):10})));
 async function renderSlide(i){
   const vids=vidsIn(i*U,U),v=vScale();dropLooks();await readyFor(i*U,U,vids.length?v:qScale(U,H()));
-  if(!vids.length){const[c,q]=paper(U,H());draw(c.getContext('2d'),i*U,q,false);return{blob:await toBlob(c,ex.type),ext:ex.type}}
+  if(!vids.length){const[c,q]=paper(U,H());exP=.6;await exStep();draw(c.getContext('2d'),i*U,q,false);exP=.8;await exStep();return{blob:await toBlob(c,ex.type),ext:ex.type}}
   return recVideo(even(U*v),even(H()*v),vids,slideLen(vids),ctx=>draw(ctx,i*U,v,false));
 }
 async function renderLong(){
@@ -2272,29 +2344,46 @@ async function renderScroll(){
 }
 // everything the files depend on: what was made is only used again while none of it has changed
 const exKey=()=>JSON.stringify({...projData(),act:ex.fmt==='car'&&ex.scope==='one'?curSlide():0});
+/* The window over the editor while files are made, and with the button when they are ready. It shows a small still picture of the slide that is being made, drawn once per slide so that it costs next to nothing,
+   and around it how far this slide is. exP: 0..1, set by whoever does the work; exSpan: which part of it the noise reduction of one photo takes. */
+let exStop=false,exP=0,exSpan=[0,0],exLen=1;
+const painted=()=>Promise.race([new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0))),sleep(100)]);   // the screen shows what was changed; 100: the app is in the background
+function exShow(t,txt,go){
+  $('exTitle').textContent=t;$('exTxt').textContent=txt;$('exTxt').hidden=!txt;$('exRing').style.strokeDashoffset=exLen*(1-exP);$('exGo').hidden=!go;$('exNo').textContent=go?'Close':'Cancel';if(go){$('exGo').textContent=go.text;$('exGo').onclick=go.fn}$('exBox').hidden=false;
+}
+const exStep=()=>{$('exRing').style.strokeDashoffset=exLen*(1-exP);return painted()};
+function exPic(x0,w){
+  const s=Math.min(Math.min(300,innerWidth-90)/w,Math.min(innerHeight*.42,380)/H()),c=$('exCv'),d=Math.min(2,window.devicePixelRatio||1),W=w*s,h=H()*s,a=W+16,b=h+16,r=9;c.width=Math.round(W*d);c.height=Math.round(h*d);c.style.width=W+'px';c.style.height=h+'px';
+  try{draw(c.getContext('2d'),x0,s*d,false)}catch(e){}
+  const p=`M${a/2} 2H${a-2-r}a${r} ${r} 0 0 1 ${r} ${r}V${b-2-r}a${r} ${r} 0 0 1 ${-r} ${r}H${2+r}a${r} ${r} 0 0 1 ${-r} ${-r}V${2+r}a${r} ${r} 0 0 1 ${r} ${-r}Z`;[...$('exPic').querySelectorAll('path')].forEach(q=>q.setAttribute('d',p));
+  exLen=2*(a+b-8)-8*r+2*Math.PI*r;$('exRing').style.strokeDasharray=exLen;exP=0;
+}
+$('exNo').onclick=()=>{exStop=true;$('exBox').hidden=true};
 async function makeFiles(){
+  exStop=false;exP=0;const t0=performance.now();let head='',txt='',quick=true;   // quick: a single picture, which is mostly done before anyone could read this
+  const tell=()=>{if(!exStop&&(!quick||performance.now()-t0>600))exShow(head,txt)},step=(t,n,x0,w)=>{head=t;txt=n;exPic(x0,w);tell();return painted()},tick=setInterval(tell,200);
   audioOn();vidsIn(0,N*U).forEach(pauseVid);
   busy=true;fine=true;pending=null;const keep=sel,keepCrop=cropMode;sel=null;cropMode=false;lift=null;sync();
   const files=[];
   try{
-    if(ex.fmt==='car'){const l=exList();
-      for(let n=0;n<l.length;n++){const i=l[n];
-        say('Preparing '+(n+1)+' of '+l.length+(vidsIn(i*U,U).length?' (video records in real time)':'')+'…',true);
-        const{blob,ext}=await renderSlide(i);files.push({name:'slide-'+String(i+1).padStart(2,'0')+'.'+ext,blob})}}
-    else if(ex.fmt==='long'){say('Preparing image…',true);const{blob,ext}=await renderLong();files.push({name:'carousel-long.'+ext,blob})}
-    else{say('Recording scroll video for '+ex.dur+' seconds. Keep this screen open…',true);const{blob,ext}=await renderScroll();files.push({name:'carousel-scroll.'+ext,blob})}
-    pending=files;say('');
-  }catch(e){say((e&&e.message)||'Couldn’t export')}
-  decoded=new Map();
+    if(ex.fmt==='car'){const l=exList();quick=l.length<2&&!vidsIn(l[0]*U,U).length;
+      for(let n=0;n<l.length;n++){const i=l[n];await step(l.length>1?'Preparing slide '+(n+1)+' of '+l.length:'Preparing your slide',vidsIn(i*U,U).length?'Its video is recorded while it plays, so keep this screen open.':'',i*U,U);
+        const{blob,ext}=await renderSlide(i);if(exStop)throw new Error('stop');files.push({name:'slide-'+String(i+1).padStart(2,'0')+'.'+ext,blob});exP=1;tell()}}
+    else if(ex.fmt==='long'){await step('Preparing your picture','All '+N+' slides in one.',0,N*U);const{blob,ext}=await renderLong();files.push({name:'carousel-long.'+ext,blob})}
+    else{quick=false;await step('Recording your video','It takes '+ex.dur+' seconds. Keep this screen open.',0,U);const{blob,ext}=await renderScroll();files.push({name:'carousel-scroll.'+ext,blob})}
+    if(exStop)throw new Error('stop');const t=Date.now();for(let n=0;n<files.length;n++){const f=files[n];f.t=t-(files.length-1-n)*1000;f.blob=await Stamp.put(f.blob,f.name.split('.').pop(),new Date(f.t))}   // one second after the other, in the order of the slides
+    pending=files;
+  }catch(e){if(!exStop)say((e&&e.message)||'Couldn’t export')}
+  clearInterval(tick);$('exBox').hidden=true;decoded=new Map();
   busy=false;fine=false;dropLooks();sel=keep;cropMode=keepCrop;if(pending)pending.key=exKey();sync();
 }
-/* One tap makes the files and hands them on. iPhone and iPad open their sheet only within 5 seconds after a tap; what takes longer (a video, many slides) waits for one more. */
+/* One tap makes the files and hands them on. iPhone and iPad open their sheet only within 5 seconds after a tap; what takes longer (a video, many slides) waits for one more, with a window in the middle of the screen. */
 async function deliver(share){
   if(busy)return;const made=!pending||pending.key!==exKey();if(made)await makeFiles();if(!pending)return;
-  const wait=()=>{pending.late=true;say('Ready. Tap once more to save.');sync()},go=()=>{if(pending)pending.late=false;sync()};
+  const n=pending.length,wait=()=>{pending.late=true;sync();exShow(n>1?'Your '+n+' files are ready':'Your file is ready','One more tap: iPhone and iPad open the next screen only right after a tap.',{text:$(share?'doShare':'doDl').textContent,fn:()=>deliver(share)})},go=()=>{if(pending)pending.late=false;$('exBox').hidden=true;sync()};
   if(made&&navigator.userActivation&&!navigator.userActivation.isActive)return wait();
   if(!share){go();dlFiles();return}
-  const fs=pending.map(f=>new File([f.blob],f.name,{type:f.blob.type}));
+  const fs=pending.map(f=>new File([f.blob],f.name,{type:f.blob.type,lastModified:f.t}));
   try{
     if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs});go();say('Done');return}
   }catch(e){if(e&&e.name==='AbortError'){go();say('');return}if(made&&e&&e.name==='NotAllowedError')return wait()}
@@ -2315,4 +2404,4 @@ function wholeScreen(){
 wholeScreen();addEventListener('resize',()=>{wholeScreen();setTimeout(wholeScreen,400)});
 matchMedia('(min-width:700px)').addEventListener('change',()=>{if(wide()&&!tool)openTool('layout');else{sheetSize();sync()}});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-startUp().then(()=>{ready=true;resizeCv();if(wide())openTool('layout');else sync();fitSlide(act);tick()});
+startUp().then(()=>{ready=true;resizeCv();if(wide())openTool('layout');else sync();fitSlide(act);tick();tidyDen()});

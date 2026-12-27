@@ -136,6 +136,7 @@
     </div>
     <div data-s="edit">
       <p class="note" id="noLook">Select a photo or video first.</p>
+      <div id="matAsk" role="status" hidden><p id="matTxt">Tap the photo that has the mood you like.</p><p class="note">It can be on another slide: swipe to it.</p><button class="b" id="matNo">Cancel</button></div>
       <div id="eTabs" role="tablist"><button role="tab" data-tab="video">Video</button><button role="tab" data-tab="light">Light</button><button role="tab" data-tab="color">Color</button><button role="tab" data-tab="fx">Effects</button><button role="tab" data-tab="mask">Mask</button></div>
       <div id="trimCtl">
         <div class="row"><button class="b pri" id="tPlay">Play this part</button><span class="note" id="trimSum" style="margin:0"></span></div>
@@ -214,19 +215,18 @@
           </div>
         </div>
       </div>
-      <div class="row" id="lookBtns"><button class="b pri" id="lAuto">Auto</button><button class="b" id="lBefore">Hold for original</button><button class="b" id="lReset">Reset all</button><button class="b" id="lSave">Save as preset</button><button class="b" id="lAll">Use on all</button></div>
+      <div class="row" id="lookBtns"><button class="b pri" id="lAuto">Auto</button><button class="b" id="lBefore">Hold for original</button><button class="b" id="lReset">Reset all</button><button class="b" id="lMatch">Match</button><button class="b" id="lSave">Save as preset</button><button class="b" id="lAll">Use on all</button></div>
     </div>
     <div data-s="export">
-      <button class="big" id="doShare">Save to Photos or Share</button>
-      <button class="b" id="doDl">Save to Files</button>
-      <p class="note" id="xReady" role="status" hidden></p>
-      <p class="note" id="xsum"></p>
       <h3>Export as</h3><div class="seg" id="xf"></div>
       <div id="xScope"><h3>Slides</h3><div class="seg" id="xs"></div></div>
       <h3>Resolution</h3><div class="seg" id="xq"></div>
       <div id="xImg"><h3>Image type</h3><div class="seg" id="xt"></div></div>
       <div id="xVid"><h3>Scroll length</h3><div class="seg" id="xd"></div></div>
       <label style="display:block;margin-top:12px"><input type="checkbox" id="xsnd" checked> Keep video sound</label>
+      <p class="note" id="xsum"></p>
+      <p class="note" id="xReady" role="status" hidden></p>
+      <div id="xGo"><button class="big" id="doShare">Save to Photos or Share</button><button class="b" id="doDl">Save to Files</button></div>
       <h3>Project</h3>
       <p class="note">Exported pictures and videos can’t be edited again. To keep the project itself, back it up and open it later with Projects, Open a backup.</p>
       <button class="b" id="bkExp" style="width:100%;padding:12px">Back up this project</button>
@@ -246,10 +246,13 @@
   <div id="projBk"><button class="b" id="bkAll"><span data-ic="save"></span>Back up all</button><button class="b" id="bkOpen"><span data-ic="open"></span>Open a backup</button><input type="file" id="bkFile" hidden></div>
   <div id="projGrid"></div>
 </div>
+<div id="exBox" role="dialog" aria-modal="true" aria-labelledby="exTitle" hidden><div class="card"><div id="exPic"><canvas id="exCv" aria-hidden="true"></canvas><svg aria-hidden="true"><path/><path id="exRing"/></svg></div><h3 id="exTitle" role="status"></h3><p id="exTxt"></p><button class="big" id="exGo" hidden></button><button class="b" id="exNo">Cancel</button></div></div>
 <div id="bkBox" role="dialog" aria-modal="true" aria-label="Backup" hidden><div class="card"><h3 id="bkTitle"></h3><p id="bkTxt"></p><div class="bkBar"><i id="bkBar"></i></div><button class="big" id="bkSave" hidden>Save backup file</button><button class="b" id="bkClose">Cancel</button></div></div>
 <input id="file" type="file" accept="image/*,video/*" multiple hidden>
 <div id="slBack" hidden></div><div id="slMenu" role="menu" aria-label="Slide" hidden></div>
 <script src="look.js"></script>
+<script src="match.js"></script>
+<script src="stamp.js"></script>
 <script src="mask.js"></script>
 <script src="masknet.js"></script>
 <script src="denoise.js"></script>

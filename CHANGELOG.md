@@ -1,5 +1,14 @@
 # Changelog
 
+## 7.28.0
+- Masks, after Lightroom's: select a photo, Edit, Mask, "Create new mask". Tools: Subject, Sky, Background, Objects, Brush, Linear Gradient, Radial Gradient, Color Range and Luminance Range. Every mask has its own Light, Color, Effects and Detail sliders, which come on top of those of the photo. Up to 16 masks per photo.
+- Brush: round buttons for Size, Feather and Flow at the left edge of the photo, a finger on one goes up or down; the eraser is below them. The painted area shows in red.
+- Objects: Brush Select (paint over a thing roughly, or tap it) or Rectangle Select (draw a box around it), and the app finds the exact edge. More things come with Add, and Subtract takes something away again.
+- Holding a mask opens its menu: Rename, Duplicate, Duplicate and invert, Invert, Reset sliders, Delete. The eye next to it hides its effect. "Show overlay" shows the selection in red.
+- Subject, Sky and Objects are found by small networks that run on the device; no photo leaves it. They are downloaded when first used (8 MB) and then work offline.
+- In the Mask tab the view moves close to the photo and goes back afterwards.
+- Known limits: masks are for photos, not for videos. Fog and clouds at the horizon can end up on the wrong side of Sky; the brush corrects that.
+
 ## 7.27.0
 - Noise reduction keeps more of the finest details: a bigger network, trained further with the user's two photo pairs. Edges are straighter and the finest structure is about as strong as Lightroom's. Match with Lightroom's Denoise before and now: flower 99.50 to 99.54 %, small text on a dark photo 99.47 to 99.50 %, leaves 99.46 to 99.51 %. It takes as long as before.
 - Contrast follows one rule for every photo, counted from the photo's own average light. Match with Lightroom on a backlit photo at -100 before and now: 98.9 to 99.5 %.

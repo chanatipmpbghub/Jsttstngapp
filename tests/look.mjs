@@ -137,6 +137,10 @@ const r=await pg.evaluate(({LRC,LRS,SUN,DUSK})=>{
   const fine=(strong,l={cl:100},k=2)=>{const c=mk(600,600,(x,y)=>128+((x>>k)&1?5:-5)+(strong?((x>>(3*k-1))+(y>>(3*k-1))&1?60:-60):0)),o=go(c,l),f=c=>{const d=c.getContext('2d').getImageData(200,304,192,1).data;let s=0;for(let x=0;x<188;x++)if(k<2?(x&3)<2:(x&31)>5&&(x&31)<22)s+=Math.abs(d[4*x]-d[4*(x+(1<<k))]);return s};return f(o)/f(c)};
   out.cla={hills:land(217,150),deep:land(235,38),fine:fine(0),busy:fine(1),tx:[100,-100].flatMap(tx=>[fine(0,{tx},1),fine(1,{tx},1)]),half:(()=>{const c=mk(600,600,(x,y)=>y<300?235:38);return[0,50,100].map(cl=>px(go(c,{cl}),250,470,64)[0])})()};
   // Vignette on grey 125, along a side and towards a corner; e: distance from the center, 1 is the middle of a side
+  // the same place of the picture (0.9 and 1 from the center to the corner), a middle and a bright tone
+  {const at=(tone,vg)=>{const c=go(mk(900,600,()=>tone),{vg});return[.9,1].map(e=>px(c,Math.round(450+450*e*Math.SQRT1_2)-2,Math.round(300+300*e*Math.SQRT1_2)-2,4)[1])};out.vgsky=[-100,-50].flatMap(a=>[120,235].flatMap(t=>at(t,a)))}
+  // Contrast turns around the average light of the photo: grey spots on a big area that sets this average (132: like the lake photo of the measuring set, 116: the backlit steps)
+  {const spots=(field,tones,co)=>{const c=go(mk(1000,600,(x,y)=>y>280&&y<320&&x<tones.length*40?tones[Math.floor(x/40)]:field),{co});return tones.map((_,i)=>px(c,i*40+12,292,16)[1])};out.turn=[-100,-50,50,100].map(c=>spots(132,[30,60,90,120,150,180,210],c));out.turnA=[-100,100].map(c=>spots(116,[30,150,210],c))}
   {const g=mk(900,600,()=>125),v=(vg,e,d)=>px(go(g,{vg}),Math.round(450+450*e*(d?Math.SQRT1_2:1))-2,Math.round(300+(d?300*e*Math.SQRT1_2:0))-2,4)[1];out.vg=[-100,-50,100].map(a=>[[.7,0],[.85,0],[.85,1],[.99,0],[.99,1],[1.15,1]].map(([e,d])=>v(a,e,d)))}
   const hazy=mk(400,300,(x,y)=>{const a=y/300,s=((x>>4)+(y>>4)&1)*90+40;return[s*a+205*(1-a),s*a+210*(1-a),s*a+215*(1-a)]}),hz=go(hazy,{dh:70});const con=(c,y)=>{const a=px(c,164,y,6)[0],b=px(c,180,y,6)[0];return Math.abs(a-b)/(a+b)};out.haze=[con(hazy,84),con(hz,84),con(go(hazy,{dh:-60}),84)];
   const dark=mk(200,150,(x,y)=>20+x/4),bright=mk(200,150,(x,y)=>170+x/3);out.auto=[Look.auto(dark),Look.auto(bright)];
@@ -166,7 +170,10 @@ ok(r['ex+'][20]>253&&r['ex+'][18]<254,'and brings only the very brightest tones 
 ok(peak('sh+')<=.4&&at('sh+',4)>25&&Math.abs(at('sh+',15))<4,'Shadows works in the dark, not in the light',r['sh+']);ok(peak('hi-')>=.65&&at('hi-',17)<-20&&Math.abs(at('hi-',4))<4,'Highlights works in the light, not in the dark',r['hi-']);
 ok(peak('wh+')>=.55&&at('wh+',4)<7&&r['wh+'][18]>250,'Whites moves the bright half',r['wh+']);ok(peak('bl-')<=.25&&Math.abs(at('bl-',17))<10&&r['bl-'][1]<3,'Blacks moves the dark end',r['bl-']);
 ok(at('co+',4)<-10&&at('co+',16)>8&&Math.abs(at('co+',11))<8,'Contrast spreads around the middle',r['co+']);
-ok(Object.values(r.ramp).every(v=>v>-.8),'gradients never reverse, also with everything pushed',r.ramp);
+ok(Object.values(r.ramp).every(v=>v>0),'gradients never reverse, also with everything pushed',r.ramp);
+{const want=[68,41,183,131,88,70,208,184];ok(r.vgsky.every((v,i)=>Math.abs(v-want[i])<5.5),"Vignette takes more from a bright sky than from middle tones, as in Lightroom",r.vgsky)}
+{const T=[30,60,90,120,150,180,210],W=[[21.7,25,20.3,10,-3.3,-15,-19],[10,12.3,11,5.7,-2,-8,-9.7],[-11,-14,-13,-7.3,2.3,9,10],[-22.3,-29,-26.3,-14.8,4.7,18.7,20]],e=r.turn.map((q,j)=>q.map((v,i)=>+(v-T[i]-W[j][i]).toFixed(1))),A=r.turnA.map((q,j)=>q.map((v,i)=>+(v-[30,150,210][i]-[[22,-12,-22],[-22.3,15.5,22]][j][i]).toFixed(1)));
+ok(e.flat().every(v=>Math.abs(v)<2.6)&&A.flat().every(v=>Math.abs(v)<3.1),'Contrast turns around the average light of the photo, as in Lightroom',{e,A})}
 ok(Math.abs(r.edge[1]-r.edge[0])<9&&Math.abs(r.edge[2]-r.edge[0])<9&&Math.abs(r.edge[3]-r.edge[5])<9&&Math.abs(r.edge[4]-r.edge[5])<9,'no glow along a hard edge',r.edge);ok(r.tex[1]>r.tex[0]*.8,'texture stays when shadows are lifted',r.tex);
 const c=r.col;ok(c.warm[0]>c.warm[1]&&c.warm[1]>c.warm[2]+15&&c.cool[2]>c.cool[0]+15&&c.magenta[1]<c.magenta[0]-10,'temperature and tint',c);ok(Math.max(...c.bw)-Math.min(...c.bw)<2,'saturation -100 is black and white');
 const st=v=>(Math.max(...v)-Math.min(...v))/Math.max(...v);ok(st(c.satBlue)/st([110,130,160])>st(c.satSkin)/st([205,150,125])+.05,'vibrance is gentler on skin',c);ok(c.red2[0]>c.red2[1]&&c.red2[1]>=c.red2[2]-2&&c.blue[2]>c.blue[1]&&c.blue[1]>c.blue[0],'bright colours keep their hue',c);

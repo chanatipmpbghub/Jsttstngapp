@@ -46,7 +46,7 @@ static void gemm(const float*x,int n,int I,int O,const float*w,float*y){
 /* ---- the network as a chain of nodes. Each keeps its last rows in a ring; need(n,y) works out what is missing up to row y */
 typedef struct{int op,l,src,add,relu,w,h,c,ring,have,line;float*d;}Node;   // line: floats per row
 enum{IMG,DOWN,UP,CONV};
-static Node N[24];static int nn,err;static float*sc;
+static Node N[32];static int nn,err;static float*sc;
 static const u8*img;static int iw,ih,bw,bh;   // the band: its real size and the size worked with (a multiple of 8)
 static float*row(int n,int y){Node*q=&N[n];y=y<0?0:y>=q->h?q->h-1:y;int d=q->have-y;if(d>=q->ring||d<0)err=1;return q->d+(y%q->ring)*q->line+PAD*q->c;}
 static void sides(Node*q,int y){float*r=q->d+(y%q->ring)*q->line+PAD*q->c;int c=q->c;for(int p=1;p<=PAD;p++)for(int i=0;i<c;i+=4){ST(r-p*c+i,LD(r+i));ST(r+(q->w-1+p)*c+i,LD(r+(q->w-1)*c+i));}}

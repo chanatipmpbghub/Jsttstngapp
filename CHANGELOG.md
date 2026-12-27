@@ -3,7 +3,7 @@
 ## 7.26.0
 - Effects and Detail are measured again on Lightroom's own exports, as Light and Color were in 7.25.0. Average match with Lightroom before and now: Vignette 87 to 99.4 %, Texture 99.0 to 99.6 %, Clarity below 0 99.1 to 99.6 %, Clarity above 0 97.6 to 98.1 %, Sharpening 97.0 to 99.0 %, Dehaze 97.0 to 98.6 %.
 - Vignette is much stronger towards the corners and follows Lightroom's shape. Sharpening keeps the color of fine lines. Small amounts of Dehaze are gentler. Grain on small photos has Lightroom's strength; it was ten times too weak there.
-- Noise reduction is trained with the noise of a real camera (photos the user made for this) and leaves no grain behind, as in Lightroom's exports. Edges are cleaner too. Match with Lightroom's Denoise on two photos of 26 megapixels before and now: 99.0 to 99.5 % (a flower in grass) and 99.35 to 99.77 % (a dark table at ISO 12800); the second one with Sharpening 150 on top 97.9 to 99.7 %.
+- Noise reduction is trained with the noise of a real camera (photos the user made for this) and leaves no grain behind, as in Lightroom's exports. Edges are cleaner and fine lines crisper. Match with Lightroom's Denoise on two photos of 26 megapixels before and now: 99.0 to 99.5 % (a flower in grass) and 99.35 to 99.77 % (a dark table at ISO 12800); the second one with Sharpening 150 on top 97.9 to 99.7 %.
 - Photos with these sliders look a little different now, those with Vignette clearly.
 
 ## 7.25.0

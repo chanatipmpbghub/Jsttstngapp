@@ -160,14 +160,24 @@ EX("begin")int begin(const u8*p,int w,int h,int n0,int n1,int n2,int n3,int n4,i
   a=node(UP,l++,a,B,0,2,16);BLOCKS(n3,2,16)a=node(UP,l++,a,A,0,1,16);BLOCKS(n4,1,16)node(CONV,l++,a,-1,0,1,16);
   pw=bw+32;P1=take(4*PL*R1*pw);P2=take(4*PL*R1*pw);levels();sc=take(4*imax((36+36+24+30)*1536*3,(bw+16)*160));if(!P1||!P2||!sc)err=2;have1=have2=-1;out=from;return err;
 }
+static float BW[4],SH[256];
+#define CRISP .35f   // Lightroom's fine lines are about a third stronger than ours (points finer than a bell of 1, two photos of 26 megapixels). With this they are alike, and the match stays the same
 static void levels(void){
+  for(int i=0;i<4;i++)BW[i]=wasm_f32x4_extract_lane(ex(ALL(-.5f*i*i)),0);float s=BW[0]+2*(BW[1]+BW[2]+BW[3]);for(int i=0;i<4;i++)BW[i]/=s;
+  for(int i=0;i<256;i++){float x=(wasm_f32x4_extract_lane(ex(ALL(i*(4*.6931472f/255))),0)-2)/2;x=x<0?0:x>1?1:x;SH[i]=CRISP*x*x*(3-2*x);}   // nothing up to a noise of 1 step of 255, all of it from 3
   for(int i=0;i<256;i++){float n=(wasm_f32x4_extract_lane(ex(ALL(i*(4*.6931472f/255))),0)-1)*(EVEN/255.f)+.0004f;EV[i]=1/(n*n);}   // the fourth byte holds the noise level, see tones()
+}
+// the finest structure of the cleaned brightness in row y. t: a spare row
+static void fine(int y,float*r,float*t){
+  const float*q[7];for(int j=0;j<7;j++)q[j]=pl(P2,y+j-3,0);t+=16;
+  for(int x=-4;x<bw+4;x+=4){V s=MUL(ALL(BW[0]),LD(q[3]+x));for(int j=1;j<4;j++)s=ADD(s,MUL(ALL(BW[j]),ADD(LD(q[3-j]+x),LD(q[3+j]+x))));ST(t+x,s);}
+  for(int x=0;x<bw;x+=4){V s=MUL(ALL(BW[0]),LD(t+x));for(int j=1;j<4;j++)s=ADD(s,MUL(ALL(BW[j]),ADD(LD(t+x-j),LD(t+x+j))));ST(r+x,SUB(LD(q[3]+x),s));}
 }
 // the next k rows as 4 bytes per point at d. sx, sy: where the band stands in the photo, for the trace of noise that hides the 256 steps (half a step wide, a whole one would hide the finest structure). Returns 0 when all went well
 EX("rows")int rows(u8*d,int k,int sx,int sy){
   for(int i=0;i<k&&!err;i++,out++){int y=out;while(have2<imin(bh-1,y+8)&&!err)soft(have2+1);
-    float*t=pl(P2,y,4),*b=sc+5*pw,*c=sc,*e=sc+pw,*f=sc+2*pw;even(P2,y,4,c,e,f,t);calm(P2,y,4,b);
-    for(int x=0;x<iw;x++,d+=4){unsigned q=(unsigned)(x+sx)*374761393u+(unsigned)(y+sy)*668265263u;q=(q^(q>>13))*1274126177u;float z=((q^(q>>16))&65535)/131072.f+.25f,B=b[x],v[3]={B+c[x],B+e[x],B+f[x]};
+    float*t=pl(P2,y,4),*b=sc+5*pw,*c=sc,*e=sc+pw,*f=sc+2*pw;even(P2,y,4,c,e,f,t);calm(P2,y,4,b);float*g=sc+3*pw;fine(y,g,sc+4*pw);const u8*a=img+4*iw*y+3;
+    for(int x=0;x<iw;x++,d+=4){unsigned q=(unsigned)(x+sx)*374761393u+(unsigned)(y+sy)*668265263u;q=(q^(q>>13))*1274126177u;float z=((q^(q>>16))&65535)/131072.f+.25f,B=b[x]+g[x]*SH[a[4*x]],v[3]={B+c[x],B+e[x],B+f[x]};
       for(int j=0;j<3;j++){float u=v[j]*255+z;d[j]=u<0?0:u>255?255:(int)u;}d[3]=255;}}
   return err;
 }

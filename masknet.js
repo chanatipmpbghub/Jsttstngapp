@@ -61,10 +61,22 @@ const MaskNet=typeof document==='undefined'?null:(()=>{
     }else if(kind==='subject'){
       const q=things(o),l=q.l.filter(t=>t.n>q.l[0].n*.04).slice(0,5);o.found=!!q.l.length&&q.l[0].n>o.w*o.h*.002;if(!o.found)return o;o.id=q.id;
       for(const t of l){const r=await closer(o,t,src,sw,sh,[t.p],.72);if(r){for(let i=0;i<o.a.length;i++)if(q.id[i]===t.id)o.a[i]=0;put(o,r)}}
-    }else o.found=area(o)>.004;
+    }else{if(kind==='sky')heaven(o);o.found=area(o)>.004}
     return o;
   }
-  const put=(o,r)=>{const W=r.x1-r.x0;for(let y=r.y0,i=0;y<r.y1;y++)for(let x=r.x0;x<r.x1;x++,i++){const j=y*o.w+x;if(r.a[i]>o.a[j])o.a[j]=r.a[i]}};
+  // Water that mirrors the sky and dark corners look like sky to the network. They lie well below the real one; what shows through a tree lies right under it
+  function heaven(o){
+    const{w,h,a}=o,q=things(o),l=q.l,main=l.find(t=>t.y0<h*.3)||l[0];if(!main)return o;
+    const end=new Int32Array(w).fill(-1);for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++)if(q.id[i]===main.id)end[x]=y;
+    for(const t of l){
+      if(t===main)continue;const g=[];for(let x=t.x0;x<=t.x1;x++)for(let y=t.y0;y<=t.y1;y++)if(q.id[y*w+x]===t.id){g.push(end[x]<0||end[x]>y?0:y-end[x]);break}
+      if(g.sort((a,b)=>a-b)[g.length>>1]<h*.06)continue;
+      const st=[];for(let y=t.y0;y<=t.y1;y++)for(let x=t.x0;x<=t.x1;x++)if(q.id[y*w+x]===t.id){a[y*w+x]=0;st.push(y*w+x)}   // and its soft rim
+      while(st.length){const j=st.pop(),x=j%w,y=(j-x)/w;for(const k of[x&&j-1,x<w-1&&j+1,y&&j-w,y<h-1&&j+w])if(k&&a[k]&&a[k]<128){a[k]=0;st.push(k)}}
+    }
+    return o;
+  }
+  api.heaven=heaven;const put=(o,r)=>{const W=r.x1-r.x0;for(let y=r.y0,i=0;y<r.y1;y++)for(let x=r.x0;x<r.x1;x++,i++){const j=y*o.w+x;if(r.a[i]>o.a[j])o.a[j]=r.a[i]}};
   function run(kind,src,sw,sh,tap,brush,rect){
     n++;clearTimeout(nap);const r=line.then(()=>{api.why='';return work(kind,src,sw,sh,tap,brush,rect)}).catch(e=>{console.warn(e);api.why=String(e&&e.message||e);quit();return null}).finally(()=>{if(!--n)nap=setTimeout(quit,20000)});
     line=r;return r;

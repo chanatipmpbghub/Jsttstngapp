@@ -185,7 +185,7 @@ void main(){
   if(softOn){vec3 w=blur(9.*rel),e=abs(g-w);g=mix(w,g,smoothstep(.8,2.6,255.*top(e)));}   // a photo knows only 256 steps per channel. Strong color tools would show them as rings in a sky, so where nothing else happens the steps are smoothed first
   float v0=up(luma(lin(g))),b=clamp(k.x*v0+k.y,0.,1.),q;
   // Sharpening and Clarity above 0 work on the brightness
-  float cq=0.;vec3 c0=g;
+  float cq=0.,sk=1.;
   if(sp>0.){   // compares every point with the 24 around it. ker: how much each of them counts, st: how far away they are (keen() in the script part)
     const vec3 S[12]=vec3[12](vec3(1,0,0),vec3(0,1,0),vec3(1,1,1),vec3(1,-1,1),vec3(2,0,2),vec3(0,2,2),vec3(2,1,3),vec3(1,2,3),vec3(2,-1,3),vec3(1,-2,3),vec3(2,2,4),vec3(2,-2,4));
     float m=dot(s.rgb,Y6),h=0.,a[25];a[12]=m;q=0.;
@@ -194,9 +194,9 @@ void main(){
     if(sM>0.){float e=0.;for(int i=6;i<19;i+=5)for(int j=i;j<i+3;j++){vec4 v=vec4(a[j-1],a[j+1],a[j-5],a[j+5])-a[j];e+=dot(v,v);}   // Masking: only where there are edges
       e=pow((255.*sqrt(e/36.)+.5)/(2.61*sM*sM+.435+23.9*sM*sM*sM),2.316);q*=mix(1.,e/(1.+e),min(1.,2.5*sM));}
     vec4 u=row(m,7.);q*=255.*u.r;h=q>0.?u.g:u.b;q=q>0.?q/pow(1.+pow(q/h,1.36),.7353):q/pow(1.+pow(-q/h,2.264),.4417);   // no change goes beyond h
-    c0=clamp(g+q/255.,0.,1.);}
+    m=max(m,.004);sk=lin(vec3(clamp(m+q/255.,0.,1.))).g/lin(vec3(m)).g;}   // all three colors get the same share more or less light, so the color stays
   if(cl>0.){vec2 e=texture(cf,T).xy;float w=clar(e,b);q=(clar(e,v0)-w)*(1.-.9*max(0.,dh))+w*exp(-1.5*max(0.,dh));cq=q;}   // w: what the whole area gets. Next to Dehaze there is less of both in Lightroom
-  vec3 c=lin(c0);
+  vec3 c=min(lin(g)*sk,1.);
   if(cq!=0.)c=clear(c,cq);
   c=PRO*max(c,0.);
   // Everything about color, and light for whole areas, happens in scene light: there Temperature is a gain, Saturation the distance from grey

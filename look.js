@@ -373,13 +373,13 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
   const sm=(a,b,v)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
   /* Clarity above 0 as in Lightroom, a "local Laplacian" (Paris, Hasinoff, Kautz; quick version by Aubry): each structure size, up to half the photo, is handled by itself. Small differences grow, large ones
      shrink, so hills stand out against the sky while black ground stays black. Three things matter, found with six photos: it happens in the light of the scene (scale CU, white is 1), it is stronger in a photo
-     with a lot of contrast (spread .21 is the middle), and a tone curve comes on top (CT), weaker in such a photo. Worked out on a small picture; returned as factor and offset per area, so the full photo keeps its fine detail. */
+     with a lot of contrast (spread .21 is the middle), and a tone curve comes on top (CT). Fitted to seven pictures, 97 to 98.8 % the same; how Lightroom adapts it to each photo is not known yet. Worked out on a small picture; returned as factor and offset per area, so the full photo keeps its fine detail. */
   const CU=v=>Math.pow(v,.6096)*Math.pow(1.229-Math.pow(v,4.243),-.3058)/1.5693,CUI=new Float32Array(1024),between=(T,d)=>{const k=Math.max(1,T.findIndex(q=>q[0]>=d)),[a,b]=T[k-1],[c,e]=T[k];return b+(e-b)*(d-a)/(c-a)};
   for(let i=1,v=0;i<1024;i++){let a=v,b=1;for(let k=0;k<24;k++){const m=(a+b)/2;if(CU(m)<i/1023)a=m;else b=m}CUI[i]=v=b}
-  const GROW=[[0,0],[.03,.0412],[.07,.102],[.13,.1344],[.21,.0308],[.32,-.0448],[.48,-.0657],[.7,-.1971],[1,-.2182]],GR=Float32Array.from({length:513},(_,i)=>between(GROW,i/512)),
-    CT=[[0,0],[.06,.0617],[.125,.023],[.2,.0085],[.3,.0011],[.42,-.0017],[.55,-.0097],[.7,-.0475],[.85,-.0553],[1,0]];
+  const GROW=[[-1,.218],[-.7,.205],[-.48,.079],[-.32,.025],[-.21,-.043],[-.13,-.101],[-.07,-.08],[-.03,-.031],[0,0],[.03,.034],[.07,.089],[.13,.116],[.21,.036],[.32,.005],[.48,-.061],[.7,-.197],[1,-.218]],GR=Float32Array.from({length:1025},(_,i)=>between(GROW,i/512-1)),
+    CT=[[0,0],[.03,.031],[.06,.044],[.125,.012],[.2,-.002],[.3,-.005],[.42,.006],[.55,-.015],[.7,-.063],[.85,-.048],[1,-.005]];
   function clarity({W,H,I}){
-    const N=W*H;let a0=0,a1=0;for(let i=0;i<N;i++){const u=I[i]=CU(I[i]);a0+=u;a1+=u*u}const much=Math.max(.55,Math.sqrt(Math.max(0,a1/N-a0*a0/N/N))/.21),ST=GROW[1][1]/GROW[1][0];   // ST: slope of GROW at 0
+    const N=W*H;let a0=0,a1=0;for(let i=0;i<N;i++){const u=I[i]=CU(I[i]);a0+=u;a1+=u*u}const wide=Math.max(.55,Math.sqrt(Math.max(0,a1/N-a0*a0/N/N))/.21),much=Math.pow(wide,.94),ST=GROW[9][1]/GROW[9][0];   // ST: slope of GROW at 0
     const n=Math.max(1,Math.round(Math.log2(Math.max(W,H)))-1),S=[[W,H]];for(let i=0;i<n;i++)S.push(S[i].map(v=>Math.ceil(v/2)));
     const down=(a,[w,h],[W2,H2])=>{const t=new Float32Array(W2*h),o=new Float32Array(W2*H2),c=(v,m)=>v<0?0:v>m?m:v;
         for(let x=0;x<W2;x++){const p=2*x,l2=c(p-2,w-1),l=c(p-1,w-1),r=c(p+1,w-1),r2=c(p+2,w-1);for(let y=0;y<h;y++){const q=y*w;t[y*W2+x]=(a[q+l2]+a[q+r2]+4*(a[q+l]+a[q+r])+6*a[q+p])/16}}
@@ -388,12 +388,12 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
         for(let x=0;x<W2;x++){const i=x>>1,r=Math.min(w-1,i+1),l=Math.max(0,i-1);for(let y=0;y<h;y++){const q=y*w;t[y*W2+x]=x&1?(a[q+i]+a[q+r])/2:(a[q+l]+6*a[q+i]+a[q+r])/8}}
         for(let y=0;y<H2;y++){const i=(y>>1)*W2,r=Math.min(h-1,(y>>1)+1)*W2,l=Math.max(0,(y>>1)-1)*W2;for(let x=0;x<W2;x++)o[y*W2+x]=y&1?(t[i+x]+t[r+x])/2:(t[l+x]+6*t[i+x]+t[r+x])/8}return o};
     const P=[I],sum=[];for(let l=0;l<n;l++){P.push(down(P[l],S[l],S[l+1]));sum.push(new Float32Array(P[l].length))}
-    for(let k=0;k<=8;k++){const g=k/8;let a=I.map(v=>{const d=v-g;return d<0?-GR[Math.round(-d*512)]:GR[Math.round(d*512)]});   // what grows or shrinks around the tone g; each spot then uses its own two nearest tones
+    for(let k=0;k<=8;k++){const g=k/8;let a=I.map(v=>GR[Math.round((v-g)*512)+512]);   // what grows or shrinks around the tone g; each spot then uses its own two nearest tones
       for(let l=0;l<n;l++){const b=down(a,S[l],S[l+1]),u=up(b,S[l+1],S[l]),p=P[l],o=sum[l];for(let i=0;i<p.length;i++){const w=1-Math.abs(p[i]-g)*8;if(w>0)o[i]+=w*(a[i]-u[i])}a=b}}
     let e=sum[n-1];for(let l=n-2;l>=0;l--){const u=up(e,S[l+1],S[l]),o=sum[l];for(let i=0;i<o.length;i++)u[i]+=o[i];e=u}
     const f=g=>box(g,2,W,H),m=f(I),mm=f(I.map(v=>v*v)),me=f(e),ie=f(I.map((v,i)=>v*e[i])),A=new Float32Array(N),B=new Float32Array(N),o=new Float32Array(N*4);
     for(let i=0;i<N;i++){A[i]=much*(ie[i]-m[i]*me[i]+.0005*ST)/(Math.max(0,mm[i]-m[i]*m[i])+.0005);B[i]=much*me[i]-A[i]*m[i]}
-    const a=f(A),b=f(B);for(let i=0;i<N;i++){o[4*i]=a[i];o[4*i+1]=b[i]}return{o,W,H,tone:Math.min(1.6,1/much)};
+    const a=f(A),b=f(B);for(let i=0;i<N;i++){o[4*i]=a[i];o[4*i+1]=b[i]}return{o,W,H,tone:Math.pow(wide,.47)};
   }
   // Clarity below 0: the light of the surroundings in stops, a soft blur of 1.45 % of the photo's long side
   function around({d,W,H}){

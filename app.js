@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='7.29.0';
+const APP_VERSION='7.30.0';
 
 /* ---------- icons ---------- */
 const IC={bSize:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z',bFeather:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3h.01M16.500 4.200h.01M19.800 7.500h.01M21 12h.01M19.800 16.500h.01M16.500 19.800h.01M12 21h.01M7.500 19.800h.01M4.200 16.500h.01M3 12h.01M4.200 7.500h.01M7.500 4.200h.01',bFlow:'M12 3.500s6.500 6.800 6.500 11a6.500 6.500 0 0 1-13 0c0-4.200 6.500-11 6.500-11zM8.500 15a3.500 3.500 0 0 0 3.500 3.500',eraser:'M8.500 20H20M14.500 4.500l5 5a1.500 1.500 0 0 1 0 2.100L11.100 20H8.400L4 15.600a1.500 1.500 0 0 1 0-2.100l8.400-9a1.500 1.500 0 0 1 2.100 0zM8 9.500l6.500 6.500',person:'M12 3a4.2 4.2 0 1 0 0 8.4A4.2 4.2 0 0 0 12 3zM4 21v-1.5A5.5 5.5 0 0 1 9.500 14h5a5.500 5.500 0 0 1 5.500 5.500V21',cloud:'M7 18.500a4.500 4.500 0 0 1-.4-9 6 6 0 0 1 11.400 1.200A4 4 0 0 1 17.500 18.500z',back:'M3 3h18v18H3zM12 7.500a2.700 2.700 0 1 0 0 5.400 2.700 2.700 0 0 0 0-5.400zM6.500 21a5.500 5.500 0 0 1 11 0M3 8l5-5M3 14L9 8M15 4l-1 1M21 9l-3 3',object:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3M10.500 10.500l9.500 3.600-4 1.900-1.900 4z',brush:'M20 4c-4 1.500-8.500 5.500-10.500 9l1.500 1.500C14.500 12.500 18.500 8 20 4zM9 14c-2.500-.3-4 1.200-4 3.200 0 1.300-.8 2.300-2 2.800 3.500 1 7.500 0 7.500-3.500 0-1-.5-2-1.500-2.500z',linear:'M4 4h16v16H4zM4 9.300h16M4 12.700h16M4 15.300h16M4 17.500h16',radial:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',drop:'M14.500 6.500l3 3M12.500 8.500l3 3L8 19l-3.500.500L5 16zM13.500 7.500l3-3a2.100 2.100 0 0 1 3 3l-3 3',lum:'M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16M12 8h3M12 12h4M12 16h3',eye:'M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',eyeOff:'M4 4l16 16M9.500 5.800A10.500 10.500 0 0 1 12 5.500c6.400 0 10 6.500 10 6.500a17 17 0 0 1-3.200 3.900M6 7.500A17 17 0 0 0 2 12s3.600 6.500 10 6.500a10.300 10.300 0 0 0 4.500-1',grip:'M9 6v12M15 6v12',dots:'M5 12h.01M12 12h.01M19 12h.01',addL:'M20 4v16M4 6h11v12H4zM9.5 9.5v5M7 12h5',addR:'M4 4v16M9 6h11v12H9zM14.5 9.5v5M12 12h5',dup:'M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM14.5 11.5v6M11.5 14.5h6M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2',turn:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',mvL:'M20 4v16M4 6h11v12H4zM12 12H7M9 10l-2 2 2 2',mvR:'M4 4v16M9 6h11v12H9zM12 12h5M15 10l2 2-2 2',save:'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',open:'M12 15V3M7 8l5-5 5 5M4 17v3h16v-3',look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',tune:'M3 7h9M18 7h3M15 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 17h3M12 17h9M9 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',check:'M5 13l4 4L19 7',
@@ -1564,11 +1564,11 @@ function mkFit(){   // the chosen mask still has to be there, after undo or when
   if(!l.some(m=>m.id===mk.m)){const m=l[l.length-1];mk.m=m?m.id:0;mk.c=0;if(mk.op)mk={...mk,op:'',tool:null}}
   const m=mkM();if(m&&!m.p.some(c=>c.id===mk.c))mk.c=m.p.length?m.p[m.p.length-1].id:0;if(!l.length){if(!mk.menu)mk={...mk,menu:true,op:'',auto:true}}else if(mk.auto)mk={...mk,menu:false,auto:false,tool:null}
 }
-// a new part: a new mask, or added to or taken from the chosen one
+// a new part, or a list of them: a new mask, or added to or taken from the chosen one
 function mkAddPart(c,saved){
-  if(!saved)save();c={...c,id:mkId()};const m=mk.op&&mkM();
-  if(m){setM({p:[...m.p.filter(q=>q.k!=='br'||q.s.length),{...c,op:mk.op}]});if(!Object.values(m.look||{}).some(Boolean))mk.tint=true}
-  else{const l=msOf(sel),n=1+Math.max(0,...l.map(m=>+((m.n||'').match(/^Mask (\d+)$/)||[0,0])[1])),q={id:mkId(),n:'Mask '+n,look:{},p:[c]};setMs([...l,q]);mk.m=q.id;mk.tint=true}
+  if(!saved)save();const all=[].concat(c).map(c=>({...c,id:mkId()})),m=mk.op&&mkM();c=all[all.length-1];
+  if(m){setM({p:[...m.p.filter(q=>q.k!=='br'||q.s.length),...all.map(c=>({...c,op:mk.op}))]});if(!Object.values(m.look||{}).some(Boolean))mk.tint=true}
+  else{const l=msOf(sel),n=1+Math.max(0,...l.map(m=>+((m.n||'').match(/^Mask (\d+)$/)||[0,0])[1])),q={id:mkId(),n:'Mask '+n,look:{},p:all.map((c,i)=>i?{...c,op:'+'}:c)};setMs([...l,q]);mk.m=q.id;mk.tint=true}
   mk.c=c.id;mk.op='';mk.tool=null;mk.menu=mk.auto=false;return c;
 }
 function mkPick(k){   // one of the nine tools
@@ -1582,7 +1582,7 @@ function mkPick(k){   // one of the nine tools
   else mkSmart(k);
   sync();
 }
-/* what a network finds. The answer is kept per photo, so Background after Subject comes at once */
+/* what a network finds. The answer is kept per photo, so Background after Subject comes at once: all, and for the subject a list of everyone and everything that stands out. Each becomes a part of its own, so one can be removed */
 const smartD=new Map();let smartN=0;
 const brushOn=()=>mk.tool==='obj'?!mk.box:!mk.menu&&!mk.tool&&!!mkC()&&mkC().k==='br';   // the round brush is in hand
 async function mkSmart(k,pts,r,rect){
@@ -1591,9 +1591,11 @@ async function mkSmart(k,pts,r,rect){
     say('Finding the '+name+'…',true);const[w,h]=sz(m.el),a=await MaskNet.run(net,m.el,w,h,pts,r,rect);if(me!==smartN)return;mk.path=null;dirty=true;
     if(!a){say('That didn’t work ('+(MaskNet.why||'unknown')+'). The first time it needs the internet.');mk.tool=null;sync();return}
     if(!a.found){say(k==='obj'?'No object found there. Try again, or use the Brush.':'No '+name+' found in this photo.');if(k!=='obj')mk.tool=null;sync();return}
-    d=Masks.pack(a.a,a.w,a.h);if(k!=='obj')smartD.set(id,d);say('')}
+    const f=q=>Masks.pack(q.a,q.w,q.h);d={all:f(a),each:(a.each||[]).map(f)};if(k!=='obj')smartD.set(id,d);say('')}
   if(!masking()||mk.uid!==u||sel.m!==m)return;   // the person went on to something else
-  mk.op=op;if(op)mk.m=at;mkAddPart({k,d});sync();
+  mk.op=op;if(op)mk.m=at;let l=k==='sub'&&op!=='&'&&d.each.length?d.each:[d.all];
+  if(op&&k==='sub'){const p=(mkM()||{p:[]}).p;l=l.filter(d=>!p.some((c,j)=>c.k==='sub'&&c.d===d&&!c.inv&&(j?c.op||'+':'+')===op));if(!l.length){mk={...mk,op:'',tool:null,menu:false};say('Everything that stands out is '+(op==='-'?'taken away':'selected')+' already. For something else, use Objects.');sync();return}}   // what is in the mask already does not come twice
+  mkAddPart(l.map(d=>({k,d})));sync();
 }
 /* ---- fingers on the photo */
 const mkSize=()=>{const[w,h]=sz(sel.m.el);return[w,h,Math.max(w,h)]};
@@ -1734,6 +1736,8 @@ function mkThumb(m){
   for(let y=0;y<80;y++)for(let q=0;q<80;q++){const u=Math.floor((q-ox)*k),v=Math.floor((y-oy)*k),j=4*(y*80+q),on=u>=0&&v>=0&&u<r.w&&v<r.h,g=on?r.a[v*r.w+u]:0;i.data[j]=i.data[j+1]=i.data[j+2]=on?28+g*.89:0;i.data[j+3]=on?255:0}
   x.putImageData(i,0,0);const s=c.toDataURL();mkThumbs.set(r,s);return s;
 }
+// a part that was found, as a small picture: that shows which one it is
+const mkOne=new WeakMap(),mkPic=c=>{let m=mkOne.get(c);if(!m)mkOne.set(c,m={id:'p'+c.id,p:[c]});return mkThumb(m)};
 function maskUI(){
   mkFit();const L=sel,l=msOf(L),m=mkM(),c=mkC(),t=mk.menu,O=mk.tool==='obj',B=brushOn();
   $('mkTitle').textContent=mk.op&&m?(mk.op==='-'?'Subtract from ':'Add to ')+m.n:O?'Objects':'Create new mask';$('mkBack').hidden=!l.length&&!O;$('mkTop').hidden=!t;$('mkTools').hidden=!t||O;$('mkBody').hidden=!!t;
@@ -1746,7 +1750,7 @@ function maskUI(){
     l.forEach((q,i)=>{
       const on=q.id===mk.m,d=document.createElement('div'),b=document.createElement('button'),im=new Image();d.className='mkRow'+(on?' on':'')+(q.off?' off':'');b.dataset.m=i;b.setAttribute('aria-pressed',String(on));im.src=th[i];im.alt='';const s=document.createElement('span');s.textContent=q.n||'Mask';b.append(im,s);let held=0;b.onpointerdown=()=>{held=0;clearTimeout(b._t);b._t=setTimeout(()=>{held=1;mkMenu(q,b)},480)};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>clearTimeout(b._t);b.oncontextmenu=e=>e.preventDefault();b.onclick=()=>{if(held){held=0;return}if(mk.m!==q.id){mk.m=q.id;mk.c=0;mk.erase=false}sync()};
       d.append(b,btn('mkEye',q.off?'eyeOff':'eye',(q.off?'Show ':'Hide ')+(q.n||'mask'),()=>{save();setM({off:!q.off},q.id);sync()}),btn('mkM','dots','Menu of '+(q.n||'mask'),b=>mkMenu(q,b)));box.appendChild(d);if(!on)return;
-      const P=document.createElement('div');P.id='mkParts';q.p.forEach((c,j)=>{const e=document.createElement('div'),n=document.createElement('button');e.dataset.p=j;e.className='mkP'+(c.id===mk.c?' on':'');n.className='mkPn';n.innerHTML=ico(MKT[c.k][1],20);n.append((j?{'-':'− ','&':'∩ '}[c.op]||'+ ':'')+no(c)+(c.inv?' (inverted)':''));n.setAttribute('aria-pressed',String(c.id===mk.c));n.onclick=()=>{mk.c=c.id;mk.erase=false;sync()};e.append(n,btn('mkM','dots','Menu of '+MKT[c.k][0],b=>mkPartMenu(c,j,b)));P.appendChild(e)});
+      const P=document.createElement('div');P.id='mkParts';q.p.forEach((c,j)=>{const e=document.createElement('div'),n=document.createElement('button');e.dataset.p=j;e.className='mkP'+(c.id===mk.c?' on':'');n.className='mkPn';if(['sub','obj'].includes(c.k)){const i=new Image();i.src=mkPic(c);i.alt='';n.append(i)}else n.innerHTML=ico(MKT[c.k][1],20);n.append((j?{'-':'− ','&':'∩ '}[c.op]||'+ ':'')+no(c)+(c.inv?' (inverted)':''));n.setAttribute('aria-pressed',String(c.id===mk.c));n.onclick=()=>{mk.c=c.id;mk.erase=false;sync()};e.append(n,btn('mkM','dots','Menu of '+MKT[c.k][0],b=>mkPartMenu(c,j,b)));P.appendChild(e)});
       const a=document.createElement('div');a.className='row';[['mkAdd','plus','Add','+'],['mkSub','minus','Subtract','-']].forEach(([id,ic,n,op])=>{const b=document.createElement('button');b.className='b';b.id=id;b.innerHTML=ico(ic,18);b.append(n);b.onclick=()=>{mk.op=op;mk.menu=true;mk.tool=null;sync()};a.appendChild(b)});P.appendChild(a);box.appendChild(P)});
   }
   mkShowUI();const k=c?c.k:'';PSL.forEach(([i,t])=>{i._row.hidden=t!==k;if(t===k)i._show()});$('mkLumB').hidden=k!=='lum';$('mkCols').hidden=k!=='col';

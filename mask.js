@@ -66,7 +66,7 @@ const Masks=(()=>{
     }
     return e.o;
   }
-  /* What a network found is a small, soft map. A guided filter (He, Sun, Tang) makes it as sharp as the photo: near its edge every point goes to the side whose color it has. Worked out on a small copy, used at full size */
+  /* What a network found is a small, soft map. A guided filter (He, Sun, Tang) makes it as sharp as the photo: near its edge every point goes to the side whose color it has. Worked out on a copy of the thing that is at most 1000 points wide, used at full size */
   function mean(a,R,W,H){
     const t=new Float32Array(W*H),o=new Float32Array(W*H);
     for(let y=0;y<H;y++){let s=0,q=0;const r=y*W;for(let i=0;i<Math.min(R,W);i++){s+=a[r+i];q++}for(let i=0;i<W;i++){if(i+R<W){s+=a[r+i+R];q++}if(i-R-1>=0){s-=a[r+i-R-1];q--}t[r+i]=s/q}}
@@ -80,17 +80,23 @@ const Masks=(()=>{
     return o;
   }
   function sharp(q,W,H,el){
-    const k=Math.min(1,640/Math.max(W,H)),w=Math.max(4,Math.round(W*k)),h=Math.max(4,Math.round(H*k)),n=w*h,P=grow(q.a,q.w,q.h,w,h,1/255),{d}=pixels(el,w,h),I=[0,1,2].map(j=>{const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=d[4*i+j]/255;return a}),R=Math.max(2,Math.round(Math.max(w,h)/90)),E=.0004;
-    const f=a=>mean(a,R,w,h),mul=(a,b)=>{const o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=a[i]*b[i];return o},mI=I.map(f),mP=f(P),cP=I.map(a=>f(mul(a,P))),V=[[0,0],[0,1],[0,2],[1,1],[1,2],[2,2]].map(([a,b])=>f(mul(I[a],I[b]))),A=[0,1,2].map(()=>new Float32Array(n)),B=new Float32Array(n);
+    const o=new Uint8Array(W*H);let x0=q.w,y0=q.h,x1=-1,y1=-1;for(let y=0,i=0;y<q.h;y++)for(let x=0;x<q.w;x++,i++)if(q.a[i]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<0)return o;
+    // only the part of the photo with the thing in it, so a small thing gets as many points as a large one
+    const pad=.05*Math.max((x1-x0+1)/q.w*W,(y1-y0+1)/q.h*H)+4,X0=Math.max(0,Math.floor(x0/q.w*W-pad)),Y0=Math.max(0,Math.floor(y0/q.h*H-pad)),X1=Math.min(W,Math.ceil((x1+1)/q.w*W+pad)),Y1=Math.min(H,Math.ceil((y1+1)/q.h*H+pad)),BW=X1-X0,BH=Y1-Y0;
+    const k=Math.min(1,1000/Math.max(BW,BH)),w=Math.max(4,Math.round(BW*k)),h=Math.max(4,Math.round(BH*k)),n=w*h,D=pixels(el,W,H).d,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';
+    const nw=el.naturalWidth||el.width,nh=el.naturalHeight||el.height;g.drawImage(el,X0/W*nw,Y0/H*nh,BW/W*nw,BH/H*nh,0,0,w,h);const d=g.getImageData(0,0,w,h).data;c.width=0;
+    const P=new Float32Array(n);for(let y=0,i=0;y<h;y++){const v=Math.min(q.h-1,Math.max(0,(Y0+(y+.5)/h*BH)/H*q.h-.5)),a=Math.min(q.h-2,v|0),e=v-a;for(let x=0;x<w;x++,i++){const u=Math.min(q.w-1,Math.max(0,(X0+(x+.5)/w*BW)/W*q.w-.5)),b=Math.min(q.w-2,u|0),f=u-b,j=a*q.w+b,t=q.a[j]+(q.a[j+1]-q.a[j])*f,z=q.a[j+q.w]+(q.a[j+q.w+1]-q.a[j+q.w])*f;P[i]=(t+(z-t)*e)/255}}
+    const I=[0,1,2].map(j=>{const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=d[4*i+j]/255;return a}),mul=(a,b)=>{const o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=a[i]*b[i];return o};
+    const R=Math.max(2,Math.round(Math.max(w,h)/90)),E=.0004,f=a=>mean(a,R,w,h),mI=I.map(f),mP=f(P),cP=I.map(a=>f(mul(a,P))),V=[[0,0],[0,1],[0,2],[1,1],[1,2],[2,2]].map(([a,b])=>f(mul(I[a],I[b]))),A=[0,1,2].map(()=>new Float32Array(n)),B=new Float32Array(n);
     for(let i=0;i<n;i++){
       const r=mI[0][i],g=mI[1][i],b=mI[2][i],p=mP[i],a=V[0][i]-r*r+E,c=V[1][i]-r*g,e=V[2][i]-r*b,s=V[3][i]-g*g+E,t=V[4][i]-g*b,u=V[5][i]-b*b+E,x=cP[0][i]-r*p,y=cP[1][i]-g*p,z=cP[2][i]-b*p,c0=s*u-t*t,c1=e*t-c*u,c2=c*t-e*s,D=a*c0+c*c1+e*c2;
       const A0=(c0*x+c1*y+c2*z)/D,A1=(c1*x+(a*u-e*e)*y+(c*e-a*t)*z)/D,A2=(c2*x+(c*e-a*t)*y+(a*s-c*c)*z)/D;A[0][i]=A0;A[1][i]=A1;A[2][i]=A2;B[i]=p-A0*r-A1*g-A2*b}
-    const[a0,a1,a2,b0]=[...A,B].map(v=>grow(f(v),w,h,W,H)),D=pixels(el,W,H).d,o=new Uint8Array(W*H);
-    for(let i=0;i<o.length;i++)o[i]=255*S(((a0[i]*D[4*i]+a1[i]*D[4*i+1]+a2[i]*D[4*i+2])/255+b0[i]-.1)/.8)+.5;
+    const[a0,a1,a2,b0]=[...A,B].map(v=>grow(f(v),w,h,BW,BH));
+    for(let y=0,i=0;y<BH;y++)for(let x=0,j=(Y0+y)*W+X0;x<BW;x++,i++,j++)o[j]=255*S(((a0[i]*D[4*j]+a1[i]*D[4*j+1]+a2[i]*D[4*j+2])/255+b0[i]-.2)/.6)+.5;
     return o;
   }
-  const found=[];   // sharp() takes a moment: the last ones are kept
-  function find(c,W,H,el){let q=found.find(q=>q.d===c.d&&q.el===el&&q.W===W&&q.H===H);if(!q){q={d:c.d,el,W,H,o:sharp(unpack(c.d),W,H,el)};found.unshift(q);found.length=Math.min(found.length,8)}return q.o}
+  const found=[];   // sharp() takes a moment: the last ones are kept, a mask can have many
+  function find(c,W,H,el){let q=found.find(q=>q.d===c.d&&q.el===el&&q.W===W&&q.H===H);if(!q){q={d:c.d,el,W,H,o:sharp(unpack(c.d),W,H,el)};found.unshift(q);let s=0;for(let i=0;i<found.length;i++){s+=found[i].o.length;if(i>1&&s>6e7){found.length=i;break}}}return q.o}
   const kinds={lin,rad,br:brush,lum,col,sub:find,sky:find,bg:find,obj:find};
   // ---- a whole mask. N: its longest side. Kept until one of its parts changes
   const done=new Map(),elId=el=>idOf(el);

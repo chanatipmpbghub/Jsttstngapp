@@ -1,5 +1,13 @@
 # Changelog
 
+## 7.30.0
+- Masks, Subject: everyone and everything that stands out is selected, not only the one in front. Each is a line of its own (Subject 1, Subject 2, …) with a small picture that shows which one it is, and Delete in its menu removes it. Objects have the small picture too. Where they overlap, each gets their own area; two people close together can still end up as one line. Add, Subject brings back what was removed and never adds the same one twice; when there is nothing more, it says so.
+- Masks, Objects: what a finger paints beside the thing no longer comes along. The app looks for the thing in the middle of the painted area. A part of somebody in front of it is often left out, not always.
+- Small things: they are looked at from closer up, and the selection is stored up to 2.5 times as fine. One tap on a small thing used to select half of the photo; on 16 public photos with careful outlines the match went from 24 to 54 %, and for a painted one from 50 to 56 %.
+- Edges are cleaner, with less of a blurred rim.
+- Subject takes about twice as long as before (7 to 12 seconds on the test computer), Objects 1 to 3 seconds.
+- Known limits: very small things are still often selected wrongly (6 of those 16). Things of the same color that touch, and a small thing on top of a large one (a badge on a jacket), can still be taken for one. Subtract or the brush corrects that.
+
 ## 7.29.0
 - Noise reduction keeps more fine detail: knit lines, leaves and stars. The network is nearly three times as large and learned from four more photo pairs of the user. Match with Lightroom's Denoise 100 on the whole photo before and now: autumn trees 97.5 to 99.3 %, knitted elephants 99.41 to 99.47 %, flower in the shade 99.38 to 99.43 %, stars 99.70 to 99.74 %. Faint lines are about 90 % as strong as Lightroom's, before about 70 %.
 - It takes about twice as long as before (26 megapixels: 15 to 18 seconds on the test computer, before 8).

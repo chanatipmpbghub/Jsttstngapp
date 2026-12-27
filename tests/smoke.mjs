@@ -198,7 +198,7 @@ async function run(name,opt){
   await pg.click('#projClose');await pg.click('#saveBtn');await wait(300);
   // where to is asked at once: one tap makes the files and opens Apple's sheet. Up to 7.30 it took Export first, then a second button further down
   let sv=await pg.evaluate(()=>['doShare','doDl'].map(i=>{const e=$(i),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return[e.textContent,r.height>40&&!!h&&e.contains(h)]}));
-  ok(sv.length===2&&sv.every(v=>v[1])&&/Photos/.test(sv[0][0])&&/Files/.test(sv[1][0])&&await pg.locator('#doExp').count()===0,'Export shows Save to Photos and Save to Files at once, without scrolling',sv);await pg.screenshot({path:shots+'/'+name+'-export.png'});
+  ok(sv.length===2&&sv.every(v=>v[1])&&/Photos/.test(sv[0][0])&&/Files/.test(sv[1][0])&&await pg.locator('#doExp').count()===0,'Export shows Save to Photos and Save to Files at once, without scrolling',sv);sv=await pg.evaluate(()=>{const y=i=>$(i).getBoundingClientRect(),S=$('sheet');S.scrollTop=1e5;const r=[y('xt').bottom<=y('doShare').top+1,y('doShare').bottom<=y('bkExp').top+1,y('bkExp').bottom<=S.getBoundingClientRect().bottom+1];S.scrollTop=0;return r});ok(sv.every(Boolean),'the save buttons come after Image type and before Project',sv);await pg.screenshot({path:shots+'/'+name+'-export.png'});
   await pg.evaluate(()=>{window.shared=[];window.late=false;navigator.canShare=()=>true;navigator.share=async d=>{if(late||!navigator.userActivation.isActive)throw new DOMException('no tap','NotAllowedError');shared.push(d.files)}});
   await pg.click('#doShare');await pg.waitForFunction('shared.length',null,{timeout:5000}).catch(()=>{});
   sv=await pg.evaluate(()=>shared.map(f=>f.map(f=>[f.name,f.type,f.size>1000])));ok(sv.length===1&&sv[0].length===1&&sv[0][0][1]==='image/png'&&sv[0][0][2],'one tap is enough to hand the picture to the share sheet',sv);
@@ -207,8 +207,8 @@ async function run(name,opt){
   ok(!sv&&await pg.evaluate(()=>shared.length===3&&pending&&pending!==was),'after a change the picture is made anew, never an old one');await pg.evaluate(()=>{layers[0].X-=200;sync()});
   // Safari opens the sheet only within 5 seconds after a tap. Something that takes longer, like a video, needs a second one
   let dls=0;pg.on('download',()=>dls++);await pg.evaluate(()=>{shared=[];late=true});await pg.click('#doShare');await pg.waitForFunction('pending&&!busy',null,{timeout:8000}).catch(()=>{});await wait(300);
-  sv=[await pg.isVisible('#xReady'),await pg.innerText('#xReady').catch(()=>''),dls];ok(sv[0]&&/tap/i.test(sv[1])&&!dls,'if it took too long, the app asks for one more tap',sv);
-  await pg.evaluate(()=>{late=false});await pg.click('#doShare');await wait(300);ok(await pg.evaluate(()=>shared.length)===1,'and that tap saves without making it again');
+  sv=[await pg.isVisible('#exGo'),await pg.innerText('#exTitle').catch(()=>''),dls];ok(sv[0]&&/ready/i.test(sv[1])&&!dls,'if it took too long, the app asks for one more tap',sv);
+  await pg.click('#exNo');sv=[await pg.isVisible('#exBox'),await pg.isVisible('#xReady')];ok(!sv[0]&&sv[1],'closed, the panel still says that the files are ready',sv);await pg.evaluate(()=>{late=false});await pg.click('#doShare');await wait(300);ok(await pg.evaluate(()=>shared.length)===1,'and that tap saves without making it again');
   const [dl0]=await Promise.all([pg.waitForEvent('download',{timeout:8000}).catch(()=>null),pg.click('#doDl')]);ok(dl0&&/^slide-01\.png$/.test(dl0.suggestedFilename())&&await pg.evaluate(()=>shared.length)===1,'Save to Files saves the file directly',dl0&&dl0.suggestedFilename());
   await pg.evaluate(()=>{delete navigator.share;delete navigator.canShare});ok(await pg.evaluate('pending.length')===1,'export works');
   // a choice of sizes: the width of a slide in pixels, for pictures and videos

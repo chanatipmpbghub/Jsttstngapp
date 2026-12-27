@@ -36,6 +36,9 @@ svg{display:block}
 button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:2px solid var(--acc);outline-offset:2px}
 .big{display:block;width:100%;padding:13px;border-radius:12px;border:none;background:var(--acc);color:var(--accink);font-weight:700;font-size:16px;cursor:pointer;text-align:center}
 .big:disabled,#doDl:disabled{opacity:.5}#doDl{width:100%;margin-top:8px;padding:12px}
+/* below the options; when the panel is too short for all of them, the buttons stay in view at its lower edge */
+#xGo{position:sticky;bottom:-14px;background:var(--surf);padding:8px 0;margin-top:4px;z-index:2}
+@media (max-width:699px){#xGo{display:flex;gap:8px}#xGo .big{flex:1.7;padding:12px 6px;font-size:15px}#xGo #doDl{flex:1;margin:0;padding:12px 4px;font-size:15px}}
 .b{font-weight:600;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
 .b:disabled{opacity:.45}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
@@ -128,15 +131,16 @@ input[type=text],input[type=number],select{font-size:16px}
 @media (max-width:699.98px){
  .tall #sheet{height:52%}
  #app.sized #sheet{height:var(--sh)}
+ #app.asking #sheet{height:auto}   /* Match waits for a tap: the photos get the room */
 }
 /* Opened from the Home Screen, 100% leaves out the height of the status bar on iPhone and iPad, which left an empty band at the bottom. 100vh is the whole screen there.
    iPhone: always. iPad: only after wholeScreen() in app.js has measured that exactly the status bar is missing (it can also be in split view or in a window). */
 html.full{height:100vh}
-.full #projects,.full #bkBox,.full #dropIn{bottom:auto;height:100vh}
+.full #projects,.full #bkBox,.full #exBox,.full #dropIn{bottom:auto;height:100vh}
 #vh{position:fixed;left:0;top:0;width:env(safe-area-inset-top,0px);height:100vh;visibility:hidden;pointer-events:none;z-index:-1}
 @media (display-mode:standalone) and (max-width:699.98px) and (max-device-width:699.98px){
  html{height:100vh}
- #projects,#bkBox,#dropIn{bottom:auto;height:100vh}
+ #projects,#bkBox,#exBox,#dropIn{bottom:auto;height:100vh}
 }
 #vids{position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1}
 #vids video{position:absolute;width:2px;height:2px}
@@ -204,6 +208,7 @@ html.full{height:100vh}
 #filmWin::before{left:-1px}#filmWin::after{right:-1px}
 #lookBtns{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;position:sticky;bottom:-14px;background:var(--surf);padding:8px 0;margin-bottom:0}
 #lookBtns[hidden]{display:none}
+#matAsk p{margin:4px 0}#matTxt{font-weight:700}#matAsk .b{margin-top:8px;padding:10px 18px}
 #lookBtns .b{flex:none;padding:8px 10px}
 #lBefore{touch-action:none}
 /* Edit panel: four groups that stay at the top, drop-downs below them */
@@ -245,12 +250,13 @@ html.full{height:100vh}
 #sRaw{touch-action:none}
 #projBk{flex:none;display:flex;gap:8px;justify-content:center;padding:10px 12px 0}
 #projBk .b{display:flex;align-items:center;gap:8px}
-#bkBox{position:fixed;inset:0;z-index:60;background:rgba(10,14,22,.55);display:flex;align-items:center;justify-content:center;padding:20px}
-#bkBox[hidden]{display:none}
-#bkBox .card{background:var(--surf);border-radius:16px;padding:18px;width:100%;max-width:380px}
-#bkBox h3{margin:0 0 6px;font-size:18px;text-transform:none;letter-spacing:0;color:var(--ink)}
-#bkBox p{margin:0 0 12px;color:var(--mute)}
-#bkBox .b{width:100%;margin-top:8px;padding:12px}
+#bkBox,#exBox{position:fixed;inset:0;z-index:60;background:rgba(10,14,22,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+#bkBox[hidden],#exBox[hidden]{display:none}
+#bkBox .card,#exBox .card{background:var(--surf);border-radius:16px;padding:18px;width:100%;max-width:380px}
+#bkBox h3,#exBox h3{margin:0 0 6px;font-size:18px;text-transform:none;letter-spacing:0;color:var(--ink)}
+#bkBox p,#exBox p{margin:0 0 12px;color:var(--mute)}
+#bkBox .b,#exBox .b{width:100%;margin-top:8px;padding:12px}
+#exBox .card{text-align:center}#exPic{position:relative;width:max-content;margin:0 auto 12px;padding:8px}#exCv{display:block;border-radius:5px}#exPic svg{position:absolute;inset:0;width:100%;height:100%}#exPic path{fill:none;stroke:var(--line);stroke-width:4}#exPic #exRing{stroke:var(--acc)}
 .bkBar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:12px}
 .bkBar i{display:block;height:100%;width:0;background:var(--acc)}
 #hist[hidden]{display:none}

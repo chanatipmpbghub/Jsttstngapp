@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION='7.25.0';
+const APP_VERSION='7.26.0';
 
 /* ---------- icons ---------- */
 const IC={grip:'M9 6v12M15 6v12',dots:'M5 12h.01M12 12h.01M19 12h.01',addL:'M20 4v16M4 6h11v12H4zM9.5 9.5v5M7 12h5',addR:'M4 4v16M9 6h11v12H9zM14.5 9.5v5M12 12h5',dup:'M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM14.5 11.5v6M11.5 14.5h6M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2',turn:'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',mvL:'M20 4v16M4 6h11v12H4zM12 12H7M9 10l-2 2 2 2',mvR:'M4 4v16M9 6h11v12H9zM12 12h5M15 10l2 2-2 2',save:'M12 3v12M7 10l5 5 5-5M4 17v3h16v-3',open:'M12 15V3M7 8l5-5 5 5M4 17v3h16v-3',look:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5',tune:'M3 7h9M18 7h3M15 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 17h3M12 17h9M9 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',select:'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9',same:'M3 6h7v12H3zM14 6h7v12h-7z',space:'M3 4v16M21 4v16M9 8h6v8H9z',home:'M4 4h7v9H4zM15 4h5v9h-5zM4 17h7v3H4zM15 17h5v3h-5z',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',layout:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',text:'M4 7V5h16v2M12 5v14M9 19h6',style:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',frame:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3',grid:'M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',swap:'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',up:'M12 19V5M5 12l7-7 7 7',down:'M12 5v14M19 12l-7 7-7-7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6',play:'M7 4l13 8-13 8z',pause:'M8 4v16M16 4v16',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',check:'M5 13l4 4L19 7',
@@ -107,16 +107,17 @@ function rested(L,k,of=rest){
   let r=of.get(L);const now=performance.now();if(!r||r.k!==k||[...fingers.values()].some(t=>now-t<15000))of.set(L,r={k,t:now});if(now-r.t>=250)return true;
   clearTimeout(restT);restT=setTimeout(()=>{dirty=true},260);return false;
 }
-function picL(c,L,dw,dh){
+// fr: where the photo is in its frame (frameOf), for the vignette
+function picL(c,L,dw,dh,fr){
   const m=L.m,p=pic(m);if(!lookOn(L.look)||before)return p;
   const live=p.tagName==='VIDEO',[w,h]=p.tagName==='CANVAS'?[p.width,p.height]:sz(p),T=c.getTransform(),big=Math.max(w,h),need=Math.ceil(Math.max(dw,dh)*Math.hypot(T.a,T.b));if(!w||live&&m.el.readyState<2)return p;
   if(live){   // a playing video: worked out again only when a new frame has arrived
-    const size=Math.min(big,fine?need:1000),key=size+'|'+lookKey(L.look),f=m.hasF?m.fr:m.el.currentTime,lv=m.lv||(m.lv=new Map());let e=lv.get(key);if(e&&e.f===f)return e.c;
-    const o=Look.run(p,null,w*size/big,h*size/big,L.look,m.lst||(m.lst={}));if(!o)return p;
+    const size=Math.min(big,fine?need:1000),key=size+'|'+lookKey(L.look),fk=fr+'',f=m.hasF?m.fr:m.el.currentTime,lv=m.lv||(m.lv=new Map());let e=lv.get(key);if(e&&e.f===f&&e.fk===fk)return e.c;
+    const o=Look.run(p,null,w*size/big,h*size/big,L.look,m.lst||(m.lst={}),null,null,fr);if(!o)return p;
     if(!e){if(lv.size>2)lv.delete(lv.keys().next().value);lv.set(key,e={c:mkc(o.width,o.height)})}
-    e.f=f;const x=e.c.getContext('2d');x.globalCompositeOperation='copy';x.drawImage(o,0,0);return e.c;
+    e.f=f;e.fk=fk;const x=e.c.getContext('2d');x.globalCompositeOperation='copy';x.drawImage(o,0,0);return e.c;
   }
-  const small=Math.min(big,SMALL),of=m.id+(m.type==='video'?'v'+m.sv:'')+'|',id=of+lookKey(L.look)+'|';const most=big*Math.min(1,Math.sqrt(12.3e6/(w*h)));let size=fine?Math.floor(Math.min(need,most)):small,o;
+  const small=Math.min(big,SMALL),of=m.id+(m.type==='video'?'v'+m.sv:'')+'|',at='|'+(fr||'')+'|',id=of+lookKey(L.look)+at;const most=big*Math.min(1,Math.sqrt(12.3e6/(w*h)));let size=fine?Math.floor(Math.min(need,most)):small,o;
   if(!fine&&c===cx&&need>small){   // the editor itself: full sharpness once nothing moves, as long as there is room for it
     size=Math.floor(Math.min([2000,2900,4300].find(s=>s>need*.93)||4300,most));o=kept(id+size);if(o)return o;
     let used=w*h*(size/big)**2;looks.forEach(q=>{if(q.n>=drawn-1)used+=q.width*q.height});if(!rested(L,id+size)||used>ROOM)size=small;
@@ -125,11 +126,11 @@ function picL(c,L,dw,dh){
   let look=L.look,den=null,src=p,k=size/big,name=id+size;
   if(noisy(L)){
     const e=clean(m);den=e.c;
-    if(den===undefined){for(const q of looks.keys())if(q.startsWith(id))return kept(q);look={...look,nr:0,nc:0};if(!lookOn(look))return p;name=of+lookKey(look)+'|'+small;o=kept(name);if(o)return o;k=small/big}   // not ready yet: the look without it
+    if(den===undefined){for(const q of looks.keys())if(q.startsWith(id))return kept(q);look={...look,nr:0,nc:0};if(!lookOn(look))return p;name=of+lookKey(look)+at+small;o=kept(name);if(o)return o;k=small/big}   // not ready yet: the look without it
     else if(den===null){look={...look,nr:0,nc:0};if(!lookOn(look))return p}
     else if(size===small)[src,den]=smallOf(m,e,Math.round(w*k),Math.round(h*k));
   }
-  o=Look.run(src,m.type==='video'?p:m,w*k,h*k,look,null,den);if(!o)return p;
+  o=Look.run(src,m.type==='video'?p:m,w*k,h*k,look,null,den,null,fr);if(!o)return p;
   if(!fine&&c===cx&&size>small){clearTimeout(restT);restT=setTimeout(()=>{dirty=true},30)}   // its small version is no longer needed: there may be room now for the next photo
   o.n=drawn;o.fix=fine&&!!den;looks.set(name,o);let sum=0;looks.forEach(q=>sum+=q.width*q.height);
   for(const[k,q]of looks){if(sum<ROOM)break;if(q===o||q.fix)continue;sum-=q.width*q.height;q.width=0;looks.delete(k)}
@@ -139,14 +140,14 @@ function picL(c,L,dw,dh){
    near: layer -> the part {x,y,w,h: 0..1 of the photo, s: size, src, den: its cleaned copy, k: the look of c, c: the result} */
 const near=new Map(),nearT=new WeakMap();
 function noNear(m){for(const[L,e]of near)if(!m||L.m===m){near.delete(L);noNearE(e)}}
-function nearL(c,L,x,y,dw,dh,p){
+function nearL(c,L,x,y,dw,dh,p,fr){
   const m=L.m;if(p===m.el||m.type==='video'||before||!lookOn(L.look)||!(fine||c===cx))return null;
   const[w,h]=sz(m.el),big=Math.max(w,h),T=c.getTransform(),need=Math.max(dw,dh)*Math.hypot(T.a,T.b),have=Math.max(p.width,p.height);
   if(Math.min(big,need)<have*1.08){const e=!fine&&near.get(L);if(e){near.delete(L);noNearE(e)}return null}
   if(!fine&&have<Math.min(4290,big*Math.sqrt(12.3e6/(w*h))-2))return null;   // the whole comes first
   const I=T.inverse(),[W,Hh]=c.box||[c.canvas.width,c.canvas.height],q=[[0,0],[W,0],[0,Hh],[W,Hh]].map(([a,b])=>I.transformPoint({x:a,y:b})),X=q.map(p=>p.x),Y=q.map(p=>p.y);   // what the canvas shows, seen from the layer
   const x0=Math.max(x,-L.w/2,Math.min(...X)),x1=Math.min(x+dw,L.w/2,Math.max(...X)),y0=Math.max(y,-L.h/2,Math.min(...Y)),y1=Math.min(y+dh,L.h/2,Math.max(...Y));if(x1-x0<1e-3||y1-y0<1e-3)return null;
-  const v={x:(x0-x)/dw,y:(y0-y)/dh,w:(x1-x0)/dw,h:(y1-y0)/dh},key=lookKey(L.look);let e=near.get(L);
+  const v={x:(x0-x)/dw,y:(y0-y)/dh,w:(x1-x0)/dw,h:(y1-y0)/dh},key=lookKey(L.look)+(fr||'');let e=near.get(L);
   const covers=e&&e.x<=v.x+1e-4&&e.y<=v.y+1e-4&&e.x+e.w>=v.x+v.w-1e-4&&e.y+e.h>=v.y+v.h-1e-4&&(e.s>=Math.min(big,need)*.93||e.max);
   if(covers&&e.k===key)return e;const old=e&&e.k===key?e:null;
   if(!fine&&!rested(L,[view.x,view.y,view.z,key].join(),nearT))return old;
@@ -164,7 +165,7 @@ function nearL(c,L,x,y,dw,dh,p){
     else if(e.den===undefined){if(!e.p)e.p=washed(e.src,e.rw,e.rh,()=>near.get(L)===e,{src:m.el,k:e.s/big,w,h}).then(c=>{if(near.get(L)!==e){if(c)c.width=0;return}e.den=c;dirty=true});return null}
     else if(!e.den)return null;
   }
-  const o=Look.run(e.src,m,e.rw,e.rh,look,null,e.den,{x:e.rx/e.fw,y:e.ry/e.fh,w:e.rw/e.fw,h:e.rh/e.fh,src:m.el});if(!o)return null;
+  const o=Look.run(e.src,m,e.rw,e.rh,look,null,e.den,{x:e.rx/e.fw,y:e.ry/e.fh,w:e.rw/e.fw,h:e.rh/e.fh,src:m.el},fr);if(!o)return null;
   if(!e.c)e.c=mkc(e.pw,e.ph);const z=e.c.getContext('2d');z.globalCompositeOperation='copy';z.drawImage(o,e.rx-e.px,e.ry-e.py);o.width=0;e.k=key;return e;
 }
 function noNearE(e){[e.src,e.den,e.c].forEach(c=>{if(c)c.width=0})}
@@ -180,16 +181,17 @@ function steadyOf(m){
   if(m.solK!==k){m.solK=k;m.sol=Steady.solve(m.path,m.sb.amt,m.sb.f,r.s,r.e,1+(m.sb.cap||35)/100)}return m.sol;
 }
 function steadyAt(m){const o=rawV?null:steadyOf(m);if(!o)return null;return pic(m)===m.still?Steady.at(o,m.stT||0,false):Steady.at(o,m.hasF?m.mt:m.el.currentTime,!!m.hasF)}
-// paints the photo or video frame of L into the box x,y,dw,dh
-function put(c,L,x,y,dw,dh){
-  const k=steadyAt(L.m),p=picL(c,L,dw*(k?k.z:1),dh*(k?k.z:1));if(!k){c.drawImage(p,x,y,dw,dh);const e=nearL(c,L,x,y,dw,dh,p);if(e)c.drawImage(e.c,x+dw*e.x,y+dh*e.y,dw*e.w,dh*e.h);return}
-  c.save();c.beginPath();c.rect(x,y,dw,dh);c.clip();c.translate(x+dw/2,y+dh/2);c.scale(k.z,k.z);c.translate(k.x*dw,k.y*dh);c.rotate(k.r);c.scale(k.s,k.s);c.drawImage(p,-dw/2,-dh/2,dw,dh);c.restore();
+/* Vignette follows the frame, not the photo, like Lightroom's. This says where a point of the photo (0..1) is in the frame, as Look.run wants it. x,y,dw,dh: the box of the photo, k: correction of a steady video.
+   Rounded, so that a frame that rests gives the same numbers every time */
+function frameOf(L,x,y,dw,dh,k){
+  if(!L.look||!L.look.vg)return null;const W=(L.w-2*L.bw)/2,h=(L.h-2*L.bw)/2,a=k?k.z*k.s*Math.cos(k.r):1,b=k?k.z*k.s*Math.sin(k.r):0,X=x+dw/2+(k?k.z*k.x*dw:0),Y=y+dh/2+(k?k.z*k.y*dh:0);
+  return[a*dw/W,-b*dh/W,(X-a*dw/2+b*dh/2)/W,b*dw/h,a*dh/h,(Y-b*dw/2-a*dh/2)/h].map(v=>Math.round(v*2000)/2000);
 }
-// Vignette follows the frame, not the photo, like Lightroom's
-function vignette(c,L,iw,ih){
-  const v=before?0:lookVal(L.look,'vg')/100,A=Math.abs(v);if(!v)return;const g=c.createRadialGradient(0,0,0,0,0,1);   // 1 = the corner. Fitted to Lightroom's: at -100 the corners are black
-  for(let i=0;i<=20;i++){const r=i/20,q=cl((r-.25)/.7,0,1);g.addColorStop(r,(v<0?'rgba(0,0,0,':'rgba(255,255,255,')+(A*(1.16-.19*A)*Math.pow(q*q*(3-2*q),1.5)).toFixed(3)+')')}
-  c.save();c.scale(iw/2*Math.SQRT2,ih/2*Math.SQRT2);c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
+// paints the photo or video frame of L into the box x,y,dw,dh. plain: without the vignette (while cropping)
+function put(c,L,x,y,dw,dh,plain){
+  if(plain&&L.look&&L.look.vg)L={...L,look:{...L.look,vg:0}};
+  const k=steadyAt(L.m),fr=frameOf(L,x,y,dw,dh,k),p=picL(c,L,dw*(k?k.z:1),dh*(k?k.z:1),fr);if(!k){c.drawImage(p,x,y,dw,dh);const e=nearL(c,L,x,y,dw,dh,p,fr);if(e)c.drawImage(e.c,x+dw*e.x,y+dh*e.y,dw*e.w,dh*e.h);return}
+  c.save();c.beginPath();c.rect(x,y,dw,dh);c.clip();c.translate(x+dw/2,y+dh/2);c.scale(k.z,k.z);c.translate(k.x*dw,k.y*dh);c.rotate(k.r);c.scale(k.s,k.s);c.drawImage(p,-dw/2,-dh/2,dw,dh);c.restore();
 }
 const shown=m=>m.type==='video'?!!m.still||m.el.readyState>=2&&!m.el.paused:m.el.complete&&m.el.naturalWidth>0;
 function waiting(c,m,iw,ih,u){
@@ -215,7 +217,7 @@ function drawL(c,L,ui,al){
       c.fillStyle=L.bc;c.fill();if(L.tr&&iw>0&&ih>0)c.restore()}
     if(iw>0&&ih>0){
       c.save();rrect(c,-iw/2,-ih/2,iw,ih,L.r-b);c.clip();
-      if(L.m){const r=mrect(L);if(!r||!shown(L.m)){if(ui)waiting(c,L.m,iw,ih,u)}else{L.cx=cl(L.cx,-1,1);L.cy=cl(L.cy,-1,1);put(c,L,-r.dw/2+L.cx*r.mx,-r.dh/2+L.cy*r.my,r.dw,r.dh);vignette(c,L,iw,ih)}}
+      if(L.m){const r=mrect(L);if(!r||!shown(L.m)){if(ui)waiting(c,L.m,iw,ih,u)}else{L.cx=cl(L.cx,-1,1);L.cy=cl(L.cy,-1,1);put(c,L,-r.dw/2+L.cx*r.mx,-r.dh/2+L.cy*r.my,r.dw,r.dh)}}
       else if(ui||ghost){c.fillStyle='rgba(120,130,150,.22)';c.fillRect(-iw/2,-ih/2,iw,ih);
         c.setLineDash([16,12]);c.lineWidth=5;c.strokeStyle='rgba(120,130,150,.9)';c.strokeRect(-iw/2+3,-ih/2+3,iw-6,ih-6);
         c.fillStyle='rgba(120,130,150,.95)';c.font='700 '+Math.min(110,u*.4)+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('+',0,0)}
@@ -294,8 +296,8 @@ function drawR(c,x0,y0,s,ui){
     if(r){
       c.save();c.translate(L.X,L.Y);c.rotate(L.rot);c.scale(L.fx?-1:1,L.fy?-1:1);
       const ox=-r.dw/2+L.cx*r.mx,oy=-r.dh/2+L.cy*r.my;
-      c.globalAlpha=.4;put(c,L,ox,oy,r.dw,r.dh);c.globalAlpha=1;
-      c.save();rrect(c,-r.iw/2,-r.ih/2,r.iw,r.ih,L.r-L.bw);c.clip();put(c,L,ox,oy,r.dw,r.dh);c.restore();
+      c.globalAlpha=.4;put(c,L,ox,oy,r.dw,r.dh,true);c.globalAlpha=1;
+      c.save();rrect(c,-r.iw/2,-r.ih/2,r.iw,r.ih,L.r-L.bw);c.clip();put(c,L,ox,oy,r.dw,r.dh,true);c.restore();
       c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.5*k;
       for(let i=1;i<3;i++){c.beginPath();c.moveTo(-L.w/2+L.w*i/3,-L.h/2);c.lineTo(-L.w/2+L.w*i/3,L.h/2);c.moveTo(-L.w/2,-L.h/2+L.h*i/3);c.lineTo(L.w/2,-L.h/2+L.h*i/3);c.stroke()}
       c.lineWidth=2.5*k;c.strokeStyle='#fff';c.strokeRect(-L.w/2,-L.h/2,L.w,L.h);
@@ -1468,8 +1470,8 @@ function lookUI(){
     if(!lookSrc||lookSrc.m!==m||lookSrc.v!==v){const[w,h]=sz(m.el),k=200/Math.max(w,h),c=mkc(Math.max(1,w*k),Math.max(1,h*k)),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(p,0,0,c.width,c.height);c.big=Math.max(w,h);lookSrc={m,c,v}}
     const sig=m.id+'/'+pid+'/'+myLooks.map(lookKey).join('/');
     if(sig!==lookThumbs&&t==='light'&&isOpen('pre')){lookThumbs=sig;const g=$('lPre'),q=lookSrc.c;g.innerHTML='';
-      [...LP,...myLooks.map((k,i)=>['Mine '+(i+1),k])].forEach(([n,k])=>{const b=document.createElement('button'),o=lookOn(k)?Look.run(q,q,q.width,q.height,{...k,nr:0,nc:0}):q,c=mkc(120,120),z=Math.max(120/q.width,120/q.height),x=c.getContext('2d');
-        x.drawImage(o||q,60-q.width*z/2,60-q.height*z/2,q.width*z,q.height*z);x.translate(60,60);if(k.vg)vignette(x,{look:k},120,120);b.className='lp';b.dataset.k=lookKey(k);b.append(c,n);
+      [...LP,...myLooks.map((k,i)=>['Mine '+(i+1),k])].forEach(([n,k])=>{const b=document.createElement('button'),z=Math.max(120/q.width,120/q.height),w=q.width*z/60,h=q.height*z/60,o=lookOn(k)?Look.run(q,q,q.width,q.height,{...k,nr:0,nc:0},null,null,null,[w,0,-w/2,0,h,-h/2]):q,c=mkc(120,120),x=c.getContext('2d');
+        x.drawImage(o||q,60-q.width*z/2,60-q.height*z/2,q.width*z,q.height*z);b.className='lp';b.dataset.k=lookKey(k);b.append(c,n);
         b.onclick=()=>{save();lookT().forEach(L=>{L.look={...k}});sync()};g.appendChild(b)})}
   }
   lookNums();

@@ -41,9 +41,11 @@ function curveFn(p){if(!curveOn(p))return x=>x;const f=spline(p.map(q=>q[0]),p.m
    dh: how hazy a point is, by the two measures of haze(). da: what Dehaze does at a haziness (first row) at -50, 50 and 100: which part of the way to the color of the haze (at -100: all of it, the haziness itself)
    sk: Sharpening by the brightness of a point (first row: levels): how much it changes, and the most it can get brighter and darker, in levels. ke: how much the points around count, next to it, diagonal, two away, a knight's move, two diagonal;
      for four strengths (first number) at Radius 1, and at Radius 2. Found with five exports of one photo and checked with one of 26 megapixels: 98.5 to 99.5 % the same
+   cn: Clarity below 0: how much it counts by the light of a point (stops), and how many stops it changes by its distance to the light around it. 99.6 to 99.8 % the same as four exports
    vg: Vignette by the distance from the center (1: middle of a side): below 0 the light gets (1 - second number)^2, above 0 it gets times the third plus the fourth
    sh hi: stops that Shadows and Highlights give an area, by how far it is above the average brightness of the photo (-6 to 5 stops) */
 const LR={
+  cn:[[-9,-7,-5,-4,-3,-2,-1,0,1.5,3.7],[0,0,0,0,.04,.19,.44,.82,1.03,.9],[-6,-3.5,-2.2,-1.4,-.8,-.35,0,.35,.8,1.4,2.2,3.5,6],[5.2,3.61,1.86,1.13,.63,.25,0,-.27,-.59,-.98,-1.43,-2.07,-2.5]],
   sk:[[0,10,20,35,55,85,125,170,210,235,255],[.009,.027,.078,.192,.393,.427,.349,.362,.388,.229,.119],[3.3,6.2,11.8,22,40.1,49.6,49.6,41.8,31.1,11.7,2.8],[.025,.112,.497,2.14,8.07,25.8,50.4,43.6,34.2,22.7,15.1]],
   ke:[[.5,.416,.327,.067,.031,-.012],[1,1.311,.838,.075,.015,-.085],[1.5,3.378,2.251,.232,-.253,-.176],[1.85,5.386,2.847,-.073,-.338,-.342],[1,.082,.387,.35,.258,.137]],
   dh:[[[0,.02,.05,.1,.17,.27,.4,.6,1],[.019,.044,.109,.211,.362,.542,.754,1,1]],[[0,.05,.1,.15,.22,.3,.42,.6,1],[.029,.035,.063,.109,.192,.289,.586,.902,1]]],
@@ -190,7 +192,6 @@ void main(){
     e=sqrt(e/n);q=tx*(y-m)*(tx>0.?.637/(1.+pow(e/.083,1.96))*(1.+1.09*max(0.,v0-.4)):.682/(1.+pow(e/.064,1.67))*(1.+1.47*max(0.,v0-.4)));
     if(tx>0.){q=h*(exp(clamp(q/h,-3.,1.2))-1.);}d+=q;add+=q*(tx>0.?.6:.4);}   // in proportion to the tone, so dark ground does not get darker; and 60 % (below 0: 40 %) alike in all colors, so bright leaves get paler, not browner
   if(cl>0.){vec2 e=texture(cf,T).xy;float w=clar(e,b);q=(clar(e,v0)-w)*(1.-.9*max(0.,dh))+w*exp(-1.5*max(0.,dh));cq=q;}   // w: what the whole area gets. Next to Dehaze there is less of both in Lightroom
-  else if(cl<0.){q=v0-up(luma(lin(blur(26.*rel))));d-=pow(-cl,.8)*q*min(1.,q>0.?.63*pow(v0+.01,.23):3.07*pow(v0+.01,1.93));}
   vec3 c=lin(c0);if(d!=0.){float r=clamp((v0+d-add)/max(v0,.012),.05,8.);c=pow(max(pow(c,vec3(1./2.2))*r+add,0.),vec3(2.2));}
   if(cq!=0.)c=clear(c,cq);
   c=PRO*max(c,0.);
@@ -198,6 +199,7 @@ void main(){
   if(sceneOn){
     vec3 q=sl(c);const vec3 A=vec3(.25,.5,.25);float L,e=0.;
     if(hazeOn)q=clearer(q,sl(PRO*lin(g)),texture(hz,T));
+    if(cl<0.){float l=log2(max(dot(sl(PRO*lin(g)),A),.00195));q*=exp2(pow(-cl,.722)*row((l+9.)/12.7,6.).b*row((l-texture(cf,T).x+6.)/12.,6.).a);}   // Clarity below 0: more or less light, by how much brighter or darker a point is than its surroundings (cf)
     L=log2(dot(q,A));
     if(wbOn)q=max(wbm*q,1e-6);
     if(vi!=0.)q=vivid(q);
@@ -304,7 +306,7 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
   const N1=1024,X1=Float32Array.from({length:N1},(_,i)=>i*255/(N1-1)),fine=(y,x=LR.LV)=>{const f=pchip(x,y);return X1.map(v=>f(v))},fit=(T,x)=>{x=Math.min(255,Math.max(0,x))*(N1-1)/255;const i=Math.min(N1-2,Math.floor(x));return T[i]+(T[i+1]-T[i])*(x-i)};
   const LF=(()=>{const f=pchip(...LR.F);return X1.map(v=>v<2?Math.max(-16,LR.F[1][0]+Math.log2(v/2)):f(v))})(),level=l=>{if(l<=LF[0])return 0;if(l>=LF[N1-1])return 255;let a=0,b=N1-1;while(b-a>1){const c=a+b>>1;if(LF[c]<=l)a=c;else b=c}return X1[a]+(X1[b]-X1[a])*(l-LF[a])/(LF[b]-LF[a])},LEV=X1.map((_,i)=>level(i/(N1-1)*12.75-9));
   const STOP=Float32Array.from({length:4097},(_,i)=>{const y=i*i/16777216;return Math.pow(2,fit(LF,255*(y<=.0031308?12.92*y:1.055*Math.pow(y,1/2.4)-.055)))}),stop=y=>STOP[Math.round(Math.sqrt(Math.min(1,Math.max(0,y)))*4096)];
-  const T1={};T1.sk=LR.sk.slice(1).map(q=>fine(q.map(Math.log),LR.sk[0]).map(Math.exp));for(const k of['ex','co','wh','bl','l1','l2','l3','g2'])T1[k]=LR[k].map(q=>fine(q));T1.g1=fine(LR.g1);T1.g3=fine(LR.g3);T1.pos=fine(LR.hue,LR.hue.map((_,i)=>i*255/(LR.hue.length-1)));T1.vh=LR.vh.map(q=>fine([...q,q[0]],Array.from({length:25},(_,i)=>i*255/24)));
+  const T1={};T1.cn=[0,2].map(j=>fine(LR.cn[j+1],LR.cn[j].map(v=>(v-LR.cn[j][0])*255/(LR.cn[j][LR.cn[j].length-1]-LR.cn[j][0]))));T1.sk=LR.sk.slice(1).map(q=>fine(q.map(Math.log),LR.sk[0]).map(Math.exp));for(const k of['ex','co','wh','bl','l1','l2','l3','g2'])T1[k]=LR[k].map(q=>fine(q));T1.g1=fine(LR.g1);T1.g3=fine(LR.g3);T1.pos=fine(LR.hue,LR.hue.map((_,i)=>i*255/(LR.hue.length-1)));T1.vh=LR.vh.map(q=>fine([...q,q[0]],Array.from({length:25},(_,i)=>i*255/24)));
   const steps=[-100,-50,0,50,100],much=(k,a)=>{if(!a)return new Float32Array(N1);const[p,q,r,s]=T1[k],i=[p,q,null,r,s][steps.indexOf(a)];return i||X1.map((_,i)=>pchip(steps,[p[i],q[i],0,r[i],s[i]])(a))};   // a row for any amount
   const TILES=(()=>{const o=new Float32Array(16*48*4),S=[0,.15,.3,.45,.6,.75,.9,1],V=[-4,-2,-1,0,1,1.8,2.4,3,3.5],loc=(k,v)=>{let i=0;while(i<k.length-2&&v>k[i+1])i++;return[i,(v-k[i])/(k[i+1]-k[i])]};
     [['sp','lm','lp','sl'],['su','nr','nv','pr'],['pv']].forEach((r,n)=>r.forEach((k,j)=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++){const[a,f]=loc(S,x/15),[b,g]=loc(V,y/2-4),t=(q,p)=>LR[k][8*q+p];o[4*((16*n+y)*16+x)+j]=(t(b,a)*(1-f)+t(b,a+1)*f)*(1-g)+(t(b+1,a)*(1-f)+t(b+1,a+1)*f)*g}}));return o})();
@@ -341,7 +343,7 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
   }
   /* The tables of the shader, 1024 steps each. s: {g average brightness (gamma 2.2), lo and hi: brightness that 0.5 and 98 % of the photo are below}
      0: scene light of a level, Exposure, Contrast with Whites and Blacks, the curve. 1: back from scene light, Whites below 0 and Blacks above as stops, two for Clarity. 2: the channels, one for Clarity.
-     6: Dehaze, how far a point keeps from the color of the haze (1: where it was), by the two measures of haze(), from 0 to 1.
+     6: Dehaze (and in b and a Clarity below 0), how far a point keeps from the color of the haze (1: where it was), by the two measures of haze(), from 0 to 1.
      3 and 4 by hue: turn, less and more saturation, darker and brighter (mixer); 3.a and 4.b: how much Vibrance counts. 5: Shadows and Highlights, by how bright an area is; Vignette, by the distance from the center. 7: Sharpening, by brightness */
   function table(k,s){
     const o=new Float32Array(N1*32),ex=k.ex||0,co=k.co||0,wh=k.wh||0,bl=k.bl||0,E=X1.slice(),W=much('wh',wh>0?wh*(1-.26*sm(.955,.985,s.hi)):wh),K=much('bl',bl),Q=much('co',co),f=LOOK_CURVES.map(n=>curveFn(k[n])),G=graded(k);let last=0;   // where a lot is white already, Whites does less
@@ -349,7 +351,7 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     // Contrast turns around a tone a little above the average of the photo; the measured curve has its turning point at 155.8
     const piv=Math.min(235,Math.max(40,255*s.g+15)),con=x=>{const u=x<piv?x/piv*155.8:155.8+(x-piv)/(255-piv)*99.2,y=u+fit(Q,u);return y<155.8?y/155.8*piv:piv+(y-155.8)/99.2*(255-piv)},up=wh>0||bl<0;
     for(let i=0;i<N1;i++){
-      T1.sk.forEach((q,j)=>o[4*(7*N1+i)+j]=q[i]);
+      T1.sk.forEach((q,j)=>o[4*(7*N1+i)+j]=q[i]);T1.cn.forEach((q,j)=>o[4*(6*N1+i)+2+j]=q[i]);
       const x=X1[i],l=LF[i];o[4*i]=l;o[4*i+1]=E[i]/255;
       let t=l;if(co)t+=fit(LF,con(x))-l;if(wh>0)t+=fit(LF,x+W[i])-l;if(bl<0)t+=fit(LF,x+K[i])-l;last=Math.max(last,co||up?level(t):x);o[4*i+2]=last/255;o[4*i+3]=f[0](i/(N1-1));
       const a=4*(N1+i),y=LEV[i];o[a]=y/255;o[a+1]=(wh<0?fit(LF,y+fit(W,y))-fit(LF,y):0)+(bl>0?fit(LF,y+fit(K,y))-fit(LF,y):0);o[a+2]=CUI[i];o[a+3]=between(CT,i/(N1-1));
@@ -393,6 +395,14 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     for(let i=0;i<N;i++){A[i]=much*(ie[i]-m[i]*me[i]+.0005*ST)/(Math.max(0,mm[i]-m[i]*m[i])+.0005);B[i]=much*me[i]-A[i]*m[i]}
     const a=f(A),b=f(B);for(let i=0;i<N;i++){o[4*i]=a[i];o[4*i+1]=b[i]}return{o,W,H,tone:Math.min(1.6,1/much)};
   }
+  // Clarity below 0: the light of the surroundings in stops, a soft blur of 1.45 % of the photo's long side
+  function around({d,W,H}){
+    const n=W*H,x=new Float32Array(n),t=new Float32Array(n),o=new Float32Array(4*n),p=[0,0,0],s=.0145*Math.max(W,H),R=Math.max(1,Math.ceil(3*s)),k=Array.from({length:2*R+1},(_,i)=>Math.exp(-(i-R)*(i-R)/2/s/s)),K=k.reduce((a,b)=>a+b),c=(v,m)=>v<0?0:v>m?m:v;
+    for(let i=0;i<n;i++){toScene(d,i,p);x[i]=Math.max(.00195,.25*p[0]+.5*p[1]+.25*p[2])}
+    for(let y=0;y<H;y++)for(let i=0;i<W;i++){let q=0;for(let j=-R;j<=R;j++)q+=k[j+R]*x[y*W+c(i+j,W-1)];t[y*W+i]=q/K}
+    for(let y=0;y<H;y++)for(let i=0;i<W;i++){let q=0;for(let j=-R;j<=R;j++)q+=k[j+R]*t[c(y+j,H-1)*W+i];o[4*(y*W+i)]=Math.log2(q/K)}
+    return{o,W,H};
+  }
   const bases=new WeakMap();
   /* src: image, video or canvas. key: object the base is remembered for (null: work it out each time). Returns a new canvas of size w x h, or null when this device can't do it.
      live: an object kept per video. The result is then the shared drawing surface, to be copied right away.
@@ -426,11 +436,11 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     if(area){gl.activeTexture(gl.TEXTURE4);if(!areT)areT=tex();else gl.bindTexture(gl.TEXTURE_2D,areT);const q=b.ar=b.ar||areas(b),m=fit(LF,255*sta.g);if(areK!==q){areK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}gl.uniform3f(U.ar,.76-m,.269-m,3.461)}
     if(v('dh')){gl.activeTexture(gl.TEXTURE6);if(!hazT)hazT=tex();else gl.bindTexture(gl.TEXTURE_2D,hazT);const q=b.hz=b.hz||haze(bright(part?part.src:src,live?160:320));if(hazK!==q){hazK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}
       let a=q.air;if(live)a=live.air=live.air?live.air.map((v,i)=>v+(a[i]-v)*.08):a;gl.uniform3fv(U.air,a)}   // the color of the haze may only drift slowly as well
-    if(look.cl>0){gl.activeTexture(gl.TEXTURE3);if(!claT)claT=tex();else gl.bindTexture(gl.TEXTURE_2D,claT);const q=b.cl=b.cl||clarity(live?b:bright(part?part.src:src,512));if(claK!==q){claK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}gl.uniform1f(U.ct,q.tone)}
+    if(v('cl')){gl.activeTexture(gl.TEXTURE3);if(!claT)claT=tex();else gl.bindTexture(gl.TEXTURE_2D,claT);const q=look.cl>0?b.cl=b.cl||clarity(live?b:bright(part?part.src:src,512)):b.cn=b.cn||around(bright(part?part.src:src,live?160:512));if(claK!==q){claK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}gl.uniform1f(U.ct,q.tone||0)}
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,img);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ab);
     F1.forEach(n=>gl.uniform1f(U[n],den&&(n==='nr'||n==='nc')?0:lookVal(look,n)/(n==='ex'?1:100)));
     const per=Math.min(1,full/(src.big||Math.max(src.naturalWidth||src.videoWidth||src.width,src.naturalHeight||src.videoHeight||src.height)));gl.uniform1f(U.per,per);if(look.sp>0){const q=keen(look.sp/100,lookVal(look,'sR'),lookVal(look,'sD')/100,per);gl.uniform1fv(U.ker,q.k);gl.uniform1f(U.st,q.st)}if(W)gl.uniformMatrix3fv(U.wbm,false,white(v('te'),v('ti')));
-    const mixOn=any(mix),soft=mixOn||W||v('vi')||v('sa'),on=(n,q)=>gl.uniform1i(U[n],q?1:0);on('wbOn',W);on('mixOn',mixOn);on('softOn',soft||v('dh'));on('areaOn',area);on('gainOn',gain);on('edgeOn',v('vg'));on('hazeOn',v('dh'));on('sceneOn',soft||area||gain||v('vg')||v('dh'));if(v('vg'))gl.uniform3fv(U.fr,frame||[2,0,-1,0,2,-1]);on('toneOn',tone);on('curveOn',curveOn(look.cu));on('chanOn',chan);
+    const mixOn=any(mix),soft=mixOn||W||v('vi')||v('sa'),on=(n,q)=>gl.uniform1i(U[n],q?1:0);on('wbOn',W);on('mixOn',mixOn);on('softOn',soft||v('dh'));on('areaOn',area);on('gainOn',gain);on('edgeOn',v('vg'));on('hazeOn',v('dh'));on('sceneOn',soft||area||gain||v('vg')||v('dh')||look.cl<0);if(v('vg'))gl.uniform3fv(U.fr,frame||[2,0,-1,0,2,-1]);on('toneOn',tone);on('curveOn',curveOn(look.cu));on('chanOn',chan);
     const K=v('co')?v('wh')>0||v('bl')<0?[.35,.25]:[.25,.5]:[.45,0];gl.uniform2fv(U.kt,K);
     gl.uniform2f(U.px,1/w,1/h);gl.uniform4f(U.part,P.x,P.y,P.w,P.h);gl.uniform1f(U.rel,full/1400);gl.uniform1f(U.seed,live?(live.n=((live.n||0)+37)%997):0);
     const so=11.9*Math.pow(lookVal(look,'gr')/100,1.7)*Math.max(0,lookVal(look,'gz')-25)/75*full/6240;if(so>.25){gl.activeTexture(gl.TEXTURE0);soften(img,w,h,so)}

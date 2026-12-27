@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.29.0
+- Noise reduction keeps more fine detail: knit lines, leaves and stars. The network is nearly three times as large and learned from four more photo pairs of the user. Match with Lightroom's Denoise 100 on the whole photo before and now: autumn trees 97.5 to 99.3 %, knitted elephants 99.41 to 99.47 %, flower in the shade 99.38 to 99.43 %, stars 99.70 to 99.74 %. Faint lines are about 90 % as strong as Lightroom's, before about 70 %.
+- It takes about twice as long as before (26 megapixels: 15 to 18 seconds on the test computer, before 8).
+- A large photo is cleaned in parts; the places where they meet no longer differ.
+- Masks: Sky no longer takes fog and far, pale hills in misty landscapes, and a starry sky is selected without holes. Hills that are hardly darker than the sky can still end up on the wrong side; the brush corrects that.
+
 ## 7.28.0
 - Masks, after Lightroom's: select a photo, Edit, Mask, "Create new mask". Tools: Subject, Sky, Background, Objects, Brush, Linear Gradient, Radial Gradient, Color Range and Luminance Range. Every mask has its own Light, Color, Effects and Detail sliders, which come on top of those of the photo. Up to 16 masks per photo.
 - Brush: round buttons for Size, Feather and Flow at the left edge of the photo, a finger on one goes up or down; the eraser is below them. The painted area shows in red.

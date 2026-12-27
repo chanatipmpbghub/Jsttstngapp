@@ -4,7 +4,7 @@
    Denoise.run(source, w, h, alive, tell, all) gives a cleaned copy of size w x h, or null when alive() is false or something went wrong; Denoise.why then says what. tell(share) reports how far it is.
    all: when the source is only a part of a photo, {src: the whole photo, k: how much larger the source is than in it, w, h: size of the photo}. How much noise there is, is always measured on the whole photo. */
 const Denoise=typeof document==='undefined'?null:(()=>{
-  const M=64,TW=2200,TH=720;   // border around every part that is worked out but thrown away, and the largest part itself
+  const M=64,TW=1100,TH=1100;   // border around every part that is worked out but thrown away, and the largest part itself. A worker needs about 80 KB per point of width
   let files=null,crew=[],line=Promise.resolve(),n=0,nap=0;const api={run,why:''};
   const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.arrayBuffer()});
   function hire(f){   // one worker, with a promise for each thing it is asked to do
@@ -24,7 +24,8 @@ const Denoise=typeof document==='undefined'?null:(()=>{
   async function work(src,w,h,alive,tell,all){
     if(typeof Worker==='undefined'||typeof WebAssembly==='undefined')throw new Error('no WebAssembly');
     const f=await(files=files||Promise.all([get('denoise.bin'),get('denoise.wasm')]).catch(e=>{files=null;throw e}));if(!alive())return null;
-    const parts=[],nx=Math.ceil(w/TW),ny=Math.ceil(h/TH),at=(i,k,s)=>Math.round(s*i/k);
+    const parts=[],nx=Math.ceil(w/TW),ny=Math.ceil(h/TH),at=(i,k,s)=>i<k?Math.round(s*i/k/8)*8:s;   // the network works on squares of 8 points, so every part starts on the same grid: else two parts differ a little where they meet
+    
     for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=at(i,nx,w),y=at(j,ny,h),a=at(i+1,nx,w),b=at(j+1,ny,h),x0=Math.max(0,x-M),y0=Math.max(0,y-M);parts.push({x,y,w:a-x,h:b-y,x0,y0,W:Math.min(w,a+M)-x0,H:Math.min(h,b+M)-y0})}
     const c=navigator.hardwareConcurrency||4,k=Math.min(parts.length,c>4?Math.min(6,c-2):c);while(crew.length<k)crew.push(hire(f));
     const s=cv(w,h),o=cv(w,h),x=s.getContext('2d',{willReadFrequently:true}),z=o.getContext('2d');let next=0,done=0;

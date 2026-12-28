@@ -159,7 +159,7 @@ const MaskNet=typeof document==='undefined'?null:(()=>{
     const all=things(o);for(const t of all.l){const c=out.map(()=>0);for(let i=0;i<n;i++)if(all.id[i]===t.id)for(let k=0;k<c.length;k++)if(out[k][i])c[k]++;const k=c.indexOf(Math.max(...c));if(k<0||c[k]<.6*t.n)continue;for(let i=0;i<n;i++)if(all.id[i]===t.id&&!taken[i]){out[k][i]=255;taken[i]=1}}
     for(let i=0;i<n;i++)live+=taken[i];
     const sal=o.a.map((v,i)=>taken[i]?0:v),q=things({w,h,a:sal}),land=[4,5,7,8,9,10,11];let top=0;
-    for(const t of q.l){let c=0,touch=0;const R=new Uint8Array(n);for(let y=t.y0;y<=t.y1;y++)for(let x=t.x0;x<=t.x1;x++){const i=y*w+x;if(q.id[i]!==t.id)continue;R[i]=255;c+=land.includes(s.k[((y+.5)*s.h/h|0)*s.w+((x+.5)*s.w/w|0)])}
+    for(const t of q.l){let c=0;const R=new Uint8Array(n);for(let y=t.y0;y<=t.y1;y++)for(let x=t.x0;x<=t.x1;x++){const i=y*w+x;if(q.id[i]!==t.id)continue;R[i]=255;c+=land.includes(s.k[((y+.5)*s.h/h|0)*s.w+((x+.5)*s.w/w|0)])}
       if(c>.5*t.n)continue;top=top||t.n;if(t.n<.04*top||t.n<.002*n||out.length>11)continue;if(live>.002*n){let v=0,on=false;for(let i=0;i<n;i++)if(R[i]){v+=sal[i];on=on||taken[i+3]||taken[i-3]||taken[i-3*w]||taken[i+3*w]}if(t.n<(on?.012:.05)*n||t.n<.1*live||v<212*t.n&&t.n<3*live||t.far*t.far<.03*t.n)continue}   // beside people only what stands out clearly: no rims of them, no furniture at the side
       out.push(R);t.keep=1}
     const keep=new Set(q.l.filter(t=>t.keep).map(t=>t.id));for(let i=0;i<n;i++)o.a[i]=taken[i]?Math.max(who.a[i],o.a[i]):keep.has(q.id[i])?o.a[i]:0;

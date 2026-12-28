@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.37.0
+
+- Masks, Objects, Brush Select: hills, trees, sky, walls and other land are followed much better when you paint over them. Before, the network only knew things with a name, so trees in front of a hill came along. Bad selections on 160 photos with land and sky it never saw: 25, before 54.
+- Things: a little better with loose strokes (34 instead of 43 bad of 582), strokes clearly over the edge (11 instead of 15 of 200) and several things painted in one go; a little worse with very neat strokes (24 instead of 18 of 400).
+- Known limits: small trees in front of a hill can still come along in part, and hills painted with a small brush end about where the strokes end. Add a stroke for what is missing, or Subtract.
+
 ## 7.36.0
 
 - Masks, Subject: finds people and animals much more reliably, also small ones, several at once and those in front of a wide landscape. Before, it often took a post, a hut or the view instead. A new network, trained on 17,900 public photos, now tells what is where: persons, animals, things, sky, mountains and so on. On photos it never saw, 1 of 78 people and animals was missed, before 17; and each one is outlined more exactly.

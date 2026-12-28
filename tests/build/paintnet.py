@@ -2,6 +2,7 @@
    python3 paintnet.py photos test 123456789abcdef 1600     public photos with careful outlines (Open Images, test part) into photos/; files starting with 0 stay out, they are for measuring
    python3 paintnet.py hills                                 only with coco/ and scene/ from scenenet.py, for land and sky: notes how much of each photo is mountains
    python3 paintnet.py train 5000 out.pt [start.pt]         goes on where it was stopped (out.state)
+   python3 paintnet.py mix start.pt out.pt .65 mix.pt        between the weights before and after a round: keeps what the round made forget
    python3 paintnet.py write out.pt masknet-paint.bin 3     3: three times as sure, so that the inside is full; the edge stays where it is
    (needs numpy, scipy, pillow, opencv, torch)
    7.35: made in rounds. First things tapped, lined and painted, then only painted ones, then 5,000 steps also with loose strokes (loose()), as fingers don't go neatly from edge to edge, then 4,300 also with strokes far over the edge (wide()). Taps and thin lines got no better than with the original, so they stay with it. """
@@ -218,5 +219,6 @@ if __name__=='__main__':
     if a[0]=='photos':photos(a[1],a[2],int(a[3]))
     elif a[0]=='hills':import cv2;json.dump({i:round(float((cv2.imread('scene/lb/%s.png'%i)[...,2]==5).mean()),3) for i in json.load(open('scene/list.json'))},open('scene/hills.json','w'))
     elif a[0]=='train':train(int(a[1]),*a[2:])
+    elif a[0]=='mix':import torch;A,B=torch.load(a[1]),torch.load(a[2]);f=float(a[3]);torch.save({k:A[k]*(1-f)+B[k]*f for k in A},a[4])
     else:
         import torch;n=network(SRC);n.load_state_dict(torch.load(a[1]));write(n,a[2],float(a[3]))

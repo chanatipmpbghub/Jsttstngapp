@@ -1,4 +1,4 @@
-"""Turns the three networks for masks into the files the app reads (masknet-subject.bin, masknet-sky.bin, masknet-object.bin).
+"""Turns the networks for masks into the files the app reads (masknet-subject.bin, masknet-sky.bin, masknet-object.bin; masknet-paint.bin comes from paintnet.py).
    python3 masknet.py subject u2netp.onnx out.bin | sky ade.tflite out.bin | object magic_touch.tflite out.bin   (needs numpy, onnx or ai-edge-litert)
    A file: length of the description (4 bytes), the description as JSON, then per convolution a scale for every output channel, its bias (both float32) and the weights as whole numbers (1 byte each, or 2 where the description says bits: 16).
    The description: ops in order, tensors by number (0 is the picture, h x w x channels):

@@ -1,4 +1,4 @@
-// Network-first: you get the newest files whenever you are online, and the cached copy when offline. The three networks of smart masks (masknet-*.bin, 8 MB) are not in the list: each is kept after its first use.
+// Network-first: you get the newest files whenever you are online, and the cached copy when offline. The four networks of smart masks (masknet-*.bin, 11 MB) are not in the list: each is kept after its first use.
 const C='frameroll-cache-v1',A=['./','index.html','style.css','app.js','look.js','match.js','stamp.js','film.js','mask.js','masknet.js','masknet.wasm','denoise.js','denoise.bin','denoise.wasm','steady.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-light-192.png','apple-touch-icon.png','apple-touch-icon-dark.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(A.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('frameroll-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

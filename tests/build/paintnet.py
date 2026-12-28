@@ -189,24 +189,24 @@ def write(net,f,sure=1):
 
 def train(steps,out,start=None,S=512,B=4):   # at the size the app works at, every fourth batch smaller
     import torch,torch.nn as nn,torch.nn.functional as F
-    torch.set_num_threads(3);torch.set_flush_denormal(True);net=network(SRC).to(memory_format=torch.channels_last)
+    torch.set_num_threads(3 if not os.path.exists('scene') else 2);torch.set_flush_denormal(True);net=network(SRC).to(memory_format=torch.channels_last)
     if start:net.load_state_dict(torch.load(start))
     V=[]
     for val,n in((True,300),('areas',160)):VS=Set(S,9,val);V+=[(*VS[i],VS.kind if val is True else 3) for i in range(n if val is True or VS.areas else 0)]
-    K=np.array([v[2] for v in V]);X=torch.from_numpy(np.stack([v[0] for v in V]));Y=torch.from_numpy(np.stack([v[1] for v in V]));OK=Y>=0;Y=Y>.5
+    K=np.array([v[2] for v in V]);X=(torch.from_numpy(np.stack([v[0] for v in V]))*255+.5).byte();Y=torch.from_numpy(np.stack([v[1] for v in V]));OK=Y>=0;Y=Y>.5;del V
     def test(tag):
         net.eval();r=[]
         with torch.no_grad():
-            for i in range(0,len(X),5):p=(net(X[i:i+5])>0)&OK[i:i+5];y=Y[i:i+5];r+=((p&y).sum((1,2,3)).float()/(p|y).sum((1,2,3)).float()).tolist()
+            for i in range(0,len(X),5):p=(net(X[i:i+5].float()/255)>0)&OK[i:i+5];y=Y[i:i+5];r+=((p&y).sum((1,2,3)).float()/(p|y).sum((1,2,3)).float()).tolist()
         r=np.array(r);print(tag,'overlap: loose %.3f neat %.3f wide %.3f, land and sky %.3f, bad (below half) %d and %d of %d'%(*(r[K==k].mean() if (K==k).any() else 0 for k in range(4)),(r[K<3]<.5).sum(),(r[K==3]<.5).sum(),len(r)),flush=True);net.train()
-    test('start');it=iter(torch.utils.data.DataLoader(Set(S,int(time.time())),batch_size=B,num_workers=1,prefetch_factor=6));P=list(net.parameters());opt=torch.optim.AdamW(P,lr=1.8e-4,weight_decay=1e-4);sch=torch.optim.lr_scheduler.LambdaLR(opt,lambda i:min(1,(i+1)/100)*(.02+.98*(1-i/steps)**.9));ema={k:v.clone() for k,v in net.state_dict().items()};SF=out.replace('.pt','.state');i0=0;run=0;kept=last=time.time()
+    test('start');it=iter(torch.utils.data.DataLoader(Set(S,int(time.time())),batch_size=B,num_workers=2 if os.path.exists('scene') else 1,prefetch_factor=6));P=list(net.parameters());opt=torch.optim.AdamW(P,lr=1.8e-4,weight_decay=1e-4);sch=torch.optim.lr_scheduler.LambdaLR(opt,lambda i:min(1,(i+1)/100)*(.02+.98*(1-i/steps)**.9));ema={k:v.clone() for k,v in net.state_dict().items()};SF=out.replace('.pt','.state');i0=0;run=0;kept=last=time.time()
     if os.path.exists(SF):q=torch.load(SF);net.load_state_dict(q['net']);opt.load_state_dict(q['opt']);sch.load_state_dict(q['sch']);ema=q['ema'];i0=q['i'];print('goes on at step',i0,flush=True)
     for i in range(i0,steps):
         if time.time()-kept>300:kept=time.time();torch.save(dict(net=net.state_dict(),opt=opt.state_dict(),sch=sch.state_dict(),ema=ema,i=i),SF+'.new');os.replace(SF+'.new',SF)
+        while os.path.exists(out+'.pause'):time.sleep(.3)   # so that something else can be measured meanwhile
         x,y=next(it);ok=(y>=0).float();y=y.clamp(min=0)
         if i%4==3:x=F.interpolate(x,size=(384,384),mode='area');x[:,3]=(x[:,3]>.3).float();y=F.interpolate(y,size=(384,384),mode='area');ok=(F.interpolate(ok,size=(384,384),mode='area')>.99).float()
-        with torch.autocast('cpu',dtype=torch.bfloat16):p=net(x.contiguous(memory_format=torch.channels_last))
-        p=p.float();w=(1+2*(F.max_pool2d(y,11,1,5)+F.max_pool2d(-y,11,1,5)))*ok;pr=p.sigmoid()*ok;y=y*ok   # the edge counts more
+        p=net(x.contiguous(memory_format=torch.channels_last));w=(1+2*(F.max_pool2d(y,11,1,5)+F.max_pool2d(-y,11,1,5)))*ok;pr=p.sigmoid()*ok;y=y*ok   # the edge counts more
         l=(F.binary_cross_entropy_with_logits(p,y,weight=w,reduction='none').mean((1,2,3))+.7*(1-(2*(pr*y).sum((1,2,3))+200)/(pr.sum((1,2,3))+y.sum((1,2,3))+200))).mean()
         opt.zero_grad();l.backward();nn.utils.clip_grad_norm_(P,1.);opt.step();sch.step();run=.98*run+.02*float(l.detach())
         with torch.no_grad():

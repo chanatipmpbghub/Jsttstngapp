@@ -114,6 +114,7 @@ def train(steps,out,start=None,B=4):
     w=torch.tensor([.6,1.8,1.8,1.2,1,1,1,1,1,1.2,1,1,1.]);
     for i in range(i0,steps):
         if time.time()-kept>300:kept=time.time();torch.save(dict(net=net.state_dict(),opt=opt.state_dict(),sch=sch.state_dict(),ema=ema,i=i),SF+'.new');os.replace(SF+'.new',SF)
+        while os.path.exists(out+'.pause'):time.sleep(.3)   # so that something else can be measured meanwhile
         x,y,h=next(it)
         with torch.autocast('cpu',dtype=torch.bfloat16):p=net(x.contiguous(memory_format=torch.channels_last))
         p=F.interpolate(p.float(),size=y.shape[1:],mode='bilinear',align_corners=True);ok=(y!=255).float();y=torch.where(y==255,0,y);ce=F.cross_entropy(p[:,:N],y,reduction='none');a=w[y]*ok

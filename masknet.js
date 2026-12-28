@@ -1,15 +1,17 @@
-/* The smart selections of masks: Subject, Sky and Object. Three small networks (files masknet-*.bin, see tests/build/masknet.py) run on the main processor of this device, in one worker; no picture leaves it.
+/* The smart selections of masks: Subject, Sky and Object. Four small networks (files masknet-*.bin, see tests/build/masknet.py; Object has one for a tap or a thin line and one, paint, for what was painted over) run on the main processor of this device, in one worker; no picture leaves it.
    MaskNet.run(kind, source, w, h, tap, r, rect) gives {w, h, a, found}: for every point of a small picture (w x h) how sure it is, 0..255, or null when it didn't work; MaskNet.why then says why.
    kind: 'subject' (what stands out), 'sky', 'object' (what is at the tap). tap: list of points [x, y] (0..1 of the photo) that were touched, r: how wide they were painted (radius, part of the longer side), rect: instead of points a rectangle [x, y, w, h] around the thing.
    'subject' also gives each: a list of {w, h, a}, one for every person or thing that stands out. */
 const MaskNet=typeof document==='undefined'?null:(()=>{
-  let w=null,job=null,line=Promise.resolve(),nap=0,n=0;const api={run,why:''},files={},size={subject:320,object:512,sky:513};
+  let w=null,job=null,line=Promise.resolve(),nap=0,n=0;const api={run,why:''},files={},size={subject:320,object:512,paint:512,sky:513};
   const get=u=>files[u]=files[u]||fetch(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.arrayBuffer()}).catch(e=>{delete files[u];throw e});
   const end=(k,v)=>{const j=job;job=null;if(j){clearTimeout(j.z);j[k](v)}},quit=()=>{if(w)w.terminate();w=null};
   function hire(){w=new Worker('masknet.js');w.has=new Set();w.onmessage=e=>e.data.err?end('no',new Error(e.data.err)):end('yes',e.data);w.onerror=e=>{e.preventDefault&&e.preventDefault();end('no',new Error(e.message||'worker'))}}
   const ask=(m,t)=>new Promise((yes,no)=>{job={yes,no,z:setTimeout(()=>end('no',new Error('too slow')),60000)};w.postMessage(m,t)});
   // one look of a network at a part of the photo, box [x, y, w, h] in 0..1. Every network gets a square, as it learned it
+  let hand=false;   // true: the thing was painted over by hand, so the network for that is asked
   async function look(kind,src,sw,sh,box=[0,0,1,1],tap,gone){
+    if(hand&&kind==='object')kind='paint';
     if(!w)hire();if(!w.has.has(kind)){const[net,wasm]=await Promise.all([get('masknet-'+kind+'.bin'),get('masknet.wasm')]);await ask({kind,net,wasm});w.has.add(kind)}
     const S=size[kind],c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
     let q=src,[X,Y,W,H]=[box[0]*sw,box[1]*sh,box[2]*sw,box[3]*sh];   // a much larger photo first gets halved: Safari skips points otherwise
@@ -90,7 +92,10 @@ const MaskNet=typeof document==='undefined'?null:(()=>{
   }
   const along=(l,Q,f)=>{const d=l.slice(1).map((p,i)=>Math.hypot((p[0]-l[i][0])*Q.w,(p[1]-l[i][1])*Q.h));let r=f*d.reduce((a,b)=>a+b,0),i=0;while(i<d.length-1&&r>d[i])r-=d[i++];const t=Math.min(1,r/(d[i]||1)),a=l[i],b=l[i+1]||a;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};   // the point after the part f of a line
   const share=(a,b)=>{let n=0,s=0;for(let i=0;i<a.length;i++)if(a[i]>127){n++;s+=b[i]>127}return s/Math.max(1,n)};   // how much of a lies in b
-  /* A finger paints roughly: over the edge, or around the thing. The network takes every point of a line for a part of the thing, so grass under the line came along (up to 7.29). It is asked for the innermost point of what was painted instead.
+  // how much a line winds: 1 for a straight one, 2 and more when an area was painted over or gone around. A dab that hardly moves counts as a tap
+  function turns(l,Q,r){const p=l.map(q=>[q[0]*Q.w,q[1]*Q.h]),d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),n=Math.ceil(p.length/60),s=p.filter((_,i)=>i%n<1||i===p.length-1);let far=1e-3;s.forEach((a,i)=>{for(let j=0;j<i;j++)far=Math.max(far,d(a,s[j]))});return far<1.6*r*Math.max(Q.w,Q.h)?1:s.slice(1).reduce((v,q,i)=>v+d(q,s[i]),0)/far}
+  /* What was painted over or gone around is meant, also when it is small or only a part of something. The network paint learned that from rough strokes: it gets the whole line.
+     A thin line means the whole thing it is drawn in. There, and without the file of paint, the network object is asked. That one takes every point of the line for a part of the thing, so grass under it came along (up to 7.29). It is asked for the innermost point of what was painted instead.
      When most of the answer was painted, that is the thing, and what else was painted may be a second one. Otherwise the line was drawn inside something larger: then the line is asked, without the pieces that lie beside the thing */
   // a single tap doesn't tell how large the thing is: one look at the whole photo and one from close by. The surer answer counts, and the one that doesn't go on outside of its picture
   async function touch(Q,src,sw,sh,tap){
@@ -101,13 +106,17 @@ const MaskNet=typeof document==='undefined'?null:(()=>{
   async function stroke(Q,src,sw,sh,tap,brush){
     const P=paint(Q,tap,brush),t=things(P).l[0]||{x0:0,y0:0,x1:Q.w-1,y1:Q.h-1},own=(t.x1-t.x0)*(t.y1-t.y0)/Q.w/Q.h;
     const ask=async(pts,far=[.45,1.1,2.4])=>{let o=null;if(Math.max((t.x1-t.x0)/Q.w,(t.y1-t.y0)/Q.h)>.05)for(const e of far){const box=room(t,Q,e),m=await look('object',src,sw,sh,box,pts),q=lay(Q,m,box);if(!o)o=q;const out=cut(m,box);if(out<.06){if(area(q)<14*own)o=q;break}if(box[2]*box[3]>.9)break}return o||lay(Q,await look('object',src,sw,sh,undefined,pts))};   // it goes on outside of the box: look again with more around it
-    if(!t.p)return{o:await ask(tap),tap};let pts=[t.p],o=await ask(pts);
+    if(!t.p)return{o:await ask(tap),tap};
+    // what else was painted, away from o, may be one or two more things
+    const more=async(o,pts,least)=>{for(let k=0;k<2;k++){const rest={...Q,a:P.a.map((v,i)=>o.a[i]>40?0:v)},n=things(rest).l.sort((a,b)=>b.far-a.far)[0];if(!n||n.far<.45*brush*Math.max(Q.w,Q.h)||n.far<.3*t.far)break;const q=await ask([n.p]);if(share(q.a,P.a)<.8||share(q.a,o.a)>.4||area(q)<least*area(o))break;o.a=o.a.map((v,i)=>Math.max(v,q.a[i]));pts.push(null,n.p)}return pts};
+    if(turns(tap,Q,brush)>1.5&&await get('masknet-paint.bin').then(()=>true,()=>false)){hand=true;const o=await ask(tap);hand=false;if(share(o.a,P.a)>.4){const pts=await more(o,[t.p],.3);hand=pts.length<2;return{o,tap:hand?tap:pts,P:paint(Q,tap,brush*1.5).a}}}
+    let pts=[t.p],o=await ask(pts);
     // that point may lie beside the thing, for a wide line along its side. Then other points of the line are asked too, and the answer that fits best what was painted counts
     const fit=o=>{const i=share(o.a,P.a),c=share(P.a,o.a);return Math.max(i&&c?1/(1/i+1/c-1):0,c*c/2)};
     if(share(P.a,o.a)<(share(o.a,P.a)>.55?.3:.6))for(const f of[.5,.2,.8]){const p=along(tap,Q,f),q=await ask([p]);if(fit(q)>fit(o)){o=q;pts=[p]}if(share(P.a,o.a)>=(share(o.a,P.a)>.55?.3:.6))break}
     if(share(P.a,o.a)<.6){const q=await ask(pts,[.1]);if(fit(q)>fit(o)+.05)o=q}   // a small thing on a larger one is seen better from close by
     if(share(o.a,P.a)>.55){
-      for(let k=0;k<2;k++){const rest={...Q,a:P.a.map((v,i)=>o.a[i]>40?0:v)},n=things(rest).l.sort((a,b)=>b.far-a.far)[0];if(!n||n.far<.45*brush*Math.max(Q.w,Q.h)||n.far<.3*t.far)break;const q=await ask([n.p]);if(share(q.a,P.a)<.8||share(q.a,o.a)>.4||area(q)<.1*area(o))break;o.a=o.a.map((v,i)=>Math.max(v,q.a[i]));pts.push(null,n.p)}
+      await more(o,pts,.1);
       return{o,tap:pts,P:paint(Q,tap,brush*1.5).a};
     }
     const on=share(P.a,o.a);if(on<.6&&fit(o)>.3)return{o,tap:pts,P:paint(Q,tap,brush*1.5).a};
@@ -169,12 +178,12 @@ const MaskNet=typeof document==='undefined'?null:(()=>{
   }
   async function work(kind,src,sw,sh,tap,brush=0,rect){
     if(typeof Worker==='undefined'||typeof WebAssembly==='undefined')throw new Error('no WebAssembly');
-    let o=null,P=null;const Q=paper(sw,sh);if(rect){o=await inside(Q,src,sw,sh,rect);o.found=area(o)>.0001;return o}
+    let o=null,P=null;hand=false;const Q=paper(sw,sh);if(rect){o=await inside(Q,src,sw,sh,rect);o.found=area(o)>.0001;return o}
     if(kind==='object'&&tap.length>1){const q=await stroke(Q,src,sw,sh,tap,brush);o=q.o;tap=q.tap;P=q.P}
     if(kind==='object'&&!o)o=await touch(Q,src,sw,sh,tap);if(!o)o=lay(Q,await look(kind,src,sw,sh));
     if(kind==='object'){
       o.found=area(o)>.0002;if(!o.found)return o;const q=things(o),k=q.l.filter(t=>tap.some(p=>p&&q.id[Math.min(o.h-1,p[1]*o.h|0)*o.w+Math.min(o.w-1,p[0]*o.w|0)]===t.id)),big=k.reduce((s,t)=>s+t.n,0),l=k.length?q.l.filter(t=>k.includes(t)||t.n>.3*big):q.l,t={x0:1e9,y0:1e9,x1:0,y1:0};if(!l.length){o.found=false;return o}const ids=new Set(l.map(t=>t.id));for(let i=0;i<o.a.length;i++)if(q.id[i]&&!ids.has(q.id[i]))o.a[i]=0;   // what was not touched and is small does not belong to it
-      l.forEach(e=>{t.x0=Math.min(t.x0,e.x0);t.y0=Math.min(t.y0,e.y0);t.x1=Math.max(t.x1,e.x1);t.y1=Math.max(t.y1,e.y1)});o.id=q.id;const r=await closer(o,t,src,sw,sh,tap,.55);if(r){const q=fine(o,r.m,r.box,sw,sh);Object.assign(o,q);await again(o,t,Q,src,sw,sh,tap);await apart(o,src,sw,sh,tap)}
+      l.forEach(e=>{t.x0=Math.min(t.x0,e.x0);t.y0=Math.min(t.y0,e.y0);t.x1=Math.max(t.x1,e.x1);t.y1=Math.max(t.y1,e.y1)});o.id=q.id;const r=await closer(o,t,src,sw,sh,tap,.55);if(r){const q=fine(o,r.m,r.box,sw,sh);Object.assign(o,q);await again(o,t,Q,src,sw,sh,tap);if(!hand)await apart(o,src,sw,sh,tap)}
       if(P)for(let y=0,i=0;y<o.h;y++)for(let x=0;x<o.w;x++,i++)if(o.a[i]&&o.a[i]<235&&P[((y+.5)*Q.h/o.h|0)*Q.w+((x+.5)*Q.w/o.w|0)]<128)o.a[i]=255*ease(Math.max(0,o.a[i]-128)/107);   // where nothing was painted, a doubt counts as no
     }else if(kind==='subject'){
       const l=things(o).l;o.found=!!l.length&&l[0].n>o.w*o.h*.002;if(o.found)await crowd(o,src,sw,sh);
@@ -239,7 +248,7 @@ function maskEngine(m){   // m: what masknet.wasm offers
 /* from the points of a photo (0..255, four per point) to what a network wants, and back to one number 0..255 per point */
 function maskSee(e,m){
   const{kind,w,h,tap}=m,d=new Uint8Array(m.b),n=w*h;
-  if(kind==='object'){   // the fourth channel marks what was touched: dots, or a line through all of them
+  if(kind==='object'||kind==='paint'){   // the fourth channel marks what was touched: dots, or a line through all of them
     const x=new Float32Array(4*n),dot=(u,v)=>{for(let y=Math.max(0,Math.ceil(v-2));y<=Math.min(h-1,v+2);y++)for(let q=Math.max(0,Math.ceil(u-2));q<=Math.min(w-1,u+2);q++)if((q-u)**2+(y-v)**2<=2.6)x[4*(y*w+q)+3]=1};
     for(let i=0;i<4*n;i++)if((i&3)<3)x[i]=d[i]/255;const p=tap.map(t=>t&&[Math.min(w-1,Math.max(0,t[0]*w-.5)),Math.min(h-1,Math.max(0,t[1]*h-.5))]);
     p.forEach((a,i)=>{if(!a)return;const b=p[i+1]||a,l=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])));for(let j=0;j<=l;j++)dot(a[0]+(b[0]-a[0])*j/l,a[1]+(b[1]-a[1])*j/l)});

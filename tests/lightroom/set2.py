@@ -8,7 +8,7 @@ LOC=dict(co='Contrast2012',hi='Highlights2012',sh='Shadows2012',wh='Whites2012',
 ALL=[*LOC.values(),'Exposure','Contrast','Clarity','Brightness','ToningHue','ToningSaturation','Moire','Defringe','Grain'];uid=lambda n:uuid.UUID(int=0x5e7000000000000000000000+n).hex.upper()
 at=lambda d:''.join('\n crs:%s="%s"'%q for q in d.items())
 def part(p,w,h,n):   # one part of a mask
-    k=p['k'];s=max(w,h);op=p.get('op','+');c=dict(What={'lin':'Mask/Gradient','rad':'Mask/CircularGradient','br':'Mask/Aggregate'}[k],MaskActive='true',MaskName='Part %d'%n,MaskBlendMode='1' if op=='-' else '0',MaskInverted='true' if bool(p.get('inv'))!=(op=='-') else 'false',MaskSyncID=uid(5000+n),MaskValue='1')
+    k=p['k'];s=max(w,h);op=p.get('op','+');c=dict(What={'lin':'Mask/Gradient','rad':'Mask/CircularGradient','br':'Mask/Aggregate'}[k],MaskActive='true',MaskName='Part %d'%n,MaskBlendMode={'-':'1','&':'2'}.get(op,'0'),MaskInverted='true' if bool(p.get('inv'))!=(op=='-') else 'false',MaskSyncID=uid(5000+n),MaskValue='1')
     if k=='lin':c.update(ZeroX='%.6f'%p['b'][0],ZeroY='%.6f'%p['b'][1],FullX='%.6f'%p['a'][0],FullY='%.6f'%p['a'][1]);return'<rdf:li%s/>'%at(c)
     if k=='rad':
         x,y=p['c'];rx,ry=p['r'][0]*s/w,p['r'][1]*s/h;c.update(Top='%.6f'%(y-ry),Left='%.6f'%(x-rx),Bottom='%.6f'%(y+ry),Right='%.6f'%(x+rx),Angle='%g'%p.get('a',0),Midpoint='50',Roundness='0',Feather='%d'%p.get('f',50),Flipped='true',Version='2');return'<rdf:li%s/>'%at(c)

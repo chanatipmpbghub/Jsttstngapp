@@ -1,5 +1,14 @@
 # Changelog
 
+## 7.36.0
+
+- Masks, Subject: finds people and animals much more reliably, also small ones, several at once and those in front of a wide landscape. Before, it often took a post, a hut or the view instead. A new network, trained on 17,900 public photos, now tells what is where: persons, animals, things, sky, mountains and so on. On photos it never saw, 1 of 78 people and animals was missed, before 17; and each one is outlined more exactly.
+- Every person and animal is a part of its own, as before, to keep or remove. A thing that somebody holds, like an umbrella, comes as a part too.
+- Masks, Sky: fog in a valley below the hills is no longer selected as sky, and bright clouds behind the hills are.
+- Subject takes about as long as before although it looks for more; with many people or animals it takes a little longer. Two networks now work at the same time where the device allows it.
+- Known limits: a post or a figure that looks like a person can still be selected (remove its part), and animals standing close together can share a part.
+- The first Subject or Sky after this update loads the new network once (2.4 MB); after that it works offline too.
+
 ## 7.35.0
 
 - Masks, Objects, Brush Select: what you paint over is selected much more exactly, above all small things, things behind others, and strokes that go over the edge. A second network does this now. It was trained on public photos with every kind of stroke: neat, loose, and far over the edge. Bad selections on photos it never saw, before and now: painted neatly 91 and 18 of 400, painted loosely 93 and 43 of 582, painted clearly over the edge 62 and 15 of 200.

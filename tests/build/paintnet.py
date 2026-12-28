@@ -1,5 +1,6 @@
 """Trains the network for what was painted over (masknet-paint.bin), starting from the one for taps (masknet-object.bin, Google's magic touch). Processor only, 3 cores, some hours.
    python3 paintnet.py photos test 123456789abcdef 1600     public photos with careful outlines (Open Images, test part) into photos/; files starting with 0 stay out, they are for measuring
+   python3 paintnet.py hills                                 only with coco/ and scene/ from scenenet.py, for land and sky: notes how much of each photo is mountains
    python3 paintnet.py train 5000 out.pt [start.pt]         goes on where it was stopped (out.state)
    python3 paintnet.py write out.pt masknet-paint.bin 3     3: three times as sure, so that the inside is full; the edge stays where it is
    (needs numpy, scipy, pillow, opencv, torch)
@@ -90,12 +91,25 @@ def wide(m,rng):   # clearly over the edge: from side to side, or around it from
             q=np.abs(np.angle(np.exp(1j*(an-t))))<.25
             if q.any():f=rng.uniform(.98,1.2)*R[q].max();p.append((c[0]+f*np.cos(t),c[1]+f*np.sin(t)))
     return p or [inner(m)[:2]]
+def ridge(a,l,rng):   # a: h x w x 3 (0..1), l: what is what (scenenet.py). Puts one to three farther ridges, each fainter, between the mountains and the sky of a photo. Gives the picture and the masks: the near mountains, then every ridge
+    import cv2
+    h,w=l.shape;M=(l==5);sky=(l==4);up=np.where(M.any(0),M.argmax(0),h);ok=[x for x in range(0,w) if up[x]<h and up[x]>.06*h and sky[max(0,up[x]-6):up[x],x].mean()>.4]
+    if len(ok)<.35*w or M.mean()<.04:return None
+    c=np.interp(np.arange(w),ok,up[ok]).astype(np.float32);fog=np.stack([np.median(a[max(0,int(c[x])-int(.05*h)):int(c[x]),x],0) for x in ok[::4]]).mean(0)*rng.uniform(.88,1.02);T=a[M];m0=T.mean(0);land=~sky;out=a.copy();masks=[]
+    tex=cv2.resize(a[:,::-1],(w,h));tm=cv2.GaussianBlur(M[:,::-1].astype(np.float32),(0,0),6)[...,None];tex=np.where(M[:,::-1][...,None],tex,m0);al=rng.uniform(.3,.6);top=c
+    for _ in range(int(rng.choice([1,2,3],p=[.45,.35,.2]))):
+        q=np.roll(c,int(rng.integers(w)));q=q-q.mean();q=cv2.GaussianBlur(np.r_[q,q][None].astype(np.float32),(0,0),rng.uniform(1,12)+.01)[0][:w];j=np.linspace(0,1,w);q=q*(1-j)+np.roll(q,w//2)*j;s=min(1.4,.09*h/max(4,q.std()))*rng.uniform(.3,1);k=top.mean()-rng.uniform(.03,.13)*h+q*s+cv2.GaussianBlur(rng.normal(0,1,(1,w)).astype(np.float32),(0,0),3)[0]*rng.uniform(0,4);k=np.maximum(k,3);y=np.arange(h)[:,None]
+        m=(y>k[None])&~land
+        if m.mean()<.004:break
+        t=np.clip((y-k[None])/max(8,(top-k).clip(4).mean()),0,1)[...,None];f=np.clip(al+rng.uniform(0,.75)*t**rng.uniform(1,3)*(1-al),0,.985);v=tex*(1-f)+fog*f;e=cv2.GaussianBlur(m.astype(np.float32),(0,0),rng.uniform(.5,1.1))[...,None]*(1-land[...,None]);out=out*(1-e)+v*e;masks.append(m);land=land|m;top=np.minimum(top,k);al=al+(1-al)*rng.uniform(.25,.6)
+    return (np.clip(out,0,1),[M]+masks) if masks else None
 def turn(p):   # like turns() in masknet.js: below 1.5 it is a thin line, which the other network gets
     a=np.array(p,float);a=a[::max(1,len(a)//40)] if len(a)>50 else a
     return 1 if len(a)<3 else np.hypot(*np.diff(a,axis=0).T).sum()/max(np.sqrt(((a[:,None]-a[None])**2).sum(-1)).max(),1e-3)
 
 class Set:
     def __init__(s,S,seed=0,val=False):
+        L=json.load(open('scene/list.json')) if os.path.exists('scene/list.json') else [];H=json.load(open('scene/hills.json')) if L else {};s.areas=L[:240] if val else [i for i in L[240:] for _ in range(1+(6 if H.get(i,0)>.04 else 0))]   # photos with mountains more often
         F=sorted(glob.glob(D+'*.json'));s.I=[];s.S=S;s.seed=seed;s.val=val
         for f in F[:300] if val else F[300:]:
             L=json.load(open(f));k=[(j,a,n in PART) for j,(a,n) in enumerate(L) if .0006<a<.85];s.I+=[(f[:-5],k)]*(2 if not val and any(n in PEOPLE for _,n in L) else 1) if k else []
@@ -103,17 +117,36 @@ class Set:
     def __getitem__(s,q):
         import cv2
         cv2.setNumThreads(1);rng=np.random.default_rng((s.seed,q));S=s.S;s.kind=int(rng.choice(3,p=[.38,.32,.3]))   # loose, neat, wide
+        if s.areas and (s.val=='areas' or not s.val and rng.random()<.42):
+            r=s.area(q,rng)
+            return s[q+1000003] if r is None else r
         while 1:
             i,k=s.I[q%len(s.I)] if s.val else s.I[rng.integers(len(s.I))];w=np.array([(1.6 if a<.02 else 1.)*((1.3 if s.kind else .5) if part else 1) for _,a,part in k]);m=(cv2.imread(i+'.png',-1)>>k[rng.choice(len(k),p=w/w.sum())][0])&1
             if m.sum()>60:break
             q+=1
-        a=cv2.imread(i+'.jpg');H,W=m.shape;ys,xs=np.where(m);x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1
+        return s.view(q,rng,cv2.imread(i+'.jpg'),m)
+    def area(s,q,rng):   # land and sky (7.36): a hill, trees, a wall. No thing with a name, but painted over all the same
+        import cv2
+        i=s.areas[q%len(s.areas)] if s.val else s.areas[rng.integers(len(s.areas))];a=cv2.imread('coco/im/%s.jpg'%i);l=cv2.imread('scene/lb/%s.png'%i)[...,2];h,w=l.shape;L=[];off=l==255
+        if rng.random()<.75 and (l==5).mean()>.04:
+            r=ridge(a.astype(np.float32)/255,l,rng)
+            if r:a=(r[0]*255+.5).astype(np.uint8);L=[m for m in r[1] if m.mean()>.01];off=off&~np.any(r[1],0)
+        if not L or rng.random()<.25:
+            for g in(4,5,6,7,8,9,10,11,12):
+                m=l==g
+                if m.mean()<.015:continue
+                n,c,z,_=cv2.connectedComponentsWithStats(cv2.dilate(m.astype(np.uint8),np.ones((9,9))));L+=[m&(c==j) for j in range(1,n) if z[j][4]>.015*h*w]   # parts that a trunk or a pole cuts apart belong together
+        g_=[(3 if (l[m]<11).mean()>.5 else 1) for m in L];k=[(m,w) for m,w in zip(L,g_) if .006<m.mean()<.8];L=[m for m,_ in k];w=np.array([w for _,w in k],float)   # outdoors more than walls and floors
+        return s.view(q,rng,a,L[rng.choice(len(L),p=w/w.sum())].astype(np.uint8),off) if L else None
+    def view(s,q,rng,a,m,off=None):
+        import cv2
+        S=s.S;H,W=m.shape;ys,xs=np.where(m);x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1
         # the place it is looked at, as the app does: from close by to the whole photo
         if rng.random()<.22:X0,Y0,X1,Y1=0,0,W,H
         else:t=max(x1-x0,y1-y0,.1*max(W,H))*rng.choice([.1,.22,.45,1.1,2.4],p=[.22,.28,.3,.12,.08])*rng.uniform(.7,1.4);b=rng.uniform(.4,1.6,4)*t;X0,Y0,X1,Y1=max(0,x0-b[0]),max(0,y0-b[1]),min(W,x1+b[2]),min(H,y1+b[3])
         M=np.float32([[S/(X1-X0),0,-X0*S/(X1-X0)],[0,S/(Y1-Y0),-Y0*S/(Y1-Y0)]]);f=max(X1-X0,Y1-Y0)/S;w=dict(flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
-        A=cv2.warpAffine(cv2.GaussianBlur(a,(0,0),f*.4) if f>1.3 else a,M,(S,S),**w)[...,::-1];m=cv2.warpAffine(m*255,M,(S,S),**w)
-        if rng.random()<.5:A=A[:,::-1];m=m[:,::-1]
+        A=cv2.warpAffine(cv2.GaussianBlur(a,(0,0),f*.4) if f>1.3 else a,M,(S,S),**w)[...,::-1];m=cv2.warpAffine(m*255,M,(S,S),**w);z=np.zeros((S,S),bool) if off is None else cv2.warpAffine(off.astype(np.uint8),M,(S,S),flags=cv2.INTER_NEAREST,borderMode=cv2.BORDER_REPLICATE)>0
+        if rng.random()<.5:A=A[:,::-1];m=m[:,::-1];z=z[:,::-1]
         A=A.astype(np.float32)/255;b=(m>127).astype(np.uint8)
         if b.sum()<40:return s[q+1000003]
         for _ in range(6):
@@ -123,7 +156,7 @@ class Set:
             A=A**rng.uniform(.7,1.5)*rng.uniform(.75,1.2)*(rng.uniform(.88,1.12,3) if rng.random()<.5 else 1)
             if rng.random()<.25:A=A+rng.normal(0,rng.uniform(0,.05),A.shape)
             if rng.random()<.15:A=A.mean(-1,keepdims=True).repeat(3,-1)
-        return np.concatenate([np.clip(A,0,1).astype(np.float32),line((S,S),p)[...,None].astype(np.float32)],-1).transpose(2,0,1),m.astype(np.float32)[None]/255
+        return np.concatenate([np.clip(A,0,1).astype(np.float32),line((S,S),p)[...,None].astype(np.float32)],-1).transpose(2,0,1),np.where(z,-1,m.astype(np.float32)/255)[None].astype(np.float32)   # -1: not known
 
 # ---- the network as masknet-object.bin describes it (see masknet.py), and back
 def read(f):b=open(f,'rb').read();n=struct.unpack('<I',b[:4])[0];return b,json.loads(b[4:4+n]),4+n
@@ -156,21 +189,24 @@ def write(net,f,sure=1):
 
 def train(steps,out,start=None,S=512,B=4):   # at the size the app works at, every fourth batch smaller
     import torch,torch.nn as nn,torch.nn.functional as F
-    torch.set_num_threads(3);torch.set_flush_denormal(True);net=network(SRC)
+    torch.set_num_threads(3 if not os.path.exists('scene') else 2);torch.set_flush_denormal(True);net=network(SRC).to(memory_format=torch.channels_last)
     if start:net.load_state_dict(torch.load(start))
-    VS=Set(S,9,True);V=[(*VS[i],VS.kind) for i in range(300)];K=np.array([v[2] for v in V]);X=torch.from_numpy(np.stack([v[0] for v in V]));Y=torch.from_numpy(np.stack([v[1] for v in V]))>.5
+    V=[]
+    for val,n in((True,300),('areas',160)):VS=Set(S,9,val);V+=[(*VS[i],VS.kind if val is True else 3) for i in range(n if val is True or VS.areas else 0)]
+    K=np.array([v[2] for v in V]);X=(torch.from_numpy(np.stack([v[0] for v in V]))*255+.5).byte();Y=torch.from_numpy(np.stack([v[1] for v in V]));OK=Y>=0;Y=Y>.5;del V
     def test(tag):
         net.eval();r=[]
         with torch.no_grad():
-            for i in range(0,len(X),5):p=net(X[i:i+5])>0;y=Y[i:i+5];r+=((p&y).sum((1,2,3)).float()/(p|y).sum((1,2,3)).float()).tolist()
-        r=np.array(r);print(tag,'overlap: loose %.3f neat %.3f wide %.3f, bad (below half) %d of %d'%(*(r[K==k].mean() for k in range(3)),(r<.5).sum(),len(r)),flush=True);net.train()
-    test('start');it=iter(torch.utils.data.DataLoader(Set(S,int(time.time())),batch_size=B,num_workers=1,prefetch_factor=6));P=list(net.parameters());opt=torch.optim.AdamW(P,lr=1.8e-4,weight_decay=1e-4);sch=torch.optim.lr_scheduler.LambdaLR(opt,lambda i:min(1,(i+1)/100)*(.02+.98*(1-i/steps)**.9));ema={k:v.clone() for k,v in net.state_dict().items()};SF=out.replace('.pt','.state');i0=0;run=0;kept=last=time.time()
+            for i in range(0,len(X),5):p=(net(X[i:i+5].float()/255)>0)&OK[i:i+5];y=Y[i:i+5];r+=((p&y).sum((1,2,3)).float()/(p|y).sum((1,2,3)).float()).tolist()
+        r=np.array(r);print(tag,'overlap: loose %.3f neat %.3f wide %.3f, land and sky %.3f, bad (below half) %d and %d of %d'%(*(r[K==k].mean() if (K==k).any() else 0 for k in range(4)),(r[K<3]<.5).sum(),(r[K==3]<.5).sum(),len(r)),flush=True);net.train()
+    test('start');it=iter(torch.utils.data.DataLoader(Set(S,int(time.time())),batch_size=B,num_workers=2 if os.path.exists('scene') else 1,prefetch_factor=6));P=list(net.parameters());opt=torch.optim.AdamW(P,lr=1.8e-4,weight_decay=1e-4);sch=torch.optim.lr_scheduler.LambdaLR(opt,lambda i:min(1,(i+1)/100)*(.02+.98*(1-i/steps)**.9));ema={k:v.clone() for k,v in net.state_dict().items()};SF=out.replace('.pt','.state');i0=0;run=0;kept=last=time.time()
     if os.path.exists(SF):q=torch.load(SF);net.load_state_dict(q['net']);opt.load_state_dict(q['opt']);sch.load_state_dict(q['sch']);ema=q['ema'];i0=q['i'];print('goes on at step',i0,flush=True)
     for i in range(i0,steps):
         if time.time()-kept>300:kept=time.time();torch.save(dict(net=net.state_dict(),opt=opt.state_dict(),sch=sch.state_dict(),ema=ema,i=i),SF+'.new');os.replace(SF+'.new',SF)
-        x,y=next(it)
-        if i%4==3:x=F.interpolate(x,size=(384,384),mode='area');x[:,3]=(x[:,3]>.3).float();y=F.interpolate(y,size=(384,384),mode='area')
-        p=net(x);w=1+2*(F.max_pool2d(y,11,1,5)+F.max_pool2d(-y,11,1,5));pr=p.sigmoid()   # the edge counts more
+        while os.path.exists(out+'.pause'):time.sleep(.3)   # so that something else can be measured meanwhile
+        x,y=next(it);ok=(y>=0).float();y=y.clamp(min=0)
+        if i%4==3:x=F.interpolate(x,size=(384,384),mode='area');x[:,3]=(x[:,3]>.3).float();y=F.interpolate(y,size=(384,384),mode='area');ok=(F.interpolate(ok,size=(384,384),mode='area')>.99).float()
+        p=net(x.contiguous(memory_format=torch.channels_last));w=(1+2*(F.max_pool2d(y,11,1,5)+F.max_pool2d(-y,11,1,5)))*ok;pr=p.sigmoid()*ok;y=y*ok   # the edge counts more
         l=(F.binary_cross_entropy_with_logits(p,y,weight=w,reduction='none').mean((1,2,3))+.7*(1-(2*(pr*y).sum((1,2,3))+200)/(pr.sum((1,2,3))+y.sum((1,2,3))+200))).mean()
         opt.zero_grad();l.backward();nn.utils.clip_grad_norm_(P,1.);opt.step();sch.step();run=.98*run+.02*float(l.detach())
         with torch.no_grad():
@@ -180,6 +216,7 @@ def train(steps,out,start=None,S=512,B=4):   # at the size the app works at, eve
 if __name__=='__main__':
     a=sys.argv[1:]
     if a[0]=='photos':photos(a[1],a[2],int(a[3]))
+    elif a[0]=='hills':import cv2;json.dump({i:round(float((cv2.imread('scene/lb/%s.png'%i)[...,2]==5).mean()),3) for i in json.load(open('scene/list.json'))},open('scene/hills.json','w'))
     elif a[0]=='train':train(int(a[1]),*a[2:])
     else:
         import torch;n=network(SRC);n.load_state_dict(torch.load(a[1]));write(n,a[2],float(a[3]))

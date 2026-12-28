@@ -90,36 +90,21 @@ def wide(m,rng):   # clearly over the edge: from side to side, or around it from
             q=np.abs(np.angle(np.exp(1j*(an-t))))<.25
             if q.any():f=rng.uniform(.98,1.2)*R[q].max();p.append((c[0]+f*np.cos(t),c[1]+f*np.sin(t)))
     return p or [inner(m)[:2]]
-def cover(s,rng,A,m,man):   # puts a thing of another photo (mostly somebody, if m is somebody) in front of m, so that .06 to .55 of it is hidden, also across its middle: then the rest lies in pieces. Returns the picture and what is still seen of m
-    import cv2
-    H,W=m.shape;ys,xs=np.where(m>127);n=len(xs)
-    if n<400:return A,m
-    x0,x1,y0,y1=xs.min(),xs.max(),ys.min(),ys.max();L=max(x1-x0,y1-y0)
-    for _ in range(4):
-        l=s.front[int(rng.random()<(.7 if man else .25))];i,k=l[rng.integers(len(l))];g=((cv2.imread(i+'.png',-1)>>k)&1).astype(np.uint8);o=cv2.imread(i+'.jpg')[...,::-1];v,u=np.where(g);bx=(u.min(),v.min(),u.max()+1,v.max()+1);g=g[bx[1]:bx[3],bx[0]:bx[2]];o=o[bx[1]:bx[3],bx[0]:bx[2]].astype(np.float32)/255
-        for _ in range(5):
-            q=L*rng.uniform(.45,1.8)/max(g.shape);c=rng.integers(n);a=rng.uniform(-.5,.5);M=np.float32([[q*np.cos(a),-q*np.sin(a),0],[q*np.sin(a),q*np.cos(a),0]]);M[:,2]=np.array([xs[c],ys[c]])+rng.uniform(-.35,.35,2)*L-M[:,:2]@np.array([g.shape[1]/2,g.shape[0]/2])
-            f=cv2.GaussianBlur(o,(0,0),.4/q) if q<.75 else o;z=cv2.warpAffine(g*255,M,(W,H),flags=cv2.INTER_LINEAR);h=((m>127)&(z>127)).sum()/n
-            if .06<h<.55:
-                e=cv2.GaussianBlur(cv2.erode(z,np.ones((3,3),np.uint8)),(0,0),.7).astype(np.float32)[...,None]/255;P=cv2.warpAffine(f,M,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)*rng.uniform(.8,1.2)
-                return A*(1-e)+P*e,(m*(1-e[...,0])).astype(np.uint8)
-    return A,m
 def turn(p):   # like turns() in masknet.js: below 1.5 it is a thin line, which the other network gets
     a=np.array(p,float);a=a[::max(1,len(a)//40)] if len(a)>50 else a
     return 1 if len(a)<3 else np.hypot(*np.diff(a,axis=0).T).sum()/max(np.sqrt(((a[:,None]-a[None])**2).sum(-1)).max(),1e-3)
 
 class Set:
     def __init__(s,S,seed=0,val=False):
-        F=sorted(glob.glob(D+'*.json'));s.I=[];s.front=[[],[]];s.men=set();s.S=S;   # front: what may be put in front of something, men: people
-        s.seed=seed;s.val=val
+        F=sorted(glob.glob(D+'*.json'));s.I=[];s.S=S;s.seed=seed;s.val=val
         for f in F[:300] if val else F[300:]:
-            L=json.load(open(f));k=[(j,a,n in PART) for j,(a,n) in enumerate(L) if .0006<a<.85];[s.front[n in PEOPLE].append((f[:-5],j)) for j,(a,n) in enumerate(L) if a>.03 and n not in PART];s.men|={(f[:-5],j) for j,(_,n) in enumerate(L) if n in PEOPLE};s.I+=[(f[:-5],k)]*(2 if not val and any(n in PEOPLE for _,n in L) else 1) if k else []
+            L=json.load(open(f));k=[(j,a,n in PART) for j,(a,n) in enumerate(L) if .0006<a<.85];s.I+=[(f[:-5],k)]*(2 if not val and any(n in PEOPLE for _,n in L) else 1) if k else []
     def __len__(s):return 10**6
     def __getitem__(s,q):
         import cv2
         cv2.setNumThreads(1);rng=np.random.default_rng((s.seed,q));S=s.S;s.kind=int(rng.choice(3,p=[.38,.32,.3]))   # loose, neat, wide
         while 1:
-            i,k=s.I[q%len(s.I)] if s.val else s.I[rng.integers(len(s.I))];w=np.array([(1.6 if a<.02 else 1.)*((1.3 if s.kind else .5) if part else 1) for _,a,part in k]);j=k[rng.choice(len(k),p=w/w.sum())][0];m=(cv2.imread(i+'.png',-1)>>j)&1
+            i,k=s.I[q%len(s.I)] if s.val else s.I[rng.integers(len(s.I))];w=np.array([(1.6 if a<.02 else 1.)*((1.3 if s.kind else .5) if part else 1) for _,a,part in k]);m=(cv2.imread(i+'.png',-1)>>k[rng.choice(len(k),p=w/w.sum())][0])&1
             if m.sum()>60:break
             q+=1
         a=cv2.imread(i+'.jpg');H,W=m.shape;ys,xs=np.where(m);x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1
@@ -129,9 +114,7 @@ class Set:
         M=np.float32([[S/(X1-X0),0,-X0*S/(X1-X0)],[0,S/(Y1-Y0),-Y0*S/(Y1-Y0)]]);f=max(X1-X0,Y1-Y0)/S;w=dict(flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
         A=cv2.warpAffine(cv2.GaussianBlur(a,(0,0),f*.4) if f>1.3 else a,M,(S,S),**w)[...,::-1];m=cv2.warpAffine(m*255,M,(S,S),**w)
         if rng.random()<.5:A=A[:,::-1];m=m[:,::-1]
-        A=A.astype(np.float32)/255
-        if rng.random()<.4:A,m=cover(s,rng,A,m,(i,j) in s.men)
-        b=(m>127).astype(np.uint8)
+        A=A.astype(np.float32)/255;b=(m>127).astype(np.uint8)
         if b.sum()<40:return s[q+1000003]
         for _ in range(6):
             p=(loose,neat,wide)[s.kind](b,rng)

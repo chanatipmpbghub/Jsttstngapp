@@ -3,7 +3,7 @@
    python3 paintnet.py train 5000 out.pt [start.pt]         goes on where it was stopped (out.state)
    python3 paintnet.py write out.pt masknet-paint.bin 3     3: three times as sure, so that the inside is full; the edge stays where it is
    (needs numpy, scipy, pillow, opencv, torch)
-   7.35: about 15,000 steps in all. First on things tapped, lined and painted, then only on painted ones, the last 5,000 also with loose strokes (loose()): fingers don't go neatly from edge to edge. Taps and thin lines got no better than with the original, so they stay with it. """
+   7.35: made in rounds. First things tapped, lined and painted, then only painted ones, then 5,000 steps also with loose strokes (loose()), as fingers don't go neatly from edge to edge, then 4,300 also with strokes far over the edge (wide()). Taps and thin lines got no better than with the original, so they stay with it. """
 import sys,os,csv,glob,io,json,struct,time,zipfile,numpy as np
 SRC=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../masknet-object.bin');D='photos/'
 # worn on, part of or contents of something larger: learned less often

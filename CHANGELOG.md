@@ -1,5 +1,14 @@
 # Changelog
 
+## 7.35.0
+
+- Masks, Objects, Brush Select: what you paint over is selected much more exactly, above all small things, things behind others, and strokes that go over the edge. A second network does this now. It was trained on public photos with every kind of stroke: neat, loose, and far over the edge. Bad selections on photos it never saw, before and now: painted neatly 91 and 18 of 400, painted loosely 93 and 43 of 582, painted clearly over the edge 62 and 15 of 200.
+- Painting over a part selects only that part: just the shirt, or just the stripe on a ball. A tap or a thin line still means the whole thing.
+- Two people or things painted in one stroke are both selected more often (38 instead of 30 of 40 pairs).
+- Taps, thin lines, Rectangle Select and Subject work as before.
+- Known limit: something of the painted person that lies right next to somebody in front, like a hand beside another hand, can be left out. Add, Objects and a stroke over it bring it back.
+- The first stroke after this update loads the new network once (3 MB); after that it works offline too.
+
 ## 7.34.0
 
 - Exported videos are smooth. They used to be recorded live while the slide played: whenever the device was too slow for a moment, pictures were skipped. Now the video is made picture by picture, straight from the file, so none is missing or shown twice, however long each one takes. With one video on the slide the file keeps the timing of that video, at most about 30 pictures a second. It no longer takes as long as the video plays either: it depends on the device only.

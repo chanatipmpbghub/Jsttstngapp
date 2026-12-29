@@ -48,9 +48,9 @@ const LRS=[
 // a sunset from top to bottom in 22 steps: average color before, and in Lightroom's export with Dehaze 100
 const DUSK=[[[240,211,172],[233,175,77]],[[251,217,173],[254,187,69]],[[254,218,167],[255,191,54]],[[254,217,161],[255,193,43]],[[254,214,151],[255,192,25]],[[254,202,132],[254,177,0]],[[249,184,112],[244,156,0]],[[246,171,101],[240,142,0]],[[231,150,96],[221,114,0]],[[186,123,87],[158,77,1]],[[166,115,83],[138,73,19]],[[115,79,60],[77,32,6]],[[100,70,53],[65,28,7]],[[108,75,55],[82,43,18]],[[87,64,49],[64,36,20]],[[75,56,42],[58,34,20]],[[22,14,8],[11,4,1]],[[14,9,6],[7,3,0]],[[12,8,5],[6,3,0]],[[9,6,3],[5,2,1]],[[4,3,2],[2,1,1]],[[4,3,2],[1,1,0]]];
 const SUN=[[{bl:-100},[[[255,210,157],[255,200,128]],[[213,174,146],[204,153,111]],[[140,98,76],[99,52,19]],[[110,72,54],[58,17,1]],[[74,55,41],[11,0,1]],[[43,35,27],[0,0,0]]]]];
-// Highlights -100 and Shadows 100 on grey pictures that get brighter from left to right: from, to, and Lightroom's own export (1034 to 1036, 1085 to 1087 of tests/lightroom/set6.py) at PX of the width
-const PX=[.06,.12,.2,.3,.4,.5,.6,.7,.8,.88,.94],PLAIN=[[0,255,[14,28,47,70,93,116,126,138,154,175,201],[68,91,107,121,134,143,163,186,209,227,241]],[0,128,[7,14,23,35,46,51,56,64,73,84,93],[25,35,43,50,57,69,81,93,104,114,121]],
-  [100,255,[109,118,130,145,160,175,183,191,201,210,225],[134,147,160,168,175,182,195,210,225,237,246]]];
+// Highlights -100, Shadows 100 and Clarity 100 on grey pictures that get brighter from left to right: from, to, and Lightroom's own export (1034 to 1036, 1085 to 1087, 1147 to 1149 of tests/lightroom/set6.py) at PX of the width
+const PX=[.06,.12,.2,.3,.4,.5,.6,.7,.8,.88,.94],PLAIN=[[0,255,[14,28,47,70,93,116,126,138,154,175,201],[68,91,107,121,134,143,163,186,209,227,241],[19,39,61,85,111,134,142,158,180,207,232]],[0,128,[7,14,23,35,46,51,56,64,73,84,93],[25,35,43,50,57,69,81,93,104,114,121],[12,21,32,43,53,61,70,81,96,109,119]],
+  [100,255,[109,118,130,145,160,175,183,191,201,210,225],[134,147,160,168,175,182,195,210,225,237,246],[95,112,133,152,168,185,190,200,213,224,240]]];
 // The light of three photos (exports 916, 917, 846, 847, 931 and 932 of tests/lightroom/set5.py): how bright the darkest point is, the next 1/32 and so on to the brightest, and what Highlights -100 and Shadows 100
 // of Lightroom make of every fourth of them, from the third on. An airplane, a black swan on grey water, a bird on black. Which tool does how much depends on this spread of light
 const SPREAD=[
@@ -74,7 +74,7 @@ const r=await pg.evaluate(({LRC,LRS,SUN,DUSK,PX,PLAIN,SPREAD})=>{
   // a smooth ramp must stay smooth and never turn back
   const ramp=mk(1024,64,x=>x/4);out.ramp={};for(const[n,l]of Object.entries({sh:{sh:100},hi:{hi:-100},both:{sh:100,hi:-100},all:{sh:100,hi:-100,co:100,bl:-100,wh:100}})){const c=go(ramp,l),v=[...Array(60).keys()].map(i=>px(c,20+i*16,20,8)[0]);out.ramp[n]=Math.min(...v.map((a,i)=>i?a-v[i-1]:9))}
   out.flat=[40,110,190,226].map(v=>[{hi:-100},{sh:100}].map(l=>px(go(mk(480,320,()=>v),l),200,150,40)[0]-v));
-  out.plain=PLAIN.map(([a,b])=>[{hi:-100},{sh:100}].map(l=>{const c=go(mk(1280,853,x=>Math.round(a+(b-a)*x/1279)),l);return PX.map(q=>Math.round(px(c,Math.round(q*1280)-4,424,8)[0]))}));
+  out.plain=PLAIN.map(([a,b])=>[{hi:-100},{sh:100},{cl:100}].map(l=>{const c=go(mk(1280,853,x=>Math.round(a+(b-a)*x/1279)),l);return PX.map(q=>Math.round(px(c,Math.round(q*1280)-4,424,8)[0]))}));
   out.spread=SPREAD.map(([,q])=>[{hi:-100},{sh:100}].map(l=>{const c=go(mk(1280,853,x=>{const p=x/1279*32,i=Math.min(31,Math.floor(p));return Math.round(q[i]+(q[i+1]-q[i])*(p-i))}),l);return[2,6,10,14,18,22,26,30].map(i=>Math.round(px(c,Math.round(i*1279/32)-2,424,4)[0]))}));
   // dark area against a bright one: no glow next to the edge
   const edge=mk(1024,512,x=>x<512?50:225),e=go(edge,{sh:100,hi:-100});out.edge=[px(e,40,250,8)[0],px(e,440,250,8)[0],px(e,496,250,8)[0],px(e,520,250,8)[0],px(e,580,250,8)[0],px(e,980,250,8)[0]];
@@ -114,6 +114,8 @@ const r=await pg.evaluate(({LRC,LRS,SUN,DUSK,PX,PLAIN,SPREAD})=>{
   const rim=(l,big=1400)=>{const c=mk(1400,120,x=>x<700?70:180);c.big=big;const d=go(c,l).getContext('2d').getImageData(0,60,1400,1).data,v=[...Array(1400).keys()].map(x=>d[4*x]);return[Math.max(...v)-180,70-Math.min(...v),v.filter((q,x)=>x<690&&Math.abs(q-70)>3||x>709&&Math.abs(q-180)>3).length]};out.se=rim(S1);
   // Dehaze: the same scene (dark near hills, checks further away, open sky) in warm, cool and grey haze. d: how much haze lies over it, from 0 at the bottom to 1 in the sky
   const fog=(A,l)=>{const c=mk(400,600,(x,y)=>{const d=y<150?1:y<450?(450-y)/330:0,s=((x>>4)+(y>>4)&1)*(y<480?60:104)+(y<480?22:2);return[0,1,2].map(i=>A[i]*d+s*(1-d))}),o=l?go(c,l):c;return{sky:px(o,190,60,20).slice(0,3),far:px(o,196,200,60).slice(0,3),mid:px(o,196,320,60).slice(0,3),near:px(o,196,540,60).slice(0,3),con:[212,300].map(y=>{const a=px(o,164,y,4),b=px(o,180,y,4);return Math.abs(a[1]-b[1])})}};
+  // Dehaze -100 at night: a black wood (level 8 to 12) with a small bright moon, and a wood half dark, half in gray daylight
+  {const c=mk(960,640,(x,y)=>(x-700)**2+(y-150)**2<400?[245,245,245]:Array(3).fill(8+((x>>3)*5+(y>>3)*3)%5)),o=go(c,{dh:-100}),d=mk(960,640,(x,y)=>x<480?Array(3).fill(8+((x>>3)*5+(y>>3)*3)%5):[190,190,190]),q=go(d,{dh:-100});out.night=[px(o,200,300,60)[0],px(q,200,300,60)[0]].map(Math.round)}
   out.fog=[[236,186,120],[176,200,226],[214,214,212]].map(A=>[0,{dh:100},{dh:-100},{dh:50}].map(l=>fog(A,l)));
   // Dehaze -100 on dark leaves in front of a mountain in fog: some of the fog spills over them. In Lightroom a hedge of 34,48,20 becomes 135,141,120 there (this drawing only imitates that photo; in the photo itself the app is 3 levels off)
   {const c=mk(900,600,(x,y)=>y<170?[240,242,239]:y<400?((x>>5)+(y>>5)&1?[136,143,125]:[181,183,175]):y<520&&x>60&&x<420?((x>>2)*7+(y>>2)*13)%5<2?[61,69,35]:[22,29,15]:[150,152,146]),o=go(c,{dh:-100});out.hedge=[...Array(24).keys()].map(i=>px(o,110+i%8*36,425+(i>>3)*30,10)).reduce((a,v)=>a.map((q,j)=>q+v[j]/24),[0,0,0])}
@@ -164,7 +166,9 @@ await br.close();if(process.argv[2]==='-v')console.log(JSON.stringify(r,(k,v)=>t
 let bad=0;const ok=(c,t,x='')=>{console.log((c?'ok   ':'FAIL ')+t,c?'':JSON.stringify(x));if(!c)bad++},at=(k,i)=>r[k][i]-r.none[i],big=(k)=>r[k].map((v,i)=>Math.abs(v-r.none[i])),peak=k=>{const d=big(k);return d.indexOf(Math.max(...d))/20};
 ok(r.none.every((v,i)=>Math.abs(v-Math.round(i*12.75))<1.2),'nothing set changes nothing',r.none);
 ok(r.flat.flat().every(v=>Math.abs(v)<=3),'Highlights and Shadows leave an evenly grey picture alone, as in Lightroom',r.flat);
-r.plain.forEach((q,i)=>q.forEach((v,j)=>{const m=v.reduce((s,x,n)=>s+Math.abs(x-PLAIN[i][2+j][n])/v.length,0);ok(m<=3.5,(j?'Shadows 100':'Highlights -100')+' from '+PLAIN[i][0]+' to '+PLAIN[i][1]+' as in Lightroom, off by '+m.toFixed(1),[v,PLAIN[i][2+j]])}));
+// Lightroom's export 840 (a moon over a wood): 10 becomes 16. Beside something as bright as 190 (exports 1202 and 1205) black becomes 25 and 40 becomes 114
+ok(r.night[0]>12&&r.night[0]<23,'Dehaze -100 keeps the night dark',r.night);ok(r.night[1]>25&&r.night[1]<70,'Dehaze -100 lifts black beside daylight',r.night);
+r.plain.forEach((q,i)=>q.forEach((v,j)=>{const m=v.reduce((s,x,n)=>s+Math.abs(x-PLAIN[i][2+j][n])/v.length,0);ok(m<=(j>1?5:3.5),['Highlights -100','Shadows 100','Clarity 100'][j]+' from '+PLAIN[i][0]+' to '+PLAIN[i][1]+' as in Lightroom, off by '+m.toFixed(1),[v,PLAIN[i][2+j]])}));
 r.spread.forEach((q,i)=>q.forEach((v,j)=>{const m=v.reduce((s,x,n)=>s+Math.abs(x-SPREAD[i][2+j][n])/v.length,0);ok(m<=8,(j?'Shadows 100':'Highlights -100')+' on the light of photo '+SPREAD[i][0]+' as in Lightroom, off by '+m.toFixed(1),[v,SPREAD[i][2+j]])}));
 for(const k of['ex','co','hi','sh','wh','bl'])for(const s of'+-')ok(r[k+s].every((v,i,a)=>!i||v>=a[i-1]-.6),k+s+' keeps the order of tones',r[k+s]);
 // Measured in Lightroom: brightness 26,51,77,102,128,153,179,204,230 of a photo after one slider was moved (areas of even brightness)

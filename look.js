@@ -110,14 +110,74 @@ const LR={
   pr:[.76,.43,.07,-.03,-.03,.02,-.04,.05,1.11,.61,.48,.38,.27,.17,.09,.09,2.12,1.67,1.1,.74,.51,.4,.15,.14,2.52,1.78,1.16,.79,.54,.36,.24,.2,1.8,1.37,.98,.71,.5,.37,.24,.2,1.06,.94,.74,.6,.43,.32,.19,.1,.74,.64,.55,.47,.35,.26,.21,.16,.53,.4,.37,.33,.28,.19,.13,.13,.45,.41,.3,.25,.16,.14,.11,.11],
   pv:[0,-.02,.02,.01,0,.02,0,.04,0,.07,.08,.09,.1,.08,.05,.03,0,.1,.14,.16,.15,.13,.1,.05,0,.1,.14,.16,.16,.13,.09,.02,0,.08,.13,.15,.15,.13,.08,.02,0,.08,.12,.15,.13,.11,.07,.09,0,.06,.09,.14,.09,.09,.05,-.07,0,.03,.05,.07,.06,.01,-.12,-.32,.02,.06,.13,-.01,-.11,-.15,.23,-.07],
   vh:[[.52,.6,.55,.95,.95,.98,1.05,1.09,.97,1.06,1.04,1.01,1.02,1.03,1.03,1.1,.92,1.09,1.07,.98,.97,.83,.73,.62],[.79,.95,.98,1.03,.81,1.07,1.06,.97,.75,.9,1.05,1.08,.9,1.09,1.02,.98,.71,1.02,1.09,1.06,.8,1.03,1,.88]],
-  sh:[[3.79,3.39,3.02,2.88,2.46,2.03,1.76,1.6,1.42,1.11,.76,.43,.19,.1,.07,.06,.05,.03,0,0,0,0,0],[2.74,2.81,2.88,2.92,2.71,2.29,1.93,1.63,1.42,1.1,.75,.43,.19,.11,.08,.07,.06,.04,0,0,0,0,0]],
   vg:[[.35,.007,.999,0],[.42,.01,.998,0],[.495,.021,.997,.001],[.566,.041,.996,.002],[.636,.073,.994,.004],[.707,.12,.991,.007],[.778,.182,.988,.015],[.849,.265,.974,.032],[.919,.369,.959,.068],[.99,.497,.922,.141],[1.06,.631,.82,.278],[1.13,.737,.6,.492],[1.2,.813,.33,.7],[1.27,.857,.05,.878],[1.34,.883,0,.936],[1.42,.89,0,.95]],
-  hi:[[-.01,0,0,0,0,0,.01,.05,.07,.08,.09,.1,.11,.24,.51,.76,1.04,1.43,1.82,2.22,2.61,3,3.38],[0,0,0,0,0,.02,.04,.06,.08,.09,.11,.12,.14,.26,.53,.83,1.03,1.29,1.42,1.34,1.25,1.16,1.08]]};
+  /* Shadows and Highlights: 56 photos and 3 grey gradients that Lightroom edited (tests/lightroom/curves.py). near: what light() says about each of them (times nw), then its share of the curves of Shadows and of Highlights:
+     the first number says where they start, from -6.8 stops in steps of .4 */
+  nw:[5.48,5.48,5.48,5.48,5.48,5.48,5.48,24.62,24.62,24.62,24.62,24.62,24.62,24.62,24.62,62.44,62.44,5.41,5.41,5.41,5.41],
+  near:[[-.056,-14,-8,-5,-2,8,15,20,0,3,7,13,15,16,17,20,0,21,-23,-20,20,20,[10,-1673,1129,2061,763,-3964,1190,2150,1946,-987,-1412,-593,136,478,316,-7,-181,36],[8,-76,-62,-28,-31,-216,-319,93,543,852,-80,-1519,321,295,-1703,-1096,1954,2566,-122,-3521]],
+    [-.089,-10,-7,-4,0,3,6,9,0,1,6,11,16,20,23,25,2,0,-22,-17,10,12,[11,1427,3700,-723,-760,288,162,-871,-200,-109,-8],[8,-90,-116,15,28,8,-82,-69,-175,-489,-1077,-167,1846,1221,-384]],
+    [-.563,-18,-10,-4,0,3,6,8,1,5,9,14,19,23,24,25,9,0,-36,-29,7,11,[5,1052,6369,2365,-2011,-4030,-3878,-2081,-149,1195,2188,-167,135,-10,233,313],[3,-234,224,422,340,105,2,-24,-20,-45,-22,218,266,106,1033,812,-1197,-3095,1758,921]],
+    [-.447,-15,-8,-5,-2,0,8,12,1,3,10,17,18,19,23,24,7,0,-31,-26,13,14,[6,-1715,-1136,1306,2880,2442,-4603,-2164,-1467,-889,3140,1188,-1043,-932,-557,66,289,457],[4,92,22,-124,-109,-40,9,-16,-122,-147,75,294,-253,-1716,-283,1037,1867,-563,-233,-758,-2214]],
+    [-.086,-15,-12,-10,-5,7,14,16,0,6,12,14,15,16,18,20,1,0,-23,-19,16,17,[9,1886,-2205,-415,903,168,863,-417,1943,-106,-2223,-39,913,667,66,-310,-139],[8,-4,7,173,86,-313,-521,-14,776,1256,556,-1543,-974,725,-374,-57,1243,184]],
+    [-.247,-35,-31,-28,-9,6,13,15,11,12,14,15,16,17,18,21,40,0,-36,-36,14,16,[1,974,10316,2306,-5031,-5418,-2004,787,2642,2326,777,-1231,-1486,-268,994,1087,-1210,-346,465,212,-359,-61,219,11],[1,-88,180,116,-261,-76,146,160,139,12,-433,-541,-235,806,1380,428,-1934,-1581,1324,503,-715,-495,142,1729,-86]],
+    [-2.052,-12,-9,-5,-1,3,5,7,4,15,21,24,24,24,25,25,9,1,-29,-27,1,7,[4,-279,-1284,-1636,-1214,-265,-474,565,319,-359,506,359,-151,-330,-33],[4,141,233,10,-335,-504,-141,475,611,-42,1029,-227,-3687,-329,692,669,0,2132]],
+    [.003,-13,-9,-4,0,4,6,8,0,2,6,11,14,18,23,25,0,0,-19,-16,10,11,[10,-2097,918,-2318,-588,0,693,-245,214,468,386,98,-6],[9,-36,51,102,172,109,126,65,-256,-768,1150,2025,-911,-2238]],
+    [-.306,-16,-10,-5,0,3,6,10,0,4,8,12,17,21,23,25,3,0,-26,-22,11,13,[8,-219,-483,484,-53,474,1585,1498,-182,-2246,-698,100,-111,-72,75],[7,-230,-229,-121,-193,-163,-159,-46,153,-80,-872,-1157,-91,413,313,1,-491]],
+    [2.682,-1,0,0,1,2,2,3,0,0,0,0,0,1,1,1,2,14,-21,-9,19,19,[11,-659,159,846,940,386,-532,225,868,-488,-608,517,-872,1518,366,-866],[7,103,-100,-144,75,95,106,73,-55,-51,-233,56,455,320,75,-132,-599,-1212,1145,2763,-1854]],
+    [1.658,-3,-1,0,1,1,2,3,0,0,1,1,1,1,3,23,0,0,-9,-8,14,16,[14,-3549,-1401,1391,618,-193,-3561,-1060,1045,1047],[14,-99,64,-181,-245,9,275,505,-584,-954,-1036]],
+    [1.0,-7,-1,9,15,15,15,15,0,0,1,1,2,4,6,7,0,51,-13,-10,20,20,[15,-1068,284,-615,275,609,135,-342,-434,79,136,159,-44],[12,-295,428,496,-350,-963,-937,7,2961,843,-2072,-2034,289,2442,1488,-2135]],
+    [-.999,-31,-31,-28,-21,-7,10,22,16,18,19,19,20,21,22,22,45,10,-36,-36,18,19,[1,-3283,-5612,11902,-78,-3179,-691,1327,-1030,274,200,348,-671,-778,-2,638,399,-113,-344,-132,128,118,29,-13,93,-24,-75],[1,-123,-283,400,233,-19,-222,-204,-80,284,552,145,-428,-1067,-175,1504,652,-2209,1839,833,20,-312,-1370,-787,2152,495,809]],
+    [-1.088,-2,-1,0,0,0,1,1,0,0,17,24,24,24,25,25,2,0,-22,-12,-4,7,[10,-894,4956,-63,-5514,-515,2877],[7,179,-97,-114,-53,-84,139,254,637,-1011,91]],
+    [.424,-2,-1,-1,0,1,2,2,0,0,0,0,8,23,25,25,0,0,-8,0,5,7,[17,-486,1249,-696],[17,163,-452,215]],
+    [-1.983,-13,-8,-5,-2,1,4,10,3,16,22,23,24,24,25,25,10,0,-33,-28,4,7,[6,834,2057,3049,-945,-2833,108,311,500,288,-243,-306,49],[4,-123,83,30,-47,-161,142,651,420,-1165,-1965,87,1856,1462,3377,23,-6561]],
+    [1.146,-21,-14,-5,9,10,11,12,0,3,5,6,7,8,9,9,4,21,-29,-22,19,19,[7,-598,-371,498,-271,-450,-422,1040,1100,-1414,-951,177,1112,185,-527,-241,-505,-244,702,523,-487],[4,89,30,-93,-139,44,86,19,8,-68,-125,-152,-44,235,393,2,-431,-601,33,-1044,1334,702,-485,-400]],
+    [-.625,-6,-3,-1,0,1,2,2,0,1,4,21,24,24,25,25,1,0,-18,-15,6,7,[13,1079,-600,-614,2134,-1665],[10,-20,-84,-141,61,355,168,-1493,1248,127]],
+    [-.665,-32,-29,-16,0,3,5,6,7,8,10,15,22,24,25,25,30,0,-36,-36,6,7,[1,9422,2176,-5722,-3805,-1469,138,2304,283,431,-42,172,103,-2880,-964,1321,1613,-74,-795],[1,164,-538,436,-26,-183,63,-19,3,-86,134,187,-4,245,-1475,-142,267,1968,791,-86,-2313]],
+    [-.077,-8,-5,-2,0,3,15,21,0,0,3,9,15,19,20,21,0,23,-14,-11,20,20,[13,2647,385,-2811,-1082,941,1058,483,-228,-494,107,89,-142,-20,85],[11,-42,129,-36,-408,-356,896,309,136,-71,697,205,46,-1196,644,-173,828]],
+    [-.278,-35,-35,-35,-35,-32,-1,8,18,19,20,21,22,23,24,24,53,3,-36,-36,14,18,[1,7564,-5333,-8217,4665,3601,-379,-1364,-842,376,-92,-64,167,156,66,499,173,151,-109,-256,-442,331],[1,178,-235,43,10,56,-14,28,-41,1,8,106,-1,50,-4,-33,75,151,5,-53,30,-296,-1031,514]],
+    [-.757,-27,-14,-8,-1,16,24,24,3,10,12,13,14,15,16,17,16,31,-36,-36,20,20,[3,-4586,-523,-628,6040,1473,-2448,-2556,-1177,1849,1112,1319,-1842,-1274,449,681,279,-106,-288,-232,188,428,-250,-165,107],[1,177,-223,-155,162,201,12,-127,-141,-177,-166,139,459,457,-205,-533,-1131,-497,66,1040,510,1835,-240,-3667,-791,2743,1345]],
+    [.088,-37,-37,-37,-29,1,2,3,13,13,14,15,17,24,25,25,44,0,-36,-36,5,7,[1,1466,-6011,8158,204,-879,-990,-2443,-731,-448,2125,3685,-656,-2700,-1797,-504,1597,1460,-1147],[1,-122,148,180,-56,-121,-130,8,14,89,61,-10,48,-22,-60,-674,-289,1152,1684,-2254]],
+    [-1.105,-13,-7,-2,0,3,4,5,1,5,13,22,24,24,25,25,7,0,-33,-26,1,7,[7,741,-1138,-940,3329,2062,-1212,-954,-169,-130,27],[5,-331,-251,77,293,115,23,-44,13,-81,-770,380,538,-66]],
+    [.721,-11,-2,-2,0,2,3,7,0,1,1,2,2,13,22,24,5,2,-34,-22,15,17,[7,-1483,394,2322,407,-1116,-1539,454,-1095,1312,151,-1732,411,467,-19,-607,632,518,-207],[4,-207,162,184,8,-151,-70,86,155,118,-108,-132,-132,-324,406,356,-230,92,-310,-344,-592,-289,816]],
+    [-1.404,-14,-10,-6,-3,3,6,20,2,12,17,21,22,23,23,23,7,11,-31,-26,19,20,[6,-769,-457,2464,1496,-937,-2066,536,1366,-608,-493,239,195,-71,-57,-75,80,-19,-53,75],[5,-220,137,367,193,-202,-529,-383,411,1241,1002,-1157,-2534,-365,2090,769,-404,-1263,549,386,1788,101]],
+    [1.716,-5,-1,0,1,1,2,3,0,0,0,0,0,1,3,23,0,4,-9,-3,13,19,[16,-1428,2362,5483,562,-5537,337,4050,-2394],[13,-255,0,154,139,53,-81,-211,-450,781,590,991,-409]],
+    [-.304,-7,-5,-3,-1,2,5,8,0,0,6,14,19,22,24,24,0,0,-12,-10,10,15,[13,-1985,-1106,887,701,-175,-54,-143,-93],[12,58,-36,29,315,28,-413,-643,112,369,-169,-937]],
+    [.851,-6,-3,-2,0,2,4,5,0,0,0,1,3,11,19,24,0,0,-14,-8,11,14,[15,2329,4664,-8035,-1988,1937,1591,662,-296,-626],[12,20,45,-79,-158,-104,-244,159,397,783,-291,-380,-1829]],
+    [-1.507,-25,-21,-16,-6,2,8,24,10,14,18,20,21,22,23,23,32,11,-36,-36,19,20,[2,3243,-427,-477,-2514,329,1453,1079,-352,-708,142,523,1115,-779,-681,236,75,-35,92,64,-159,-117,82],[1,59,-55,-90,15,-7,224,136,-197,-407,-320,285,849,562,-781,-511,99,-783,-657,688,591,-110,-899,214,2542,-2685]],
+    [.879,-20,-8,-4,2,6,9,11,1,2,3,5,8,10,14,18,10,2,-36,-36,17,17,[3,-3820,0,5134,-4753,2053,-1,-631,1107,-685,1157,592,-803,-1401,1850,-447,1373,372,-586,-213,-403,254],[2,-113,0,63,154,0,-121,-92,88,69,146,49,-92,-124,-90,369,286,639,-47,-1171,-413,1068,248,325]],
+    [-2.304,-23,-14,-3,0,1,3,4,6,19,24,24,24,24,25,25,25,0,-36,-36,-6,7,[2,-3601,-3103,5361,2225,-846,-694,-1471,-953,-474,1733,996,-908],[1,141,-413,-119,247,386,133,-245,-563,-205,742,742,590,-1994,199]],
+    [-1.787,-19,-16,-11,-5,1,10,12,8,16,18,19,23,24,25,25,26,0,-35,-33,3,7,[3,1475,2436,-1036,-2524,-941,33,1822,3384,-501,-1772,-354,12,-8,-34,215],[2,120,92,243,-388,-668,-333,152,1012,1489,593,-2527,-5190,3002,2850,2241,-496,-3740]],
+    [-.726,-8,-6,-4,-2,0,6,13,0,3,14,20,21,22,23,24,0,9,-17,-14,18,19,[12,2085,-1394,179,1460,-565,444,-168,730,496,-68,-550,-92,232],[10,-311,-285,124,524,721,262,-733,1434,1295,-210,-3690,1104,1521,1741,2275,-2478]],
+    [-.603,-33,-33,-28,-7,-3,10,12,10,12,18,18,19,19,21,25,38,0,-36,-36,9,9,[1,-11918,-8126,12606,6984,-422,-1483,-369,-2994,-1680,584,-96,2705,802,-1434,-552,123,348,-195,-209,198],[1,93,-242,73,250,-52,-36,-28,-97,-282,-225,336,1102,834,-2325,-1304,1148,21,475,2436,-188,-2602]],
+    [-4.36,-4,-3,-2,-2,-1,0,1,24,24,24,24,24,24,25,25,38,2,-31,-29,-8,7,[4,-247,-774,2301,-451,-544,-303,-11,112,277,82,93,-378,123],[4,-1155,1808,-250,-660,174,43,119,574,-473,-13,-77,132,1707,0,-1790,0,-761,2538]],
+    [.327,-6,-3,-1,0,2,3,3,0,0,1,2,9,21,25,25,0,0,-14,-11,5,7,[14,1242,241,-3124,527,1721,-764],[12,-103,-53,3,-12,60,-154,403,-599]],
+    [-.454,-34,-17,-5,0,3,4,5,4,6,9,13,21,24,24,24,21,0,-36,-36,11,15,[1,1481,-26478,20750,18788,3352,-3074,-4235,-2940,-2117,90,1892,2297,418,-415,-43,-1319,829,578,-216,-83,-303],[1,-372,-218,636,677,-10,-162,-189,111,198,61,-268,-294,386,1225,471,-714,-1167,-1740,1173,1165,560,843,-2412]],
+    [-2.5,-22,-22,-13,-8,-4,4,12,14,20,22,23,24,24,25,25,35,1,-36,-36,4,8,[1,-287,-6193,1267,5786,2187,-2577,-3580,1237,2214,-2267,-153,895,461,-250,-288,-158,89,64,48],[1,67,-507,226,287,166,149,60,-165,-1252,-422,1411,2002,-419,-1986,-1529,1202,1709,1177,-1567,842,0,501]],
+    [-.57,-9,-8,-7,-6,2,12,17,0,4,16,17,18,19,21,23,0,9,-14,-13,19,20,[11,-1578,-506,658,3336,1898,-1681,-3247,-754,856,938,401,-477,-432,166],[11,100,137,-116,-347,-189,-968,-1299,1583,1220,740,-650,-643,336,-552,-213]],
+    [-.358,-18,-8,-1,3,21,22,22,1,3,6,9,13,15,16,16,11,36,-36,-36,20,20,[0],[2,-94,2,181,27,-59,-188,-28,76,470,550,-14,-951,-1585,601,2652,1118,-1244,-999,945,-697,-410,-108,1676,2617,-3772]],
+    [.23,-10,-5,-2,0,3,5,9,0,1,3,6,13,18,22,24,0,6,-16,-13,18,20,[13,-1903,-243,465,-772,895,-385,-290,-178,87,217,255,295],[12,97,-69,-422,-552,-182,392,732,1121,-52,-1164,-1577,-992,-1072,-937]],
+    [-.298,-14,-10,-6,0,4,7,9,0,4,9,12,16,20,23,25,1,0,-24,-21,11,12,[8,208,-573,-929,-1551,456,-612,1492,4,-862,-332,659,300,-165,-93],[7,108,133,98,221,205,187,269,408,143,-1055,-327,1300,2309,-872,-1412,-2588]],
+    [-.528,-21,-13,-5,1,4,5,8,2,6,9,13,20,23,24,25,12,2,-36,-36,9,14,[5,-17313,359,2594,2805,3254,2164,836,491,196,-1232,-2049,-420,1370,724,306,-668,-307],[3,-146,-222,-218,-294,24,104,160,-12,-43,-120,30,-36,-430,333,748,1066,-2086,-1612,1190,2562,2098]],
+    [.273,-13,-9,-5,2,5,6,11,0,2,6,9,11,13,22,23,0,0,-21,-17,15,16,[11,217,2015,-2997,-3000,370,1821,1431,-1587,-224,520,-442,-4],[9,-28,-134,-35,-142,-274,-335,35,737,958,719,-1486,-6759,1967,2997,2393]],
+    [-.065,-20,-18,-3,2,6,10,19,2,6,7,8,12,15,20,22,0,19,-24,-23,18,18,[8,-2843,1884,1574,-184,-947,1332,2714,-2960,-2401,580,1612,888,-167,-336,78,-533,-232,432],[7,-74,-7,-94,-28,122,345,313,91,-662,-1009,-1509,2892,2188,311,-972,-1192,-1180,202,1780]],
+    [-.047,-9,-6,-3,0,3,4,7,0,0,5,10,15,22,24,24,0,5,-12,-11,16,19,[13,-2127,191,1644,324,-149,-527,-140,-281,-62,225],[12,105,-35,-114,72,334,164,-286,-2428,-478,1468,1184,820,-652]],
+    [-.232,-16,-12,-7,1,5,6,10,0,6,9,12,13,20,23,24,0,2,-20,-19,13,15,[10,-811,4538,-595,238,1259,-719,-1329,-1139,897,944,33,-66,-268],[9,-79,-8,15,-38,-40,-23,-270,-731,979,1015,-1409,816,1313,2321,-1204,-1719]],
+    [-1.799,-19,-15,-10,-5,2,6,15,7,15,19,22,23,23,24,24,21,4,-36,-33,13,19,[4,2343,-653,-1239,-1314,-1510,241,2553,-175,-1770,-929,872,918,33,-252,-322,-53,165,273,28,-126],[3,32,-6,107,65,-136,-86,0,153,29,-747,-700,2554,582,-779,-3779,1659,2123,679,-458,-1122,-1131,-465]],
+    [.52,-9,-5,-2,1,3,4,7,0,0,2,4,8,14,23,24,0,3,-14,-11,13,18,[14,360,281,1899,1402,-11,-356,-119,-403,-382,192],[12,13,203,114,-38,-38,290,469,4,-1020,1660,255,1531,1050]],
+    [-.6,-12,-9,-5,1,3,5,7,0,5,9,14,21,24,25,25,0,0,-20,-18,6,7,[10,-2615,-630,1398,1682,-292,-2497,421,1107,-43],[9,48,61,54,-34,-180,-518,120,1123,42,-120,-1116]],
+    [1.136,-17,-10,2,4,5,5,5,0,1,3,5,5,5,6,24,2,0,-23,-17,12,12,[9,-1677,525,1215,1318,-878,-514,-200,939,385,1659,-1561,-1148,918,45],[7,-14,-158,41,87,32,-55,-141,167,523,59,-629,-435,188,609,427,-112]],
+    [-.189,-11,-4,-1,1,8,21,21,0,1,4,8,15,17,17,18,0,32,-16,-15,20,20,[12,-1812,324,841,-1093,-15,555,72,-349,-250,172,176,113,-179,-19,25],[11,-140,-32,207,306,-36,-7,-1169,-600,-34,835,636,218,-869,-1479,2519,-1090]],
+    [-.39,-34,-15,-7,-3,3,8,10,3,6,12,16,18,20,23,24,21,3,-36,-36,11,18,[2,6730,-8056,-13843,-2188,3849,2956,2800,1078,944,-4076,-2296,699,2048,2100,-1585,-1077,-384,129,1189,67,-220,-127],[1,519,-218,-456,-177,-77,22,159,15,122,17,-168,-343,96,655,-328,-746,128,1279,1366,-1168,-2262,605,953,766]],
+    [.22,-8,-5,-4,2,2,3,9,0,1,2,8,11,22,23,24,5,0,-36,-18,15,16,[8,-1818,-546,2802,2528,-1198,1801,5224,-8294,-145,1136,1296,4195,-2041,-1909,66],[4,103,-220,98,-179,130,205,11,217,210,-559,-567,1497,289,557,822,-4432,2246,1870,1223,-724]],
+    [-.054,-13,-9,-5,-1,4,8,17,0,3,8,12,15,18,20,23,0,12,-20,-17,20,20,[10,-1886,696,121,-740,-2531,97,910,-359,-891,206,404,261,-67,-329,-137,98],[9,66,242,367,118,-207,-344,-95,258,27,238,370,-1137,-1909,-273,692,1357,-1095]],
+    [.112,-23,-13,-6,0,5,10,15,2,4,7,10,13,16,19,22,11,10,-36,-36,18,19,[2,-1391,4346,4091,1586,184,-338,-751,-915,-716,-681,-290,41,102,198,220,-246,-449,-188,-53,60,143,188,31,-78],[1,15,-34,127,59,53,-64,-1,-24,7,-32,-10,-113,-69,-19,-22,-132,-373,-76,261,179,-37,-214,-179,-275,-1490]],
+    [-1.309,-21,-11,-5,0,4,6,7,3,9,15,20,25,25,25,25,15,0,-36,-36,1,1,[2,316,3020,942,-408,-850,-949,-501,-28,166,31,-130,-123,110,60,-123,-204],[1,8,9,107,22,38,-65,60,-40,-4,-122,-159,-422,-27,694,871,207,-1317]],
+    [.993,-7,-5,-3,0,4,8,11,0,0,0,1,6,11,15,20,0,12,-2,-2,19,20,[16,-1492,279,745,234,-359,-235,-106,25,104,101],[16,66,80,-24,-335,-602,-52,18,321,593,-335,-228]]]};
 const Look=(()=>{
   const VS='#version 300 es\nin vec2 p;out vec2 t;void main(){t=p*.5+.5;t.y=1.-t.y;gl_Position=vec4(p,0,1);}';
   const FS=`#version 300 es
 precision highp float;
-uniform sampler2D img,ab,lut,cf,hs,mt,hz,tf,tg;uniform mat3 wbm;uniform vec3 fr[2];uniform vec3 ar;uniform vec2 kt;uniform highp sampler2DArray ms;uniform int mn;uniform float mG[16],mS[16];uniform float ex,vi,sa,hu,tx,cl,dh,gr,gz,go,sp,sM,nr,nc,rel,per,seed,ct,st,ker[5];uniform vec2 px;uniform vec3 gs;uniform vec4 part;uniform vec3 air;uniform bool softOn,sceneOn,wbOn,mixOn,areaOn,gainOn,edgeOn,hazeOn,toneOn,curveOn,chanOn;in vec2 t;out vec4 o;
+uniform sampler2D img,ab,lut,cf,hs,mt,hz,tf,tg;uniform mat3 wbm;uniform vec3 fr[2];uniform vec2 kt;uniform highp sampler2DArray ms;uniform int mn;uniform float mG[16],mS[16];uniform float ex,vi,sa,hu,tx,cl,dh,gr,gz,go,sp,sM,nr,nc,rel,per,seed,ct,st,ker[5];uniform vec2 px;uniform vec3 gs;uniform vec4 part;uniform vec3 air;uniform bool softOn,sceneOn,wbOn,mixOn,areaOn,gainOn,edgeOn,hazeOn,toneOn,curveOn,chanOn;in vec2 t;out vec4 o;
 const vec3 W=vec3(.2126,.7152,.0722),Y6=vec3(.299,.587,.114);const float PI=3.14159265;
 vec3 lin(vec3 c){return mix(c/12.92,pow((max(c,0.)+.055)/1.055,vec3(2.4)),step(.04045,c));}
 vec3 enc(vec3 c){return mix(c*12.92,1.055*pow(max(c,1e-6),vec3(1./2.4))-.055,step(.0031308,c));}
@@ -229,7 +289,7 @@ void main(){
     if(sa!=0.){float Y=dot(q,vec3(.3005,.698,.0015));q=max(Y+(1.+sa)*(q-Y),1e-6);}
     if(mixOn)q=mixer(q);
     if(hu!=0.){float a=PI*hu;q=max(q*cos(a)+(q.brg-q.gbr)*sin(a)/sqrt(3.)+(1.-cos(a))*dot(q,vec3(1./3.)),1e-6);}   // Hue turns the colors around grey
-    if(areaOn){vec4 u=texture(hs,T);e=row((mix(u.x*L+u.y,L,-.236)+ar.x+6.)/11.,5.).r*(1.-.17*clamp(-5.-L,0.,3.));float w=row((mix(u.z*L+u.w,L,.024)+ar.y+6.)/11.,5.).g;e+=min(w,max(0.,(ar.z-L)*.839));}   // Shadows and Highlights: more or less light for a whole area, by how bright it is compared with the photo. Almost black points follow less
+    if(areaOn){vec4 u=texture(hs,T);e=row((mix(u.x*L+u.y,L,-.236)+7.)/11.,5.).r;float w=row((mix(u.z*L+u.w,L,.024)+7.)/11.,5.).g;e+=min(w,max(0.,(3.461-L)*.839));}   // Shadows and Highlights: more or less light for a whole area, by how bright it is, see spread()
     if(gainOn)e+=row((log2(dot(q,A))+e+9.)/12.75,1.).g;   // Whites below 0 and Blacks above
     q*=exp2(e);
     if(edgeOn){vec4 u=row(length(vec2(dot(fr[0],vec3(T,1.)),dot(fr[1],vec3(T,1.))))/1.5,5.);L=min(.0205*exp(1.07*log2(dot(q,A))),.7);q=q*u.b*(u.a>0.?1.:exp2(-L*(1.-pow(u.b,2.4))))+u.a;}   // Vignette. fr: where in the frame this point of the photo is. Below 0 bright points lose a little more (L, in stops), above 0 (u.a) not
@@ -266,7 +326,7 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
       const prog=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p};
       softP=prog(VB,FB);['dir','s'].forEach(n=>softU[n]=gl.getUniformLocation(softP,n));fb=gl.createFramebuffer();const p=main=prog(VS,FS);gl.useProgram(p);
       gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-      U={};['img','ab','lut','cf','rel','per','st','ker','seed','ct','px','gs','part','air','wbm','ar','kt','hs','mt','softOn','sceneOn','wbOn','mixOn','areaOn','gainOn','edgeOn','hazeOn','hz','tf','tg','fr','toneOn','curveOn','chanOn','ms','mn','mG','mS',...F1].forEach(n=>U[n]=gl.getUniformLocation(p,n));gl.uniform1i(U.img,0);gl.uniform1i(U.ab,1);gl.uniform1i(U.lut,2);gl.uniform1i(U.cf,3);gl.uniform1i(U.hs,4);gl.uniform1i(U.mt,5);gl.uniform1i(U.tf,7);gl.uniform1i(U.tg,8);gl.uniform1i(U.hz,6);gl.uniform1i(U.ms,9);
+      U={};['img','ab','lut','cf','rel','per','st','ker','seed','ct','px','gs','part','air','wbm','kt','hs','mt','softOn','sceneOn','wbOn','mixOn','areaOn','gainOn','edgeOn','hazeOn','hz','tf','tg','fr','toneOn','curveOn','chanOn','ms','mn','mG','mS',...F1].forEach(n=>U[n]=gl.getUniformLocation(p,n));gl.uniform1i(U.img,0);gl.uniform1i(U.ab,1);gl.uniform1i(U.lut,2);gl.uniform1i(U.cf,3);gl.uniform1i(U.hs,4);gl.uniform1i(U.mt,5);gl.uniform1i(U.tf,7);gl.uniform1i(U.tg,8);gl.uniform1i(U.hz,6);gl.uniform1i(U.ms,9);
       gl.activeTexture(gl.TEXTURE5);tex();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,16,48,0,gl.RGBA,gl.FLOAT,TILES);max=Math.min(8192,gl.getParameter(gl.MAX_TEXTURE_SIZE));
     }catch(e){console.error(e);bad=true;gl=null;return false}
     return true;
@@ -296,13 +356,23 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     const r=LIN[d[4*i]],q=LIN[d[4*i+1]],b=LIN[d[4*i+2]],p0=.5293*r+.3301*q+.1406*b,p1=.0983*r+.8735*q+.0283*b,p2=.0169*r+.1177*q+.8654*b,M=Math.max(p0,p1,p2),m=Math.min(p0,p1,p2),c=p0+p1+p2-M-m,f=M>m?(c-m)/(M-m):0,X=stop(M),N=stop(m),D=stop(c)-N-(X-N)*f,x=X+.163*f*D,y=N+.163*(1-f)*D,k=M>m?(x-y)/(M-m):0;
     o[0]=y+(p0-m)*k;o[1]=y+(p1-m)*k;o[2]=y+(p2-m)*k;
   }
-  /* The small copy of a picture that says how bright each area is. o: factor and offset of a guided filter on the brightness. st: g average brightness, lo and hi: brightness that .5 and 98 % of the photo are below, sd: how much the light varies. S1: the light of each point in stops */
+  /* The small copy of a picture that says how bright each area is. o: factor and offset of a guided filter on the brightness. st: m average light as Contrast needs it, hi: brightness that 98 % of the photo are below, f0 to f21: see light(). S1: the light of each point in stops */
   function base(src,w,h,N){
-    const{d,W,H,I}=bright(src,N,w,h),n=W*H,t=new Float32Array(n),L=Math.max(W,H),rank=(a,q)=>a[Math.min(n-1,Math.floor(q*n))],S1=new Float32Array(n),p=[0,0,0],R=Math.max(3,Math.round(L/18));let g=0,s0=0,s1=0,m4=0;
-    for(let i=0;i<n;i++){toScene(d,i,p);const l=Math.log2(Math.max(.0039,.25*p[0]+.5*p[1]+.25*p[2])),Z=.3*(.5293*LIN[d[4*i]]+.3301*LIN[d[4*i+1]]+.1406*LIN[d[4*i+2]])+.7*(.0983*LIN[d[4*i]]+.8735*LIN[d[4*i+1]]+.0283*LIN[d[4*i+2]]),Y=Math.pow(Z,1/2.2);m4+=Math.pow(stop(Z),.25);S1[i]=l;s0+=l;s1+=l*l;t[i]=Y;g+=Y}
-    const YS=t.sort(),st={g:g/n,m:4.2*Math.log2(m4/n)+.19,lo:rank(YS,.005),hi:rank(YS,.98),sd:Math.sqrt(Math.max(0,s1/n-s0*s0/n/n))},o=new Float32Array(n*4);
+    const{d,W,H,I}=bright(src,N,w,h),n=W*H,t=new Float32Array(n),L=Math.max(W,H),rank=(a,q)=>a[Math.min(n-1,Math.floor(q*n))],S1=new Float32Array(n),p=[0,0,0],R=Math.max(3,Math.round(L/18));let m4=0;
+    for(let i=0;i<n;i++){toScene(d,i,p);const l=Math.log2(Math.max(.0039,.25*p[0]+.5*p[1]+.25*p[2])),Z=.3*(.5293*LIN[d[4*i]]+.3301*LIN[d[4*i+1]]+.1406*LIN[d[4*i+2]])+.7*(.0983*LIN[d[4*i]]+.8735*LIN[d[4*i+1]]+.0283*LIN[d[4*i+2]]),Y=Math.pow(Z,1/2.2);m4+=Math.pow(stop(Z),.25);S1[i]=l;t[i]=Y}
+    const YS=t.sort(),st={m:4.2*Math.log2(m4/n)+.19,hi:rank(YS,.98)},o=new Float32Array(n*4);light(S1).forEach((v,i)=>st['f'+i]=v);
     guided(I,I,g=>box(g,R,W,H),.012).forEach((a,j)=>{for(let i=0;i<n;i++)o[4*i+j]=a[i]});return{o,W,H,st,I,S1};
   }
+  /* What decides how Shadows and Highlights work in a photo, all in stops. a: its average brightness (of the levels, without what is clipped to black or white). The rest: how its light is spread around that (7), how much of it is
+     darker than 8 levels, how much is black or white, and its darkest and brightest parts. S1: the light of each point */
+  function light(S1){
+    const B=2048,n=S1.length,top=LF[N1-1],w=(top-LOW)/(B-1),H=new Uint32Array(B);for(let i=0;i<n;i++)H[Math.min(B-1,Math.max(0,Math.round((S1[i]-LOW)/w)))]++;
+    STEP=STEP||Float32Array.from({length:B},(_,i)=>level(LOW+i*w));let all=0,m=0,sum=0,u=0;const C=H.map(v=>u+=v);   // C: how many points are not brighter
+    for(let i=0;i<B;i++)if(H[i]&&STEP[i]>=4&&STEP[i]<=252){m+=H[i];all+=H[i]*STEP[i]}else sum+=H[i]*STEP[i];
+    const a=fit(LF,m?all/m:sum/n),at=q=>{let i=0,j=B-1;q=Math.floor(q*n);while(i<j){const k=i+j>>1;if(C[k]>q)j=k;else i=k+1}return LOW+i*w},below=v=>{const i=Math.ceil((fit(LF,v)-LOW)/w)-1;return i<0?0:C[i]/n};
+    return[a,...[.05,.15,.3,.5,.7,.85,.95].map(q=>at(q)-a),...[16,46,76,106,136,166,196,226].map(below),Math.sqrt(below(8)),Math.sqrt(1-below(250)),...[.002,.01,.99,.998].map(at)];
+  }
+  let STEP;   // the levels of those steps
   /* Haze as Lightroom sees it (trained on ten of its own exports, PROJECT.md): close to every point something is dark or strongly colored, so what the darkest channel still shows around it is haze. x,y: factor and offset of a
      guided filter that spreads this "dark channel" over areas, along the edges of the brightest channel. z: the darkest channel itself. air: color of the haze: the average of the haziest thousandth of the photo, paler */
   function haze({d,W,H}){
@@ -334,6 +404,7 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
   const N1=1024,X1=Float32Array.from({length:N1},(_,i)=>i*255/(N1-1)),fine=(y,x=LR.LV)=>{const f=pchip(x,y);return X1.map(v=>f(v))},fit=(T,x)=>{x=Math.min(255,Math.max(0,x))*(N1-1)/255;const i=Math.min(N1-2,Math.floor(x));return T[i]+(T[i+1]-T[i])*(x-i)};
   const LF=(()=>{const f=pchip(...LR.F);return X1.map(v=>v<2?Math.max(-16,LR.F[1][0]+Math.log2(v/2)):f(v))})(),level=l=>{if(l<=LF[0])return 0;if(l>=LF[N1-1])return 255;let a=0,b=N1-1;while(b-a>1){const c=a+b>>1;if(LF[c]<=l)a=c;else b=c}return X1[a]+(X1[b]-X1[a])*(l-LF[a])/(LF[b]-LF[a])},LEV=X1.map((_,i)=>level(i/(N1-1)*12.75-9));
   const STOP=Float32Array.from({length:4097},(_,i)=>{const y=i*i/16777216;return Math.pow(2,fit(LF,255*(y<=.0031308?12.92*y:1.055*Math.pow(y,1/2.4)-.055)))}),stop=y=>STOP[Math.round(Math.sqrt(Math.min(1,Math.max(0,y)))*4096)];
+  const LOW=fit(LF,2);   // what is darker than 2 levels counts as black
   const T1={};T1.cn=[0,2].map(j=>fine(LR.cn[j+1],LR.cn[j].map(v=>(v-LR.cn[j][0])*255/(LR.cn[j][LR.cn[j].length-1]-LR.cn[j][0]))));T1.sk=LR.sk.slice(1).map(q=>fine(q.map(Math.log),LR.sk[0]).map(Math.exp));for(const k of['ex','wh','bl','l1','l2','l3','g2'])T1[k]=LR[k].map(q=>fine(q));T1.g1=fine(LR.g1);T1.g3=fine(LR.g3);T1.pos=fine(LR.hue,LR.hue.map((_,i)=>i*255/(LR.hue.length-1)));T1.vh=LR.vh.map(q=>fine([...q,q[0]],Array.from({length:25},(_,i)=>i*255/24)));
   const steps=[-100,-50,0,50,100],much=(k,a)=>{if(!a)return new Float32Array(N1);const[p,q,r,s]=T1[k],i=[p,q,null,r,s][steps.indexOf(a)];return i||X1.map((_,i)=>pchip(steps,[p[i],q[i],0,r[i],s[i]])(a))};   // a row for any amount
   const TILES=(()=>{const o=new Float32Array(16*48*4),S=[0,.15,.3,.45,.6,.75,.9,1],V=[-4,-2,-1,0,1,1.8,2.4,3,3.5],loc=(k,v)=>{let i=0;while(i<k.length-2&&v>k[i+1])i++;return[i,(v-k[i])/(k[i+1]-k[i])]};
@@ -372,7 +443,17 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
   // Contrast, Whites and Blacks of a mask: level to level
   const MC=LR.m.co.slice(1).map(q=>pchip(LR.m.co[0],q));
   function inMask(k){const co=(k.mco||0)/100,w=Math.pow(LR.m.wh,(k.mwh||0)/100),b=Math.pow(LR.m.bl,-(k.mbl||0)/100),c=MC[co<0?0:1],A=Math.abs(co);return v=>{v=Math.min(1,Math.max(0,1-(1-v)*b)*w);return co?v+(c(v)-v)*A:v}}
-  /* The tables of the shader, 1024 steps each. s: {g average brightness (gamma 2.2), lo and hi: brightness that 0.5 and 98 % of the photo are below}
+  /* What Shadows 100 (j 0) and Highlights -100 (j 1, as less light) do to an area, by its light EV: a mix of what Lightroom did to 59 pictures, the more alike the more it counts (a Gaussian process). s: the numbers of light().
+     It never takes more than .85 of a difference away, or a smooth sky would turn back. A picture of one even tone stays as it is */
+  const EV=Array.from({length:45},(_,i)=>i/4-7);
+  function spread(j,s){
+    const y=EV.map(()=>0),n=EV.length;
+    for(const p of LR.near){let d=0;for(let i=1;i<22;i++)d+=(s['f'+i]*LR.nw[i-1]-p[i])**2;const w=(3+.8*Math.exp(-d/800))/1000,[a,...q]=p[22+j];
+      q.forEach((v,i)=>{if(!v)return;const f=(a+i)*.4-6.8;for(let x=0;x<n;x++)y[x]+=w*v*Math.exp(-(((EV[x]-s.f0-f+p[0])/1.6)**2+((EV[x]-f)/3.2)**2)/2)})}
+    const m=sm(0,1.5,s.f21-s.f18);for(let i=0;i<n;i++)y[i]=m*Math.max(0,y[i]);
+    if(j)for(let i=1;i<n;i++)y[i]=Math.min(y[i],y[i-1]+.2125);else for(let i=n-2;i>=0;i--)y[i]=Math.min(y[i],y[i+1]+.2125);return y;
+  }
+  /* The tables of the shader, 1024 steps each. s: the numbers st of base()
      0: scene light of a level, Exposure, Contrast with Whites and Blacks, the curve. 1: back from scene light, Whites below 0 and Blacks above as stops, two for Clarity. 2: the channels, one for Clarity.
      6: Dehaze (and in b and a Clarity below 0), how far a point keeps from the color of the haze (1: where it was), by the two measures of haze(), from 0 to 1.
      3 and 4 by hue: turn, less and more saturation, darker and brighter (mixer); 3.a and 4.b: how much Vibrance counts. 5: Shadows and Highlights, by how bright an area is; Vignette, by the distance from the center. 7: Sharpening, by brightness */
@@ -390,9 +471,7 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
       const p=T1.pos[i],w=[p-Math.floor(p)],h=4*(3*N1+i),z=4*(4*N1+i);let sn=0,sp=0,lm=0,lp=0;w.unshift(1-w[0]);w.forEach((w,j)=>{const n=(Math.floor(p)+j)%8,a=(k['h'+n]||0)/100,b=(k['s'+n]||0)/100,c=(k['l'+n]||0)/100;o[h]+=Math.abs(a)*w*LR.to[a<0?0:1][n];if(b<0)sn-=b*w;else sp+=b*w;if(c<0)lm-=c*w;else lp+=c*w});
       o[h+1]=1-Math.min(1,Math.pow(sn,1.276));o[h+2]=Math.pow(sp,1.309);o[h+3]=T1.vh[0][i];o[z]=Math.pow(lm,1.252);o[z+1]=Math.pow(lp,.92);o[z+2]=T1.vh[1][i];
     }
-    // a photo without real black ("faded") gets about half
-    const pale=sm(.072,.095,s.lo),Z=Array.from({length:23},(_,i)=>i/2-6);
-    [['sh',[.5,.5]],['hi',[.61,.46]]].forEach(([n,A],j)=>{const v=(k[n]||0)/100;if(!v)return;const q=v>0?0:1,g=pchip(Z,LR[n][q]),a=v*(1-(1-A[q])*pale);for(let i=0;i<N1;i++)o[4*(5*N1+i)+j]=a*Math.max(0,g(i/(N1-1)*11-6))});
+    ['sh','hi'].forEach((n,j)=>{const v=(k[n]||0)/100;if(!v)return;const g=pchip(EV,spread(j,s));for(let i=0;i<N1;i++)o[4*(5*N1+i)+j]=v*Math.max(0,g(i/(N1-1)*11-7))});
     const vg=(k.vg||0)/100;if(vg){const A=Math.abs(vg),m=A*(1.4-.4*A),x=[0,...LR.vg.map(q=>q[0]),1.5],f=[1,2,3].map(j=>pchip(x,[j===2?1:0,...LR.vg.map(q=>q[j]),LR.vg[15][j]]));   // 50 does 60 % of what 100 does
       for(let i=0;i<N1;i++){const e=i/(N1-1)*1.5,j=4*(5*N1+i);o[j+2]=vg<0?(1-m*f[0](e))**2:1-m*(1-f[1](e));o[j+3]=vg<0?0:12.83*m*f[2](e)}}
     const dh=k.dh||0;
@@ -476,7 +555,7 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     const{img,ab,st:sta,b}=q;
     const v=n=>look[n]||0,any=l=>l.some(n=>look[n]),chan=LOOK_CURVES.slice(1).some(n=>curveOn(look[n]))||any(['g1s','g2s','g3s','g1l','g2l','g3l']),mix=[..."hsl"].flatMap(c=>[0,1,2,3,4,5,6,7].map(i=>c+i)),area=v('hi')||v('sh'),W=v('te')||v('ti')||v('mte')||v('mti'),tone=v('co')||v('wh')>0||v('bl')<0||v('mco')||v('mwh')||v('mbl'),gain=v('wh')<0||v('bl')>0;
     gl.activeTexture(gl.TEXTURE2);const lk=['ex','co','hi','sh','wh','bl','vg','dh','mco','mwh','mbl','mdh',...mix,...LOOK_KEYS.filter(n=>/^g[123B]/.test(n))].map(v).join()+lookVal(look,'gb')+Object.values(sta).map(v=>v.toFixed(3))+JSON.stringify(LOOK_CURVES.map(n=>look[n]||0));lutOf(lk,look,sta);
-    if(area){gl.activeTexture(gl.TEXTURE4);if(!areT)areT=tex();else gl.bindTexture(gl.TEXTURE_2D,areT);const q=b.ar=b.ar||areas(b),m=fit(LF,255*sta.g);if(areK!==q){areK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}gl.uniform3f(U.ar,-Math.max(-1.3,sta.m),.269-m,3.461)}
+    if(area){gl.activeTexture(gl.TEXTURE4);if(!areT)areT=tex();else gl.bindTexture(gl.TEXTURE_2D,areT);const q=b.ar=b.ar||areas(b);if(areK!==q){areK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}}
     if(v('dh')){gl.activeTexture(gl.TEXTURE6);if(!hazT)hazT=tex();else gl.bindTexture(gl.TEXTURE_2D,hazT);const q=b.hz=b.hz||haze(bright(part?part.src:src,live?160:400));if(hazK!==q){hazK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}
       let a=q.air;if(live)a=live.air=live.air?live.air.map((v,i)=>v+(a[i]-v)*.08):a;gl.uniform3fv(U.air,a)}   // the color of the haze may only drift slowly as well
     if(v('cl')){gl.activeTexture(gl.TEXTURE3);if(!claT)claT=tex();else gl.bindTexture(gl.TEXTURE_2D,claT);const q=look.cl>0?b.cl=b.cl||clarity(live?b:bright(part?part.src:src,512)):b.cn=b.cn||around(bright(part?part.src:src,live?160:512));if(claK!==q){claK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}gl.uniform1f(U.ct,q.tone||0)}

@@ -1,5 +1,13 @@
 # Changelog
 
+## 7.40.0
+
+- Highlights and Shadows follow Lightroom much closer. How strongly they work depends on the whole photo in Lightroom, and momento used to look at the average brightness only. Now it looks at the spread of light: the average without pure black and white, how much is pure black or white, and how dark and bright the ends are. From that it mixes the curves of the most similar of 59 pictures that Lightroom edited.
+- Same as Lightroom's export at full strength: on photos momento had never seen, Highlights 98.1 % and Shadows 98.1 % (both 96.6 before; the worst photo 91.6 and 93.8, before 87.4 and 91.2). On the 48 test photos themselves 99.2 and 98.8 %. Highlights 100 and Shadows -100 are just as close.
+- A picture of one even color stays as it is with both sliders, as in Lightroom.
+- Photos already edited with Highlights or Shadows look a little different with this version.
+- Known limits: photos that are mostly white, or with large even areas of two or three tones, are still the farthest away (92 to 96 %).
+
 ## 7.39.0
 
 - Masks: shapes now fade as in Lightroom, measured on 31 of its own exports with masks. Linear Gradient, Radial Gradient (goes on softly to 1.4 of its radius) and Brush (every Feather, Flow and size) are 99.8 to 99.99 % the same; a large brush was 96 %.

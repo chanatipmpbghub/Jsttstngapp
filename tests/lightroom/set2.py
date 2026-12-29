@@ -7,11 +7,14 @@ import importlib;base=importlib.import_module('set');xmp,photo,withcode,icc,PH=b
 LOC=dict(co='Contrast2012',hi='Highlights2012',sh='Shadows2012',wh='Whites2012',bl='Blacks2012',te='Temperature',ti='Tint',sa='Saturation',tx='Texture',cl='Clarity2012',dh='Dehaze',nr='LuminanceNoise',sp='Sharpness',ex='Exposure2012',hu='Hue')
 ALL=[*LOC.values(),'Exposure','Contrast','Clarity','Brightness','ToningHue','ToningSaturation','Moire','Defringe','Grain'];uid=lambda n:uuid.UUID(int=0x5e7000000000000000000000+n).hex.upper()
 at=lambda d:''.join('\n crs:%s="%s"'%q for q in d.items())
-def part(p,w,h,n):   # one part of a mask
-    k=p['k'];s=max(w,h);op=p.get('op','+');c=dict(What={'lin':'Mask/Gradient','rad':'Mask/CircularGradient','br':'Mask/Aggregate'}[k],MaskActive='true',MaskName='Part %d'%n,MaskBlendMode={'-':'1','&':'2'}.get(op,'0'),MaskInverted='true' if bool(p.get('inv'))!=(op=='-') else 'false',MaskSyncID=uid(5000+n),MaskValue='1')
+def part(p,w,h,n):   # one part of a mask. Blend mode 1 subtracts; Intersect is subtracting the inverted part. The corners of a tilted circle (Left Top, Right Bottom) are turned with it. The exports 401 to 462 were made before that was known:
+    # there 412 is an ellipse with half axes of 460.5 and 66.4 points, 426 and 427 intersect and 429 adds
+    k=p['k'];s=max(w,h)
+    if k=='ai':return'<rdf:li%s/>'%at(dict(What='Mask/Image',MaskActive='true',MaskName='Part %d'%n,MaskBlendMode='0',MaskInverted='false',MaskSyncID=uid(5000+n),MaskValue='1',MaskVersion='1',MaskSubType='%d'%p['t'],ReferencePoint='0.500000 0.500000'))
+    op=p.get('op','+');c=dict(What={'lin':'Mask/Gradient','rad':'Mask/CircularGradient','br':'Mask/Aggregate'}[k],MaskActive='true',MaskName='Part %d'%n,MaskBlendMode='1' if op in'-&' else '0',MaskInverted='true' if bool(p.get('inv'))!=(op=='&') else 'false',MaskSyncID=uid(5000+n),MaskValue='1')
     if k=='lin':c.update(ZeroX='%.6f'%p['b'][0],ZeroY='%.6f'%p['b'][1],FullX='%.6f'%p['a'][0],FullY='%.6f'%p['a'][1]);return'<rdf:li%s/>'%at(c)
     if k=='rad':
-        x,y=p['c'];rx,ry=p['r'][0]*s/w,p['r'][1]*s/h;c.update(Top='%.6f'%(y-ry),Left='%.6f'%(x-rx),Bottom='%.6f'%(y+ry),Right='%.6f'%(x+rx),Angle='%g'%p.get('a',0),Midpoint='50',Roundness='0',Feather='%d'%p.get('f',50),Flipped='true',Version='2');return'<rdf:li%s/>'%at(c)
+        x,y=p['c'];t=np.radians(p.get('a',0));u,v=p['r'][0]*s,p['r'][1]*s;rx,ry=(u*np.cos(t)-v*np.sin(t))/w,(u*np.sin(t)+v*np.cos(t))/h;c.update(Top='%.6f'%(y-ry),Left='%.6f'%(x-rx),Bottom='%.6f'%(y+ry),Right='%.6f'%(x+rx),Angle='%g'%p.get('a',0),Midpoint='50',Roundness='0',Feather='%d'%p.get('f',50),Flipped='true',Version='2');return'<rdf:li%s/>'%at(c)
     o=''
     for j,q in enumerate(p['s']):
         P=np.array(q['p'],float).reshape(-1,2);D=[P[0]]

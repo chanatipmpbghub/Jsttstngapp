@@ -3,7 +3,7 @@
    A look (look.js) keeps them in ms, a list of
      {id, n: name, off: hidden, inv: inverted, look: its settings (MASK_KEYS), p: the parts it is made of, one after the other}
    A part: {k: kind, id, op: '+' add (the first one always), '-' subtract, '&' intersect, inv: inverted, ...}. Places are 0..1 of the photo, sizes are parts of its long side, so a mask fits any size and follows crop and flips.
-     lin  a, b: everything on the far side of a is selected, nothing beyond b, evenly less in between         rad  c: middle, r: both radii, a: angle in degrees, f: Feather 0..100
+     lin  a, b: everything on the far side of a is selected, nothing beyond b, less and less in between         rad  c: middle, r: both radii, a: angle in degrees, f: Feather 0..100
      br   s: strokes {r: radius, f: Feather, w: Flow, e: eraser, p: [x,y,x,y,...]}                             lum  r: four brightnesses 0..100: nothing below the first, all from the second to the third, nothing above the last
      col  s: colors that were tapped (pick()), f: Refine 0..100                                                sub sky bg obj  d: what a network found (masknet.js), as text (pack()). bg is the subject the other way round
    Nothing in here is ever changed: an edit makes new objects. That is how the results below are kept, and undo needs no more than the old list. */
@@ -38,10 +38,23 @@ const Masks=(()=>{
   }
   // ---- the parts, each as W x H numbers 0..255
   const each=(W,H,f)=>{const o=new Uint8Array(W*H);for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++)o[i]=255*f(x+.5,y+.5)+.5;return o};
-  function lin(c,W,H){const ax=c.a[0]*W,ay=c.a[1]*H,dx=c.b[0]*W-ax,dy=c.b[1]*H-ay,q=Math.max(1e-6,dx*dx+dy*dy);return each(W,H,(x,y)=>1-S(((x-ax)*dx+(y-ay)*dy)/q))}
+  /* How they fade is measured in Lightroom, in thousandths (a grey card with masks, tests/lightroom/set3.py; tests/maskcore.mjs has points of it). LIN: at every tenth of the way. RAD and DAB, for Feather 0, 25, 50, 75, 100: at which
+     distance from the middle (in radii) as much is selected as AMT says. A circle goes on to 1.41 of its radius, as in Lightroom */
+  const AMT=[1,.99,.95,.9,.8,.7,.6,.5,.4,.3,.2,.1,.05,.02,.005,0],LIN=[1000,962,872,740,587,437,289,168,74,18,0],
+    RAD=[Array(16).fill(998),[370,452,581,658,745,805,852,894,932,965,1001,1051,1098,1162,1256,1360],[130,234,397,493,596,668,727,788,848,910,988,1099,1185,1278,1360,1410],[0,47,127,225,385,512,609,697,775,853,946,1073,1168,1263,1344,1410],[0,31,73,132,233,331,426,530,635,742,871,1034,1144,1246,1324,1410]],
+    DAB=[[720,785,842,864,888,905,921,935,948,961,972,984,992,1000,1009,1018],[450,588,716,756,800,837,870,895,916,935,954,973,985,995,1006,1018],[120,275,379,536,630,695,746,789,831,873,910,948,968,984,997,1018],[0,147,257,308,366,417,477,548,623,690,774,868,919,955,984,1008],[0,3,53,93,153,202,242,281,324,375,438,537,639,768,872,987]];
+  function through(X,Y){   // a smooth curve through points that never overshoots (Fritsch, Butland)
+    const n=X.length,h=[],d=[],m=[];for(let i=0;i<n-1;i++){h[i]=X[i+1]-X[i];d[i]=(Y[i+1]-Y[i])/h[i]}
+    for(let i=0;i<n;i++)if(!i||i>n-2){const a=i?n-2:0,b=i?n-3:1,v=((2*h[a]+h[b])*d[a]-h[a]*d[b])/(h[a]+h[b]);m[i]=v*d[a]<=0?0:d[a]*d[b]<=0&&Math.abs(v)>3*Math.abs(d[a])?3*d[a]:v}else{const a=2*h[i]+h[i-1],b=h[i]+2*h[i-1];m[i]=d[i-1]*d[i]<=0?0:(a+b)/(a/d[i-1]+b/d[i])}
+    return x=>{if(x<=X[0])return Y[0];if(x>=X[n-1])return Y[n-1];let i=0;while(x>X[i+1])i++;const t=(x-X[i])/h[i],u=1-t;return u*u*((1+2*t)*Y[i]+t*h[i]*m[i])+t*t*((1+2*u)*Y[i+1]-u*h[i]*m[i+1])};
+  }
+  // how much is selected at a distance, for any Feather. soft: the least width of the edge
+  function fade(T,f,soft){const F=[0,25,50,75,100],g=cl100(f);let last=-1;return through(AMT.map((_,i)=>last=Math.max(last+1e-5,through(F,T.map(t=>t[i]))(g)/1000+soft*(i/15-.5))),AMT)}
+  const cl100=v=>Math.min(100,Math.max(0,v||0)),even=through(LIN.map((_,i)=>i/10),LIN.map(v=>v/1000)),EVEN=Float32Array.from({length:1025},(_,i)=>even(i/1024));
+  function lin(c,W,H){const ax=c.a[0]*W,ay=c.a[1]*H,dx=c.b[0]*W-ax,dy=c.b[1]*H-ay,q=Math.max(1e-6,dx*dx+dy*dy);return each(W,H,(x,y)=>EVEN[Math.min(1024,Math.max(0,((x-ax)*dx+(y-ay)*dy)/q*1024+.5))|0])}
   function rad(c,W,H){
-    const L=Math.max(W,H),t=(c.a||0)*Math.PI/180,co=Math.cos(t),si=Math.sin(t),rx=Math.max(.5,c.r[0]*L),ry=Math.max(.5,c.r[1]*L),X=c.c[0]*W,Y=c.c[1]*H,f=Math.max((c.f||0)/100,1.2/Math.min(rx,ry)),o=new Uint8Array(W*H);
-    for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++){const u=x+.5-X,v=y+.5-Y,p=(u*co+v*si)/rx,q=(v*co-u*si)/ry,d=p*p+q*q;if(d<1)o[i]=255*S((1-Math.sqrt(d))/f)+.5}return o;
+    const L=Math.max(W,H),t=(c.a||0)*Math.PI/180,co=Math.cos(t),si=Math.sin(t),rx=Math.max(.5,c.r[0]*L),ry=Math.max(.5,c.r[1]*L),X=c.c[0]*W,Y=c.c[1]*H,f=fade(RAD,c.f,Math.min(.5,3/Math.min(rx,ry))),k=Uint8Array.from({length:1025},(_,i)=>255*f(i/640)+.5),o=new Uint8Array(W*H);
+    for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++){const u=x+.5-X,v=y+.5-Y,p=(u*co+v*si)/rx,q=(v*co-u*si)/ry,d=p*p+q*q;if(d<2.5)o[i]=k[Math.sqrt(d)*640+.5|0]}return o;
   }
   function lum(c,W,H,el){const{d}=pixels(el,W,H),[a,b,e,f]=c.r,t=new Uint8Array(256*4),o=new Uint8Array(W*H);for(let i=0;i<1024;i++){const v=i/1020*100;t[i]=255*Math.min(v<b?a<b?S((v-a)/(b-a)):0:1,v>e?f>e?S((f-v)/(f-e)):0:1)+.5}for(let i=0;i<o.length;i++)o[i]=t[(d[4*i]*.2126+d[4*i+1]*.7152+d[4*i+2]*.0722)*4|0];return o}
   function col(c,W,H,el){
@@ -49,20 +62,29 @@ const Masks=(()=>{
     for(let i=0;i<o.length;i++){const r=d[4*i],g=d[4*i+1],b=d[4*i+2],k=r<<16|g<<8|b;if(k!==p){p=k;lab(r,g,b,q);let m=1e9;for(const a of s){const l=(q[0]-a[0])*.45,u=q[1]-a[1],v=q[2]-a[2];m=Math.min(m,l*l+u*u+v*v)}pv=255*(1-S((Math.sqrt(m)/far-.5)/.9))+.5}o[i]=pv}
     return o;
   }
-  /* Brush: dabs along the stroke, a fifth of the radius apart. Every dab lets less of the unselected rest through, so slow or repeated painting adds up and Flow is what one pass gives. What is painted already is kept (br), so a longer stroke costs only its new dabs */
+  /* Brush: dabs along the stroke, a quarter of the radius apart. Every dab lets less of the unselected rest through, so slow or repeated painting adds up. Measured in Lightroom: Flow 100
+     selects all at once, 50 a ninth per dab, which makes about half in one pass, and 20 a 35th. What is painted already is kept (br), so a longer stroke costs only its new dabs */
   const br=new Map();
   function brush(c,W,H){
     const id=c.id+'|'+W+'|'+H;let e=br.get(id);const same=e&&e.s.length<=c.s.length&&e.s.every((s,i)=>s===c.s[i]);
     if(!same)e={s:[],m:new Float32Array(W*H),A:new Float32Array(W*H),o:new Uint8Array(W*H),b:null,at:0};else br.delete(id);br.set(id,e);if(br.size>6)br.delete(br.keys().next().value);
     const L=Math.max(W,H);
-    const shut=()=>{const b=e.b,s=e.s[e.s.length-1];if(!b)return;for(let y=b[1];y<b[3];y++)for(let i=y*W+b[0],n=y*W+b[2];i<n;i++)if(e.A[i]){const k=Math.exp(-e.A[i]);e.m[i]=s.e?e.m[i]*k:1-(1-e.m[i])*k;e.A[i]=0}e.b=null};   // a finished stroke
+    // one dab at x,y into A, k times as much as usual; gives the box it touched
+    const dab=(A,x,y,k)=>{const R=e.R,t=e.t,x0=Math.max(0,Math.floor(x-R)),x1=Math.min(W,Math.ceil(x+R)+1),y0=Math.max(0,Math.floor(y-R)),y1=Math.min(H,Math.ceil(y+R)+1),z=512/R/R;if(x0>=x1||y0>=y1)return null;
+      for(let v=y0;v<y1;v++){const a=(v+.5-y)**2;for(let u=x0,i=v*W+x0;u<x1;u++,i++){const q=((u+.5-x)**2+a)*z;if(q<512)A[i]+=k*t[q|0]}}return[x0,y0,x1,y1]};
+    const grow=(b,d)=>b?[Math.min(b[0],d[0]),Math.min(b[1],d[1]),Math.max(b[2],d[2]),Math.max(b[3],d[3])]:d;
+    const shut=()=>{const b=e.b,s=e.s[e.s.length-1];if(!b)return;if(e.tip){dab(e.A,...e.tip);e.tip=null}for(let y=b[1];y<b[3];y++)for(let i=y*W+b[0],n=y*W+b[2];i<n;i++)if(e.A[i]){const k=Math.exp(-e.A[i]);e.m[i]=s.e?e.m[i]*k:1-(1-e.m[i])*k;e.A[i]=0}e.b=null};   // a finished stroke
     for(let n=Math.max(0,e.s.length-1);n<c.s.length;n++){
-      const s=c.s[n];if(n>=e.s.length){shut();e.s.push(s);e.at=0;const f=Math.min(1,Math.max(0,s.f/100)),R=Math.max(.7,s.r*L),q=Math.min(1-1/Math.max(1.01,R),.25+.75*(1-f));e.R=R;e.t=Float32Array.from({length:513},(_,i)=>{const p=1-S((Math.sqrt(i/512)-q)/(1-q));return Math.min(40,-Math.log(Math.max(1e-18,1-Math.min(1,s.w/100)*p)))/10})}
-      const p=s.p,R=e.R,t=e.t,d=[W,H,0,0],dab=(x,y,k)=>{const x0=Math.max(0,Math.floor(x-R)),x1=Math.min(W,Math.ceil(x+R)+1),y0=Math.max(0,Math.floor(y-R)),y1=Math.min(H,Math.ceil(y+R)+1),z=512/R/R;if(x0>=x1||y0>=y1)return;
-        for(let v=y0;v<y1;v++){const a=(v+.5-y)**2;for(let u=x0,i=v*W+x0;u<x1;u++,i++){const q=((u+.5-x)**2+a)*z;if(q<512)e.A[i]+=k*t[q|0]}}d[0]=Math.min(d[0],x0);d[1]=Math.min(d[1],y0);d[2]=Math.max(d[2],x1);d[3]=Math.max(d[3],y1)};
-      if(!e.at){e.x=p[0]*W;e.y=p[1]*H;e.rest=0;dab(e.x,e.y,5);e.at=2}
-      for(;e.at<p.length;e.at+=2){const x=p[e.at]*W,y=p[e.at+1]*H,l=Math.hypot(x-e.x,y-e.y),g=.2*R;let a=g-e.rest;for(;a<=l;a+=g)dab(e.x+(x-e.x)*a/l,e.y+(y-e.y)*a/l,1);e.rest=l-(a-g);e.x=x;e.y=y}
-      if(d[0]<d[2]){const b=e.b;e.b=b?[Math.min(b[0],d[0]),Math.min(b[1],d[1]),Math.max(b[2],d[2]),Math.max(b[3],d[3])]:d;for(let y=d[1];y<d[3];y++)for(let i=y*W+d[0],q=y*W+d[2];i<q;i++){const k=Math.exp(-e.A[i]);e.o[i]=255*(s.e?e.m[i]*k:1-(1-e.m[i])*k)+.5}}
+      const s=c.s[n];if(n>=e.s.length){shut();e.s.push(s);e.at=0;const R=1.02*Math.max(.7,s.r*L),f=fade(DAB,s.f,0),w=cl100(s.w)/100,a=w/(8.655-8.929*w+1.274*w*w);e.R=R;e.t=Float32Array.from({length:513},(_,i)=>-Math.log(Math.max(1e-18,1-a*f(1.02*Math.sqrt(i/512)))))}
+      const p=s.p,g=.25/1.02*e.R,old=e.at===p.length;let d=null;const put=(x,y,k)=>{const b=dab(e.A,x,y,k);if(b)d=grow(d,b)};
+      if(!e.at){e.x=p[0]*W;e.y=p[1]*H;e.rest=0;put(e.x,e.y,1);e.at=2}
+      for(;e.at<p.length;e.at+=2){const x=p[e.at]*W,y=p[e.at+1]*H,l=Math.hypot(x-e.x,y-e.y);let a=g-e.rest;for(;a<=l;a+=g)put(e.x+(x-e.x)*a/l,e.y+(y-e.y)*a/l,1);e.rest=l-(a-g);e.x=x;e.y=y}
+      // the last dab lies at the finger and counts as much as the way since the one before; when the stroke goes on it is taken away again
+      if(!old||d){
+        const T=e.T||(e.T=new Float32Array(W*H)),k=e.rest/g;let t=null;if(e.tip){d=grow(d,e.tip.box);e.tip=null}if(k>0){t=dab(T,e.x,e.y,k);if(t){e.tip=[e.x,e.y,k];e.tip.box=t;d=grow(d,t)}}
+        if(d){e.b=grow(e.b,d);for(let y=d[1];y<d[3];y++)for(let i=y*W+d[0],q=y*W+d[2];i<q;i++){const k=Math.exp(-e.A[i]-T[i]);e.o[i]=255*(s.e?e.m[i]*k:1-(1-e.m[i])*k)+.5}}
+        if(t)for(let y=t[1];y<t[3];y++)T.fill(0,y*W+t[0],y*W+t[2]);
+      }
     }
     return e.o;
   }

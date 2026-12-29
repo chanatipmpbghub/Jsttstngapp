@@ -1,5 +1,13 @@
 # Changelog
 
+## 7.39.0
+
+- Masks: shapes now fade as in Lightroom, measured on 31 of its own exports with masks. Linear Gradient, Radial Gradient (goes on softly to 1.4 of its radius) and Brush (every Feather, Flow and size) are 99.8 to 99.99 % the same; a large brush was 96 %.
+- Brush: a stroke ends at the finger; before, it stopped up to a fifth of the brush earlier. A tap starts exactly as strong as in Lightroom.
+- Masks: Contrast, Whites, Blacks, Temperature, Tint, Saturation, Hue, Clarity below 0 and Dehaze above 0 work differently in a mask than for the whole photo, in Lightroom too. momento now does the same. Same as Lightroom's export at full strength: Temperature 99.0 to 99.3 % (before 78 to 87), Tint 99.5 (91 to 93), Whites 99.7 (92 to 96), Blacks 99.4 to 99.7 (91 to 97), Contrast 99.6 (96), Saturation 99.1 to 99.7 (97 to 98), Hue 99.2 to 99.4 (98.5 to 99).
+- Photos that already have masks look a little different with this version, because their masks follow these rules too.
+- Known limits: measured at -100 and 100 on one photo, so the way between may still be a little off. Dehaze 100 in a mask is 95 % the same, Clarity 100 97 %, like the sliders of the whole photo.
+
 ## 7.38.0
 
 - The version is easy to find: open Projects (the tiles button at the top left); it stands at the bottom of the screen with the small momento logo in front of it. The same line is at the end of the Canvas panel.

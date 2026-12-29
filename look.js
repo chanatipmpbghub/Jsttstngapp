@@ -48,8 +48,13 @@ function curveFn(p){if(!curveOn(p))return x=>x;const f=spline(p.map(q=>q[0]),p.m
    cn: Clarity below 0: how much it counts by the light of a point (stops), and how many stops it changes by its distance to the light around it. 99.6 to 99.8 % the same as four exports
    vg: Vignette by the distance from the center (1: middle of a side): below 0 the light gets (1 - second number)^2, above 0 it gets times the third plus the fourth
      (a bright point loses up to .7 stops more, in the shader)
+   m: the sliders that do something else in a mask than for the whole photo, at 100, for brightness levels of ProPhoto from 0 to 1, each channel by itself. wh: Whites multiplies all levels. bl: Blacks multiplies the distance to white.
+     co: Contrast, one curve for every photo (levels, what -100 and 100 make of them). te ti: stops of light for red, green, blue at -100 and 100. cl: how much of the photo's Clarity below 0 it is. dh: how much more Dehaze takes away.
+     Saturation is all eight sliders of the mixer. Found with exports 432 to 462 of tests/lightroom/set3.py
    sh hi: stops that Shadows and Highlights give an area, by how far it is above the average light of the photo (-6 to 5 stops). Never let the numbers of the first row (100) fall by more than .45 from one to the next: a smooth sky would turn back */
 const LR={
+  m:{wh:1.293,bl:1.381,co:[[0,.04,.1,.16,.22,.28,.34,.4,.46,.52,.58,.64,.7,.76,.82,.88,.94,1],[0,.061,.131,.202,.266,.327,.382,.431,.477,.514,.554,.599,.651,.709,.77,.838,.914,1],[0,.023,.058,.099,.148,.207,.274,.348,.431,.527,.621,.702,.774,.838,.891,.936,.972,1]],
+    te:[[-.55,-.275,.85],[.325,.245,-.58]],ti:[[-.02,.22,-.2],[0,-.225,.225]],cl:.66,dh:1.25},
   cn:[[-9,-7,-5,-4,-3,-2,-1,0,1.5,3.7],[0,0,0,0,.04,.19,.44,.82,1.03,.9],[-6,-3.5,-2.2,-1.4,-.8,-.35,0,.35,.8,1.4,2.2,3.5,6],[5.2,3.61,1.86,1.13,.63,.25,0,-.27,-.59,-.98,-1.43,-2.07,-2.5]],
   sk:[[0,10,20,35,55,85,125,170,210,235,255],[.009,.027,.078,.192,.393,.427,.349,.362,.388,.229,.119],[3.3,6.2,11.8,22,40.1,49.6,49.6,41.8,31.1,11.7,2.8],[.025,.112,.497,2.14,8.07,25.8,50.4,43.6,34.2,22.7,15.1]],
   ke:[[.5,.416,.327,.067,.031,-.012],[1,1.311,.838,.075,.015,-.085],[1.5,3.378,2.251,.232,-.253,-.176],[1.85,5.386,2.847,-.073,-.338,-.342],[1,.082,.387,.35,.258,.137]],
@@ -223,7 +228,7 @@ void main(){
     if(vi!=0.)q=vivid(q);
     if(sa!=0.){float Y=dot(q,vec3(.3005,.698,.0015));q=max(Y+(1.+sa)*(q-Y),1e-6);}
     if(mixOn)q=mixer(q);
-    if(hu!=0.){float M=top(q),m=low(q);q=rgb(mod(hueOf(q,M,m)+3.*hu,6.),clamp(1.-m/M,0.,.9999),M);}
+    if(hu!=0.){float a=PI*hu;q=max(q*cos(a)+(q.brg-q.gbr)*sin(a)/sqrt(3.)+(1.-cos(a))*dot(q,vec3(1./3.)),1e-6);}   // Hue turns the colors around grey
     if(areaOn){vec4 u=texture(hs,T);e=row((mix(u.x*L+u.y,L,-.236)+ar.x+6.)/11.,5.).r*(1.-.17*clamp(-5.-L,0.,3.));float w=row((mix(u.z*L+u.w,L,.024)+ar.y+6.)/11.,5.).g;e+=min(w,max(0.,(ar.z-L)*.839));}   // Shadows and Highlights: more or less light for a whole area, by how bright it is compared with the photo. Almost black points follow less
     if(gainOn)e+=row((log2(dot(q,A))+e+9.)/12.75,1.).g;   // Whites below 0 and Blacks above
     q*=exp2(e);
@@ -349,9 +354,9 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
   const lin1=v=>v<=10.31475?v/3294.6:Math.pow((v/255+.055)/1.055,2.4),lev1=y=>y<=0?0:255*(y<=.0031308?12.92*y:1.055*Math.pow(y,1/2.4)-.055);
   // Temperature and Tint: gains for the three kinds of cones in the eye (Bradford), as one matrix for scene light in ProPhoto
   const BR=[.7907,.3107,-.1051,-.1049,1.1184,.0069,.0113,-.0435,.8508],WT=[0,1,2].map(j=>[LR.te,LR.ti].map(q=>spline([-100,-66,-33,0,33,66,100],q.map(v=>v[j]))));
-  function white(te,ti){
-    const m=BR,g=WT.map(([a,b])=>Math.pow(2,a(te)+b(ti))),[a,b,c,d,e,f,p,q,r]=m,D=a*(e*r-f*q)-b*(d*r-f*p)+c*(d*q-e*p),I=[e*r-f*q,c*q-b*r,b*f-c*e,f*p-d*r,a*r-c*p,c*d-a*f,d*q-e*p,b*p-a*q,a*e-b*d].map(v=>v/D),o=[];
-    for(let x=0;x<3;x++)for(let y=0;y<3;y++){let s=0;for(let k=0;k<3;k++)s+=I[3*y+k]*g[k]*m[3*k+x];o.push(s)}return o;   // column by column, as WebGL wants it
+  function white(te,ti,te2,ti2){
+    const own=[0,1,2].map(j=>Math.pow(2,LR.m.te[te2<0?0:1][j]*Math.abs(te2)/100+LR.m.ti[ti2<0?0:1][j]*Math.abs(ti2)/100)),m=BR,g=WT.map(([a,b])=>Math.pow(2,a(te)+b(ti))),[a,b,c,d,e,f,p,q,r]=m,D=a*(e*r-f*q)-b*(d*r-f*p)+c*(d*q-e*p),I=[e*r-f*q,c*q-b*r,b*f-c*e,f*p-d*r,a*r-c*p,c*d-a*f,d*q-e*p,b*p-a*q,a*e-b*d].map(v=>v/D),o=[];
+    for(let x=0;x<3;x++)for(let y=0;y<3;y++){let s=0;for(let k=0;k<3;k++)s+=I[3*y+k]*g[k]*m[3*k+x];o.push(s*own[y])}return o;   // column by column, as WebGL wants it
   }
   // Sharpening: how much the points around count (k) and how far away they are (st), for its amount, radius and detail (0..1). per: how large one pixel of the photo is here
   function keen(sp,R,D,per){
@@ -364,19 +369,22 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     for(let i=0;i<5;i++)for(let r=0;r<5;r++)if(r!==i){const f=A[r][i]/A[i][i];for(let j=i;j<6;j++)A[r][j]-=f*A[i][j]}
     return{k:A.map((r,i)=>r[5]/r[i]),st:1};
   }
+  // Contrast, Whites and Blacks of a mask: level to level
+  const MC=LR.m.co.slice(1).map(q=>pchip(LR.m.co[0],q));
+  function inMask(k){const co=(k.mco||0)/100,w=Math.pow(LR.m.wh,(k.mwh||0)/100),b=Math.pow(LR.m.bl,-(k.mbl||0)/100),c=MC[co<0?0:1],A=Math.abs(co);return v=>{v=Math.min(1,Math.max(0,1-(1-v)*b)*w);return co?v+(c(v)-v)*A:v}}
   /* The tables of the shader, 1024 steps each. s: {g average brightness (gamma 2.2), lo and hi: brightness that 0.5 and 98 % of the photo are below}
      0: scene light of a level, Exposure, Contrast with Whites and Blacks, the curve. 1: back from scene light, Whites below 0 and Blacks above as stops, two for Clarity. 2: the channels, one for Clarity.
      6: Dehaze (and in b and a Clarity below 0), how far a point keeps from the color of the haze (1: where it was), by the two measures of haze(), from 0 to 1.
      3 and 4 by hue: turn, less and more saturation, darker and brighter (mixer); 3.a and 4.b: how much Vibrance counts. 5: Shadows and Highlights, by how bright an area is; Vignette, by the distance from the center. 7: Sharpening, by brightness */
   function table(k,s){
-    const o=new Float32Array(N1*32),ex=k.ex||0,co=k.co||0,wh=k.wh||0,bl=k.bl||0,E=X1.slice(),W=much('wh',wh>0?wh*(1-.26*sm(.955,.985,s.hi)):wh),K=much('bl',bl),f=LOOK_CURVES.map(n=>curveFn(k[n])),G=graded(k);let last=0;   // where a lot is white already, Whites does less
+    const o=new Float32Array(N1*32),own=inMask(k),ex=k.ex||0,co=k.co||0,wh=k.wh||0,bl=k.bl||0,E=X1.slice(),W=much('wh',wh>0?wh*(1-.26*sm(.955,.985,s.hi)):wh),K=much('bl',bl),f=LOOK_CURVES.map(n=>curveFn(k[n])),G=graded(k);let last=0;   // where a lot is white already, Whites does less
     if(ex){const S=[-3,-1.5,-.7,0,.7,1.5,3],e=Math.max(-3,Math.min(3,ex)),j=Math.max(1,S.findIndex(v=>v>=e)),T=[...T1.ex.slice(0,3),null,...T1.ex.slice(3)],p=T[j-1],q=T[j],u=(e-S[j-1])/(S[j]-S[j-1]);for(let i=0;i<N1;i++)E[i]=i?level(LF[i]+((p?p[i]:0)*(1-u)+(q?q[i]:0)*u)*ex/e):0}
     // Contrast turns around the average light of the photo (s.m, in stops)
     const Q=(()=>{if(!co)return()=>0;const[U,a,b,c,d,h,H]=LR.co,A=Math.abs(co)/100,q=co<0?h:H,y=(co<0?a:c).map((v,i)=>{const f=v+(co<0?b:d)[i]*(Math.min(1,Math.max(-.6,s.m))-.35),k=q[i];return f*A*(4*k-1+(2-4*k)*A)}),f=pchip(U,y);return l=>f(l-s.m)})(),up=wh>0||bl<0;
     for(let i=0;i<N1;i++){
       T1.sk.forEach((q,j)=>o[4*(7*N1+i)+j]=q[i]);T1.cn.forEach((q,j)=>o[4*(6*N1+i)+2+j]=q[i]);
       const x=X1[i],l=LF[i];o[4*i]=l;o[4*i+1]=E[i]/255;
-      let t=l;if(co&&i)t+=Q(l);if(wh>0)t+=fit(LF,x+W[i])-l;if(bl<0)t+=fit(LF,x+K[i])-l;last=Math.max(last,co||up?level(t):x);o[4*i+2]=last/255;o[4*i+3]=f[0](i/(N1-1));
+      let t=l;if(co&&i)t+=Q(l);if(wh>0)t+=fit(LF,x+W[i])-l;if(bl<0)t+=fit(LF,x+K[i])-l;last=Math.max(last,co||up?level(t):x);o[4*i+2]=own(last/255);o[4*i+3]=f[0](i/(N1-1));
       const a=4*(N1+i),y=LEV[i];o[a]=y/255;o[a+1]=(wh<0?fit(LF,y+fit(W,y))-fit(LF,y):0)+(bl>0?fit(LF,y+fit(K,y))-fit(LF,y):0);o[a+2]=CUI[i];o[a+3]=between(CT,i/(N1-1));
       const c=4*(2*N1+i);for(let j=0;j<3;j++)o[c+j]=fit(G[j],255*f[j+1](i/(N1-1)))/255;o[c+3]=unfilm(i/(N1-1)*17.7-16);
       const p=T1.pos[i],w=[p-Math.floor(p)],h=4*(3*N1+i),z=4*(4*N1+i);let sn=0,sp=0,lm=0,lp=0;w.unshift(1-w[0]);w.forEach((w,j)=>{const n=(Math.floor(p)+j)%8,a=(k['h'+n]||0)/100,b=(k['s'+n]||0)/100,c=(k['l'+n]||0)/100;o[h]+=Math.abs(a)*w*LR.to[a<0?0:1][n];if(b<0)sn-=b*w;else sp+=b*w;if(c<0)lm-=c*w;else lp+=c*w});
@@ -388,7 +396,7 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     const vg=(k.vg||0)/100;if(vg){const A=Math.abs(vg),m=A*(1.4-.4*A),x=[0,...LR.vg.map(q=>q[0]),1.5],f=[1,2,3].map(j=>pchip(x,[j===2?1:0,...LR.vg.map(q=>q[j]),LR.vg[15][j]]));   // 50 does 60 % of what 100 does
       for(let i=0;i<N1;i++){const e=i/(N1-1)*1.5,j=4*(5*N1+i);o[j+2]=vg<0?(1-m*f[0](e))**2:1-m*(1-f[1](e));o[j+3]=vg<0?0:12.83*m*f[2](e)}}
     const dh=k.dh||0;
-    if(dh)LR.dh.forEach(([x,y],j)=>{const f=pchip(x,y);for(let i=0;i<N1;i++)o[4*(6*N1+i)+j]=1-hazy(Math.max(0,Math.min(1,f(i/(N1-1)))),dh)});
+    if(dh)LR.dh.forEach(([x,y],j)=>{const f=pchip(x,y);for(let i=0;i<N1;i++){const v=1-hazy(Math.max(0,Math.min(1,f(i/(N1-1)))),dh);o[4*(6*N1+i)+j]=v>1?1/(1-(1+(LR.m.dh-1)*Math.min(1,(k.mdh||0)/dh))*(1-1/v)):v}});
     return o;
   }
   // how much of its distance to the color of the haze a point loses (below 0: gains), v: how hazy it is there, a: the slider
@@ -466,8 +474,8 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
   // draws the picture q with one look
   function shot({src,w,h,live,den,part,frame,P,full},look,q){
     const{img,ab,st:sta,b}=q;
-    const v=n=>look[n]||0,any=l=>l.some(n=>look[n]),chan=LOOK_CURVES.slice(1).some(n=>curveOn(look[n]))||any(['g1s','g2s','g3s','g1l','g2l','g3l']),mix=[..."hsl"].flatMap(c=>[0,1,2,3,4,5,6,7].map(i=>c+i)),area=v('hi')||v('sh'),W=v('te')||v('ti'),tone=v('co')||v('wh')>0||v('bl')<0,gain=v('wh')<0||v('bl')>0;
-    gl.activeTexture(gl.TEXTURE2);const lk=['ex','co','hi','sh','wh','bl','vg','dh',...mix,...LOOK_KEYS.filter(n=>/^g[123B]/.test(n))].map(v).join()+lookVal(look,'gb')+Object.values(sta).map(v=>v.toFixed(3))+JSON.stringify(LOOK_CURVES.map(n=>look[n]||0));lutOf(lk,look,sta);
+    const v=n=>look[n]||0,any=l=>l.some(n=>look[n]),chan=LOOK_CURVES.slice(1).some(n=>curveOn(look[n]))||any(['g1s','g2s','g3s','g1l','g2l','g3l']),mix=[..."hsl"].flatMap(c=>[0,1,2,3,4,5,6,7].map(i=>c+i)),area=v('hi')||v('sh'),W=v('te')||v('ti')||v('mte')||v('mti'),tone=v('co')||v('wh')>0||v('bl')<0||v('mco')||v('mwh')||v('mbl'),gain=v('wh')<0||v('bl')>0;
+    gl.activeTexture(gl.TEXTURE2);const lk=['ex','co','hi','sh','wh','bl','vg','dh','mco','mwh','mbl','mdh',...mix,...LOOK_KEYS.filter(n=>/^g[123B]/.test(n))].map(v).join()+lookVal(look,'gb')+Object.values(sta).map(v=>v.toFixed(3))+JSON.stringify(LOOK_CURVES.map(n=>look[n]||0));lutOf(lk,look,sta);
     if(area){gl.activeTexture(gl.TEXTURE4);if(!areT)areT=tex();else gl.bindTexture(gl.TEXTURE_2D,areT);const q=b.ar=b.ar||areas(b),m=fit(LF,255*sta.g);if(areK!==q){areK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}gl.uniform3f(U.ar,-Math.max(-1.3,sta.m),.269-m,3.461)}
     if(v('dh')){gl.activeTexture(gl.TEXTURE6);if(!hazT)hazT=tex();else gl.bindTexture(gl.TEXTURE_2D,hazT);const q=b.hz=b.hz||haze(bright(part?part.src:src,live?160:400));if(hazK!==q){hazK=q;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,q.W,q.H,0,gl.RGBA,gl.FLOAT,q.o)}
       let a=q.air;if(live)a=live.air=live.air?live.air.map((v,i)=>v+(a[i]-v)*.08):a;gl.uniform3fv(U.air,a)}   // the color of the haze may only drift slowly as well
@@ -477,7 +485,7 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,img);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ab);
     F1.forEach(n=>gl.uniform1f(U[n],den&&(n==='nr'||n==='nc')?0:lookVal(look,n)/(n==='ex'?1:100)));
     const O=src.big||long(part?part.src:src),per=Math.min(1,full/O);gl.uniform1f(U.per,per);{const T=(.377+.02345*lookVal(look,'gz'))*O/6240;gl.uniform3f(U.gs,full/O,O/6240,live?0:(1-sm(1900,3500,O))*(1-sm(.3,.45,T)))}   // videos keep the calm grain
-    if(look.sp>0){const q=keen(look.sp/100,lookVal(look,'sR'),lookVal(look,'sD')/100,per);gl.uniform1fv(U.ker,q.k);gl.uniform1f(U.st,q.st)}if(W)gl.uniformMatrix3fv(U.wbm,false,white(v('te'),v('ti')));
+    if(look.sp>0){const q=keen(look.sp/100,lookVal(look,'sR'),lookVal(look,'sD')/100,per);gl.uniform1fv(U.ker,q.k);gl.uniform1f(U.st,q.st)}if(W)gl.uniformMatrix3fv(U.wbm,false,white(v('te'),v('ti'),v('mte'),v('mti')));
     const mixOn=any(mix),soft=mixOn||W||v('vi')||v('sa')||v('hu'),on=(n,q)=>gl.uniform1i(U[n],q?1:0);on('wbOn',W);on('mixOn',mixOn);on('softOn',soft||v('dh'));on('areaOn',area);on('gainOn',gain);on('edgeOn',v('vg'));on('hazeOn',v('dh'));on('sceneOn',soft||area||gain||v('vg')||v('dh')||v('tx')||look.cl<0);if(v('vg'))gl.uniform3fv(U.fr,frame||[2,0,-1,0,2,-1]);on('toneOn',tone);on('curveOn',curveOn(look.cu));on('chanOn',chan);
     const K=v('co')?v('wh')>0||v('bl')<0?[.35,.25]:[.25,.5]:[.45,0];gl.uniform2fv(U.kt,K);
     gl.uniform2f(U.px,1/w,1/h);gl.uniform4f(U.part,P.x,P.y,P.w,P.h);gl.uniform1f(U.rel,full/1400);gl.uniform1f(U.seed,live?(live.n=((live.n||0)+37)%997):0);
@@ -485,9 +493,16 @@ void main(){vec4 c=texture(img,t);float w=1.;for(int i=0;i<16;i++){float x=float
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
   // How many steps a mask needs, so that straight mixing between them can't be told from the real thing
-  const often=k=>Math.max(1,Math.ceil(Math.abs(k.ex||0)*2),Math.ceil(Math.abs(k.hu||0)/12),...['tx','cl','te','ti'].map(n=>Math.ceil(Math.abs(k[n]||0)/25)),...['co','hi','sh','wh','bl','sa','dh','nr','sp'].map(n=>Math.ceil(Math.abs(k[n]||0)/50)));
+  const often=k=>Math.max(1,Math.ceil(Math.abs(k.ex||0)*2),Math.ceil(Math.abs(k.hu||0)/12),...['tx','cl','te','ti','sa'].map(n=>Math.ceil(Math.abs(k[n]||0)/25)),...['co','hi','sh','wh','bl','dh','nr','sp'].map(n=>Math.ceil(Math.abs(k[n]||0)/50)));
   const RANGE={ex:[-9,9],sp:[-100,150],nr:[0,100]};
-  function sum(look,masks,node,steps){const o={...look,ms:null};masks.forEach((m,i)=>{if(node[i])for(const k of MASK_KEYS)if(m.look[k])o[k]=(o[k]||0)+m.look[k]*node[i]/steps[i]});for(const k of MASK_KEYS)if(o[k]){const[a,b]=RANGE[k]||[-100,100];o[k]=Math.max(a,Math.min(b,o[k]))}return o}
+  /* The settings where the masks are on the steps `node`: those of the photo plus a part of those of each mask. What works in another way in a mask (LR.m) gets a name of its own, with an m in front */
+  const OWN={co:'mco',wh:'mwh',bl:'mbl',te:'mte',ti:'mti'};
+  function sum(look,masks,node,steps){
+    const o={...look,ms:null},add=(k,v)=>o[k]=(o[k]||0)+v;let sa=0;
+    masks.forEach((m,i)=>{if(node[i])for(const k of MASK_KEYS){const v=(m.look[k]||0)*node[i]/steps[i];if(!v)continue;if(k==='sa')sa+=v;else add(OWN[k]||k,k==='cl'&&v<0?v*LR.m.cl:v);if(k==='dh'&&v>0)add('mdh',v)}});
+    if(sa)for(let i=0;i<8;i++)o['s'+i]=Math.max(-100,Math.min(100,(o['s'+i]||0)+sa));
+    for(const k of[...MASK_KEYS,...Object.values(OWN)])if(o[k]){const[a,b]=RANGE[k]||[-100,100];o[k]=Math.max(a,Math.min(b,o[k]))}return o;
+  }
   /* Which steps occur, and where. A mask is looked at in 40 x 40 fields: its lowest and highest value there (and one point around it, as the chip mixes neighbors) say which steps can be needed */
   const GRID=40;
   function fields(r){

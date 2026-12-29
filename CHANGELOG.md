@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.38.0
+
+- The version is easy to find: open Projects (the tiles button at the top left); it stands at the bottom of the screen with the small momento logo in front of it. The same line is at the end of the Canvas panel.
+
 ## 7.37.0
 
 - Masks, Objects, Brush Select: hills, trees, sky, walls and other land are followed much better when you paint over them. Before, the network only knew things with a name, so trees in front of a hill came along. Bad selections on 160 photos with land and sky it never saw: 25, before 54.

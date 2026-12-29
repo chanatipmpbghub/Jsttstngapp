@@ -23,7 +23,7 @@
     <button class="ib" id="undo" aria-label="Undo"><span data-ic="undo"></span></button>
     <button class="ib" id="redo" aria-label="Redo"><span data-ic="redo"></span></button>
     <div class="t" id="title"><svg class="lg" viewBox="0 0 1041 163" role="img"><title>momento</title>
-      <linearGradient id="lgM" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="26" y2="189"><stop offset=".15"/><stop offset=".56"/><stop offset="1"/></linearGradient><linearGradient id="lgP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6b68e"/><stop offset="1" stop-color="#c6a06f"/></linearGradient>
+      <linearGradient class="lg-g" id="lgM" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="26" y2="189"><stop offset=".15"/><stop offset=".56"/><stop offset="1"/></linearGradient><linearGradient id="lgP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6b68e"/><stop offset="1" stop-color="#c6a06f"/></linearGradient>
       <g transform="scale(1.05)"><path class="lg-m" fill="url(#lgM)" d="M0 78.75A78.75 78.75 0 0 1 152.7 51.7L131.5 59.2A56.25 56.25 0 0 0 22.5 78.75V133A21.5 21.5 0 0 1 1 154.5H0ZM126 78.75A78.75 78.75 0 0 1 283.5 78.75V131.5A23 23 0 0 1 260.5 154.5H126ZM148.5 133.5H252A9 9 0 0 0 261 124.5V78.75A56.25 56.25 0 0 0 148.5 78.75Z"/><path class="lg-p" fill="url(#lgP)" d="M192 65.5A5.5 5.5 0 0 1 200.2 60.7L231.5 79.2A5.5 5.5 0 0 1 231.5 88.8L200.2 107.3A5.5 5.5 0 0 1 192 102.5Z"/></g>
       <path class="lg-w" fill="none" stroke-width="12.3" d="M378 47V114M378 81A26 28 0 0 1 404 53A23.5 25 0 0 1 427.5 78V114M427.5 81A26 28 0 0 1 453.5 53A23.5 25 0 0 1 477 78V114M509.1 81.5a31.9 28.4 0 1 0 63.8 0a31.9 28.4 0 1 0-63.8 0M606 47V114M606 81A26 28 0 0 1 632 53A23.5 25 0 0 1 655.5 78V114M655.5 81A26 28 0 0 1 681.5 53A23.5 25 0 0 1 705 78V114M731 80.5H795M794.9 84A29.5 28.4 0 1 0 789 99.5M829 47V114M829 81A26 28 0 0 1 855 53A25 25 0 0 1 880 78V114M921 30V94Q921 109.5 936 109.5H949M903 53.5H949M969.1 81.5a31.9 28.4 0 1 0 63.8 0a31.9 28.4 0 1 0-63.8 0"/></svg></div>
     <button class="save" id="saveBtn">Export</button>
@@ -123,7 +123,7 @@
       <p class="note">Your work saves automatically on this device.</p>
       <div class="row"><button class="b" id="newProj">All projects</button><button class="b" id="bkOne">Back up this project</button></div>
       <p class="note" id="bkNote"></p>
-      <p class="ver" id="ver"></p>
+      <p class="ver"></p>
     </div>
     <div data-s="position">
       <p class="note" id="noPos">Select a photo or text first.</p>
@@ -245,6 +245,7 @@
   <div class="top"><span class="ib"></span><div class="t">Projects</div><button class="ib" id="projClose" aria-label="Close"><span data-ic="close"></span></button></div>
   <div id="projBk"><button class="b" id="bkAll"><span data-ic="save"></span>Back up all</button><button class="b" id="bkOpen"><span data-ic="open"></span>Open a backup</button><input type="file" id="bkFile" hidden></div>
   <div id="projGrid"></div>
+  <p class="ver"></p>
 </div>
 <div id="exBox" role="dialog" aria-modal="true" aria-labelledby="exTitle" hidden><div class="card"><div id="exPic"><canvas id="exCv" aria-hidden="true"></canvas><svg aria-hidden="true"><path/><path id="exRing"/></svg></div><h3 id="exTitle" role="status"></h3><p id="exTxt"></p><button class="big" id="exGo" hidden></button><button class="b" id="exNo">Cancel</button></div></div>
 <div id="bkBox" role="dialog" aria-modal="true" aria-label="Backup" hidden><div class="card"><h3 id="bkTitle"></h3><p id="bkTxt"></p><div class="bkBar"><i id="bkBar"></i></div><button class="big" id="bkSave" hidden>Save backup file</button><button class="b" id="bkClose">Cancel</button></div></div>

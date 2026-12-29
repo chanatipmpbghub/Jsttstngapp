@@ -11,7 +11,7 @@ button{font:inherit;color:inherit}
 svg{display:block}
 .top{flex:none;height:52px;display:flex;align-items:center;gap:2px;padding:0 10px}
 .top .t{flex:1;text-align:center;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lg{height:23px;max-width:calc(100% - 16px);margin:auto}.lg #lgM stop{stop-color:var(--lg1)}.lg #lgM stop+stop{stop-color:var(--lg2)}.lg #lgM stop+stop+stop{stop-color:var(--lg3)}.lg-w{stroke:var(--lgw)}   /* the logo: dark on light, golden on dark */
+.lg{height:23px;max-width:calc(100% - 16px);margin:auto}.lg-g stop{stop-color:var(--lg1)}.lg-g stop+stop{stop-color:var(--lg2)}.lg-g stop+stop+stop{stop-color:var(--lg3)}.lg-w{stroke:var(--lgw)}   /* the logo: dark on light, golden on dark */
 .ib{border:none;background:none;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer}
 .ib:disabled{opacity:.3}
 .save{background:var(--acc);color:var(--accink);border-radius:999px;height:38px;padding:0 18px;border:none;font-weight:700;cursor:pointer}
@@ -118,9 +118,10 @@ input[type=text],input[type=number],select{font-size:16px}
 .crx{flex:none;display:flex;align-items:center;gap:4px;padding-left:6px;font-weight:700}
 .crx input{width:56px;height:36px;text-align:center;padding:0 4px}
 .chip svg{color:var(--ink)}
-.ver{color:var(--mute);font-size:12px;margin-top:14px}
+.ver{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums;margin-top:16px}.ver .lg{flex:none;width:83px;height:13px;max-width:none;margin:0}
+#projects .ver{flex:none;justify-content:center;margin:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
 #projects{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
-#projGrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;align-content:start;width:100%;max-width:1000px;margin:0 auto;padding:8px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+#projGrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;align-content:start;width:100%;max-width:1000px;margin:0 auto;padding:8px 16px 24px}
 .pj{position:relative}
 .pjOpen,.pjNew{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/5;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;border:1px solid var(--line);background:var(--surf)}
 .pjNew{border:2px dashed var(--mute);color:var(--mute);background:none}

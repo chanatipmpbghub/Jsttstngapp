@@ -1,5 +1,15 @@
 # Changelog
 
+## 7.43.0
+
+- Highlights, Shadows and Clarity above 0 now work by one common rule, the way Lightroom does it: small differences between neighboring areas stay, large ones are softened (Highlights, Shadows) or strengthened (Clarity), and the middle brightness of the photo stays where it was. Before, each photo got a mix of curves from similar photos.
+- Same as Lightroom's export at full strength, average of 48 test photos: Highlights 99.5 % (99.0 before), Shadows 99.3 % (98.8), Clarity 99.0 % (98.2). On eight photos of the user 99.4 % (99.0). For photos momento has never seen the rule reaches about 98.9, 98.9 and 98.5 % (98.1, 98.2 and 97.4 before).
+- Highlights and Shadows together, or Clarity with Dehaze: 99.0 % (98.4 before; the worst photo 98.5, before 97.5).
+- Structure of every size gets as much stronger as in Lightroom, within a few percent; before, Clarity did too little for fine details.
+- Even areas and simple shapes stay as they are with Clarity and Shadows, as in Lightroom.
+- Photos already edited with Highlights, Shadows or Clarity above 0 look a little different with this version.
+- Known limits: pictures that are half pure white with one even tone beside it get too dark there with Clarity. Smooth gradients without any detail are off by up to 6 of 255 (3 before, because these very gradients had been learned).
+
 ## 7.42.0
 
 - Dehaze now works with the same formula as Lightroom: same color of the haze, same strength in every part of the photo, no pink or cyan tints in clouds, and dark land keeps its depth.

@@ -1,5 +1,15 @@
 # Changelog
 
+## 7.42.0
+
+- Dehaze now works with the same formula as Lightroom: same color of the haze, same strength in every part of the photo, no pink or cyan tints in clouds, and dark land keeps its depth.
+- Same as Lightroom's export, average of 60 photos: Dehaze 100: 99.4 % (97.9 before; the worst photo 98.5, before 92.9). Dehaze -100: 99.6 % (98.2 before; the worst 99.0, before 95.1). Every single photo is closer than before. At 50 and -50: 99.6 %.
+- Dehaze in a mask: 99.3 to 99.5 % (95 to 97 before).
+- Clarity no longer gets weaker next to Dehaze; it does not in Lightroom either.
+- Fine grain, for example in snow, is no longer smoothed away by strong color or Dehaze settings. Clean skies still stay free of rings.
+- Photos already edited with Dehaze look different with this version.
+- Known limits: the first time you use Dehaze on a photo it needs a moment longer than before. In videos Dehaze is a little less exact than in photos.
+
 ## 7.41.0
 
 - Clarity above 0 follows Lightroom closer. In Lightroom it also makes whole areas a little brighter or darker, and how much depends on the photo. momento now learns that from pictures Lightroom edited, as Highlights and Shadows do since 7.40.0.

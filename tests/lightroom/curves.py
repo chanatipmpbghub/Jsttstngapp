@@ -5,6 +5,7 @@ import re,json,pickle,sys,numpy as np
 FX=np.array([2,4,8,16,26,40,56,72,90,110,130,150,170,190,205,216,226,234,240,245,250,255.]);FY=np.array([-6.583,-5.727,-4.728,-3.678,-2.876,-2.188,-1.62,-1.122,-.653,-.229,.154,.518,.888,1.279,1.619,1.904,2.209,2.496,2.804,2.959,3.257,3.681])
 lev=lambda s:np.interp(s,FY,FX)
 DIG=1000   # the curves are sums of thousands of numbers: these must keep three digits
+PLAIN=('s1034','s1035','s1036','s1013','s1015','s1016','s1018','s1041')   # three gradients, and five pictures of two halves (Clarity leaves those as they are)
 GROUPS=(slice(1,8),slice(8,16),slice(16,18),slice(18,22))
 # for each tool: sg how exact the curves are taken (plain: of grey gradients, their names start with s), le how far a brightness reaches, amp and back how much alike pictures and all pictures count,
 # far how much less the numbers of light() count, rough whether those of rough() count
@@ -27,7 +28,7 @@ class Curves:
         for i in np.unique(g[s.photo[g]]):t=g==i;r[s.names[i]]=(off(y[t]-np.linalg.solve(A[np.ix_(t,t)],al[t]),t),off((K@al)[t],t),off(0,t))
         return r
 if __name__=='__main__':
-    F=json.load(open(sys.argv[1]));P=pickle.load(open(sys.argv[2],'rb'));names=[n for n in P if n in F and(n[0]!='s' or n in('s1034','s1035','s1036'))];X=np.array([F[n] for n in names]);C=Curves(names,X,P);rows=[[round(X[i,0],3),*np.round(C.G[i,1:]*20).astype(int)] for i in range(len(names))]
+    F=json.load(open(sys.argv[1]));P=pickle.load(open(sys.argv[2],'rb'));names=[n for n in P if n in F and(n[0]!='s' or n in PLAIN)];X=np.array([F[n] for n in names]);C=Curves(names,X,P);rows=[[round(X[i,0],3),*np.round(C.G[i,1:]*20).astype(int)] for i in range(len(names))]
     for k in('sh100','hi-100','cl100'):
         v=np.array(list(C.judge(k).values()));print('%-7s effect %.1f levels, curve off by %.2f for photos never seen (median %.1f), %.2f for photos learned from'%(k,v[:,2].mean(),v[:,0].mean(),np.median(v[:,0]),v[:,1].mean()));g,e,y,c,A,al,K=C.fit(k)
         for i in range(len(names)):   # numbers from the first to the last brightness, .4 stops apart

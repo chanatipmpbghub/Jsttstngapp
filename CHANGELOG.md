@@ -1,5 +1,14 @@
 # Changelog
 
+## 7.41.0
+
+- Clarity above 0 follows Lightroom closer. In Lightroom it also makes whole areas a little brighter or darker, and how much depends on the photo. momento now learns that from pictures Lightroom edited, as Highlights and Shadows do since 7.40.0.
+- Clarity 100, same as Lightroom's export: 97.4 % on photos left out of the learning (96.2 before; the worst photo 95.1, before 86.6). On the test photos themselves 98.2 %.
+- Dehaze below 0: dark photos stay darker. The black parts of a night photo got far too much mist before. Dehaze -100 on the 48 test photos: 98.4 % (97.6 before; the worst photo 96.3, before 93.2).
+- Highlights and Shadows learned from four more photos, which 7.40.0 had made a little worse than 7.39.0 (Highlights 0.7 % on two sunsets). They are back to where they were.
+- Photos already edited with Clarity above 0 or Dehaze below 0 look a little different with this version, Highlights and Shadows very slightly.
+- Known limits: Dehaze above 0 is as before (98.0 %); a new rule was better on some photos and worse on others. Dehaze -100 is 0.5 % worse on two sunset photos. Lightroom's Clarity is hard to predict: the same dark spot gets darker, brighter or stays as it is depending on its size.
+
 ## 7.40.0
 
 - Highlights and Shadows follow Lightroom much closer. How strongly they work depends on the whole photo in Lightroom, and momento used to look at the average brightness only. Now it looks at the spread of light: the average without pure black and white, how much is pure black or white, and how dark and bright the ends are. From that it mixes the curves of the most similar of 59 pictures that Lightroom edited.

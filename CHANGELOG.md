@@ -1,5 +1,15 @@
 # Changelog
 
+## 7.44.0
+
+- Light, Color, Mix, Vignette and all sliders of masks now work the way Lightroom does it: everything happens in one kind of light, the one in front of the camera, in the same order and with the same simple rules. Before, every tool had measured curves of its own, and errors added up when several were used.
+- Contrast now turns around the same brightness as in Lightroom. Before, white areas of the photo (a white sky, a white wall) counted too much there, and Contrast could be 10 of 255 too dark or too bright.
+- Masks: Exposure, Temperature, Tint, Saturation and Hue are on average 99.7 % the same as Lightroom's exports (99.4 before; the worst one 99.4, before 97). Bright tones under Exposure of a mask were up to 12 of 255 too dark, now 2. Soft edges of a mask are exact.
+- The same tool for the whole photo and in a mask adds up as in Lightroom (for example Contrast 50 and 50: 99.6 %, 98.4 before).
+- Photos with 12 to 14 sliders at once: 99.25 % (98.9 before). Exposure 99.66 % (99.56), Whites and Blacks 99.65 % (99.59), Vignette 99.69 % (99.61), Contrast 99.60 % (99.58; the test photos have no white sky). On the color chart with 6,320 colors 99.72 % (99.54).
+- For comparison: Lightroom adds a tiny random grain to every edited photo, so even a perfect copy would only reach 99.67 to 99.73 % when points are compared one by one.
+- Photos already edited with these tools look a little different with this version, with Contrast and a white sky clearly so.
+
 ## 7.43.0
 
 - Highlights, Shadows and Clarity above 0 now work by one common rule, the way Lightroom does it: small differences between neighboring areas stay, large ones are softened (Highlights, Shadows) or strengthened (Clarity), and the middle brightness of the photo stays where it was. Before, each photo got a mix of curves from similar photos.

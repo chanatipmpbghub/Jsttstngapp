@@ -1,11 +1,13 @@
 # Dehaze, Highlights, Shadows and Clarity above 0 once more, in Python and at full size: the reference look.js was built after and is tested against. The rules are explained in PROJECT.md ("One rule for Highlights, Shadows and Clarity").
 #   python3 areas.py scene              the numbers of SCENE in tests/look.mjs (a drawn landscape)
+#   python3 areas.py spots              the numbers of MILD (Clarity -100 and -50)
 #   python3 areas.py in.jpg out.png '{"hi":-100,"cl":30}'
 # Needs numpy, scipy and Pillow. The tables (film, zo) are read from look.js. A picture is an array h x w x 3, 0 to 255
 import sys,os,re,json
 import numpy as np
 from PIL import Image
-from scipy.ndimage import minimum_filter,uniform_filter
+from scipy.ndimage import minimum_filter,uniform_filter,gaussian_filter
+from scipy.interpolate import PchipInterpolator
 SRC=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../look.js')).read()
 def table(name):   # one entry of LR
     i=SRC.index('\n  %s:'%name)+len(name)+4;d=0
@@ -96,11 +98,23 @@ def areas(rgb,look):
     r=r+sh*B
     if cl>0:r=r+cl*(D+2.129*p['q']+d*np.where(d<0,p['dark'],p['light']))*(1-np.exp(-np.maximum(p['mx']-x,0)/.872))
     return fw(I*2**r[...,None]),p
+# ---- Clarity below 0: how much brighter or darker a point is than a soft blur around it, both measured in an older kind of light (LR.F: stops of each level)
+def older(rgb):
+    F=np.array(table('F'));f=PchipInterpolator(F[0],F[1]);c=lin(rgb)@PRO.T;M,n,r,G=order(c);g=lambda q:2.**np.where(enc(q)<2,F[1][0]+np.log2(np.maximum(enc(q),1e-3)/2),f(np.clip(enc(q),F[0][0],255)));X=g(M);N=g(n);D=g(c.sum(-1)-M-n)-N-(X-N)*G;X=X+.163*G*D;N=N+.163*(1-G)*D
+    return np.where((M-n>1e-9)[...,None],N[...,None]+(c-n[...,None])*((X-N)/r)[...,None],X[...,None])
+def calm(rgb,cl):
+    rgb=np.asarray(rgb,float);z=np.maximum(older(rgb)@[.25,.5,.25],.00195);l=np.log2(z);b=np.log2(gaussian_filter(z,.0145*max(z.shape),mode='nearest',truncate=3));a,v,d,e=table('cn');k=PchipInterpolator(a,v)(np.clip(l,a[0],a[-1]))*PchipInterpolator(d,e)(np.clip(l-b,d[0],d[-1]))
+    return fw(bw(rgb)*2**((-cl/100)**.722*k)[...,None])
+def spots(w=480,h=320):   # small bright and dark spots on tones from dark to bright, and a dark area (tests/look.mjs, MILD)
+    y,x=np.mgrid[0:h,0:w];u,v=x%60,y%60;t=np.where((u>25)&(u<34)&(v>25)&(v<34),np.where((x//60+y//60)&1,12,238),np.where((x>=200)&(x<300)&(y>=200),18,np.floor(40+190*x/479+.5)));return np.stack([t,np.floor(t*.94+.5),np.floor(t*.8+.5)],-1).astype(float)
 def scene(w=960,h=640):   # the landscape of tests/look.mjs
     y,x=np.mgrid[0:h,0:w].astype(float);s=np.sin;g=lambda n:(x//n+y//n)%2;sky=(235-60*y/260-25*np.maximum(0,x/w-.3))[...,None]*[.84,.93,1];f=(120+34*s(x/37)*s(y/23)+12*g(4))[...,None]*[1.02,1,.62];l=(30+16*g(8)+9*s(x/61))[...,None]*[1,1.08,.8];r=250+30*s(x/90)+12*s(x/23)
     a=np.where((y<r)[...,None],sky,np.where((y<r+170)[...,None],f,l));a[300:400,200:290]=[250,246,238];a[150:520,610:650]=[6,5,4];return np.floor(np.clip(a,0,255)+.5)
 if __name__=='__main__':
-    if sys.argv[1]=='scene':
+    if sys.argv[1]=='spots':
+        a=spots();T=json.loads(re.search(r'pt=(\[\[30,30\].*?\]\]);',open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../look.mjs')).read()).group(1))
+        for cl in(-100,-50):b=calm(a,cl);print(json.dumps([rnd(b[y-1:y+2,x-1:x+2,c].mean()) for x,y in T for c in range(3)],separators=(',',':')))
+    elif sys.argv[1]=='scene':
         a=scene();T=re.search(r'SPOTS=(\[\[.*?\]\]),SCENE',open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../look.mjs')).read(),re.S).group(1);g=lambda q:[round(float(q[y-8:y+8,x-8:x+8,c].mean()),1) for x,y in json.loads(T) for c in range(3)];js=lambda v:json.dumps(v,separators=(',',':')).replace('"','').replace('.0,',',').replace('.0]',']').replace(',0.',',.').replace('[0.','[.')
         for l in({},{'hi':-100},{'sh':100},{'cl':100},{'hi':100},{'sh':-100},{'hi':-100,'sh':100},{'hi':-60,'sh':40,'cl':30},{'cl':50,'dh':30},{'hi':-100,'dh':-50}):b,p=areas(a,l);print('  [%s,%s],'%(js(l),js(g(b if l else a))))
         print({k:round(float(v),3) for k,v in p.items()},file=sys.stderr)
